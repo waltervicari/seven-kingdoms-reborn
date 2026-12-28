@@ -229,8 +229,17 @@ def subir(a):
     notas = "\n\n".join(dicen[i] for i in ("en", "es", "de") if i in dicen)
     # en borrador hasta que esté todo arriba: el juego mira la última publicada, y no tiene que ver una a medias. El aviso, último
     todo = sorted(salida.iterdir(), key=lambda f: f.name == "actualizacion.json")
-    subprocess.run(["gh", "release", "create", f"v{version}", "--repo", REPO, "--draft", "--title", f"Seven Kingdoms: Ancient Adversaries Reborn {version}", "--notes", notas], check=True)
+    # si se cortó, sigue donde quedó: lo que ya está entero no se sube de nuevo
+    r = subprocess.run(["gh", "release", "view", f"v{version}", "--repo", REPO, "--json", "isDraft,assets"], capture_output=True, text=True)
+    esta = json.loads(r.stdout) if r.returncode == 0 else None
+    if esta and not esta["isDraft"]:
+        morir(f"la {version} ya está publicada: hace falta otro número")
+    if not esta:
+        subprocess.run(["gh", "release", "create", f"v{version}", "--repo", REPO, "--draft", "--title", f"Seven Kingdoms: Ancient Adversaries Reborn {version}", "--notes", notas], check=True)
+    ya = {x["name"]: x["size"] for x in esta["assets"] if x["state"] == "uploaded"} if esta else {}
     for f in todo:
+        if ya.get(f.name) == f.stat().st_size and f.name != "actualizacion.json":
+            continue
         print(f"Subiendo {f.name}, {f.stat().st_size / 1e6:.0f} MB...", flush=True)
         subprocess.run(["gh", "release", "upload", f"v{version}", str(f), "--repo", REPO, "--clobber"], check=True)
     subprocess.run(["gh", "release", "edit", f"v{version}", "--repo", REPO, "--draft=false", "--latest"], check=True)
