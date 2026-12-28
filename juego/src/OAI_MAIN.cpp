@@ -72,6 +72,7 @@ void Nation::init(int nationType, int raceId, int colorSchemeId, uint32_t player
 	ai_base_town_count = 0;
 
 	attack_camp_count = 0;
+	ai_attack_target_nation_recno = 0;		// it is read even if there has never been a target: consider_cease_war()
 
 	//------ init AI info arrays -----//
 

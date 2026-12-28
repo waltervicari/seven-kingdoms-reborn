@@ -123,6 +123,7 @@ public:
 	void use_std_height()		{ font_height = std_font_height; }
 	void use_max_height()		{ font_height = max_font_height; }
 
+	int  has_char(unsigned charCode);
 	int  text_width(const char*, int= -1, int=0);
 	int  text_height(int=DEFAULT_LINE_SPACE);
 
@@ -204,6 +205,7 @@ private:
 
 extern Font font_san, font_std, font_small, font_mid, font_news;
 extern Font font_hitpoint, font_bible, font_bard;
+extern Font font_copyright;		// it only has the letters of the copyright line of the main menu, see herramientas/letras_copyright.py
 
 #if( defined(GERMAN) || defined(FRENCH) || defined(SPANISH) )
 extern Font font_hall;

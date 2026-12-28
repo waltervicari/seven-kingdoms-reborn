@@ -24,6 +24,8 @@
 #ifndef __OBUTT3D_H
 #define __OBUTT3D_H
 
+#include <LabelText.h>
+
 //------- Define button type -------//
 
 enum { BUTTON_TYPE_SHELL,		// use the button standard shells combining with bitmap for each button
@@ -66,6 +68,9 @@ public:
 
 	char				help_code[HELP_CODE_LEN+1];
 
+	const char*		label_str;			// text written on the bitmap, NULL if it is painted in it
+	LabelFormat		label_format;
+
 public:
 	Button3D();
 
@@ -76,6 +81,15 @@ public:
 					const char* downButtonName, char elasticFlag, char defIsPushed);
 
 	void set_key(unsigned keyCode)       { button_key = keyCode; }
+
+	// Write a text, already translated, on a BUTTON_TYPE_BITMAP button whose image has none.
+	// Call it after create() and before paint(), and again when the language changes.
+	void set_label(const char* labelStr, const LabelFormat& format)
+		  { label_str = labelStr; label_format = format; }
+
+	// For several buttons to have the same letter, call this for each text and then
+	// set_label() with the format it leaves, see LabelText::fit().
+	static void fit_label(const char* labelStr, LabelFormat* format);
 
 	void paint(int pX1, int pY1, char buttonStyle,
 					const char* buttonName, char elasticFlag=1, char defIsPushed=0)

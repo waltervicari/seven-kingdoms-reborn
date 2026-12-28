@@ -53,8 +53,6 @@ Remote::Remote()
 
 	mp_ptr				= NULL;
 	connectivity_mode = MODE_DISABLED;
-	//	handle_vga_lock   = 1;
-	handle_vga_lock   = 0;			// lock vga front in MulitPlayerDP
 	process_queue_flag = 0;
 	nation_processing = 0;
 	// ###### patch begin Gilbert 22/1 #######//

@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+; El pueblo de la etnia mogola. La escribe arte/etnias/mogola/viviendas.py: no se toca a mano. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/pueblo3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/mogola/mogola_pueblo.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/mogola/mogola_pueblo_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://arte/etnias/mogola/mogola_bandera.glb" id="4"]
+
+[node name="Pueblo" type="Node3D"]
+script = ExtResource("1")
+piezas = ExtResource("2")
+piezas_lejos = ExtResource("3")
+casas = Dictionary[int, String]({
+11: "chica_tienda,chica_tienda,chica_tejas,chica_ala,chica_bangla",
+12: "chica_tejas,chica_tienda,chica_bangla,chica_ala,chica_tienda",
+13: "chica_tejas,chica_bangla,chica_ala,chica_tienda,chica_tienda",
+14: "chica_ala,chica_tienda,chica_tienda,chica_tejas,chica_bangla",
+21: "media_haveli,media_haveli,media_mellizas,media_tejado",
+22: "media_mellizas,media_haveli,media_tejado,media_haveli",
+23: "media_tejado,media_mellizas,media_haveli,media_haveli",
+24: "media_haveli,media_haveli,media_mellizas,media_tejado",
+31: "alta_chhatri,alta_faldon",
+32: "alta_faldon,alta_chhatri",
+33: "alta_faldon,alta_chhatri",
+34: "alta_faldon,alta_chhatri"
+})
+cultivo = "huerta"
+mastil = "mastil"
+bandera = ExtResource("4")
+alto_bandera = 1.87
+adornos = PackedStringArray("palanquin", "alfarero", "catre")
+plantas = PackedStringArray("banano", "mango", "banano")
+humos = Dictionary[String, Vector3]({
+"media_tejado": Vector3(0.279, 0.624, -0.144)
+})

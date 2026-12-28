@@ -25,7 +25,6 @@
 #include <vector>
 #include <cstdlib>
 
-#include <OVGALOCK.h>
 #include <dbglog.h>
 #include <file_input_stream.h>
 #include <mem_input_stream.h>
@@ -779,11 +778,6 @@ int OpenALAudio::is_loop_wav_fading(int id)
 
 void OpenALAudio::yield()
 {
-	/* FIXME: This object causes a frame flip.  Looks like a hack that could
-	 * use some fixing.
-	 */
-	VgaFrontLock vgaLock;
-
 	StreamMap::iterator si;
 
 	for (si = this->streams.begin(); si != this->streams.end();)

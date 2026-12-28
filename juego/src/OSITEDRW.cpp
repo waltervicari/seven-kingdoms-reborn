@@ -31,6 +31,7 @@
 #include <OGODRES.h>
 #include <ORACERES.h>
 #include <OSITE.h>
+#include <TextFit.h>
 #include "gettext.h"
 #include <OMOUSE.h>
 
@@ -50,8 +51,10 @@ void Site::disp_info(int refreshFlag)
 
 		int x=INFO_X1+4, y=INFO_Y1+24;
 
-		font_san.put_field( x, y	, _("Resource"), x+70, _(raw_res[object_id]->name) );
-		font_san.put_field( x, y+16, _("Reserve") , x+70, reserve_qty, 1 );
+		int x2=field_x2( x, x+70, x+100, {_("Resource"), _("Reserve")} );
+
+		font_san.put_field( x, y	, _("Resource"), x2, _(raw_res[object_id]->name) );
+		font_san.put_field( x, y+16, _("Reserve") , x2, reserve_qty, 1 );
 	}
 
 	//--------- scroll of power --------//
@@ -65,8 +68,10 @@ void Site::disp_info(int refreshFlag)
 
 		GodInfo* godInfo = god_res[object_id];
 
-		font_san.put_field( x, y	, _("Nationality"), x+82, _(race_res[godInfo->race_id]->name) );
-		font_san.put_field( x, y+16, _("Invoke")    , x+82, _(unit_res[godInfo->unit_id]->name) );
+		int x2=field_x2( x, x+82, x+100, {_("Nationality"), _("Invoke")} );
+
+		font_san.put_field( x, y	, _("Nationality"), x2, _(race_res[godInfo->race_id]->name) );
+		font_san.put_field( x, y+16, _("Invoke")    , x2, _(unit_res[godInfo->unit_id]->name) );
 	}
 
 	//----------- gold coins -----------//
@@ -78,7 +83,7 @@ void Site::disp_info(int refreshFlag)
 
 		int x=INFO_X1+4, y=INFO_Y1+24;
 
-		font_san.put_field( x, y, _("Worth"), x+60, object_id, 2 );
+		font_san.put_field( x, y, _("Worth"), field_x2(x, x+60, x+100, {_("Worth")}), object_id, 2 );
 	}
 }
 //----------- End of function Site::disp_info -----------//

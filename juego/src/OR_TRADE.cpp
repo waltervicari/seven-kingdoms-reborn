@@ -35,6 +35,7 @@
 #include <OU_CARA.h>
 #include <OU_MARI.h>
 #include <OINFO.h>
+#include <TextFit.h>
 #include "gettext.h"
 #include <vga_util.h>
 #include <OMOUSE.h>
@@ -68,6 +69,7 @@ enum { FIRM_BROWSE_X1 = ZOOM_X1+6,
 //----------- Define static variables ----------//
 
 static VBrowseIF browse_caravan, browse_ship, browse_firm;
+static ReportTable unit_table;
 static char mode_unit, mode_firm;
 static short selected_unit_recno, selected_harbor_recno, unit_x, unit_y, browse_firm_recno, idle_caravans, idle_firms;
 static Button button_copy;
@@ -98,6 +100,31 @@ enum { BROWSE_MARKET = 0,
 		BROWSE_ANY = 3,
 	};
 
+// The texts of each kind of firm in its list, up to three. In the original each one takes
+// at least min_width, or what it measures and a gap.
+
+enum { MAX_FIRM_CONTENT=MAX_MARKET_GOODS };
+
+enum { LAYOUT_MARKET,
+		LAYOUT_INDUSTRY,
+		LAYOUT_HARBOR,
+		LAYOUT_COUNT,
+	};
+
+struct FirmLayout
+{
+	int	icon_width, min_width, gap;
+};
+
+static const FirmLayout firm_layout_array[LAYOUT_COUNT] =
+{
+	{ 15, 100, 4 },
+	{ 15, 110, 8 },
+	{  0, 110, 8 },
+};
+
+static int firm_content_x[LAYOUT_COUNT][MAX_FIRM_CONTENT];
+
 //----------- Define static functions ----------//
 
 static int  is_caravan_route_idle(UnitCaravan* unitPtr);
@@ -108,6 +135,9 @@ static void create_ship_list();
 static void put_caravan_rec(int recNo, int x, int y, int refreshFlag);
 static void put_firm_rec(int recNo, int x, int y, int refreshFlag);
 static void put_ship_rec(int recNo, int x, int y, int refreshFlag);
+static int  get_firm_content(Firm* firmPtr, String* strArray, char** iconArray);
+static int  firm_content_layout(Firm* firmPtr);
+static void fit_firm_content();
 static int  detect_button();
 static void disp_button();
 static void	disp_total();
@@ -141,19 +171,21 @@ void Info::disp_trade(int refreshFlag)
 
 	vga_back.d3_panel_up(CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y1+20 );
 
-	if( mode_unit == BROWSE_CARAVAN )
-		font_san.put( x	 , y, _("Caravan") );
-	else
-		font_san.put( x  , y, _("Ship") );
-#if(defined(FRENCH))
-	font_san.put( x+75 , y, "Hit Points" );
-#else
-	font_san.put( x+90 , y, _("Hit Points") );
-#endif
-	font_san.put( x+160, y, _("Stop 1") );
-	font_san.put( x+220, y, _("Stop 2") );
-	font_san.put( x+280, y, _("Stop 3") );
-	font_san.put( x+340, y, _("Goods Carried") );
+	int i, nameWidth=0;
+
+	for( i=report_array.size() ; i>0 ; i-- )
+		nameWidth = MAX( nameWidth, font_san.text_width("*") + font_san.text_width(unit_array[get_report_data(i)]->unit_name()) );
+
+	unit_table.init( 1 );
+	unit_table.add( 0  , 90 , Font::LEFT_JUSTIFY, mode_unit==BROWSE_CARAVAN ? _("Caravan") : _("Ship"), 0, nameWidth );
+	// TRANSLATORS: Column title, 70 pixels
+	unit_table.add( 90 , 160, Font::LEFT_JUSTIFY, pgettext("Column","Hit Points"), 90, 48 );
+	unit_table.add( 160, 220, Font::LEFT_JUSTIFY, _("Stop 1"), 160, 50 );
+	unit_table.add( 220, 280, Font::LEFT_JUSTIFY, _("Stop 2"), 220, 50 );
+	unit_table.add( 280, 340, Font::LEFT_JUSTIFY, _("Stop 3"), 280, 50 );
+	unit_table.add( 340, 548, Font::LEFT_JUSTIFY, _("Goods Carried"), 340, 180 );
+	unit_table.fit();
+	unit_table.put_titles( x, y, 0 );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -196,16 +228,15 @@ void Info::disp_trade(int refreshFlag)
 	//-------- display the firm browser ---------//
 
 	create_firm_list();
+	fit_firm_content();
 
 	x=FIRM_BROWSE_X1+9;
 	y=FIRM_BROWSE_Y1+4;
 
 	vga_back.d3_panel_up(FIRM_BROWSE_X1, FIRM_BROWSE_Y1, FIRM_BROWSE_X2, FIRM_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Location") );
-	font_san.put( x+185, y, _("Stock/Sales/Demand") );
-	if( selected_unit_recno )
-		font_san.put( x+350, y, _("(In Range of Unit)") );
+	put_totals( x, y, {0, 185, 350},
+		{_("Location"), _("Stock/Sales/Demand"), selected_unit_recno ? _("(In Range of Unit)") : ""} );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -473,17 +504,18 @@ static void disp_total()
 
 	String str;
 
-	if( mode_unit == BROWSE_CARAVAN )
-		snprintf( str, MAX_STR_LEN+1, _("Total Caravans: %s"), misc.format(info.report_array.size()) );
-	else
-		snprintf( str, MAX_STR_LEN+1, _("Total Ships: %s"), misc.format(info.report_array.size()) );
-
-	font_san.put( x, y, str );
+	String str2;
 
 	if( mode_unit == BROWSE_CARAVAN )
 	{
-		snprintf( str, MAX_STR_LEN+1, _("*Idle Caravans: %s"), misc.format(idle_caravans) );
-		font_san.put( x+200, y, str );
+		snprintf( str, MAX_STR_LEN+1, _("Total Caravans: %s"), misc.format(info.report_array.size()) );
+		snprintf( str2, MAX_STR_LEN+1, _("*Idle Caravans: %s"), misc.format(idle_caravans) );
+		put_totals( x, y, {0, 200}, {str, str2} );
+	}
+	else
+	{
+		snprintf( str, MAX_STR_LEN+1, _("Total Ships: %s"), misc.format(info.report_array.size()) );
+		font_san.put( x, y, str );
 	}
 
 	//-------- display firm total --------//
@@ -495,10 +527,8 @@ static void disp_total()
 
 	snprintf( str, MAX_STR_LEN+1, _("Total Locations: %s"), misc.format(info.report_array2.size()) );
 
-	font_san.put( x, y, str );
-
-	snprintf( str, MAX_STR_LEN+1, _("*Idle Locations: %s"), misc.format(idle_firms) );
-	font_san.put( x+200, y, str );
+	snprintf( str2, MAX_STR_LEN+1, _("*Idle Locations: %s"), misc.format(idle_firms) );
+	put_totals( x, y, {0, 200}, {str, str2} );
 }
 //----------- End of static function disp_total -----------//
 
@@ -832,22 +862,22 @@ static void put_caravan_rec(int recNo, int x, int y, int refreshFlag)
 	str += "/";
 	str += unitPtr->max_hit_points;
 
-	font_san.put( x+90 , y, str );
+	font_san.put( x+90+unit_table.shift(1), y, str );
 
 	//------- display pick up type of each stop -------//
 
 	if( unitPtr->stop_defined_num >= 1 )
-		put_stop_info( x+160, y, unitPtr->stop_array );
+		put_stop_info( x+160+unit_table.shift(2), y, unitPtr->stop_array );
 
 	if( unitPtr->stop_defined_num >= 2 )
-		put_stop_info( x+220, y, unitPtr->stop_array+1 );
+		put_stop_info( x+220+unit_table.shift(3), y, unitPtr->stop_array+1 );
 
 	if( unitPtr->stop_defined_num >= 3 )
-		put_stop_info( x+280, y, unitPtr->stop_array+2 );
+		put_stop_info( x+280+unit_table.shift(4), y, unitPtr->stop_array+2 );
 
 	//------- display goods carried -------//
 
-	x += 340;
+	x += 340+unit_table.shift(5);
 
 	char *bitmapPtr;
 
@@ -861,9 +891,9 @@ static void put_caravan_rec(int recNo, int x, int y, int refreshFlag)
 		vga_back.put_bitmap( x, y, bitmapPtr );
 
 		font_san.disp( x+14, y-1, unitPtr->raw_qty_array[i], 1, x+45 );
-		x+=36;
+		x+=38;
 
-		if( x+36 > x2 )
+		if( x+38 > x2 )
 			return;
 	}
 
@@ -876,9 +906,9 @@ static void put_caravan_rec(int recNo, int x, int y, int refreshFlag)
 		vga_back.put_bitmap( x, y, bitmapPtr );
 
 		font_san.disp( x+14, y-1, unitPtr->product_raw_qty_array[i], 1, x+45 );
-		x+=36;
+		x+=38;
 
-		if( x+36 > x2 )
+		if( x+38 > x2 )
 			return;
 	}
 }
@@ -916,6 +946,34 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 
 	//---------- content info ----------//
 
+	String strArray[MAX_FIRM_CONTENT];
+	char*	 iconArray[MAX_FIRM_CONTENT];
+	int	 layoutId = firm_content_layout(firmPtr);
+	int	 count = get_firm_content(firmPtr, strArray, iconArray);
+
+	for( int i=0 ; i<count ; i++ )
+	{
+		int contentX = x + firm_content_x[layoutId][i];
+
+		if( iconArray[i] )
+			vga_back.put_bitmap( contentX, y, iconArray[i] );
+
+		font_san.put( contentX+firm_layout_array[layoutId].icon_width, y, strArray[i] );
+	}
+}
+//----------- End of static function put_firm_rec -----------//
+
+
+//-------- Begin of static function get_firm_content --------//
+//
+// What the list of firms shows of a firm: up to MAX_FIRM_CONTENT texts, with the icon of each one or NULL.
+//
+// return : <int> the number of texts
+//
+static int get_firm_content(Firm* firmPtr, String* strArray, char** iconArray)
+{
+	int count=0;
+
 	if( firmPtr->firm_id == FIRM_MARKET )
 	{
 		FirmMarket* firmPtr2 = firmPtr->cast_to_FirmMarket();
@@ -924,29 +982,19 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 		for( int i=0 ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
 		{
 			if( marketGoods->raw_id )
-			{
-				vga_back.put_bitmap(x, y, raw_res.small_raw_icon(marketGoods->raw_id));
-			}
+				iconArray[count] = raw_res.small_raw_icon(marketGoods->raw_id);
 			else if( marketGoods->product_raw_id )
-			{
-				vga_back.put_bitmap(x, y, raw_res.small_product_icon(marketGoods->product_raw_id));
-			}
+				iconArray[count] = raw_res.small_product_icon(marketGoods->product_raw_id);
 			else
-			{
 				continue;
-			}
 
-			x+=15;
+			String& str = strArray[count++];
 
 			str  = marketGoods->stock_qty;
 			str += "/";
 			str += misc.format((int)marketGoods->sales_365days(),2);
 			str += "/";
 			str += misc.format(MAX((int)marketGoods->month_demand,0),1);
-
-			font_san.put(x, y, str);
-
-			x+=100;
 		}
 	}
 
@@ -954,77 +1002,99 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 	{
 		FirmFactory* firmPtr2 = firmPtr->cast_to_FirmFactory();
 
-		vga_back.put_bitmap( x, y, raw_res.small_raw_icon(firmPtr2->product_raw_id) );
+		iconArray[0] = raw_res.small_raw_icon(firmPtr2->product_raw_id);
+		strArray[0]  = _("Raw Stock");
+		strArray[0] += ": ";
+		strArray[0] += firmPtr2->raw_stock_qty;
 
-		x+=15;
-
-		str  = _("Raw Stock");
-		str += ": ";
-		str += firmPtr2->raw_stock_qty;
-		font_san.put(x, y, str);
-
-		x+=110;
-
-		vga_back.put_bitmap( x, y, raw_res.small_product_icon(firmPtr2->product_raw_id) );
-
-		x+=15;
-
-		str  = _("Product Stock");
-		str += ": ";
-		str += firmPtr2->stock_qty;
-		font_san.put(x, y, str);
+		iconArray[1] = raw_res.small_product_icon(firmPtr2->product_raw_id);
+		strArray[1]  = _("Product Stock");
+		strArray[1] += ": ";
+		strArray[1] += firmPtr2->stock_qty;
+		count = 2;
 	}
 
 	else if( firmPtr->firm_id == FIRM_MINE )
 	{
 		FirmMine* firmPtr2 = firmPtr->cast_to_FirmMine();
 
-		vga_back.put_bitmap( x, y, raw_res.small_raw_icon(firmPtr2->raw_id) );
+		iconArray[0] = raw_res.small_raw_icon(firmPtr2->raw_id);
+		strArray[0]  = _("Reserve");
+		strArray[0] += ": ";
+		strArray[0] += firmPtr2->reserve_qty;
 
-		x+=15;
-
-		str  = _("Reserve");
-		str += ": ";
-		str += firmPtr2->reserve_qty;
-		font_san.put(x, y, str);
-
-		x+=110;
-
-		vga_back.put_bitmap( x, y, raw_res.small_raw_icon(firmPtr2->raw_id) );
-
-		x+=15;
-
-		str  = _("Raw Stock");
-		str += ": ";
-		str += firmPtr2->stock_qty;
-		font_san.put(x, y, str);
+		iconArray[1] = raw_res.small_raw_icon(firmPtr2->raw_id);
+		strArray[1]  = _("Raw Stock");
+		strArray[1] += ": ";
+		strArray[1] += firmPtr2->stock_qty;
+		count = 2;
 	}
 
 	else if( firmPtr->firm_id == FIRM_HARBOR )
 	{
 		FirmHarbor* firmPtr2 = firmPtr->cast_to_FirmHarbor();
 
-		str  = _("Markets");
-		str += ": ";
-		str += firmPtr2->linked_market_num;
-		font_san.put(x, y, str);
+		iconArray[0] = iconArray[1] = iconArray[2] = NULL;
 
-		x+=110;
+		strArray[0]  = _("Markets");
+		strArray[0] += ": ";
+		strArray[0] += firmPtr2->linked_market_num;
 
-		str  = _("Factories");
-		str += ": ";
-		str += firmPtr2->linked_factory_num;
-		font_san.put(x, y, str);
+		strArray[1]  = _("Factories");
+		strArray[1] += ": ";
+		strArray[1] += firmPtr2->linked_factory_num;
 
-		x+=110;
+		strArray[2]  = _("Mines");
+		strArray[2] += ": ";
+		strArray[2] += firmPtr2->linked_mine_num;
+		count = 3;
+	}
 
-		str  = _("Mines");
-		str += ": ";
-		str += firmPtr2->linked_mine_num;
-		font_san.put(x, y, str);
+	return count;
+}
+//----------- End of static function get_firm_content -----------//
+
+
+static int firm_content_layout(Firm* firmPtr)
+{
+	return firmPtr->firm_id==FIRM_MARKET ? LAYOUT_MARKET : firmPtr->firm_id==FIRM_HARBOR ? LAYOUT_HARBOR : LAYOUT_INDUSTRY;
+}
+
+
+//-------- Begin of static function fit_firm_content --------//
+//
+// Where each one of the texts of get_firm_content() starts, so that it is the same in all the
+// firms of the list: after the longest one of the column before it.
+//
+static void fit_firm_content()
+{
+	int layoutId, i, widthArray[LAYOUT_COUNT][MAX_FIRM_CONTENT] = {};
+
+	for( i=info.report_array2.size() ; i>0 ; i-- )
+	{
+		String strArray[MAX_FIRM_CONTENT];
+		char*	 iconArray[MAX_FIRM_CONTENT];
+		Firm*	 firmPtr = firm_array[info.get_report_data2(i)];
+		int	 count = get_firm_content(firmPtr, strArray, iconArray);
+
+		layoutId = firm_content_layout(firmPtr);
+		for( int j=0 ; j<count ; j++ )
+			widthArray[layoutId][j] = MAX( widthArray[layoutId][j], font_san.text_width(strArray[j]) );
+	}
+
+	for( layoutId=0 ; layoutId<LAYOUT_COUNT ; layoutId++ )
+	{
+		const FirmLayout* layout = firm_layout_array+layoutId;
+
+		firm_content_x[layoutId][0] = 0;
+		for( i=1 ; i<MAX_FIRM_CONTENT ; i++ )
+		{
+			firm_content_x[layoutId][i] = firm_content_x[layoutId][i-1] + layout->icon_width
+				+ MAX(layout->min_width, widthArray[layoutId][i-1]+layout->gap);
+		}
 	}
 }
-//----------- End of static function put_firm_rec -----------//
+//----------- End of static function fit_firm_content -----------//
 
 
 //-------- Begin of static function put_ship_rec --------//
@@ -1047,22 +1117,22 @@ static void put_ship_rec(int recNo, int x, int y, int refreshFlag)
 	str += unitPtr->max_hit_points;
 
 	font_san.put( x    , y, unitPtr->unit_name() );
-	font_san.put( x+90 , y, str );
+	font_san.put( x+90+unit_table.shift(1), y, str );
 
 	//------- display pick up type of each stop -------//
 
 	if( unitPtr->stop_defined_num >= 1 )
-		put_stop_info( x+160, y, unitPtr->stop_array );
+		put_stop_info( x+160+unit_table.shift(2), y, unitPtr->stop_array );
 
 	if( unitPtr->stop_defined_num >= 2 )
-		put_stop_info( x+220, y, unitPtr->stop_array+1 );
+		put_stop_info( x+220+unit_table.shift(3), y, unitPtr->stop_array+1 );
 
 	if( unitPtr->stop_defined_num >= 3 )
-		put_stop_info( x+280, y, unitPtr->stop_array+2 );
+		put_stop_info( x+280+unit_table.shift(4), y, unitPtr->stop_array+2 );
 
 	//------- display goods carried -------//
 
-	x += 340;
+	x += 340+unit_table.shift(5);
 
 	char *bitmapPtr;
 
@@ -1076,9 +1146,9 @@ static void put_ship_rec(int recNo, int x, int y, int refreshFlag)
 		vga_back.put_bitmap( x, y, bitmapPtr );
 
 		font_san.disp( x+14, y-1, unitPtr->raw_qty_array[i], 1, x+45 );
-		x+=36;
+		x+=38;
 
-		if( x+36 > x2 )
+		if( x+38 > x2 )
 			return;
 	}
 
@@ -1091,9 +1161,9 @@ static void put_ship_rec(int recNo, int x, int y, int refreshFlag)
 		vga_back.put_bitmap( x, y, bitmapPtr );
 
 		font_san.disp( x+14, y-1, unitPtr->product_raw_qty_array[i], 1, x+45 );
-		x+=36;
+		x+=38;
 
-		if( x+36 > x2 )
+		if( x+38 > x2 )
 			return;
 	}
 }

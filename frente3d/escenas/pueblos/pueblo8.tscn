@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+; El pueblo de la etnia egipcia. La escribe arte/etnias/egipcia/viviendas.py: no se toca a mano. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/pueblo3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/egipcia/egipcia_pueblo.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/egipcia/egipcia_pueblo_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://arte/etnias/egipcia/egipcia_bandera.glb" id="4"]
+
+[node name="Pueblo" type="Node3D"]
+script = ExtResource("1")
+piezas = ExtResource("2")
+piezas_lejos = ExtResource("3")
+casas = Dictionary[int, String]({
+11: "chica_toldo,chica_toldo,chica_silos,chica_escalera,chica_barrotes",
+12: "chica_barrotes,chica_toldo,chica_silos,chica_escalera,chica_toldo",
+13: "chica_silos,chica_toldo,chica_barrotes,chica_escalera,chica_toldo",
+14: "chica_escalera,chica_barrotes,chica_toldo,chica_silos,chica_toldo",
+21: "media_portico,media_escalones,media_sala,media_portico",
+22: "media_sala,media_portico,media_escalones,media_portico",
+23: "media_sala,media_escalones,media_portico,media_portico",
+24: "media_escalones,media_sala,media_portico,media_portico",
+31: "alta_torre,alta_tebas",
+32: "alta_tebas,alta_torre",
+33: "alta_torre,alta_tebas",
+34: "alta_tebas,alta_torre"
+})
+cultivo = "huerta"
+mastil = "mastil"
+bandera = ExtResource("4")
+alto_bandera = 1.97
+adornos = PackedStringArray("estanque_loto", "cigonal", "ladrillar")
+plantas = PackedStringArray("palmera", "sicomoro", "palmera")
+humos = Dictionary[String, Vector3]({
+"alta_tebas": Vector3(-0.144, 1.099, -0.045),
+"chica_silos": Vector3(-0.279, 0.156, 0.337)
+})

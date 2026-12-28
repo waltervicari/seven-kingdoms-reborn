@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://sombreadores/suelo_obra.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/normandos/suelo_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/normandos/suelo_normal.webp" id="3"]
+
+[resource]
+render_priority = -9
+shader = ExtResource("1")
+shader_parameter/tierra_color = ExtResource("2")
+shader_parameter/tierra_normal = ExtResource("3")

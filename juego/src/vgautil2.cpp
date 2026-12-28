@@ -28,6 +28,7 @@
 #include <OCOLTBL.h>
 #include <OVGA.h>
 #include <vga_util.h>
+#include <TextCheck.h>
 
 //-------- Define constant --------//
 
@@ -65,6 +66,9 @@ void VgaUtil::blt_buf(int x1, int y1, int x2, int y2, int putBackCursor)
    }
 
    //--------------------------------------//
+
+   if( text_check.is_on )
+      text_check.copy_to_front(x1, y1, x2, y2);
 
    IMGcopy( vga_front.buf_ptr(), vga_front.buf_pitch(),
       vga_back.buf_ptr(), vga_back.buf_pitch(), x1, y1, x2, y2 );
@@ -122,6 +126,9 @@ void VgaUtil::d3_panel_up(int x1,int y1,int x2,int y2,int vgaFrontOnly,int drawB
 
    mouse.show_area();
 
+   if( text_check.is_on )
+      text_check.add_box(vgaFrontOnly, x1, y1, x2, y2, 1, 1);
+
    //----- blt the area from the back buffer to the front buffer ------//
 
    if( !vgaFrontOnly && !vga.use_back_buf )      // only blt the back to the front is the active buffer is the front
@@ -172,6 +179,9 @@ void VgaUtil::d3_panel_down(int x1,int y1,int x2,int y2,int vgaFrontOnly,int dra
    //-------------------------------------------//
 
    mouse.show_area();
+
+   if( text_check.is_on )
+      text_check.add_box(vgaFrontOnly, x1, y1, x2, y2, 1, 1);
 
    //----- blt the area from the back buffer to the front buffer ------//
 
@@ -233,6 +243,9 @@ void VgaUtil::d3_panel2_up(int x1,int y1,int x2,int y2,int vgaFrontOnly,int draw
 
    mouse.show_area();
 
+   if( text_check.is_on )
+      text_check.add_box(vgaFrontOnly, x1, y1, x2, y2, 2, 3);
+
    //----- blt the area from the back buffer to the front buffer ------//
 
    if( !vgaFrontOnly && !vga.use_back_buf )      // only blt the back to the front is the active buffer is the front
@@ -290,6 +303,9 @@ void VgaUtil::d3_panel2_down(int x1,int y1,int x2,int y2,int vgaFrontOnly,int dr
    IMGbar( vgaBuf->buf_ptr(), vgaBuf->buf_pitch(), x1+1, y2, x2-1, y2, 0x9c);
 
    mouse.show_area();
+
+   if( text_check.is_on )
+      text_check.add_box(vgaFrontOnly, x1, y1, x2, y2, 2, 3);
 
    //----- blt the area from the back buffer to the front buffer ------//
 

@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=9 format=3]
+
+[ext_resource type="Shader" path="res://arte/unidades/unidad_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/normandos/normando_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/normandos/normando_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/normandos/normando_orm.webp" id="4"]
+[ext_resource type="Texture2D" path="res://arte/unidades/galeon_propio.webp" id="5"]
+[ext_resource type="Texture2D" path="res://arte/unidades/velas_color.webp" id="6"]
+[ext_resource type="Texture2D" path="res://arte/unidades/velas_normal.webp" id="7"]
+[ext_resource type="Texture2D" path="res://arte/unidades/velas_orm.webp" id="8"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/atlas_color = ExtResource("2")
+shader_parameter/atlas_normal = ExtResource("3")
+shader_parameter/atlas_orm = ExtResource("4")
+shader_parameter/propio = ExtResource("5")
+shader_parameter/suyo_color = ExtResource("6")
+shader_parameter/suyo_normal = ExtResource("7")
+shader_parameter/suyo_orm = ExtResource("8")
+metadata/paso = 4.5
+metadata/flota = Vector4(0.748, 0.839, 0.329, 0)
+metadata/bocas = PackedVector3Array(0.443, 0.151, 0.442, 0.471, 0.140, 0.242, 0.483, 0.139, -0.034, 0.477, 0.144, -0.228, 0.462, 0.159, -0.421)

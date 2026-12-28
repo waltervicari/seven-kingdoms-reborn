@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://arte/normandos/edificio.gdshader" id="1"]
+
+[sub_resource type="Gradient" id="gris"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.42, 0.42, 0.42, 0)
+
+[sub_resource type="GradientTexture1D" id="tinte"]
+width = 1
+gradient = SubResource("gris")
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/atlas_color = SubResource("tinte")

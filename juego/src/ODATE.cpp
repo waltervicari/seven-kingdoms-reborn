@@ -227,12 +227,13 @@ char* DateInfo::date_str( long julianDate, int shortMonthStr)
 
    if( shortMonthStr )
    {
-      // TRANSLATORS: <Month> <Day>, <Year>
-      snprintf(str, MAX_STR_LEN+1, _("%s %d, %d"), short_month_str(month), day, year);
+      // TRANSLATORS: <Abbreviated Month> <Day>, <Year>. It has to fit in the 115 pixels of the top bar.
+      snprintf(str, MAX_STR_LEN+1, pgettext("Date|Short","%s %d, %d"), short_month_str(month), day, year);
    }
    else
    {
-      snprintf(str, MAX_STR_LEN+1, _("%s %d, %d"), month_str(month), day, year);
+      // TRANSLATORS: <Full Month> <Day>, <Year>. It is used inside sentences.
+      snprintf(str, MAX_STR_LEN+1, pgettext("Date|Long","%s %d, %d"), month_str(month), day, year);
    }
 
    return str;
@@ -319,6 +320,28 @@ const char* DateInfo::short_month_str(int monthNo)
    return "(Invalid)";
 }
 //------------- End of function DateInfo::short_month_str --------//
+
+
+//------------ Begin of function DateInfo::duration_str ---------//
+//
+// Join the two parts of a duration. Each one comes with its own plural,
+// because ngettext() can only agree with one number.
+//
+// <char*> longPart  = e.g. "2 years"
+// <char*> shortPart = e.g. "1 month"
+//
+// Return : <char*> the duration string, e.g. "2 years and 1 month"
+//
+char* DateInfo::duration_str(const char* longPart, const char* shortPart)
+{
+   static String str;
+
+   // TRANSLATORS: <Number of Years> and <Number of Months>, <Number of Hours> and <Number of Minutes>, etc.
+   snprintf(str, MAX_STR_LEN+1, pgettext("Duration","%s and %s"), longPart, shortPart);
+
+   return str;
+}
+//------------- End of function DateInfo::duration_str --------//
 
 
 //---------- Begin of function DateInfo::day_year ----------//

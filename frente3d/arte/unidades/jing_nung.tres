@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://arte/unidades/jing_nung_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/unidades/jing_nung_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/unidades/jing_nung_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/unidades/jing_nung_orm.webp" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/propio = ExtResource("2")
+shader_parameter/suyo_normal = ExtResource("3")
+shader_parameter/suyo_orm = ExtResource("4")
+shader_parameter/luz_propia = Color(1, 0.55, 0.16, 1)
+shader_parameter/debajo = Color(0.9, 0.42, 0.18, 1)
+shader_parameter/sube = 0.35
+shader_parameter/brillo = 2.6
+metadata/sombra = "res://arte/unidades/sabios_sombra.gdshader"
+metadata/paso = 3
+metadata/lomo = PackedVector3Array(0.000, 1.000, 1.020, -0.011, 1.162, 0.833, -0.022, 1.283, 0.620, -0.037, 1.267, 0.375, -0.040, 1.160, 0.153, -0.023, 0.973, -0.007, -0.001, 0.746, -0.101, 0.025, 0.501, -0.095, 0.030, 0.255, -0.063, 0.004, 0.014, -0.011, -0.056, -0.218, -0.050, -0.140, -0.391, -0.204, -0.188, -0.468, -0.431, -0.206, -0.474, -0.678, -0.174, -0.428, -0.918, -0.096, -0.331, -1.132, 0.000, -0.224, -1.334, 0.114, -0.124, -1.530, 0.245, -0.026, -1.716, 0.340, 0.009, -1.939, 0.378, -0.063, -2.172, 0.361, -0.151, -2.402, 0.259, -0.209, -2.619, 0.108, -0.249, -2.811, -0.039, -0.240, -3.009, -0.165, -0.159, -3.206)

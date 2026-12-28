@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+; El pueblo de la etnia persa. La escribe arte/etnias/persa/viviendas.py: no se toca a mano. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/pueblo3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/persa/persa_pueblo.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/persa/persa_pueblo_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://arte/etnias/persa/persa_bandera.glb" id="4"]
+
+[node name="Pueblo" type="Node3D"]
+script = ExtResource("1")
+piezas = ExtResource("2")
+piezas_lejos = ExtResource("3")
+casas = Dictionary[int, String]({
+11: "chica_almenas,chica_almenas,chica_cupula,chica_bovedas,chica_lucera",
+12: "chica_bovedas,chica_almenas,chica_lucera,chica_cupula,chica_almenas",
+13: "chica_bovedas,chica_lucera,chica_almenas,chica_cupula,chica_almenas",
+14: "chica_almenas,chica_cupula,chica_lucera,chica_bovedas,chica_almenas",
+21: "media_terraza,media_terraza,media_patio,media_iwan",
+22: "media_iwan,media_terraza,media_patio,media_terraza",
+23: "media_patio,media_terraza,media_iwan,media_terraza",
+24: "media_iwan,media_patio,media_terraza,media_terraza",
+31: "alta_columnas,alta_viento",
+32: "alta_viento,alta_columnas",
+33: "alta_viento,alta_columnas",
+34: "alta_viento,alta_columnas"
+})
+cultivo = "huerta"
+mastil = "mastil"
+bandera = ExtResource("4")
+alto_bandera = 1.92
+adornos = PackedStringArray("altar", "estanque", "telar")
+plantas = PackedStringArray("granado", "cipres", "granado")
+humos = Dictionary[String, Vector3]({
+"chica_cupula": Vector3(0.000, 0.920, -0.054),
+"chica_lucera": Vector3(-0.018, 0.678, -0.027)
+})

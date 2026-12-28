@@ -1,0 +1,12 @@
+# generado por ./sk
+/.sk/
+/capturas/
+/partidas/
+/instaladores/
+__pycache__/
+*.pyc
+
+# láminas que arma arte/edificios/original.py
+/docs/propuestas/edificios/original*
+# lo que deja arte/edificios/muestrario.py
+/frente3d/arte/edificios/muestrario*

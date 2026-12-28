@@ -1,0 +1,10 @@
+msgctxt	msgid	español	alemán	dónde se ve
+	Graphics Quality	Calidad gráfica	Grafikqualität	3D: el menú principal, botón de 560 px, con «: Automática» detrás
+Graphics Quality	Automatic	Automática	Automatisch	3D: menú, hoja de calidad gráfica; también en el botón del menú principal
+Graphics Quality	High	Alta	Hoch	ídem
+Graphics Quality	Medium	Media	Mittel	ídem
+Graphics Quality	Low	Baja	Niedrig	ídem
+	Adapts to the size of your screen.	Se adapta al tamaño de tu pantalla.	Passt sich der Größe deines Bildschirms an.	3D: debajo del nombre de cada calidad, 530 px; si no entra, corta en dos renglones
+	The sharpest image. For powerful graphics cards.	La imagen más nítida. Para tarjetas gráficas potentes.	Das schärfste Bild. Für leistungsstarke Grafikkarten.	ídem
+	Slightly less sharp, but smoother.	Un poco menos nítida, pero más fluida.	Etwas weniger scharf, dafür flüssiger.	ídem
+	The smoothest, with the least sharp image.	La más fluida, con la imagen menos nítida.	Am flüssigsten, aber mit dem unschärfsten Bild.	ídem

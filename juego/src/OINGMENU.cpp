@@ -21,6 +21,8 @@
 // Filename    : OINGMENU.H
 // Description : in-game menu (async version)
 
+#include <HandOver.h>
+#include <HandOverMenu.h>
 #include <OVGA.h>
 #include <OVGABUF.h>
 #include <OSYS.h>
@@ -39,6 +41,7 @@
 #include <OINGMENU.h>
 #include <OFONT.h>
 #include <OMUSIC.h>
+#include <LabelText.h>
 #include "gettext.h"
 
 
@@ -125,6 +128,56 @@ N_("Small"),
 N_("Medium"),
 N_("Large")
 };
+
+//-------- Begin of static function disp_option --------//
+//
+// Write the options on the buttons of the image. The letter of the shortcut is the one of
+// the key, it is not a part of the text to translate.
+//
+static void disp_option(const unsigned* hotKeyArray)
+{
+   enum { OPTION_COUNT=InGameMenu::GAME_OPTION_COUNT, LABEL_WIDTH=160, LABEL_HEIGHT=25 };
+
+   const char* textArray[OPTION_COUNT] =
+   {
+      _("Options"),
+      _("Save Game"),
+      _("Load Game"),
+      _("Training"),
+      _("Retire"),
+      _("Quit to Main Menu"),
+      _("Quit to Windows"),
+      _("Continue Game"),
+   };
+
+   String strArray[OPTION_COUNT];
+   LabelFormat format(LABEL_BUTTON);
+   int i;
+
+   for( i=0 ; i<OPTION_COUNT ; i++ )
+   {
+      strArray[i] = textArray[i];
+
+      if( hotKeyArray[i] >= 'a' && hotKeyArray[i] <= 'z' )
+      {
+         char keyStr[] = " (A)";
+         keyStr[2] = (char) (hotKeyArray[i]-'a'+'A');
+         strArray[i] += keyStr;
+      }
+
+      label_text.fit( LABEL_WIDTH, LABEL_HEIGHT, strArray[i], &format );    // the same letter for all of them
+   }
+
+   for( i=0 ; i<OPTION_COUNT ; i++ )
+   {
+      int x1 = GAME_OPTION_X1+4, y1 = GAME_OPTION_Y1+4 + i*GAME_OPTION_HEIGHT;
+
+      label_text.put( x1, y1, x1+LABEL_WIDTH-1, y1+LABEL_HEIGHT-1, strArray[i], format );
+   }
+}
+//--------- End of static function disp_option ---------//
+
+
 void InGameMenu::disp(int needRepaint)
 {
    if( !active_flag )
@@ -143,6 +196,7 @@ void InGameMenu::disp(int needRepaint)
       else
          image_interface.put_front( GAME_MENU_X1, GAME_MENU_Y1, "GAMEMENU" );
 
+      disp_option(menu_hot_key);
 
       for( int b = 0; b < GAME_OPTION_COUNT; ++b)
       {
@@ -159,10 +213,12 @@ void InGameMenu::disp(int needRepaint)
       String str(_("Map I.D."));
 
       str += ": ";
-      str += info.random_seed;
+      str += misc.num_to_str(info.random_seed);     // without separators, as in the field of a new game
       str += " ";
-      str += land_mass_msg[config.land_mass-1];
+      str += _(land_mass_msg[config.land_mass-1]);
       font_bible.center_put( MAP_ID_X1, MAP_ID_Y1, MAP_ID_X2, MAP_ID_Y2, str);
+
+      hand_over_menu.disp_button();
 
       refresh_flag = 0;
    }
@@ -176,6 +232,13 @@ int InGameMenu::detect()
 
    if( mouse.key_code==KEY_F11 )
       sys.capture_screen();  // quick way to save map ID with mini map
+
+   if( hand_over_menu.detect_button() )
+   {
+      exit(0);
+      hand_over.go_back();
+      return 1;
+   }
 
    int i, y=GAME_OPTION_Y1, x2, y2;
 

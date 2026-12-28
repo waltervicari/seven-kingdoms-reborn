@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://guiones/edificio3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/edificios/guarida_lyw.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/edificios/guarida_lyw_lejos.glb" id="3"]
+
+[node name="Rattus" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("3")
+alto = 1.7
+alto_obra = 0.8
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Boca" type="OmniLight3D" parent="Modelo"]
+position = Vector3(-0.120, 2.300, 0.100)
+light_color = Color(1, 0.34, 0.07, 1)
+light_energy = 0.9
+light_specular = 0.2
+omni_range = 0.62
+omni_attenuation = 1.0
+
+[node name="MediaLuna" type="OmniLight3D" parent="Modelo"]
+position = Vector3(-0.860, 0.460, 1.020)
+light_color = Color(1, 0.34, 0.07, 1)
+light_energy = 1.2
+light_specular = 0.2
+omni_range = 0.75
+omni_attenuation = 1.0
+
+[node name="fuego_1" type="Marker3D" parent="."]
+position = Vector3(-0.120, 2.300, 0.100)
+
+[node name="fuego_2" type="Marker3D" parent="."]
+position = Vector3(1.080, 1.250, 0.520)
+
+[node name="fuego_3" type="Marker3D" parent="."]
+position = Vector3(-1.000, 0.350, 1.050)

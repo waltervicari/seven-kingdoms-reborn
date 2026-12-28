@@ -29,6 +29,7 @@
 #include <OVGABUF.h>
 #include <OIMGRES.h>
 #include <OBUTT3D.h>
+#include <ArtLabel.h>
 #include <OSLIDCUS.h>
 #include <OBOX.h>
 #include <OPOWER.h>
@@ -66,11 +67,12 @@ enum { BROWSE_X1 = 30,
 		 MAX_BROWSE_DISP_REC = 5 };
 
 enum { TEXT_AREA_X1 = 40,
-		 TEXT_AREA_Y1 = 198,
+		 TEXT_AREA_Y1 = 193,
 		 TEXT_AREA_X2 = 768,
-		 TEXT_AREA_Y2 = 260,
+		 TEXT_AREA_Y2 = 263,
 		 TEXT_AREA_WIDTH = TEXT_AREA_X2 - TEXT_AREA_X1 + 1,
 		 TEXT_AREA_HEIGHT = TEXT_AREA_Y2 - TEXT_AREA_Y1 + 1,
+		 TEXT_AREA_MARGIN = 5,		// above the text, if it has no more than three lines
 };
 
 enum { TEXT_OFFSET_X = 11,
@@ -173,6 +175,12 @@ int Tutor::select_tutor(int actionMode)
 	startButton.create(menuX1+170, menuY1+529, "START-U", "START-D",1, 0);
 	cancelButton.create(menuX1+465, menuY1+529, "CANCEL-U", "CANCEL-D", 1, 0);
 
+	LabelFormat labelFormat(LABEL_GOLD);
+	Button3D::fit_label( _("Start"), &labelFormat );
+	Button3D::fit_label( _("Cancel"), &labelFormat );
+	startButton.set_label( _("Start"), labelFormat );
+	cancelButton.set_label( _("Cancel"), labelFormat );
+
 	SlideVBar scrollBar;
 	scrollBar.init_scroll(menuX1+SCROLL_X1, menuY1+SCROLL_Y1, menuX1+SCROLL_X2, menuY1+SCROLL_Y2,
 		MAX_BROWSE_DISP_REC, disp_scroll_bar_func);
@@ -246,6 +254,7 @@ int Tutor::select_tutor(int actionMode)
 				if( browseRecno && image_tutorial.get_index(this->operator[](browseRecno)->code) )
 				{
 					image_tutorial.put_large(&vga_front, 21,19, this->operator[](browseRecno)->code);
+					put_banner_label( 21, 19, this->operator[](browseRecno)->code, _(this->operator[](browseRecno)->des), LABEL_BANNER_LIT );
 				}
 				else
 				{
@@ -271,8 +280,22 @@ int Tutor::select_tutor(int actionMode)
 						int lineSpace = 4;
 					#endif
 
-					font_std.put_paragraph(menuX1+TEXT_AREA_X1, menuY1+TEXT_AREA_Y1, menuX1+TEXT_AREA_X2, menuY1+TEXT_AREA_Y2,
-						_(get_intro(browseRecno)), lineSpace );		// 4 - space between lines
+					const char* introText = _(get_intro(browseRecno));
+					int textY1 = menuY1+TEXT_AREA_Y1+TEXT_AREA_MARGIN;
+
+					//--- a fourth line fits if there is less space between them and above ---//
+
+					font_std.put_paragraph(menuX1+TEXT_AREA_X1, textY1, menuX1+TEXT_AREA_X2, menuY1+TEXT_AREA_Y2,
+						introText, lineSpace, 1, 0 );		// 0 - don't display it
+
+					if( font_std.next_text_ptr[strspn(font_std.next_text_ptr, " \n")] )
+					{
+						textY1 = menuY1+TEXT_AREA_Y1;
+						lineSpace = 2;
+					}
+
+					font_std.put_paragraph(menuX1+TEXT_AREA_X1, textY1, menuX1+TEXT_AREA_X2, menuY1+TEXT_AREA_Y2,
+						introText, lineSpace );		// 4 - space between lines
 				}
 			}
 

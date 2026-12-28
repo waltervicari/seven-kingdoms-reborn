@@ -1,0 +1,11 @@
+idioma	msgctxt	msgid	traducción
+fr		The game is no longer the same on every computer.	La partie n'est plus la même sur tous les ordinateurs.
+pl		The game is no longer the same on every computer.	Gra nie jest już taka sama na wszystkich komputerach.
+pt_BR		The game is no longer the same on every computer.	A partida não é mais a mesma em todos os computadores.
+ru		The game is no longer the same on every computer.	Игра больше не одинакова на всех компьютерах.
+eo		The game is no longer the same on every computer.	La ludo ne plu estas la sama en ĉiuj komputiloj.
+pt_BR		Cannot get game configuration information from the host	Não foi possível obter do anfitrião a configuração da partida
+pt_BR		Cannot get kingdom information from the host	Não foi possível obter do anfitrião as informações dos reinos
+pt_BR		Cannot get random seeds from the host	Não foi possível obter do anfitrião as sementes aleatórias
+pt_BR		The host is using a modified game which you are not running.	O anfitrião está usando um jogo modificado que você não tem.
+pt_BR		Waiting for %s's Kingdom	Esperando o Reino de %s

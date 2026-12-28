@@ -1,0 +1,736 @@
+idioma	msgctxt	msgid	traducción
+fr		A recorded game is being played back.	Une partie enregistrée est en cours de lecture.
+fr		Attack on Sight	Attaquer à vue
+fr		Click one of your harbors, or the harbor of a kingdom that has a trade treaty with you.	Cliquez sur l'un de vos ports, ou sur le port d'un royaume avec lequel vous avez un traité commercial.
+fr		Click one of your markets, mines or factories, or the market of a kingdom that has a trade treaty with you.	Cliquez sur l'un de vos marchés, mines ou fabriques, ou sur le marché d'un royaume avec lequel vous avez un traité commercial.
+fr		Click to cut the link.	Cliquez pour couper le lien.
+fr		Click to move 1 person, right-click to move 10.	Clic : déplacer 1 personne. Clic droit : en déplacer 10.
+fr		Click to restore the link.	Cliquez pour rétablir le lien.
+fr		Click where the Greater Being will go to use its power.	Cliquez à l'endroit où l'Entité Supérieure ira utiliser son pouvoir.
+fr		Click where the power will act. It affects everything in the white area.	Cliquez à l'endroit où le pouvoir agira. Il touche tout ce qui se trouve dans la zone blanche.
+fr		Cost: %s	Coût: %s
+fr		Days left to reply: %d	Jours pour répondre: %d
+fr		Do you really want to destroy this building?	Voulez-vous vraiment détruire ce bâtiment ?
+fr		Do you really want to disband the selected units?	Voulez-vous vraiment dissoudre les unités sélectionnées ?
+fr		Do you really want to sell this building?	Voulez-vous vraiment vendre ce bâtiment ?
+fr		Faster	Plus vite
+fr		Get closer to the shore.	Approchez-vous du rivage.
+fr		Independent	Indépendant
+fr		It is inside now. It will take orders again when it comes out.	Pour l'instant, elle est à l'intérieur. Elle recevra de nouveau des ordres quand elle sortira.
+fr		It is not yours.	Cela ne vous appartient pas.
+fr		It needs one of your forts nearby, with a General.	Il faut l'un de vos forts à proximité, avec un général.
+fr		Left-click or drag to select. Right-click to give an order.	Clic gauche ou glisser : sélectionner. Clic droit : donner un ordre.
+fr		Loyalty is too low.	La loyauté est trop basse.
+fr		Move People to Another Village	Déplacer des gens vers un autre village
+fr		Move the mouse to the edge of the screen to look around. Use the wheel to zoom.	Amenez la souris au bord de l'écran pour parcourir la carte. La molette zoome.
+fr		Nobody commands this building.	Personne ne commande ce bâtiment.
+fr		Preparing the map...	Préparation de la carte...
+fr		Request Repairs	Demander des réparations
+fr		Restock From	Provenance
+fr		Right-click to cancel.	Clic droit pour annuler.
+fr		Right-click to move the selected worker to that village.	Clic droit pour installer dans ce village le travailleur sélectionné.
+fr		Right-click to send a peasant to work there.	Clic droit pour y envoyer travailler un paysan.
+fr		Select who will inherit the crown and click "Succeed to the Crown". If he is inside a building or a ship, send him out first.	Choisissez qui héritera de la couronne et cliquez sur « Réussir à la couronne ». S'il est dans un bâtiment ou un navire, faites-le d'abord sortir.
+fr		Send Out	Faire sortir
+fr		Slower	Moins vite
+fr		Stop	S'arrêter
+fr		That cannot be done now.	Ce n'est pas possible pour l'instant.
+fr		That cannot be done.	Ce n'est pas possible.
+fr		The Construction Worker who repairs this building leaves it.	Le bâtisseur qui répare ce bâtiment en sort.
+fr		The Seat of Power needs more prayers.	Il faut plus de prières au Temple du Pouvoir.
+fr		The current game will be lost unless you save it first. Continue?	La partie en cours sera perdue si vous ne la sauvez pas d'abord. Continuer ?
+fr		The game could not be started.	La partie n'a pas pu commencer.
+fr		The nearest idle Construction Worker comes to repair this building.	Le bâtisseur libre le plus proche vient réparer ce bâtiment.
+fr		The other side has cut it.	L'autre côté l'a coupé.
+fr		The selected person leaves the building.	La personne sélectionnée sort du bâtiment.
+fr		The selected units stop what they are doing.	Les unités sélectionnées cessent ce qu'elles font.
+fr		The ship sails between its stops by itself.	Le navire va tout seul d'un arrêt à l'autre.
+fr		There are not enough people.	Il n'y a pas assez de gens.
+fr		There is no idle Construction Worker.	Il n'y a aucun bâtisseur libre.
+fr		There is no room for it here.	Il n'y a pas de place ici.
+fr		There is no room for more.	Il n'y a plus de place.
+fr		There is no way to get there.	Il n'y a aucun moyen d'y aller.
+fr		There is nothing to load here now. Once there is, choose it.	Il n'y a rien à charger ici pour l'instant. Quand il y en aura, choisissez-le.
+fr		They are too far from each other.	Ils sont trop loin l'un de l'autre.
+fr		This kingdom has not replied to your previous messages.	Ce royaume n'a pas encore répondu à vos messages précédents.
+fr		This stop does not have it now.	Cet arrêt n'en a pas pour l'instant.
+fr		This stop has a single product: choose it, or leave it.	Cet arrêt n'a qu'un seul produit : choisissez-le ou laissez-le.
+fr		This unit does not know how to do that.	Cette unité ne sait pas faire cela.
+fr		To get in, the spy has to wear the color of that kingdom.	Pour entrer, l'espion doit porter la couleur de ce royaume.
+fr		Watch the Computer Play	Regarder jouer l'ordinateur
+fr		You do not have enough money.	Vous n'avez pas assez d'argent.
+fr		You have not met this kingdom yet.	Vous ne connaissez pas encore ce royaume.
+fr		You no longer rule a kingdom.	Vous ne régnez plus sur aucun royaume.
+fr		Your Greater Being is already in the world.	Votre Entité Supérieure est déjà dans le monde.
+fr		Your Kingdom Has No King!	Votre royaume n'a plus de roi !
+fr		Your scientists have to research it first.	Vos scientifiques doivent d'abord faire cette recherche.
+fr		Your units are not allowed to attack this kingdom.	Vos unités n'ont pas le droit d'attaquer ce royaume.
+fr		None	Aucune
+fr		From%s on %s :	De%s, le %s :
+fr		To%s on %s :	À%s, le %s :
+fr		Continue.	Continuer.
+fr		Confirm.	Confirmer.
+fr		Contribution	Contribution
+fr		Score Bonus	Bonus
+fr		Spy Cloak:	Couleur:
+fr		Train (Cost: $30, Skill: 20)	Formation (coût: $30, niv.: 20)
+fr		Clear	Vider
+fr		Expense Item	Dépenses
+fr		Income Item	Revenus
+fr		General Costs	Coût des généraux
+fr		Worker Income	Revenus des ouvriers
+fr		Mark I	Mark I
+fr		Mark II	Mark II
+fr		Mark III	Mark III
+fr		Switch Restocking Source	Changer la provenance
+fr		Click this button to change the type of linked buildings this market may restock from. This allows you to control this market's purpose. 	Cliquez sur ce bouton pour changer le type de bâtiments reliés auprès desquels ce marché peut s'approvisionner. Vous décidez ainsi à quoi sert ce marché. 
+fr		You will begin this scenario with seven generals, each of a different nationality. They all possess the highest fighting and leadership skills. It is up to you to make the best use of these skills in your race to achieve a total score of 1,000. You may check up on your total score in the middle section of the Ranking Scroll (F8). To check on the score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Vous commencerez ce scénario avec sept généraux, chacun d'une nationalité différente. Ils possèdent tous les compétences de combat et de leadership les plus élevées. C'est à vous d'utiliser au mieux ces compétences dans votre course pour atteindre un score total de 1 000. Vous pouvez vérifier votre score total dans la section centrale du parchemin de classement (F8). Pour vérifier le score des autres royaumes, cliquez sur leurs noms dans la section supérieure. Un rappel de votre objectif sera affiché à droite du score. 
+fr		Your world is overrun with Fryhtans and your kingdom, as well as the others, are weak and almost helpless. You must ally with these other Kingdoms and wipe out every last Fryhtan. After they have all been destroyed, victory will go to the kingdom with the highest Fryhtan Battling Score. You may check up on your Fryhtan Battling Score in the middle section of the Ranking Scroll (F8). To check on the score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Votre monde est envahi par les Fryhtans et votre royaume, ainsi que les autres, sont faibles et presque impuissants. Vous devez vous allier à ces autres royaumes et éliMiner tous les derniers Fryhtan. Une fois qu'ils ont tous été détruits, la victoire ira au royaume avec le score de combat Fryhtan le plus élevé. Vous pouvez vérifier votre score de combat Fryhtan dans la section centrale du parchemin de classement (F8). Pour vérifier le score des autres royaumes, cliquez sur leurs noms dans la section supérieure. Un rappel de votre objectif sera affiché à droite du score. 
+fr		Although you will begin this scenario with all technological advances, the Japanese Scroll of Power and a troop of extremely well-trained soldiers, you will have no peasants and control no villages. To win you must build a population of 700 within 20 years and, of course, prevent other Kingdoms from doing the same. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Bien que vous commenciez ce scénario avec toutes les avancées technologiques, le rouleau de pouvoir japonais et une troupe de soldats extrêmement bien entraînés, vous n'aurez pas de paysans et ne contrôlerez aucun village. Pour gagner, vous devez construire une population de 700 habitants en 20 ans et, bien sûr, empêcher les autres royaumes de faire de même. Vous pouvez vérifier votre score de population dans la section centrale du parchemin de classement (F8). Pour vérifier le score de population des autres royaumes, cliquez sur leurs noms dans la section supérieure. Un rappel de votre objectif sera affiché à droite du score. 
+fr		Your homeland is a small, underdeveloped land separated from the "civilized" mainland. Your goal is to rapidly catch up to and surpass the other kingdoms before they can overwhelm you with their decadent ways. Achieve an economic score of 600 within 25 years (and before any other kingdom) and you shall be victorious. You will also win if you can destroy every other kingdom by this time. You may check up on your Economic Score in the middle section of the Ranking Scroll (F8). To check on the Economic Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Votre patrie est une petite terre sous-développée séparée du continent 'civilisé'. Votre objectif est de rattraper et de surpasser rapidement les autres royaumes avant qu'ils ne puissent vous submerger de leurs manières décadentes. Atteignez un score économique de 600 en 25 ans (et avant tout autre royaume) et vous serez victorieux. Vous gagnerez également si vous pouvez détruire tous les autres royaumes d'ici là. Vous pouvez vérifier votre score économique dans la section centrale du parchemin de classement (F8). Pour vérifier le score économique des autres royaumes, cliquez sur leurs noms dans la section supérieure. Un rappel de votre objectif sera affiché à droite du score. 
+fr		You have built your large empire through treachery and bloody conquest. Your reputation has reached rock bottom and your people are beginning to tire of your rule. Will you succeed in changing your ways and finding a way to deal with this crisis or will you go on as before and suffer the consequences? Your goal is to reach a total score of 1,000 before any other kingdom. You may check up on your Total Score in the middle section of the Ranking Scroll (F8). To check on the Total Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. Destroying all of the other kingdoms will also ensure your victory. 	Vous avez construit votre grand empire par la trahison et la conquête sanglante. Votre réputation est au plus bas et votre peuple commence à se lasser de votre règle. Réussirez-vous à changer vos habitudes et à trouver un moyen de faire face à cette crise ou allez-vous continuer comme avant et en subir les conséquences? Votre objectif est d'atteindre un score total de 1 000 avant tout autre royaume. Vous pouvez vérifier votre score total dans la section centrale du parchemin de classement (F8). Pour vérifier le score total des autres royaumes, cliquez sur leurs noms dans la section supérieure. Un rappel de votre objectif sera affiché à droite du score. Détruire tous les autres royaumes assurera également votre victoire. 
+fr		Your armies have just suffered crushing defeat in battle.  Only your King remains alive.  Although the situation is desperate, your extensive treasure is well hidden and with it you may eventually be able to exact your revenge. You will have 20 years in which to raise your population to 500.  You must do this before any other kingdom. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. Victory will also come with the total defeat of other kingdoms within the allotted time period. 	Vos armées viennent de subir une défaite écrasante au combat. Seul votre roi reste en vie. Bien que la situation soit désespérée, votre vaste trésor est bien caché et avec lui, vous pourrez éventuellement vous venger. Vous aurez 20 ans pour élever votre population à 500. Vous devez le faire avant tout autre royaume. Vous pouvez vérifier votre score de population dans la section centrale du parchemin de classement (F8). Pour vérifier le score de population des autres royaumes, cliquez sur leurs noms dans la section supérieure. Un rappel de votre objectif sera affiché à droite du score. La victoire viendra également avec la défaite totale d'autres royaumes dans le délai imparti. 
+fr		You will have five and twenty things in this scenario: Five forts filled with the best Viking berserkers and 20 years in which to conquer the world. If you can reach a population of 500 you shall also be victorious. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Vous aurez cinq et vingt choses dans ce scénario: cinq forts remplis des meilleurs berserkers vikings et 20 ans pour conquérir le monde. Si vous pouvez atteindre une population de 500 habitants, vous serez également victorieux. Vous pouvez vérifier votre score de population dans la section centrale du parchemin de classement (F8). Pour vérifier le score de population des autres royaumes, cliquez sur leurs noms dans la section supérieure. Un rappel de votre objectif sera affiché à droite du score. 
+fr		Use the vast deposits of natural resources near your village to build a powerful economic base. With this economic wealth you should be able to build a population of 100 before any other kingdom. You may check up on your population under the Ranking Scroll (F8). To check on the population of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Utilisez les vastes gisements de ressources naturelles près de votre village pour construire une base économique puissante. Avec cette richesse économique, vous devriez pouvoir construire une population de 100 personnes avant tout autre royaume. Vous pouvez vérifier votre population sous le parchemin de classement (F8). Pour vérifier la population des autres royaumes, cliquez sur leurs noms dans la section supérieure. Un rappel de votre objectif sera affiché à droite du score. 
+fr		You find yourself in a land rich with natural resources.  Make good use of the world's bounty to fill your treasury and raise your Kingdom's economic score to 200. This must be done within the space of five years. You may check up on your economic score under the Ranking Scroll (F8). To check on the economic score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Vous vous trouvez dans une terre riche en ressources naturelles. Faites bon usage de la générosité du monde pour remplir votre trésorerie et porter le score économique de votre Royaume à 200. Cela doit être fait en l'espace de cinq ans. Vous pouvez vérifier votre score économique sous le parchemin de classement (F8). Pour vérifier le score économique des autres royaumes, cliquez sur leurs noms dans la section supérieure. Un rappel de votre objectif sera affiché à droite du score. 
+pl		A recorded game is being played back.	Trwa odtwarzanie nagranej gry.
+pl		Attack on Sight	Atakuj na widok
+pl		Click one of your harbors, or the harbor of a kingdom that has a trade treaty with you.	Kliknij jeden ze swoich portów albo port królestwa, z którym masz pakt handlowy.
+pl		Click one of your markets, mines or factories, or the market of a kingdom that has a trade treaty with you.	Kliknij jeden ze swoich rynków, kopalni lub fabryk albo rynek królestwa, z którym masz pakt handlowy.
+pl		Click to cut the link.	Kliknij, aby przerwać połączenie.
+pl		Click to move 1 person, right-click to move 10.	Kliknij, aby przenieść 1 osobę; kliknij PPM, aby przenieść 10.
+pl		Click to restore the link.	Kliknij, aby przywrócić połączenie.
+pl		Click where the Greater Being will go to use its power.	Kliknij miejsce, do którego uda się Bóstwo, by użyć swojej mocy.
+pl		Click where the power will act. It affects everything in the white area.	Kliknij miejsce, w którym moc ma zadziałać. Obejmuje wszystko w białym obszarze.
+pl		Cost: %s	Koszt: %s
+pl		Days left to reply: %d	Dni na odpowiedź: %d
+pl		Do you really want to destroy this building?	Czy na pewno chcesz zburzyć ten budynek?
+pl		Do you really want to disband the selected units?	Czy na pewno chcesz rozwiązać wybrane jednostki?
+pl		Do you really want to sell this building?	Czy na pewno chcesz sprzedać ten budynek?
+pl		Faster	Szybciej
+pl		Get closer to the shore.	Podpłyń bliżej brzegu.
+pl		Independent	Niezależni
+pl		It is inside now. It will take orders again when it comes out.	Teraz jest w środku. Będzie znów przyjmować rozkazy, gdy wyjdzie.
+pl		It is not yours.	To nie należy do ciebie.
+pl		It needs one of your forts nearby, with a General.	Potrzebny jest w pobliżu twój fort z dowódcą.
+pl		Left-click or drag to select. Right-click to give an order.	Kliknij LPM lub przeciągnij, aby wybrać. Kliknij PPM, aby wydać rozkaz.
+pl		Loyalty is too low.	Lojalność jest zbyt niska.
+pl		Move People to Another Village	Przenieś ludzi do innej wioski
+pl		Move the mouse to the edge of the screen to look around. Use the wheel to zoom.	Przesuń mysz do krawędzi ekranu, aby się rozejrzeć. Kółko przybliża i oddala.
+pl		Nobody commands this building.	Nikt nie dowodzi tym budynkiem.
+pl		Preparing the map...	Przygotowywanie mapy...
+pl		Request Repairs	Poproś o naprawę
+pl		Restock From	Źródło dostaw
+pl		Right-click to cancel.	Kliknij PPM, aby anulować.
+pl		Right-click to move the selected worker to that village.	Kliknij PPM, aby przenieść wybranego pracownika do tej wioski.
+pl		Right-click to send a peasant to work there.	Kliknij PPM, aby wysłać tam poddanego do pracy.
+pl		Select who will inherit the crown and click "Succeed to the Crown". If he is inside a building or a ship, send him out first.	Wybierz, kto odziedziczy koronę, i kliknij „Mianuj Następcę Korony”. Jeśli jest w budynku lub na statku, najpierw go wyprowadź.
+pl		Send Out	Wyprowadź
+pl		Slower	Wolniej
+pl		Stop	Zatrzymaj
+pl		That cannot be done now.	Teraz nie można tego zrobić.
+pl		That cannot be done.	Nie można tego zrobić.
+pl		The Construction Worker who repairs this building leaves it.	Budowniczy, który naprawia ten budynek, wychodzi z niego.
+pl		The Seat of Power needs more prayers.	Za mało modlitw w świątyni.
+pl		The current game will be lost unless you save it first. Continue?	Bieżąca gra zostanie utracona, jeśli jej najpierw nie zapiszesz. Kontynuować?
+pl		The game could not be started.	Nie udało się rozpocząć gry.
+pl		The nearest idle Construction Worker comes to repair this building.	Najbliższy wolny Budowniczy przychodzi naprawić ten budynek.
+pl		The other side has cut it.	Druga strona je przerwała.
+pl		The selected person leaves the building.	Wybrana osoba wychodzi z budynku.
+pl		The selected units stop what they are doing.	Wybrane jednostki przerywają to, co robią.
+pl		The ship sails between its stops by itself.	Statek sam pływa między swoimi przystankami.
+pl		There are not enough people.	Nie ma wystarczająco dużo ludzi.
+pl		There is no idle Construction Worker.	Nie ma wolnego Budowniczego.
+pl		There is no room for it here.	Tu nie ma na to miejsca.
+pl		There is no room for more.	Nie ma już miejsca.
+pl		There is no way to get there.	Nie da się tam dotrzeć.
+pl		There is nothing to load here now. Once there is, choose it.	Teraz nie ma tu nic do załadowania. Gdy coś będzie, wybierz to.
+pl		They are too far from each other.	Są zbyt daleko od siebie.
+pl		This kingdom has not replied to your previous messages.	To królestwo nie odpowiedziało jeszcze na twoje poprzednie wiadomości.
+pl		This stop does not have it now.	Na tym przystanku teraz tego nie ma.
+pl		This stop has a single product: choose it, or leave it.	Na tym przystanku jest tylko jeden towar: wybierz go albo zostaw.
+pl		This unit does not know how to do that.	Ta jednostka nie umie tego zrobić.
+pl		To get in, the spy has to wear the color of that kingdom.	Aby wejść, szpieg musi nosić barwy tego królestwa.
+pl		Watch the Computer Play	Oglądaj grę komputera
+pl		You do not have enough money.	Nie masz wystarczająco dużo pieniędzy.
+pl		You have not met this kingdom yet.	Nie znasz jeszcze tego królestwa.
+pl		You no longer rule a kingdom.	Nie rządzisz już żadnym królestwem.
+pl		Your Greater Being is already in the world.	Twoje Bóstwo jest już na świecie.
+pl		Your Kingdom Has No King!	Twoje królestwo nie ma Władcy!
+pl		Your scientists have to research it first.	Twoi naukowcy muszą to najpierw zbadać.
+pl		Your units are not allowed to attack this kingdom.	Twoje jednostki nie mogą atakować tego królestwa.
+pl		(In Range of Unit)	(W zasięgu jednostki)
+pl		Any	Wszystkie
+pl		Factories	Fabryki
+pl		Markets	Rynki
+pl		Mines	Kopalnie
+pl		None	Brak
+pl		Raw Stock	Surowiec
+pl		Stock/Sales/Demand	Zapas/Sprzedaż/Popyt
+pl		Mark I	Wersja I
+pl		Mark II	Wersja II
+pl		Mark III	Wersja III
+pl		Switch Restocking Source	Zmień źródło dostaw
+pl		Click this button to change the type of linked buildings this market may restock from. This allows you to control this market's purpose. 	Kliknij ten przycisk, aby zmienić rodzaj połączonych budynków, z których ten rynek może uzupełniać zapasy. W ten sposób decydujesz, do czego służy ten rynek. 
+pl		*Idle Caravans: %s	*Bezczynne Karawany: %s
+pl		*Idle Locations: %s	*Nieużywane miejsca: %s
+pl		Total Locations: %s	Wszystkich miejsc: %s
+pl		You will begin this scenario with seven generals, each of a different nationality. They all possess the highest fighting and leadership skills. It is up to you to make the best use of these skills in your race to achieve a total score of 1,000. You may check up on your total score in the middle section of the Ranking Scroll (F8). To check on the score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Rozpoczniesz scenariusz z siedmioma dowódcami, każdy innej narodowości. Wszyscy są najlepszymi przywódcami i żołnierzami, to od Ciebie zależy najlepsze wykorzystanie ich umiejętności w wyścigów do 1 000 punktów rankingu. Możesz sprawdzić ranking w środkowej sekcji w Zakładce Rankingu (F8). By sprawdzić wyniki innych Królestw, kliknij na ich nazwie w sekcji Głównej. Przypomnienie o twoim celu będzie wyświetlone po prawej stronie wyniku. 
+pl		Your world is overrun with Fryhtans and your kingdom, as well as the others, are weak and almost helpless. You must ally with these other Kingdoms and wipe out every last Fryhtan. After they have all been destroyed, victory will go to the kingdom with the highest Fryhtan Battling Score. You may check up on your Fryhtan Battling Score in the middle section of the Ranking Scroll (F8). To check on the score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Wasz świat jest opanowany przez Stwory. Twoje królestwo, jak również inne, są słabe i prawie bezbronne. Musisz sprzymierzyć się z innymi królestwami i zniszczyć wszystkie Leża Stworów. Po tym, jak wszystkie zostały zniszczone, zwycięstwo trafi do Królestwa z najwyższym Wynikiem Walki z Stworami. Możesz sprawdzić swój wynik Walki z Stworami w środkowej części Rankingu (F8). Aby sprawdzić wynik innych królestw, kliknij na ich nazwy w górnej części. Przypomnienie o twoim celu zostanie wyświetlone po prawej stronie wyniku. 
+pl		Although you will begin this scenario with all technological advances, the Japanese Scroll of Power and a troop of extremely well-trained soldiers, you will have no peasants and control no villages. To win you must build a population of 700 within 20 years and, of course, prevent other Kingdoms from doing the same. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Zaczniesz ten scenariusz ze wszystkimi postępami technologicznymi, japońskim Zwojem Mocy i oddziałem bardzo dobrze wyszkolonych żołnierzy. Nie będziesz miał jednak licznych poddanych i nie będziesz kontrolował żadnych wiosek. Aby wygrać, musisz osiągnąć populację 700 w ciągu 20 lat i, oczywiście, uniemożliwić innym Królestwom zrobienie tego samego. Wynik populacji możesz sprawdzić w środkowej części rankingu (F8). Aby sprawdzić wynik populacji innych królestw, kliknij na ich nazwy w górnej części. Przypomnienie o twoim celu zostanie wyświetlone po prawej stronie wyniku. 
+pl		Your homeland is a small, underdeveloped land separated from the "civilized" mainland. Your goal is to rapidly catch up to and surpass the other kingdoms before they can overwhelm you with their decadent ways. Achieve an economic score of 600 within 25 years (and before any other kingdom) and you shall be victorious. You will also win if you can destroy every other kingdom by this time. You may check up on your Economic Score in the middle section of the Ranking Scroll (F8). To check on the Economic Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Twoja ojczyzna to mała, słabo rozwinięta ziemia oddzielona od "cywilizowanego" lądu. Twoim celem jest, aby szybko dogonić i prześcignąć inne Królestwa, zanim będą mogli przytłoczyć cię swoimi sposobami. Osiągnij wynik ekonomiczny 600 w ciągu 25 lat przed jakimkolwiek innym królestwem. Wygrasz również, jeśli zniszczysz każde inne królestwo w tym czasie. Wynik ekonomiczny można sprawdzić w środkowej części rankingu (F8). Aby sprawdzić wynik ekonomiczny innych królestw, kliknij na ich nazwy w górnej części. Przypomnienie o twoim celu zostanie wyświetlone po prawej stronie wyniku. 
+pl		You have built your large empire through treachery and bloody conquest. Your reputation has reached rock bottom and your people are beginning to tire of your rule. Will you succeed in changing your ways and finding a way to deal with this crisis or will you go on as before and suffer the consequences? Your goal is to reach a total score of 1,000 before any other kingdom. You may check up on your Total Score in the middle section of the Ranking Scroll (F8). To check on the Total Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. Destroying all of the other kingdoms will also ensure your victory. 	Zbudowałeś swoje wielkie imperium poprzez zdradę i krwawy podbój. Twoja reputacja osiągnęła dno, a twoi ludzie zaczynają męczyć się twoimi rządami. Czy uda ci się zmienić metody i znaleźć sposób radzenia sobie z tym kryzysem? Twoim celem jest osiągnięcie całkowitego wyniku 1 000 przed jakimkolwiek innym królestwem. Możesz sprawdzić swój Wynik Całkowity w środkowej części rankingu (F8). Aby sprawdzić łączny wynik innych królestw, kliknij na ich nazwy w górnej części. Przypomnienie o twoim celu zostanie wyświetlone po prawej stronie wyniku. Zniszczenie wszystkich innych królestw również  zapewni zwycięstwo. 
+pl		Your armies have just suffered crushing defeat in battle.  Only your King remains alive.  Although the situation is desperate, your extensive treasure is well hidden and with it you may eventually be able to exact your revenge. You will have 20 years in which to raise your population to 500.  You must do this before any other kingdom. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. Victory will also come with the total defeat of other kingdoms within the allotted time period. 	Twoja armia właśnie poniosła druzgocącą porażkę w bitwie.  Tylko twój Król pozostaje żywy.  Mimo, że sytuacja jest bliska desperacji, twój ogromny skarb jest dobrze ukryty, a wraz z nim możesz w końcu być w stanie się zemścić. Masz 20 lat, w których masz zwiększyć populację do 500.  Musisz to zrobić przed jakimkolwiek innym królestwem. Wynik populacji możesz sprawdzić w środkowej części rankingu (F8). Aby sprawdzić wynik populacji innych królestw, kliknij na ich nazwy w górnej części. Przypomnienie o twoim celu zostanie wyświetlone po prawej stronie wyniku. Zwycięstwo przyjdzie również z całkowitą klęską innych Królestw w wyznaczonym okresie czasu. 
+pl		You will have five and twenty things in this scenario: Five forts filled with the best Viking berserkers and 20 years in which to conquer the world. If you can reach a population of 500 you shall also be victorious. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Będziesz miał pięć i dwadzieścia rzeczy w tym scenariuszu: Pięć fortów wypełnionych najlepszymi berserkami wikingów i 20 lat na podbicie świata. Jeśli uda ci się dotrzeć do populacji 500, również zwyciężysz. Wynik populacji możesz sprawdzić w Zakładce Rankingu (F8).Aby sprawdzić wynik populacji innych królestw, kliknij na ich nazwy. Przypomnienie o twoim celu zostanie wyświetlone po prawej stronie wyniku. 
+pl		Use the vast deposits of natural resources near your village to build a powerful economic base. With this economic wealth you should be able to build a population of 100 before any other kingdom. You may check up on your population under the Ranking Scroll (F8). To check on the population of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Złoża surowców znajdujące się w twojej okolicy, są znakomitym fundamentem pod budowę potężnego imperium. Twój cel jest prosty, osiągnąć populację 100 przed innymi Królestwami. Aktualna populacja Królestwa znajduje się w zakładce Ranking (F8). Przypomnienie o twoim celu zostanie wyświetlone po prawej stronie wyniku.
+pl		You find yourself in a land rich with natural resources.  Make good use of the world's bounty to fill your treasury and raise your Kingdom's economic score to 200. This must be done within the space of five years. You may check up on your economic score under the Ranking Scroll (F8). To check on the economic score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Twoje położenie bogate jest zasoby naturalne. Zrób z nich pożytek, wypełnij skarbiec po brzegi i osiągnij wynik ekonomiczny równy 200.  Na wykonanie zadania masz 5 lat. Aktualny wynik możesz sprawdzić w zakładce ranking (F8). Przypomnienie o twoim celu zostanie wyświetlone po prawej stronie wyniku.
+ru		A recorded game is being played back.	Воспроизводится записанная игра.
+ru		Attack on Sight	Атаковать при виде врага
+ru		Click one of your harbors, or the harbor of a kingdom that has a trade treaty with you.	Щёлкните по одной из своих гаваней или по гавани королевства, с которым у вас торговый договор.
+ru		Click one of your markets, mines or factories, or the market of a kingdom that has a trade treaty with you.	Щёлкните по одному из своих рынков, шахт или заводов или по рынку королевства, с которым у вас торговый договор.
+ru		Click to cut the link.	Щёлкните, чтобы разорвать связь.
+ru		Click to move 1 person, right-click to move 10.	Щелчок переселяет 1 человека, щелчок правой кнопкой – 10.
+ru		Click to restore the link.	Щёлкните, чтобы восстановить связь.
+ru		Click where the Greater Being will go to use its power.	Щёлкните там, куда должен отправиться Всевышний, чтобы применить свою силу.
+ru		Click where the power will act. It affects everything in the white area.	Щёлкните там, где должна подействовать сила. Она затрагивает всё в белой области.
+ru		Cost: %s	Стоимость: %s
+ru		Days left to reply: %d	Дней на ответ: %d
+ru		Do you really want to destroy this building?	Вы действительно хотите снести это здание?
+ru		Do you really want to disband the selected units?	Вы действительно хотите распустить выбранных юнитов?
+ru		Do you really want to sell this building?	Вы действительно хотите продать это здание?
+ru		Faster	Быстрее
+ru		Get closer to the shore.	Подойдите ближе к берегу.
+ru		Independent	Независимые
+ru		It is inside now. It will take orders again when it comes out.	Сейчас внутри. Снова будет выполнять приказы, когда выйдет.
+ru		It is not yours.	Это вам не принадлежит.
+ru		It needs one of your forts nearby, with a General.	Нужен ваш форт поблизости, с генералом.
+ru		Left-click or drag to select. Right-click to give an order.	Щелчок левой кнопкой или рамка – выбрать. Щелчок правой кнопкой – отдать приказ.
+ru		Loyalty is too low.	Лояльность слишком низкая.
+ru		Move People to Another Village	Переселить людей в другую деревню
+ru		Move the mouse to the edge of the screen to look around. Use the wheel to zoom.	Подведите мышь к краю экрана, чтобы осмотреться. Колесо меняет масштаб.
+ru		Nobody commands this building.	Этим зданием никто не командует.
+ru		Preparing the map...	Подготовка карты...
+ru		Request Repairs	Запросить ремонт
+ru		Restock From	Источник
+ru		Right-click to cancel.	Щёлкните правой кнопкой, чтобы отменить.
+ru		Right-click to move the selected worker to that village.	Щёлкните правой кнопкой, чтобы переселить выбранного рабочего в эту деревню.
+ru		Right-click to send a peasant to work there.	Щёлкните правой кнопкой, чтобы отправить туда на работу селянина.
+ru		Select who will inherit the crown and click "Succeed to the Crown". If he is inside a building or a ship, send him out first.	Выберите, кто унаследует корону, и нажмите «Наследовать престол». Если он в здании или на корабле, сначала выведите его.
+ru		Send Out	Вывести
+ru		Slower	Медленнее
+ru		Stop	Остановиться
+ru		That cannot be done now.	Сейчас это сделать нельзя.
+ru		That cannot be done.	Это сделать нельзя.
+ru		The Construction Worker who repairs this building leaves it.	Строитель, который ремонтирует это здание, выходит из него.
+ru		The Seat of Power needs more prayers.	Владениям нужно больше молитв.
+ru		The current game will be lost unless you save it first. Continue?	Текущая игра будет потеряна, если её сначала не сохранить. Продолжить?
+ru		The game could not be started.	Не удалось начать игру.
+ru		The nearest idle Construction Worker comes to repair this building.	Ближайший свободный строитель придёт ремонтировать это здание.
+ru		The other side has cut it.	Другая сторона разорвала её.
+ru		The selected person leaves the building.	Выбранный человек выходит из здания.
+ru		The selected units stop what they are doing.	Выбранные юниты прекращают то, что делают.
+ru		The ship sails between its stops by itself.	Корабль сам ходит между своими остановками.
+ru		There are not enough people.	Не хватает людей.
+ru		There is no idle Construction Worker.	Нет свободного строителя.
+ru		There is no room for it here.	Здесь для этого нет места.
+ru		There is no room for more.	Больше нет места.
+ru		There is no way to get there.	Туда нельзя добраться.
+ru		There is nothing to load here now. Once there is, choose it.	Сейчас здесь нечего грузить. Когда появится, выберите.
+ru		They are too far from each other.	Они слишком далеко друг от друга.
+ru		This kingdom has not replied to your previous messages.	Это королевство ещё не ответило на ваши предыдущие сообщения.
+ru		This stop does not have it now.	На этой остановке сейчас этого нет.
+ru		This stop has a single product: choose it, or leave it.	На этой остановке только один товар: выберите его или оставьте.
+ru		This unit does not know how to do that.	Этот юнит не умеет этого делать.
+ru		To get in, the spy has to wear the color of that kingdom.	Чтобы войти, шпион должен носить цвет этого королевства.
+ru		Watch the Computer Play	Смотреть игру компьютера
+ru		You do not have enough money.	У вас недостаточно денег.
+ru		You have not met this kingdom yet.	Вы ещё не встречали это королевство.
+ru		You no longer rule a kingdom.	Вы больше не правите королевством.
+ru		Your Greater Being is already in the world.	Ваш Всевышний уже в мире.
+ru		Your Kingdom Has No King!	У вашего королевства нет короля!
+ru		Your scientists have to research it first.	Сначала ваши учёные должны это исследовать.
+ru		Your units are not allowed to attack this kingdom.	Вашим юнитам не разрешено атаковать это королевство.
+ru		(In Range of Unit)	(Рядом с юнитом)
+ru		Any	Любые
+ru		Factories	Заводы
+ru		Markets	Рынки
+ru		Mines	Шахты
+ru		None	Нет
+ru		Raw Stock	Сырьё
+ru		Stock/Sales/Demand	Запас/Продажи/Спрос
+ru		From%s on %s :	От%s, %s:
+ru		To%s on %s :	Кому%s, %s:
+ru		Overwrite the existing saved game?	Перезаписать сохранённую игру?
+ru		Zoom to Activity	Перейти к событию
+ru		Mark I	Уровень I
+ru		Mark II	Уровень II
+ru		Mark III	Уровень III
+ru		Switch Restocking Source	Сменить источник пополнения
+ru		Click this button to change the type of linked buildings this market may restock from. This allows you to control this market's purpose. 	Нажмите эту кнопку, чтобы изменить тип связанных зданий, из которых этот рынок может пополнять запасы. Так вы управляете назначением рынка. 
+ru		*Idle Caravans: %s	*Караваны без дела: %s
+ru		*Idle Locations: %s	*Неиспользуемые места: %s
+ru		Total Locations: %s	Всего мест: %s
+ru		Aggressive Mode Enabled. Click for Passive Mode.	Агрессивный режим включён. Нажмите, чтобы включить пассивный.
+ru		Passive Mode Enabled. Click for Aggressive Mode.	Пассивный режим включён. Нажмите, чтобы включить агрессивный.
+ru		Cancel Building Ship	Отменить постройку корабля
+ru		Cancel Building Structure	Отменить строительство
+ru		Cancel Weapon Production	Отменить производство оружия
+ru		Click here to delete this caravan stop. 	Нажмите здесь, чтобы удалить эту остановку каравана. 
+ru		Click here to demolish this structure. 	Нажмите здесь, чтобы снести это сооружение. 
+ru		Click here to sell this structure. 	Нажмите здесь, чтобы продать это сооружение. 
+ru		Click on this to cancel building the current ship. 	Нажмите здесь, чтобы отменить постройку текущего корабля. 
+ru		Click on this to cancel building the current structure. 	Нажмите здесь, чтобы отменить строительство текущего сооружения. 
+ru		Click on this to cancel producing the current weapon. 	Нажмите здесь, чтобы отменить производство текущего оружия. 
+ru		Click on this to cancel training the current unit. 	Нажмите здесь, чтобы отменить обучение текущего юнита. 
+ru		Delete Caravan Stop	Удалить остановку каравана
+ru		Set Caravan Stop	Задать остановку каравана
+ru		Demolish Structure	Снести сооружение
+ru		Sell Structure	Продать сооружение
+ru		Disband Unit	Расформировать юнит
+ru		Drop Spy Identity	Перестать быть шпионом
+ru		Hire Mercenary	Нанять наёмника
+ru		Make a bribe with the selected spy. This takes you to a menu where you can choose the amount of the bribe to offer to the selected foreign unit. 	Выбранный шпион предложит взятку. Откроется меню, где вы можете выбрать сумму взятки для выбранного чужого юнита. 
+ru		Notification Currently Disabled. Click to Enable.	Уведомление отключено. Нажмите, чтобы включить.
+ru		Notification Currently Enabled. Click to Disable.	Уведомление включено. Нажмите, чтобы отключить.
+ru		This awards an honor to the selected unit. For each honor, the unit's loyalty increases by 10 points. This is disabled for the King. 	Оказывает честь выбранному юниту. Каждая честь увеличивает его лояльность на 10 очков. Для короля недоступно. 
+ru		This causes the spy to give up his spy identity. 	Шпион перестаёт быть шпионом. 
+ru		This collects tax from the selected village. If you right-click, you will be able to set a maximum loyalty level to tax your villagers automatically. 	Собирает налоги с выбранной деревни. Щёлкнув правой кнопкой мыши, вы можете задать уровень лояльности, при котором налоги собираются автоматически. 
+ru		This disbands the selected unit. If the selected unit is a foreign spy, it executes him. 	Расформировывает выбранный юнит. Если это чужой шпион, его казнят. 
+ru		This elevates the selected unit to the Crown. 	Возводит выбранного человека на престол. 
+ru		This enables you to choose a structure to build. If you do not have enough money to build a structure, this tile is disabled. 	Позволяет выбрать, что построить. Если у вас недостаточно денег, эта кнопка недоступна. 
+ru		This grants money to the selected village. If you right-click, you will be able to set a loyalty level to grant money automatically. 	Даёт деньги выбранной деревне. Щёлкнув правой кнопкой мыши, вы можете задать уровень лояльности, при котором деньги выдаются автоматически. 
+ru		This hires a caravan from this market so that you can conduct trade and move goods. It is disabled if you have too few villagers to support any more caravans. 10 villagers are needed to support each caravan. 	Нанимает на этом рынке караван, чтобы вы могли торговать и перевозить товары. Недоступно, если жителей слишком мало для новых караванов: на каждый караван нужно 10 жителей. 
+ru		This hires the selected mercenary to be in your service. 	Нанимает выбранного наёмника к вам на службу. 
+ru		This takes you to a menu where you can select the type of this kingdom's secrets to view. The secrets that you can view depend on the skill level of your spy. 	Открывает меню, где вы можете выбрать, какие секреты этого королевства просмотреть. Доступные секреты зависят от уровня мастерства вашего шпиона. 
+ru		This trains a villager in a selected skill. This tile is disabled if there are no more peasants in the village or if you do not have a General in a fort linked to the village. 	Обучает жителя деревни выбранному навыку. Эта кнопка недоступна, если в деревне больше нет селян или если в форте, связанном с деревней, нет генерала. 
+ru		Increase Power of Maya Soldiers	Увеличить силу солдат майя
+ru		When you Click on this tile, your cursor will change into a large white circle. Place this circle over your injured units and Click again. Repeat until the Lord of Healing's power has been depleted. 	Когда вы нажмёте на эту кнопку, курсор превратится в большой белый круг. Наведите его на раненых юнитов и щёлкните ещё раз. Повторяйте, пока сила Лекаря не иссякнет. 
+ru		When you Click on this tile, your cursor will change into a small square. Place this square over your target and Click again. Repeat until Thor's power has been depleted. 	Когда вы нажмёте на эту кнопку, курсор превратится в маленький квадрат. Наведите его на цель и щёлкните ещё раз. Повторяйте, пока сила Тора не иссякнет. 
+ru		You will begin this scenario with seven generals, each of a different nationality. They all possess the highest fighting and leadership skills. It is up to you to make the best use of these skills in your race to achieve a total score of 1,000. You may check up on your total score in the middle section of the Ranking Scroll (F8). To check on the score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Вы начнете этот сценарий с семи генералов, каждый из которых отличается по национальности. Все они обладают самыми высокими навыками борьбы и лидерства. Это зависит от вас, чтобы наилучшим образом использовать эти навыки в вашей гонке, чтобы достичь общей оценки в 1 000 человек. Вы можете проверить свой общий балл в средней части прокрутки рейтинга (F8). Чтобы проверить счет других королевств, нажмите на их имена в верхней части. Напоминание о вашей цели будет отображаться справа от счёта. 
+ru		Your world is overrun with Fryhtans and your kingdom, as well as the others, are weak and almost helpless. You must ally with these other Kingdoms and wipe out every last Fryhtan. After they have all been destroyed, victory will go to the kingdom with the highest Fryhtan Battling Score. You may check up on your Fryhtan Battling Score in the middle section of the Ranking Scroll (F8). To check on the score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Ваш мир переполнен Фрихтанами, а ваше королевство, как и другие, слабы и почти беспомощны. Вы должны вступать в союз с этими другими Царствами и уничтожать каждый последний Фрихтан. После того, как все они будут уничтожены, победа присуждается королевству с самым высоким счетом Фрихтанского сражения. Вы можете проверить свой счет в средней части прокрутки рейтинга (F8). Чтобы проверить счет других королевств, нажмите на их имена в верхней части. Напоминание о вашей цели будет отображаться справа от счёта. 
+ru		Although you will begin this scenario with all technological advances, the Japanese Scroll of Power and a troop of extremely well-trained soldiers, you will have no peasants and control no villages. To win you must build a population of 700 within 20 years and, of course, prevent other Kingdoms from doing the same. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Хотя вы начнете этот сценарий со всех технологических достижений, японского Свитка Силы и отряда чрезвычайно хорошо подготовленных солдат, у вас не будет крестьян и никто не будет контролировать деревни. Чтобы выиграть, вы должны построить население в 700 в течение 20 лет и, конечно же, не позволять другим королевствам делать то же самое. Вы можете проверить свой показатель населения в средней части прокрутки рейтинга (F8). Чтобы проверить рейтинг населения других королевств, нажмите на их имена в верхней части. Напоминание о вашей цели будет отображаться справа от счёта. 
+ru		Your homeland is a small, underdeveloped land separated from the "civilized" mainland. Your goal is to rapidly catch up to and surpass the other kingdoms before they can overwhelm you with their decadent ways. Achieve an economic score of 600 within 25 years (and before any other kingdom) and you shall be victorious. You will also win if you can destroy every other kingdom by this time. You may check up on your Economic Score in the middle section of the Ranking Scroll (F8). To check on the Economic Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Ваша родина – небольшая, неразвитая земля, отделенная от «цивилизованного» материка. Ваша цель – быстро догнать и превзойти другие королевства, прежде чем они смогут одолеть вас своими декадентскими способами. Достигните экономического результата в 600 в течение 25 лет (и до любого другого королевства), и вы будете побеждены. Вы также выиграете, если к этому моменту вы можете уничтожить все другие королевства. Вы можете проверить свой экономический показатель в средней части прокрутки рейтинга (F8). Чтобы проверить Экономический показатель других королевств, щелкните их имена в верхней части. Напоминание о вашей цели будет отображаться справа от счёта. 
+ru		You have built your large empire through treachery and bloody conquest. Your reputation has reached rock bottom and your people are beginning to tire of your rule. Will you succeed in changing your ways and finding a way to deal with this crisis or will you go on as before and suffer the consequences? Your goal is to reach a total score of 1,000 before any other kingdom. You may check up on your Total Score in the middle section of the Ranking Scroll (F8). To check on the Total Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. Destroying all of the other kingdoms will also ensure your victory. 	Вы построили свою большую империю через предательство и кровавое завоевание. Ваша репутация достигла порога, и ваши люди начинают уставать от вашего правления. Удастся ли вам изменить свои пути и найти способ справиться с этим кризисом или по-прежнему будете продолжать и страдать от последствий? Ваша цель состоит в том, чтобы достичь общей оценки 1 000 до любого другого королевства. Вы можете проверить свой общий балл в средней части прокрутки рейтинга (F8). Чтобы проверить общий балл других королевств, нажмите на их имена в верхней части. Напоминание о вашей цели будет отображаться справа от счёта. Уничтожение всех других королевств также обеспечит вашу победу. 
+ru		Your armies have just suffered crushing defeat in battle.  Only your King remains alive.  Although the situation is desperate, your extensive treasure is well hidden and with it you may eventually be able to exact your revenge. You will have 20 years in which to raise your population to 500.  You must do this before any other kingdom. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. Victory will also come with the total defeat of other kingdoms within the allotted time period. 	Ваши армии потерпели сокрушающее поражение в битве. Только ваш король остался в живых. Несмотря на то, что дела обстоят скверно, ваши сокровища спрятаны в надежном месте, и Вам, в конце концов, удастся отомстить. У Вас есть 20 лет на то, чтобы достичь уровня населения числом в 500. Вы должны успеть сделать это раньше чем остальные королевства. Для того чтобы свериться с уровнем населения, смотрите среднюю секцию свитка Рейтинг (F8). Чтобы узнать уровень населения других королевств, кликните на их названия в верхней секции свитка. Напоминание о вашей цели отображается справа от счёта. Победить также можно полностью уничтожив другие королевства в заданный период времени. 
+ru		You will have five and twenty things in this scenario: Five forts filled with the best Viking berserkers and 20 years in which to conquer the world. If you can reach a population of 500 you shall also be victorious. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	В этом сценарии у вас будет пять и двадцать вещей: пять фортов, заполненных лучшими берсеркерами из викингов, и 20 лет, чтобы завоевать мир. Если вы достигнете 500 человек, вы также будете побеждать. Вы можете проверить свой показатель населения в средней части прокрутки рейтинга (F8). Чтобы проверить рейтинг населения других королевств, щелкните их имена в верхней части. Напоминание о вашей цели будет отображаться справа от счёта. 
+ru		Use the vast deposits of natural resources near your village to build a powerful economic base. With this economic wealth you should be able to build a population of 100 before any other kingdom. You may check up on your population under the Ranking Scroll (F8). To check on the population of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Используйте огромные запасы природных ресурсов вблизи своей деревни, чтобы построить мощную экономическую базу. Благодаря этому экономическому богатству вы сможете построить население в 100 человек до любого другого королевства. Вы можете проверить свое население в соответствии с рейтингом прокрутки (F8). Чтобы проверить население других королевств, нажмите на их имена в верхней части. Напоминание о вашей цели будет отображаться справа от счёта. 
+ru		You find yourself in a land rich with natural resources.  Make good use of the world's bounty to fill your treasury and raise your Kingdom's economic score to 200. This must be done within the space of five years. You may check up on your economic score under the Ranking Scroll (F8). To check on the economic score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Вы попадаете в землю, богатую природными ресурсами. Хорошо используйте награду мира, чтобы заполнить свою казну и поднять экономическую оценку вашего Королевства до 200. Это должно быть сделано в течение пяти лет. Вы можете проверить свой экономический балл под Рейтинговым свитком (F8). Чтобы проверить экономический счет других королевств, нажмите на их имена в верхней части. Напоминание о вашей цели будет отображаться справа от счёта. 
+eo		A recorded game is being played back.	Registrita ludo estas reludata.
+eo		Attack on Sight	Ataki tuj vidinte
+eo		Click one of your harbors, or the harbor of a kingdom that has a trade treaty with you.	Alklaku unu el viaj havenoj, aŭ la havenon de regno, kiu havas komercan traktaton kun vi.
+eo		Click one of your markets, mines or factories, or the market of a kingdom that has a trade treaty with you.	Alklaku unu el viaj bazaroj, minejoj aŭ fabrikoj, aŭ la bazaron de regno, kiu havas komercan traktaton kun vi.
+eo		Click to cut the link.	Alklaku por tranĉi la ligilon.
+eo		Click to move 1 person, right-click to move 10.	Alklaku por translokigi 1 homon, dekstre-alklaku por translokigi 10.
+eo		Click to restore the link.	Alklaku por restarigi la ligilon.
+eo		Click where the Greater Being will go to use its power.	Alklaku la lokon, kien la Pli Granda Estaĵo iros por uzi sian povon.
+eo		Click where the power will act. It affects everything in the white area.	Alklaku, kie la povo efikos. Ĝi trafas ĉion en la blanka areo.
+eo		Cost: %s	Kosto: %s
+eo		Days left to reply: %d	Tagoj por respondi: %d
+eo		Do you really want to destroy this building?	Ĉu vi vere volas detrui ĉi tiun konstruaĵon?
+eo		Do you really want to disband the selected units?	Ĉu vi vere volas eksigi la elektitajn unuojn?
+eo		Do you really want to sell this building?	Ĉu vi vere volas vendi ĉi tiun konstruaĵon?
+eo		Faster	Pli rapide
+eo		Get closer to the shore.	Alproksimiĝu al la marbordo.
+eo		Independent	Sendependa
+eo		It is inside now. It will take orders again when it comes out.	Nun ĝi estas interne. Ĝi denove obeos ordonojn, kiam ĝi eliros.
+eo		It is not yours.	Tio ne estas via.
+eo		It needs one of your forts nearby, with a General.	Necesas unu el viaj fortikaĵoj proksime, kun generalo.
+eo		Left-click or drag to select. Right-click to give an order.	Maldekstre-alklaku aŭ trenu por elekti. Dekstre-alklaku por ordoni.
+eo		Loyalty is too low.	La fideleco estas tro malalta.
+eo		Move People to Another Village	Translokigi homojn al alia vilaĝo
+eo		Move the mouse to the edge of the screen to look around. Use the wheel to zoom.	Movu la muson al la rando de la ekrano por ĉirkaŭrigardi. La musrado zomas.
+eo		Nobody commands this building.	Neniu estras ĉi tiun konstruaĵon.
+eo		Preparing the map...	La mapo estas preparata...
+eo		Request Repairs	Peti riparon
+eo		Restock From	Fonto
+eo		Right-click to cancel.	Dekstre-alklaku por nuligi.
+eo		Right-click to move the selected worker to that village.	Dekstre-alklaku por translokigi la elektitan laboriston al tiu vilaĝo.
+eo		Right-click to send a peasant to work there.	Dekstre-alklaku por sendi tien kamparanon por labori.
+eo		Select who will inherit the crown and click "Succeed to the Crown". If he is inside a building or a ship, send him out first.	Elektu, kiu heredos la kronon, kaj alklaku "Heredi la Kronon". Se li estas en konstruaĵo aŭ ŝipo, unue elirigu lin.
+eo		Send Out	Elirigi
+eo		Slower	Malpli rapide
+eo		Stop	Halti
+eo		That cannot be done now.	Tio ne eblas nun.
+eo		That cannot be done.	Tio ne eblas.
+eo		The Construction Worker who repairs this building leaves it.	La Konstruada Laboranto, kiu riparas ĉi tiun konstruaĵon, eliras el ĝi.
+eo		The Seat of Power needs more prayers.	La Seĝo de Povo bezonas pli da preĝoj.
+eo		The current game will be lost unless you save it first. Continue?	La nuna ludo perdiĝos, se vi unue ne konservas ĝin. Ĉu daŭrigi?
+eo		The game could not be started.	Ne eblis komenci la ludon.
+eo		The nearest idle Construction Worker comes to repair this building.	La plej proksima libera Konstruada Laboranto venas ripari ĉi tiun konstruaĵon.
+eo		The other side has cut it.	La alia flanko tranĉis ĝin.
+eo		The selected person leaves the building.	La elektita homo eliras el la konstruaĵo.
+eo		The selected units stop what they are doing.	La elektitaj unuoj ĉesas fari tion, kion ili faras.
+eo		The ship sails between its stops by itself.	La ŝipo mem navigas inter siaj haltejoj.
+eo		There are not enough people.	Ne estas sufiĉe da homoj.
+eo		There is no idle Construction Worker.	Ne estas libera Konstruada Laboranto.
+eo		There is no room for it here.	Ĉi tie ne estas loko por ĝi.
+eo		There is no room for more.	Ne plu estas loko.
+eo		There is no way to get there.	Ne eblas atingi tiun lokon.
+eo		There is nothing to load here now. Once there is, choose it.	Nun estas nenio por ŝargi ĉi tie. Kiam estos, elektu ĝin.
+eo		They are too far from each other.	Ili estas tro malproksimaj unu de la alia.
+eo		This kingdom has not replied to your previous messages.	Ĉi tiu regno ankoraŭ ne respondis al viaj antaŭaj mesaĝoj.
+eo		This stop does not have it now.	Ĉi tiu haltejo nun ne havas ĝin.
+eo		This stop has a single product: choose it, or leave it.	Ĉi tiu haltejo havas nur unu varon: elektu ĝin aŭ lasu ĝin.
+eo		This unit does not know how to do that.	Ĉi tiu unuo ne scipovas fari tion.
+eo		To get in, the spy has to wear the color of that kingdom.	Por eniri, la spiono devas porti la koloron de tiu regno.
+eo		Watch the Computer Play	Rigardi la komputilon ludi
+eo		You do not have enough money.	Vi ne havas sufiĉe da mono.
+eo		You have not met this kingdom yet.	Vi ankoraŭ ne renkontis ĉi tiun regnon.
+eo		You no longer rule a kingdom.	Vi ne plu regas regnon.
+eo		Your Greater Being is already in the world.	Via Pli Granda Estaĵo jam estas en la mondo.
+eo		Your Kingdom Has No King!	Via regno ne havas reĝon!
+eo		Your scientists have to research it first.	Viaj sciencistoj unue devas esplori ĝin.
+eo		Your units are not allowed to attack this kingdom.	Viaj unuoj ne rajtas ataki ĉi tiun regnon.
+eo		Any	Ĉiuj
+eo		None	Neniu
+eo		Mark I	Nivelo I
+eo		Mark II	Nivelo II
+eo		Mark III	Nivelo III
+eo		Switch Restocking Source	Ŝanĝi la fonton de provizado
+eo		Click this button to change the type of linked buildings this market may restock from. This allows you to control this market's purpose. 	Alklaku ĉi tiun butonon por ŝanĝi la specon de ligitaj konstruaĵoj, el kiuj ĉi tiu bazaro povas reprovizi sin. Tiel vi regas la celon de ĉi tiu bazaro. 
+eo		You will begin this scenario with seven generals, each of a different nationality. They all possess the highest fighting and leadership skills. It is up to you to make the best use of these skills in your race to achieve a total score of 1,000. You may check up on your total score in the middle section of the Ranking Scroll (F8). To check on the score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Vi komencos ĉi tiun mision kun sep generaloj, ĉiu de malsama nacieco. Ili ĉiuj posedas la plej grandajn batalan kaj komandantan lertecojn. Estas via decido fari la plej bonan uzadon de ĉi tiuj lertecoj en via vetkuro por atingi totalan poentaron de 1 000. Vi povas kontroli vian totalan poentaron en la meza sekcio de la Rangolista Rulo (F8). Por kontroli la poentaro de aliaj Regnoj, alklaku iliajn nomojn en la supra sekcio. Memorigo de via celo estos montrita dekstre de la poentaro. 
+eo		Your world is overrun with Fryhtans and your kingdom, as well as the others, are weak and almost helpless. You must ally with these other Kingdoms and wipe out every last Fryhtan. After they have all been destroyed, victory will go to the kingdom with the highest Fryhtan Battling Score. You may check up on your Fryhtan Battling Score in the middle section of the Ranking Scroll (F8). To check on the score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Via mondo estas invadita de Frihtanoj kaj via Regno, kaj ankaŭ la aliaj, estas malforta kaj preskaŭ senhelpa. Vi devas alianci kun ĉi tiuj aliaj Regnoj kaj ekstermi ĉiujn Frihtanojn. Post ĉiu el ili estas detruita, venkon atingos la regno kun la plej granda Poentaro de bataloj kontraŭ Frihtanoj. Vi povas kontroli vian Poentaron de Bataloj kontraŭ Frihtanoj en la meza sekcio de la Rangolista Rulo (F8). Por kontroli la poentaron de aliaj regnoj, alklaku iliajn nomojn en la supra sekcio. Memorigo de via celo estos montrita dekstre de la poentaro. 
+eo		Although you will begin this scenario with all technological advances, the Japanese Scroll of Power and a troop of extremely well-trained soldiers, you will have no peasants and control no villages. To win you must build a population of 700 within 20 years and, of course, prevent other Kingdoms from doing the same. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Kvankam vi komencas ĉi tiun mision kun ĉiuj teknologiaj avantaĝoj, la Japana Rulo de Povo kaj trupo de bonege trejnitaj soldatoj, vi ne havos kamparanojn kaj kontrolos neniun vilaĝon. Por venki vi devas atingi loĝantaron de 700 ene de 20 jaroj kaj, kompreneble, eviti, ke aliaj Regnoj faru la samon. Vi povas kontroli vian Loĝantaran Poentaron en la meza sekcio de la Rangolista Rulo (F8). Por kontroli la Loĝantaran Poentaron de aliaj Regnoj, alklaku iliajn nomojn en la supra sekcio. Memorigo de via celo estos montrita dekstre de la poentaro. 
+eo		Your homeland is a small, underdeveloped land separated from the "civilized" mainland. Your goal is to rapidly catch up to and surpass the other kingdoms before they can overwhelm you with their decadent ways. Achieve an economic score of 600 within 25 years (and before any other kingdom) and you shall be victorious. You will also win if you can destroy every other kingdom by this time. You may check up on your Economic Score in the middle section of the Ranking Scroll (F8). To check on the Economic Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Via hejmlando estas eta, subevoluinta lando apartiga de la "civilizita" kontinento. Via celo estas rapide atingi kaj superi aliajn Regnojn antaŭ ili povu superforti vin per iliaj dekadencaj manieroj. Atingu ekonomian poentaron de 600 ene de 25 jaroj (kaj antaŭ ĉiuj aliaj regnoj) kaj vi venkos. Vi ankaŭ venkos, se vi povas detrui ĉiujn aliajn regnojn antaŭ tiu tempo. Vi povas kontroli vian Ekonomian Poentaron en la meza sekcio de la Rangolista Rulo (F8). Por kontroli la Ekonomian Poentaron de aliaj regnoj, alklaku iliajn nomojn en la supra sekcio. Memorigo de via celo estos montrita dekstre de la poentaro. 
+eo		You have built your large empire through treachery and bloody conquest. Your reputation has reached rock bottom and your people are beginning to tire of your rule. Will you succeed in changing your ways and finding a way to deal with this crisis or will you go on as before and suffer the consequences? Your goal is to reach a total score of 1,000 before any other kingdom. You may check up on your Total Score in the middle section of the Ranking Scroll (F8). To check on the Total Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. Destroying all of the other kingdoms will also ensure your victory. 	Vi konstruis vian grandan imperion per perfida kaj sanga konkero. Via reputacio atingis fundon kaj viaj homoj komencas laciĝi de via regado. Ĉu vi sukcese ŝanĝos viajn manierojn kaj trovos rimedon por trakti ĉi tiun krizon aŭ ĉu vi daŭros kiel antaŭe kaj suferos la  konsekvencojn? Via celo estas atingi totalan poentaron de 1 000 antaŭ ĉiuj aliaj regnoj. Vi povas kontroli vian Totalan Poentaron en la meza sekcio de la Rangolista Rulo (F8). Por kontroli la Totalan Poentaron de aliaj regnoj, alklaku iliajn nomojn en la supra sekcio. Memorigo de via celo estos montrita dekstre de la poentaro. Detrui ĉiujn aliajn regnojn ankaŭ certigos vian venkon. 
+eo		Your armies have just suffered crushing defeat in battle.  Only your King remains alive.  Although the situation is desperate, your extensive treasure is well hidden and with it you may eventually be able to exact your revenge. You will have 20 years in which to raise your population to 500.  You must do this before any other kingdom. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. Victory will also come with the total defeat of other kingdoms within the allotted time period. 	Via armeo ĵus suferis egan malvenkon batale.  Nur via Reĝo restas viva. Kvankam via situacio estas senespera, via granda trezoro estas bone kaŝita, kaj per ĝi vi povus fine venĝi. Vi havas 20 jarojn por kreskigi vian loĝantaron al 500.  Vi devas fari tion antaŭ ĉiuj aliaj regnoj. Vi povas kontroli vian Loĝantaran Poentaron en la meza sekcio de la Rangolista Rulo (F8). Por kontroli la Loĝantaran Poentaron de aliaj regnoj, alklaku iliajn nomojn en la supra sekcio. Memorigo de via celo estos montrita dekstre de la poentaro. Venko ankaŭ venos per la tuta malvenko de aliaj regnoj ene de la asignita tempo. 
+eo		You will have five and twenty things in this scenario: Five forts filled with the best Viking berserkers and 20 years in which to conquer the world. If you can reach a population of 500 you shall also be victorious. You may check up on your Population Score in the middle section of the Ranking Scroll (F8). To check on the Population Score of other kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Vi havos kvin kaj dudek aferojn en ĉi tiu misio: kvin fortikaĵoj plenigitaj de la plej bonaj Vikingaj berserkoj kaj 20 jaroj por konkeri la mondon. Se vi povas atingi loĝantaron de 500 vi ankaŭ venkos. Vi povas kontroli vian Loĝantaran Poentaron en la meza sekcio de la Rangolista Rulo (F8). Por kontroli la Loĝantaran Poentaron de aliaj regnoj alklaku iliajn nomojn en la supra sekcio. Memorigo de via celo estos montrita dekstre de la poentaro. 
+eo		Use the vast deposits of natural resources near your village to build a powerful economic base. With this economic wealth you should be able to build a population of 100 before any other kingdom. You may check up on your population under the Ranking Scroll (F8). To check on the population of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Uzu la grandajn deponejojn de naturaj resursoj apud via vilaĝo por konstrui potencan ekonomian fundamenton. Per ĉi tiu ekonomia riĉeco vi devus povi kreskigi loĝantaron de 100 antaŭ ĉiuj aliaj regnoj. Vi povas kontroli vian loĝantaron sub la Rangolista Rulo (F8). Por kontroli la loĝantaron de aliaj Regnoj alklaku iliajn nomojn en la supra sekcio. Memorigo de via celo estos montrita dekstre de la poentaro. 
+eo		You find yourself in a land rich with natural resources.  Make good use of the world's bounty to fill your treasury and raise your Kingdom's economic score to 200. This must be done within the space of five years. You may check up on your economic score under the Ranking Scroll (F8). To check on the economic score of other Kingdoms, click on their names in the top section. A reminder of your goal will be displayed to the right of the score. 	Vi troviĝas en lando riĉa de natura resursoj.  Bone uzu la mondan abundon por kreskigi vian enspezon kaj pliigi la ekonomian poentaron de via Regno al 200. Tio devas esti farita ene de la tempo de kvin jaroj. Vi povas kontroli vian ekonomian poentaron sub la Rangolista Rulo (F8). Por kontroli la ekonomian poentaron de aliaj Regnoj alklaku iliajn nomojn en la supra sekcio. Memorigo de via celo estos montrita dekstre de la poentaro. 
+pt_BR		A recorded game is being played back.	Um jogo gravado está sendo reproduzido.
+pt_BR		Attack on Sight	Atacar ao ver inimigos
+pt_BR		Click one of your harbors, or the harbor of a kingdom that has a trade treaty with you.	Clique em um dos seus portos, ou no porto de um reino com o qual você tenha um tratado comercial.
+pt_BR		Click one of your markets, mines or factories, or the market of a kingdom that has a trade treaty with you.	Clique em um dos seus mercados, minas ou fábricas, ou no mercado de um reino com o qual você tenha um tratado comercial.
+pt_BR		Click to cut the link.	Clique para cortar a ligação.
+pt_BR		Click to move 1 person, right-click to move 10.	Clique para mudar 1 pessoa; clique com o botão direito para mudar 10.
+pt_BR		Click to restore the link.	Clique para refazer a ligação.
+pt_BR		Click where the Greater Being will go to use its power.	Clique no lugar para onde o ser superior irá usar seu poder.
+pt_BR		Click where the power will act. It affects everything in the white area.	Clique onde o poder deve agir. Ele afeta tudo o que estiver na área branca.
+pt_BR		Cost: %s	Custo: %s
+pt_BR		Days left to reply: %d	Dias para responder: %d
+pt_BR		Do you really want to destroy this building?	Você realmente quer destruir este edifício?
+pt_BR		Do you really want to disband the selected units?	Você realmente quer dispensar as unidades selecionadas?
+pt_BR		Do you really want to sell this building?	Você realmente quer vender este edifício?
+pt_BR		Faster	Mais rápido
+pt_BR		Get closer to the shore.	Aproxime-se da costa.
+pt_BR		Independent	Independente
+pt_BR		It is inside now. It will take orders again when it comes out.	Agora está dentro. Voltará a receber ordens quando sair.
+pt_BR		It is not yours.	Não é seu.
+pt_BR		It needs one of your forts nearby, with a General.	É preciso um forte seu por perto, com um general.
+pt_BR		Left-click or drag to select. Right-click to give an order.	Clique ou arraste para selecionar. Clique com o botão direito para dar uma ordem.
+pt_BR		Loyalty is too low.	A lealdade está baixa demais.
+pt_BR		Move People to Another Village	Mudar pessoas para outra vila
+pt_BR		Move the mouse to the edge of the screen to look around. Use the wheel to zoom.	Leve o mouse até a borda da tela para percorrer o mapa. A roda aproxima e afasta.
+pt_BR		Nobody commands this building.	Ninguém comanda este edifício.
+pt_BR		Preparing the map...	Preparando o mapa...
+pt_BR		Request Repairs	Pedir reparo
+pt_BR		Restock From	Repor de
+pt_BR		Right-click to cancel.	Clique com o botão direito para cancelar.
+pt_BR		Right-click to move the selected worker to that village.	Clique com o botão direito para mudar o operário selecionado para essa vila.
+pt_BR		Right-click to send a peasant to work there.	Clique com o botão direito para enviar um camponês para trabalhar lá.
+pt_BR		Select who will inherit the crown and click "Succeed to the Crown". If he is inside a building or a ship, send him out first.	Escolha quem herdará a coroa e clique em "Herdar a coroa". Se ele estiver dentro de um edifício ou navio, faça-o sair primeiro.
+pt_BR		Send Out	Fazer sair
+pt_BR		Slower	Mais devagar
+pt_BR		Stop	Parar
+pt_BR		That cannot be done now.	Isso não pode ser feito agora.
+pt_BR		That cannot be done.	Isso não pode ser feito.
+pt_BR		The Construction Worker who repairs this building leaves it.	O construtor que conserta este edifício sai dele.
+pt_BR		The Seat of Power needs more prayers.	A Sede do Poder precisa de mais orações.
+pt_BR		The current game will be lost unless you save it first. Continue?	O jogo atual será perdido se você não o salvar antes. Continuar?
+pt_BR		The game could not be started.	Não foi possível iniciar o jogo.
+pt_BR		The nearest idle Construction Worker comes to repair this building.	O construtor livre mais próximo vem consertar este edifício.
+pt_BR		The other side has cut it.	O outro lado a cortou.
+pt_BR		The selected person leaves the building.	A pessoa selecionada sai do edifício.
+pt_BR		The selected units stop what they are doing.	As unidades selecionadas param o que estão fazendo.
+pt_BR		The ship sails between its stops by itself.	O navio navega sozinho entre suas paradas.
+pt_BR		There are not enough people.	Não há gente suficiente.
+pt_BR		There is no idle Construction Worker.	Não há nenhum construtor livre.
+pt_BR		There is no room for it here.	Aqui não há lugar.
+pt_BR		There is no room for more.	Não cabe mais ninguém.
+pt_BR		There is no way to get there.	Não há como chegar lá.
+pt_BR		There is nothing to load here now. Once there is, choose it.	Agora não há nada para carregar aqui. Quando houver, escolha.
+pt_BR		They are too far from each other.	Estão longe demais um do outro.
+pt_BR		This kingdom has not replied to your previous messages.	Este reino ainda não respondeu às suas mensagens anteriores.
+pt_BR		This stop does not have it now.	Esta parada não tem isso agora.
+pt_BR		This stop has a single product: choose it, or leave it.	Esta parada tem um único produto: escolha-o ou deixe-o.
+pt_BR		This unit does not know how to do that.	Esta unidade não sabe fazer isso.
+pt_BR		To get in, the spy has to wear the color of that kingdom.	Para entrar, o espião precisa usar a cor desse reino.
+pt_BR		Watch the Computer Play	Ver o computador jogar
+pt_BR		You do not have enough money.	Você não tem dinheiro suficiente.
+pt_BR		You have not met this kingdom yet.	Você ainda não conhece este reino.
+pt_BR		You no longer rule a kingdom.	Você não governa mais nenhum reino.
+pt_BR		Your Greater Being is already in the world.	Seu ser superior já está no mundo.
+pt_BR		Your Kingdom Has No King!	Seu reino ficou sem rei!
+pt_BR		Your scientists have to research it first.	Seus cientistas precisam pesquisar isso primeiro.
+pt_BR		Your units are not allowed to attack this kingdom.	Suas unidades não têm permissão para atacar este reino.
+pt_BR		(In Range of Unit)	(Ao alcance da unidade)
+pt_BR		Any	Todos
+pt_BR		Factories	Fábricas
+pt_BR		Markets	Mercados
+pt_BR		Mines	Minas
+pt_BR		None	Nenhum
+pt_BR		Raw Stock	Matéria-prima
+pt_BR		Stock/Sales/Demand	Estoque/Vendas/Demanda
+pt_BR		From%s on %s :	De%s, em %s:
+pt_BR		To%s on %s :	Para%s, em %s:
+pt_BR		Continue.	Continuar.
+pt_BR		Confirm.	Confirmar.
+pt_BR		Contribution	Contribuição
+pt_BR		Overwrite the existing saved game?	Sobrescrever o jogo salvo?
+pt_BR		Score Bonus	Bônus
+pt_BR		Spy Cloak:	Disfarce:
+pt_BR		Train (Cost: $30, Skill: 20)	Treinar (custo: $30, nível: 20)
+pt_BR		Zoom to Activity	Ir ao acontecimento
+pt_BR		Mark I	Versão I
+pt_BR		Mark II	Versão II
+pt_BR		Mark III	Versão III
+pt_BR		Switch Restocking Source	Mudar a origem da reposição
+pt_BR		Click this button to change the type of linked buildings this market may restock from. This allows you to control this market's purpose. 	Clique neste botão para mudar o tipo de edifícios ligados dos quais este mercado pode repor bens. Assim você controla para que serve o mercado. 
+pt_BR		*Idle Caravans: %s	*Caravanas paradas: %s
+pt_BR		*Idle Locations: %s	*Locais sem uso: %s
+pt_BR		Total Locations: %s	Total de locais: %s
+pt_BR		Aggressive Mode Enabled. Click for Passive Mode.	Modo agressivo ativado. Clique para passar ao modo passivo.
+pt_BR		Passive Mode Enabled. Click for Aggressive Mode.	Modo passivo ativado. Clique para passar ao modo agressivo.
+pt_BR		Cancel Building Ship	Cancelar a construção do navio
+pt_BR		Cancel Building Structure	Cancelar a construção
+pt_BR		Cancel Weapon Production	Cancelar a produção da arma
+pt_BR		Click here to delete this caravan stop. 	Clique aqui para apagar esta parada da caravana. 
+pt_BR		Click here to demolish this structure. 	Clique aqui para demolir este edifício. 
+pt_BR		Click here to sell this structure. 	Clique aqui para vender este edifício. 
+pt_BR		Click on this to cancel building the current ship. 	Clique aqui para cancelar a construção do navio atual. 
+pt_BR		Click on this to cancel building the current structure. 	Clique aqui para cancelar a construção do edifício atual. 
+pt_BR		Click on this to cancel producing the current weapon. 	Clique aqui para cancelar a produção da arma atual. 
+pt_BR		Click on this to cancel training the current unit. 	Clique aqui para cancelar o treinamento da unidade atual. 
+pt_BR		Delete Caravan Stop	Apagar parada da caravana
+pt_BR		Set Caravan Stop	Definir parada da caravana
+pt_BR		Demolish Structure	Demolir edifício
+pt_BR		Sell Structure	Vender edifício
+pt_BR		Disband Unit	Dispensar unidade
+pt_BR		Drop Spy Identity	Deixar de ser espião
+pt_BR		Hire Mercenary	Contratar mercenário
+pt_BR		Make a bribe with the selected spy. This takes you to a menu where you can choose the amount of the bribe to offer to the selected foreign unit. 	Oferece um suborno com o espião selecionado. Abre um menu em que você pode escolher a quantia a oferecer à unidade estrangeira selecionada. 
+pt_BR		Notification Currently Disabled. Click to Enable.	Aviso desativado. Clique para ativar.
+pt_BR		Notification Currently Enabled. Click to Disable.	Aviso ativado. Clique para desativar.
+pt_BR		This awards an honor to the selected unit. For each honor, the unit's loyalty increases by 10 points. This is disabled for the King. 	Concede uma honra à unidade selecionada. A cada honra, a lealdade dela aumenta 10 pontos. Não está disponível para o rei. 
+pt_BR		This causes the spy to give up his spy identity. 	Faz com que o espião deixe de ser espião. 
+pt_BR		This collects tax from the selected village. If you right-click, you will be able to set a maximum loyalty level to tax your villagers automatically. 	Cobra impostos da vila selecionada. Clicando com o botão direito, você pode definir um nível de lealdade para cobrar impostos automaticamente. 
+pt_BR		This disbands the selected unit. If the selected unit is a foreign spy, it executes him. 	Dispensa a unidade selecionada. Se for um espião estrangeiro, ele é executado. 
+pt_BR		This elevates the selected unit to the Crown. 	Coroa a unidade selecionada. 
+pt_BR		This enables you to choose a structure to build. If you do not have enough money to build a structure, this tile is disabled. 	Permite escolher um edifício para construir. Se você não tiver dinheiro suficiente, este botão fica desativado. 
+pt_BR		This grants money to the selected village. If you right-click, you will be able to set a loyalty level to grant money automatically. 	Dá dinheiro à vila selecionada. Clicando com o botão direito, você pode definir um nível de lealdade para dar dinheiro automaticamente. 
+pt_BR		This hires a caravan from this market so that you can conduct trade and move goods. It is disabled if you have too few villagers to support any more caravans. 10 villagers are needed to support each caravan. 	Contrata uma caravana neste mercado para você comerciar e transportar bens. Fica desativado se você não tiver moradores suficientes para manter mais caravanas: são necessários 10 por caravana. 
+pt_BR		This hires the selected mercenary to be in your service. 	Contrata o mercenário selecionado para o seu serviço. 
+pt_BR		This takes you to a menu where you can select the type of this kingdom's secrets to view. The secrets that you can view depend on the skill level of your spy. 	Abre um menu em que você pode escolher que tipo de segredos deste reino ver. Os segredos disponíveis dependem do nível de habilidade do seu espião. 
+pt_BR		This trains a villager in a selected skill. This tile is disabled if there are no more peasants in the village or if you do not have a General in a fort linked to the village. 	Treina um morador na habilidade escolhida. Este botão fica desativado se não houver mais camponeses na vila ou se você não tiver um general em um forte ligado à vila. 
+pt_BR		Increase Power of Maya Soldiers	Aumentar o poder dos soldados maias
+pt_BR		When you Click on this tile, your cursor will change into a small square. Place this square over your target and Click again. Repeat until Thor's power has been depleted. 	Ao clicar neste botão, o cursor vira um pequeno quadrado. Coloque-o sobre o alvo e clique de novo. Repita até esgotar o poder de Thor. 
+pt_BR		%s's Kingdom's Diplomatic Status with Other Kingdoms:	Relações diplomáticas do reino de %s com outros reinos:
+pt_BR		Allow Attack	Permitir ataque
+pt_BR		Automatically Collect Tax from Villagers when their Loyalty reaches:	Cobrar impostos automaticamente quando a lealdade chegar a:
+pt_BR		Automatically Grant Money to Villagers when their Loyalty drops below:	Dar subsídio automaticamente quando a lealdade cair abaixo de:
+pt_BR		Civilian	Civil
+pt_BR		Commanded Soldiers	Soldados sob comando
+pt_BR		Construction Worker	Construtor
+pt_BR		Continue	Continuar
+pt_BR		Controlled by Rebels	Nas mãos de rebeldes
+pt_BR		Defeat All Other Kingdoms.	Derrote todos os outros reinos.
+pt_BR		Defending Villager	Morador defensor
+pt_BR		Destroy All Fryhtans.	Destrua todos os Fryhtanianos.
+pt_BR		Disabled	Desativado
+pt_BR		Enemies Nearby	Inimigos por perto
+pt_BR		Error writing saved game data	Erro ao gravar os dados do jogo salvo
+pt_BR		Food	Comida
+pt_BR		GOAL: Achieve One of the Following:	OBJETIVO: Cumpra um dos seguintes:
+pt_BR		GOAL: Defeat All Other Kingdoms.	OBJETIVO: Derrote todos os outros reinos.
+pt_BR		GOAL: Achieve One of the Following Before %s:	OBJETIVO: Cumpra um dos seguintes antes de %s:
+pt_BR		GOAL: Defeat All Other Kingdoms Before %s.	OBJETIVO: Derrote todos os outros reinos antes de %s.
+pt_BR		Achieve a Population of %s.	Alcance uma população de %s.
+pt_BR		Achieve a Total Score of %s.	Alcance uma pontuação total de %s.
+pt_BR		Achieve an Economic Score of %s.	Alcance uma pontuação econômica de %s.
+pt_BR		General	General
+pt_BR		Mined Stock	Minério extraído
+pt_BR		Miner	Mineiro
+pt_BR		Next Training	Próxima lição
+pt_BR		Quit Training	Sair da lição
+pt_BR		Nothing	Nada
+pt_BR		Peasant	Camponês
+pt_BR		Pick up:	Carregar:
+pt_BR		Please select a location to build the Factory.	Escolha onde construir a fábrica.
+pt_BR		Please select a location to build the Fort.	Escolha onde construir o forte.
+pt_BR		Please select a location to build the Harbor.	Escolha onde construir o porto.
+pt_BR		Please select a location to build the Inn.	Escolha onde construir a taverna.
+pt_BR		Please select a location to build the Market.	Escolha onde construir o mercado.
+pt_BR		Please select a location to build the Mine.	Escolha onde construir a mina.
+pt_BR		Please select a location to build the Seat of Power.	Escolha onde construir a Sede do Poder.
+pt_BR		Please select a location to build the Tower of Science.	Escolha onde construir a Torre da Ciência.
+pt_BR		Please select a location to build the War Factory.	Escolha onde construir a fábrica de guerra.
+pt_BR		Please select a location to settle.	Escolha onde assentar as unidades.
+pt_BR		Present Version	Versão atual
+pt_BR		Researching Version	Versão em pesquisa
+pt_BR		Rebel	Rebelde
+pt_BR		Rebel Leader	Líder rebelde
+pt_BR		Resistance	Resistência
+pt_BR		Scientist	Cientista
+pt_BR		Soldier	Soldado
+pt_BR		Surrender.	Render-se.
+pt_BR		The current game has been saved to %s.	O jogo atual foi salvo em %s.
+pt_BR		The message has been sent.	A mensagem foi enviada.
+pt_BR		Total Playing Time: %s	Tempo total de jogo: %s
+pt_BR		Trade Amount	Comércio anual
+pt_BR		Untapped Reserve	Reserva restante
+pt_BR		View Stop	Ver parada
+pt_BR		Worker	Operário
+pt_BR		You haven't saved any games yet.	Você ainda não salvou nenhum jogo.
+pt_BR		You're not permitted to trade with this market.	Você não tem permissão para comerciar com este mercado.
+pt_BR		1st	1º
+pt_BR		2nd	2º
+pt_BR		3rd	3º
+pt_BR		4th	4º
+pt_BR		5th	5º
+pt_BR		6th	6º
+pt_BR		7th	7º
+pt_BR		After you press this button, click your cursor on the location where you want your caravan to stop. 	Depois de apertar este botão, clique no lugar onde quer que sua caravana pare. 
+pt_BR		Alert	Alerta
+pt_BR		At Ease	Descansar
+pt_BR		Allow Your Units to Attack %s's Kingdom	Permitir atacar o reino de %s
+pt_BR		Ballista	Balista
+pt_BR		Cannon	Canhão
+pt_BR		Catapult	Catapulta
+pt_BR		Porcupine	Porco-espinho
+pt_BR		Unicorn	Unicórnio
+pt_BR		Caravel	Caravela
+pt_BR		Galleon	Galeão
+pt_BR		Trader	Navio mercante
+pt_BR		Transport	Transporte
+pt_BR		Build	Construir
+pt_BR		Build a Ship	Construir um navio
+pt_BR		Make a Weapon	Fabricar uma arma
+pt_BR		Cancel Training	Cancelar o treinamento
+pt_BR		Capture	Capturar
+pt_BR		Capture Enemy Structure	Capturar edifício inimigo
+pt_BR		Clay	Argila
+pt_BR		Copper	Cobre
+pt_BR		Iron	Ferro
+pt_BR		Clay Products	Bens de argila
+pt_BR		Copper Products	Bens de cobre
+pt_BR		Iron Products	Bens de ferro
+pt_BR		Mining Clay	Extraindo argila
+pt_BR		Mining Copper	Extraindo cobre
+pt_BR		Mining Iron	Extraindo ferro
+pt_BR		Producing Clay Products	Produzindo bens de argila
+pt_BR		Producing Copper Products	Produzindo bens de cobre
+pt_BR		Producing Iron Products	Produzindo bens de ferro
+pt_BR		Clear Stock	Descartar o estoque
+pt_BR		Click on this button to clear all of the stock of this type of goods in the market. 	Clique neste botão para descartar todo o estoque deste tipo de bens no mercado. 
+pt_BR		Conduct Research	Pesquisar
+pt_BR		Demote Unit	Rebaixar unidade
+pt_BR		Promote	Promover
+pt_BR		Disembark from Ship	Desembarcar
+pt_BR		Grant	Subsídio
+pt_BR		Hire Caravan	Contratar caravana
+pt_BR		Honors	Honras
+pt_BR		Mobilize Spy	Mobilizar espião
+pt_BR		Mobilize Workers	Mobilizar operários
+pt_BR		Sortie	Mobilizar tropa
+pt_BR		Withdraw	Recuar
+pt_BR		Succeed to the Crown	Herdar a coroa
+pt_BR		Train	Treinar
+pt_BR		View Secrets	Ver segredos
+pt_BR		Change Loyalty	Mudar lealdade
+pt_BR		Dispense Healing	Curar unidades
+pt_BR		Summon Rain	Invocar chuva
+pt_BR		Summon Tornadoes	Invocar tornados
+pt_BR		Dragon	Dragão
+pt_BR		Phoenix	Fênix
+pt_BR		Kukulcan	Kukulcán
+pt_BR		Jing Nung	Jing Nung
+pt_BR		Isis	Ísis
+pt_BR		Thor	Thor
+pt_BR		uNkulunkulu	uNkulunkulu
+pt_BR		Djini	Gênio
+pt_BR		Broosken	Broosken
+pt_BR		Deezboanz	Deezboanz
+pt_BR		Doink	Doink
+pt_BR		Droog	Droog
+pt_BR		Haubudam	Haubudam
+pt_BR		Holgh	Holgh
+pt_BR		Ick	Ick
+pt_BR		Karrotten	Karrotten
+pt_BR		Pfith	Pfith
+pt_BR		Rattus	Rattus
+pt_BR		Rokken	Rokken
+pt_BR		Sauroid	Sauroid
+pt_BR		Wyrm	Wyrm
+pt_BR		%s's Kingdom's Food	Comida do reino de %s
+pt_BR		%s's Kingdom's Treasure	Tesouro do reino de %s
+pt_BR		Continuous Peace Time of %s's Kingdom	Tempo de paz contínua do reino de %s
+pt_BR		Duration of Neutral Status	Tempo em estado neutro
+pt_BR		Duration of War Status	Tempo em estado de guerra
+pt_BR		Duration of Alliance Status	Tempo em estado de aliança
+pt_BR		Duration of Friendly Status	Tempo em estado amistoso
+pt_BR		Duration of Tense Status	Tempo em estado de tensão
+pt_BR		Your Yearly Export to %s's Kingdom	Sua exportação anual para o reino de %s
+pt_BR		Your Yearly Import from %s's Kingdom	Sua importação anual do reino de %s
+pt_BR		Declare war.	Declarar guerra.
+pt_BR		Demand tribute.	Exigir um tributo.
+pt_BR		Offer to pay tribute.	Oferecer um tributo.
+pt_BR		Offer to purchase throne and unite kingdoms.	Oferecer comprar o trono e unir os reinos.
+pt_BR		Offer to transfer technology.	Oferecer tecnologia.
+pt_BR		Request technology.	Solicitar tecnologia.
+pt_BR		Request to purchase food.	Solicitar a compra de comida.
+pt_BR		Request a cease-fire.	Solicitar uma trégua.
+pt_BR		Propose a trade treaty.	Propor um tratado comercial.
+pt_BR		Propose a friendly treaty.	Propor um tratado de amizade.
+pt_BR		Propose an alliance treaty.	Propor um tratado de aliança.
+pt_BR		Terminate our alliance treaty.	Encerrar nosso tratado de aliança.
+pt_BR		Terminate our friendly treaty.	Encerrar nosso tratado de amizade.
+pt_BR		Request immediate military aid.	Solicitar ajuda militar imediata.
+pt_BR		Request a trade embargo.	Solicitar um embargo comercial.
+pt_BR		Request a declaration of war against a foe.	Pedir que declare guerra a um inimigo.
+pt_BR		Offer aid.	Oferecer ajuda.
+pt_BR		Request aid.	Solicitar ajuda.
+pt_BR		How much aid?	Quanta ajuda?
+pt_BR		Cancel.	Cancelar.
+pt_BR		Declare war on which kingdom?	Declarar guerra a qual reino?
+pt_BR		Request an embargo on trade with which kingdom?	Embargo comercial contra qual reino?
+pt_BR		You've sent too many messages to this kingdom. You cannot send any new messages until the existing ones are processed.	Você enviou mensagens demais a este reino. Não poderá enviar outras até que ele responda às que já recebeu.
+pt_BR		Do you really want to Surrender to %s's Kingdom?	Você realmente quer se render ao reino de %s?
+pt_BR		How much do you offer for 10 units of food?	Quanto você oferece por cada 10 unidades de comida?
+pt_BR		How much do you offer?	Quanto você oferece?
+pt_BR		How much food do you want to purchase?	Quanta comida você quer comprar?
+pt_BR		How much tribute?	Quanto de tributo?
+pt_BR		Which technology?	Qual tecnologia?
+pt_BR		Which version?	Qual versão?
+pt_BR		The disembarks all of the units from this ship. This tile is disabled if your ship is not close enough to the shore. 	Desembarca todas as unidades deste navio. Este botão fica desativado se o navio não estiver perto o bastante da costa. 
+pt_BR		This awards an honor to the selected General or soldier in this fort. For each honor, the unit's loyalty increases by 10 points. This is disabled for the King. 	Concede uma honra ao general ou soldado selecionado deste forte. A cada honra, a lealdade dele aumenta 10 pontos. Não está disponível para o rei. 
+pt_BR		This captures the selected structure for your kingdom. 	Captura o edifício selecionado para o seu reino. 
+pt_BR		This causes all workers to exit the building immediately. 	Faz com que todos os operários saiam do edifício imediatamente. 
+pt_BR		This demotes the selected General to a common soldier. 	Rebaixa o general selecionado a soldado comum. 
+pt_BR		This grants money to the selected village to lower the villagers' loyalty or resistance. 	Dá dinheiro à vila selecionada para diminuir a lealdade ou a resistência dos moradores. 
+pt_BR		This immediately withdraws your troop to its home fort. 	Faz a tropa recuar imediatamente para o seu forte. 
+pt_BR		This invokes a Greater Being who will then appear over your Seat of Power. This tile is disabled until you have enough praying points to make invocation possible. 	Invoca um ser superior, que aparecerá sobre a sua Sede do Poder. Este botão fica desativado até que você tenha pontos de oração suficientes para invocá-lo. 
+pt_BR		This orders the selected people to settle on vacant land or in an established village. If this unit is a spy, this tile can also be used to settle the spy in an enemy's village. 	Ordena que as pessoas selecionadas se assentem em um terreno livre ou em uma vila já fundada. Se a unidade for um espião, este botão também serve para infiltrá-lo em uma vila inimiga. 
+pt_BR		This orders the selected ship to sail out of the harbor and await your further commands. 	Ordena que o navio selecionado saia do porto e espere suas ordens. 
+pt_BR		This orders the selected spy to capture the enemy structure in which he is located. 	Ordena que o espião selecionado capture o edifício inimigo em que está. 
+pt_BR		This orders the start of a research project. This is disabled if all possible research has been completed. 	Ordena o início de um projeto de pesquisa. Fica desativado se tudo o que é possível já foi pesquisado. 
+pt_BR		This orders your spy to change his task. 	Ordena que seu espião mude de tarefa. 
+pt_BR		This orders your troops to remain in the fort even when attacked. 	Ordena que suas tropas permaneçam no forte mesmo quando ele for atacado. 
+pt_BR		This orders your troops to sortie whenever the fort or linked structures are attacked. 	Ordena que suas tropas saiam sempre que o forte ou os edifícios ligados forem atacados. 
+pt_BR		This promotes the selected common soldier to a General. 	Promove a general o soldado comum selecionado. 
+pt_BR		This recruits a peasant from the selected village. For each click, one peasant exits. This tile is disabled if there are no more peasants in the village. 	Recruta um camponês da vila selecionada. A cada clique sai um camponês. Este botão fica desativado se não houver mais camponeses na vila. 
+pt_BR		This sends the selected spy out of the place where he has infiltrated. 	Faz o espião selecionado sair do lugar onde se infiltrou. 
+pt_BR		This sorties the troop from this fort. 	Faz a tropa sair deste forte. 
+pt_BR		This takes you to a menu where you can select ships to build in this harbor. 	Abre um menu em que você pode escolher os navios a construir neste porto. 
+pt_BR		This takes you to a menu where you can select weapons to make in this war factory. 	Abre um menu em que você pode escolher as armas a fabricar nesta fábrica de guerra. 
+pt_BR		This toggles production in this factory between iron, copper, and clay products. 	Alterna a produção desta fábrica entre bens de ferro, cobre e argila. 
+pt_BR		When this is disabled, it keeps your spy's change of color a secret. You retain the ability to control your spy's movement. 	Quando está desativado, a mudança de cor do seu espião fica em segredo. Você continua controlando os movimentos dele. 
+pt_BR		When this is enabled, it announces your spy's change of color to the kingdom that he is joining. You lose your ability to control your spy's movement. 	Quando está ativado, a mudança de cor do seu espião é anunciada ao reino a que ele se une. Você perde o controle dos movimentos dele. 
+pt_BR		When toggled to this mode, your units will automatically attack an enemy in their area, but they will not follow it out of the area. If ordered to change location, they will stop to fight off an attack and then continue. 	Neste modo, suas unidades atacam automaticamente os inimigos na área delas, mas não os perseguem para fora dela. Se receberem ordem de ir a outro lugar, param para revidar um ataque e depois continuam. 
+pt_BR		When toggled to this mode, your units will not fight unless attacked. If ordered to change location, they will not stop to fight off an attack. 	Neste modo, suas unidades só lutam se forem atacadas. Se receberem ordem de ir a outro lugar, não param para revidar um ataque. 
+pt_BR		When you Click on this tile, your selected spy will attempt to assassinate the fort's King or General. 	Ao clicar neste botão, o espião selecionado tentará assassinar o rei ou o general do forte. 
+pt_BR		When you Click on this tile, it will cause the rains to come to the whole world. Repeat until Thor's power has been depleted. 	Ao clicar neste botão, a chuva cai sobre o mundo inteiro. Repita até esgotar o poder de Thor. 
+pt_BR		When you Click on this tile, your cursor will change into a large white circle. Place this circle over your soldiers and Click again. Repeat until Kukulcan's power has been depleted. 	Ao clicar neste botão, o cursor vira um grande círculo branco. Coloque-o sobre seus soldados e clique de novo. Repita até esgotar o poder de Kukulcán. 
+pt_BR	Column	Fryhtan Battling	Contra Fryhtanianos
+pt_BR	Column	Tower of Science	Torre da Ciência
+pt_BR		Acquired Scroll: || Acquired Scrolls:	Pergaminho obtido: || Pergaminhos obtidos:
+pt_BR		Mining	Mineração

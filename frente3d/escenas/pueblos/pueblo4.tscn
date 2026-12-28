@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+; El pueblo de la etnia vikinga. La escribe arte/etnias/vikinga/viviendas.py: no se toca a mano. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/pueblo3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/vikinga/vikinga_pueblo.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/vikinga/vikinga_pueblo_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://arte/etnias/vikinga/vikinga_bandera.glb" id="4"]
+
+[node name="Pueblo" type="Node3D"]
+script = ExtResource("1")
+piezas = ExtResource("2")
+piezas_lejos = ExtResource("3")
+casas = Dictionary[int, String]({
+11: "chica_escudos,chica_escudos,chica_sogas,chica_bote,chica_turba",
+12: "chica_sogas,chica_escudos,chica_turba,chica_bote,chica_escudos",
+13: "chica_sogas,chica_turba,chica_bote,chica_escudos,chica_escudos",
+14: "chica_escudos,chica_turba,chica_sogas,chica_bote,chica_escudos",
+21: "media_escudos,media_tablillas,media_pieles,media_escudos",
+22: "media_pieles,media_escudos,media_tablillas,media_escudos",
+23: "media_tablillas,media_escudos,media_pieles,media_escudos",
+24: "media_tablillas,media_pieles,media_escudos,media_escudos",
+31: "alta_salon,alta_naves",
+32: "alta_naves,alta_salon",
+33: "alta_salon,alta_naves",
+34: "alta_naves,alta_salon"
+})
+cultivo = "huerta"
+mastil = "mastil"
+bandera = ExtResource("4")
+alto_bandera = 1.82
+adornos = PackedStringArray("bote", "secadero", "estela")
+plantas = PackedStringArray("abeto", "abedul")
+humos = Dictionary[String, Vector3]({
+"alta_naves": Vector3(0.000, 1.351, -0.270),
+"alta_salon": Vector3(0.000, 1.327, -0.243),
+"chica_bote": Vector3(0.000, 0.804, -0.270),
+"chica_escudos": Vector3(-0.018, 0.851, -0.027),
+"chica_sogas": Vector3(0.000, 0.868, 0.054),
+"chica_turba": Vector3(0.000, 0.849, -0.090),
+"media_escudos": Vector3(0.000, 1.103, -0.009),
+"media_pieles": Vector3(-0.018, 1.067, -0.018),
+"media_tablillas": Vector3(0.000, 1.044, -0.144)
+})

@@ -42,6 +42,7 @@ public:
 
 	enum {
 		LOCALE_LEN = 40,
+		SERVICE_ADDR_LEN = 255,		// longer than any host name
 	};
 
 	uint32_t		checksum;
@@ -78,7 +79,7 @@ public:
 	int			monster_attack_divisor;
 
 	// mp settings
-	char*			mp_service_addr;
+	char			mp_service_addr[SERVICE_ADDR_LEN+1];	// not a pointer, ConfigAdv is copied to restore it after a scenario
 
 	// nation settings
 	char			nation_ai_defeat_when_no_towns;
@@ -133,7 +134,6 @@ public:
 
 public:
 	ConfigAdv();
-	~ConfigAdv();
 
 	int			init();
 	int			load(char *filename);

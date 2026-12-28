@@ -30,6 +30,7 @@
 #include <OVGABUF.h>
 #include <OIMGRES.h>
 #include <OFONT.h>
+#include <TextCheck.h>
 
 //------- Define static class member vars ---------//
 
@@ -574,6 +575,9 @@ void VgaBuf::d3_panel_up(int x1,int y1,int x2,int y2,int t,int paintCentre)
 
 	if( is_front )
 		mouse.show_area();
+
+	if( text_check.is_on )
+		text_check.add_box(is_front, x1, y1, x2, y2, 2, 3);
 }
 //------------- End of function VgaBuf::d3_panel_up ------------//
 
@@ -631,6 +635,9 @@ void VgaBuf::d3_panel_down(int x1,int y1,int x2,int y2,int t,int paintCentre)
 
 	if( is_front )
 		mouse.show_area();
+
+	if( text_check.is_on )
+		text_check.add_box(is_front, x1, y1, x2, y2, 2, 3);
 }
 //------------- End of function VgaBuf::d3_panel_down ------------//
 
@@ -688,6 +695,9 @@ void VgaBuf::adjust_brightness(int x1,int y1,int x2,int y2,int adjustDegree)
 				 adjustDegree >  MAX_BRIGHTNESS_ADJUST_DEGREE );
 
 	unsigned char* colorRemapTable = vga.vga_color_table->get_table(adjustDegree);
+
+	if( text_check.is_on )
+		text_check.cover(is_front, x1, y1, x2, y2, colorRemapTable);
 
 	remap_bar(x1, y1, x2, y2, colorRemapTable);
 

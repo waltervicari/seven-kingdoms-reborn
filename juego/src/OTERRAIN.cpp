@@ -229,20 +229,9 @@ void TerrainRes::init()
 
 	load_anim_info();
 
-	//-------- init map_tile_ptr_array --------//
+	//-------- init terrain_type_array ---------//
 
 	int i, terrainId;
-
-	for( i=0 ; i<TOTAL_TERRAIN_TYPE ; i++ )
-	{
-		if( map_tile_name_array[i] )
-			// ###### begin Gilbert 9/9 ########//
-			// map_tile_ptr_array[i] = image_spict.get_ptr(map_tile_name_array[i]) + sizeof(short)*2;
-			map_tile_ptr_array[i] = image_tpict.get_ptr(map_tile_name_array[i]) + sizeof(short)*2;
-			// ###### end Gilbert 9/9 ########//
-	}
-
-	//-------- init terrain_type_array ---------//
 
 	for( i=1 ; i<=TOTAL_TERRAIN_TYPE ; i++ )
 	{
@@ -939,6 +928,24 @@ int TerrainRes::get_tera_type_id(char* teraTypeCode)
 	return terrain_code(teraTypeCode[0]);
 }
 //----- End of function TerrainRes::get_tera_type_id ------//
+
+
+//----- Begin of function TerrainRes::init_map_tile ------//
+//
+// Get the tiles of the small map, after image_tpict has been loaded.
+//
+void TerrainRes::init_map_tile()
+{
+	for( int i=0 ; i<TOTAL_TERRAIN_TYPE ; i++ )
+	{
+		if( map_tile_name_array[i] )
+			// ###### begin Gilbert 9/9 ########//
+			// map_tile_ptr_array[i] = image_spict.get_ptr(map_tile_name_array[i]) + sizeof(short)*2;
+			map_tile_ptr_array[i] = image_tpict.get_ptr(map_tile_name_array[i]) + sizeof(short)*2;
+			// ###### end Gilbert 9/9 ########//
+	}
+}
+//----- End of function TerrainRes::init_map_tile ------//
 
 
 //----- Begin of function TerrainRes::get_map_tile ------//

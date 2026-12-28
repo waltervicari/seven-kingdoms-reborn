@@ -43,6 +43,7 @@
 #include <OBUTTCUS.h>
 #include <OSE.h>
 #include <OF_HARB.h>
+#include <TextFit.h>
 #include "gettext.h"
 
 #ifdef DEBUG
@@ -62,6 +63,10 @@ static Button 			button_cancel_stop[MAX_STOP_FOR_SHIP];
 static ButtonCustom	button_select_array[MAX_STOP_FOR_SHIP][MAX_GOODS_SELECT_BUTTON];
 
 static void				i_disp_marine_select_button(ButtonCustom *button, int repaintBody);
+
+// TRANSLATORS: One letter on a button of the ship: T = it follows its trade route, C = the player controls it. It has to be the
+// same letter as in the lesson about sea trade
+static const char*	auto_trade_letter(int autoMode)		{ return autoMode ? pgettext("Ship button","T") : pgettext("Ship button","C"); }
 
 //--------- Begin of function UnitMarine::disp_info ---------//
 //
@@ -88,7 +93,7 @@ void UnitMarine::disp_info(int refreshFlag)
 			button_mode[1].create_text( INFO_X1+90, y+3, INFO_X1+155, y+19, _("Goods") );
 			button_mode.paint(menu_mode);
 
-			button_auto_trade.paint_text( INFO_X1+165, y+3, INFO_X2-10, y+19, auto_mode ? (char*)"T" : (char*)"C");
+			button_auto_trade.paint_text( INFO_X1+165, y+3, INFO_X2-10, y+19, auto_trade_letter(auto_mode));
 		}
 
 		y += 25;
@@ -158,14 +163,14 @@ void UnitMarine::detect_info()
 			break;
 	}
 
-	//---- detect toggling auto trade mode ----//
+	//---- detect toggling auto trade mode, only if disp_info() has displayed the button for this ship ----//
 
-	if( button_auto_trade.detect() )
+	if( unitInfo->carry_unit_capacity && unitInfo->carry_goods_capacity && button_auto_trade.detect() )
 	{
 		if( !remote.is_enable() )
 		{
 			auto_mode = !auto_mode;
-			button_auto_trade.paint_text( INFO_X1+165, INFO_Y1+57, INFO_X2-10, INFO_Y1+73, auto_mode ? (char*)"T" : (char*)"C");
+			button_auto_trade.paint_text( INFO_X1+165, INFO_Y1+57, INFO_X2-10, INFO_Y1+73, auto_trade_letter(auto_mode));
 		}
 		else
 		{
@@ -191,26 +196,6 @@ bool UnitMarine::is_in_build_menu()
 //----------- End of function UnitMarine::is_in_build_menu -----------//
 
 
-//-------- Begin of function UnitMarine::should_show_info ------//
-//
-int UnitMarine::should_show_info()
-{
-	if( config.show_ai_info || nation_recno==nation_array.player_recno )
-		return 1;
-
-	//--- if any of the units on the ship are spies of the player ---//
-
-	for( int i=0 ; i<unit_count ; i++ )
-	{
-		if( unit_array[ unit_recno_array[i] ]->is_own() )
-			return 1;
-	}
-
-	return 0;
-}
-//---------- End of function UnitMarine::should_show_info --------//
-
-
 //--------- Begin of function UnitMarine::disp_unit_menu ---------//
 //
 void UnitMarine::disp_unit_menu(int dispY1, int refreshFlag)
@@ -233,19 +218,6 @@ void UnitMarine::disp_unit_menu(int dispY1, int refreshFlag)
 //		button_select_attack.paint_text( INFO_X2-50, INFO_Y1+180, INFO_X2-5, INFO_Y1+200, "0" );
 }
 //----------- End of function UnitMarine::disp_unit_menu -----------//
-
-
-//--------- Begin of function UnitMarine::can_unload_unit ---------//
-//
-int UnitMarine::can_unload_unit()
-{
-	err_when(cur_action==SPRITE_ATTACK && (cur_x!=next_x || cur_y!=next_y));
-
-	return unit_count>0 &&
-			(cur_action==SPRITE_IDLE || cur_action==SPRITE_ATTACK) &&
-			 is_on_coast();
-}
-//----------- End of function UnitMarine::can_unload_unit -----------//
 
 
 //--------- Begin of function UnitMarine::detect_unit_menu ---------//
@@ -279,90 +251,6 @@ void UnitMarine::detect_unit_menu()
 */
 }
 //----------- End of function UnitMarine::detect_unit_menu -----------//
-
-
-//--------- Begin of function UnitMarine::select_attack_weapon ---------//
-void UnitMarine::select_attack_weapon()
-{
-	// ###### begin Gilbert 25/6 ########//
-	if( attack_count == 0 )                 // TRANSPORT can't select attack weapon
-		return;
-	// ###### end Gilbert 25/6 ########//
-
-	char oldAttackRange = attack_info_array[0].attack_range;
-	if(attack_mode_selected>unit_count)
-		attack_mode_selected = 0;
-	else
-	{
-		Unit *unitPtr;
-		int found = 0;
-		for(int i=attack_mode_selected+1; i<=unit_count; i++)
-		{
-			unitPtr = unit_array[unit_recno_array[i-1]];
-			if(unitPtr->attack_count && unit_res[unitPtr->unit_id]->unit_class==UNIT_CLASS_WEAPON)
-			{
-				//ship_attack_info = *unit_res.get_attack_info(unit_res[unitPtr->unit_id]->first_attack);
-				ship_attack_info = *unitPtr->attack_info_array;
-				ship_attack_info.eqv_attack_next = 0;
-				ship_attack_info.bullet_out_frame = unit_res.get_attack_info(unit_res[unit_id]->first_attack)->bullet_out_frame;
-				attack_count = 1;
-				attack_info_array = &ship_attack_info;
-				found++;
-				attack_mode_selected = i;
-				//cur_action = SPRITE_READY_TO_MOVE;
-				break;
-			}
-		}
-
-		if(!found)
-			attack_mode_selected = 0;
-	}
-
-	if(attack_mode_selected==0)
-	{
-		ship_attack_info = *unit_res.get_attack_info(unit_res[unit_id]->first_attack);
-		attack_count = 1;
-		attack_info_array = &ship_attack_info;
-	}
-
-	//-------- update attacking if neccessary --------//
-	if(attack_info_array[0].attack_range<oldAttackRange)
-	{
-		short attackXLoc, attackYLoc, attackPara;
-		switch(action_mode)
-		{
-			case ACTION_ATTACK_UNIT:
-					attackPara = action_para;
-					stop2();
-					attack_unit(attackPara);
-					break;
-
-			case ACTION_ATTACK_FIRM:
-					attackXLoc = action_x_loc;
-					attackYLoc = action_y_loc;
-					stop2();
-					attack_firm(attackXLoc, attackYLoc);
-					break;
-
-			case ACTION_ATTACK_TOWN:
-					attackXLoc = action_x_loc;
-					attackYLoc = action_y_loc;
-					stop2();
-					attack_town(attackXLoc, attackYLoc);
-					break;
-
-			case ACTION_ATTACK_WALL:
-					attackXLoc = action_x_loc;
-					attackYLoc = action_y_loc;
-					stop2();
-					attack_wall(attackXLoc, attackYLoc);
-					break;
-		}
-	}
-
-//	button_select_attack.paint_text( INFO_X2-50, INFO_Y1+180, INFO_X2-5, INFO_Y1+200, misc.format(attack_mode_selected));
-}
-//----------- End of function UnitMarine::select_attack_weapon -----------//
 
 
 //--------- Begin of function UnitMarine::disp_unit_list ---------//
@@ -501,9 +389,12 @@ void UnitMarine::disp_unit_info(int dispY1, int refreshFlag)
 
 	if( selected_unit_id > 0 )
 	{
-		int x=INFO_X1+4, y=dispY1+4, x1=x+100;
+		int x=INFO_X1+4, y=dispY1+4;
 
 		Unit* unitPtr = unit_array[ unit_recno_array[selected_unit_id-1] ];
+
+		int x1 = field_x2( x, x+100, x+125, {_("Loyalty"), _("Combat"), _("Hit Points"),
+			unitPtr->skill.skill_id ? unitPtr->skill.skill_des() : ""} );
 
 		if( unitPtr->race_id && unitPtr->rank_id != RANK_KING )
 			info.disp_loyalty( x, y, x1, unitPtr->loyalty, unitPtr->target_loyalty, nation_recno, refreshFlag);
@@ -584,6 +475,7 @@ void UnitMarine::disp_stop(int dispY1, int refreshFlag)
 	int 	i, x=INFO_X1, y=dispY1, needRefresh;
 	Firm	*firmPtr;
 	static short last_firm_recno_array[MAX_STOP_FOR_CARAVAN];
+	int	stopX2 = button_x2( x+4, x+80, x+180, _("Set Stop"), _("View Stop") );
 
 	for(i=0 ; i<MAX_STOP_FOR_CARAVAN ; i++, y+=60)
 	{
@@ -608,11 +500,7 @@ void UnitMarine::disp_stop(int dispY1, int refreshFlag)
 			if( refreshFlag == INFO_REPAINT )
 			{
 				vga_util.d3_panel_up(x, y, INFO_X2, y+58);
-#if(defined(FRENCH))
-				button_set_stop[i].paint_text( x+4, y+37, x+90, y+56, "Faire Escale" );
-#else
-				button_set_stop[i].paint_text( x+4, y+37, x+80, y+56, _("Set Stop") );
-#endif
+				button_set_stop[i].paint_text( x+4, y+37, stopX2, y+56, _("Set Stop") );
 			}
 		}
 		else
@@ -628,19 +516,11 @@ void UnitMarine::disp_stop(int dispY1, int refreshFlag)
 				font_san.put(x+20, y+4, firmPtr->firm_name());
 				font_san.put(x+4, y+19, _("Pick up:"));
 
-#if(defined(FRENCH))
-				button_set_stop[i].paint_text( x+4, y+37, x+90, y+56, "Faire Escale" );
-#else
-				button_set_stop[i].paint_text( x+4, y+37, x+80, y+56, _("Set Stop") );
-#endif
+				button_set_stop[i].paint_text( x+4, y+37, stopX2, y+56, _("Set Stop") );
 
 				button_set_stop[i].set_help_code( "SSETSTOP" );
 
-#if(defined(FRENCH))
-				button_go_stop[i].paint_text( x+94, y+37, x+180, y+56, "Voir Escale" );
-#else
-				button_go_stop[i].paint_text( x+84, y+37, x+180, y+56, _("View Stop") );
-#endif
+				button_go_stop[i].paint_text( stopX2+4, y+37, x+180, y+56, _("View Stop") );
 				button_go_stop[i].set_help_code( "SGOSTOP" );
 
 				button_cancel_stop[i].paint_text( x+184, y+37, INFO_X2-4, y+56, "X" );
@@ -818,7 +698,7 @@ void UnitMarine::detect_stop()
 			}
 		}
 
-		if( button_go_stop[i].detect() )
+		if( button_go_stop[i].detect() && !firm_array.is_deleted(stop_array[i].firm_recno) )
 		{
 			Firm* firmPtr = firm_array[stop_array[i].firm_recno];
 			world.go_loc(firmPtr->center_x, firmPtr->center_y);
@@ -826,121 +706,6 @@ void UnitMarine::detect_stop()
 	}
 }
 //---------- End of function UnitMarine::detect_stop ----------//
-
-
-//--------- Begin of function UnitMarine::set_stop_pick_up ---------//
-//
-// Set the pickup type of a specific stop of this marine.
-//
-// <int> stopId		  - id. of the stop.  (1 - MAX_STOP_FOR_SHIP)
-// <int> newPickUpType - set the pickup type of the specific stop. (0 - MAX_GOODS_SELECT_BUTTON-1)
-// <int> remoteActoin  - remote action type
-//
-void UnitMarine::set_stop_pick_up(int stopId, int newPickUpType, int remoteAction)
-{
-	if(remote.is_enable())
-	{
-		if(!remoteAction)
-		{
-			// packet structure : <unit recno> <stop id> <new pick_up_type>
-			short *shortPtr = (short *)remote.new_send_queue_msg(MSG_U_SHIP_CHANGE_GOODS, 3*sizeof(short));
-			*shortPtr = sprite_recno;
-
-			shortPtr[1] = stopId;
-			shortPtr[2] = newPickUpType;
-			return;
-		}
-		else //-------- validate remote message ----------//
-		{
-			//-*******************************************************-//
-			/*char mess[255];
-			sprintf(mess, "Change Seed !!!! \r\n");
-			OutputDebugString(mess);
-
-			Firm *firmPtr = firm_array[stop_array[stopId-1].firm_recno];
-			
-			switch(firmPtr->firm_id)
-			{
-				case FIRM_MINE:
-						//firmPtr->sell_firm(COMMAND_AUTO);
-						//firm_array[stop_array[0].firm_recno]->sell_firm(COMMAND_AUTO);
-						break;
-				case FIRM_FACTORY:
-						break;
-				case FIRM_MARKET:
-						break;
-			}
-
-			update_stop_list();
-			if(unit_array.selected_recno == sprite_recno)
-			{
-				if(!remote.is_enable() || nation_recno==nation_array.player_recno || config.show_ai_info)
-				{
-					int y=INFO_Y1+54;
-					UnitInfo* unitInfo = unit_res[unit_id];
-					if( unitInfo->carry_unit_capacity && unitInfo->carry_goods_capacity )
-						y+=25;
-
-					disp_stop(y, INFO_UPDATE);
-				}
-			}*/
-			//-*******************************************************-//
-
-			err_when(!is_visible()); // no action if the unit is invisible
-			if(firm_array.is_deleted(stop_array[stopId-1].firm_recno))
-				return; // firm is deleted
-
-			if(stop_defined_num<stopId)
-				return; // stop_list is updated, stop exists no more
-
-			#ifdef DEBUG
-			//-*******************************************************-//
-			/*//char mess[255];
-			sprintf(mess, "Change Seed : %d %d %d\r\n", stopId, newPickUpType, sprite_recno);
-			OutputDebugString(mess);*/
-			//-*******************************************************-//
-
-			misc.set_random_seed(stopId + newPickUpType*(misc.random(4)+1)*10 + sprite_recno*100*misc.random(100));
-
-			//-*******************************************************-//
-			/*//char mess[255];
-			sprintf(mess, "Change Seed : %d\r\n", misc.random_seed);
-			OutputDebugString(mess);*/
-			//-*******************************************************-//
-			#endif
-		}
-	}
-
-	switch(newPickUpType)
-	{
-	case AUTO_PICK_UP:
-		stop_array[stopId-1].pick_up_set_auto();
-		break;
-
-	case NO_PICK_UP:
-		stop_array[stopId-1].pick_up_set_none();
-		break;
-
-	default:
-		err_when(newPickUpType<PICK_UP_RAW_FIRST || newPickUpType>PICK_UP_PRODUCT_LAST);
-		stop_array[stopId-1].pick_up_toggle(newPickUpType);
-		break;
-	}
-
-	if( unit_array.selected_recno == sprite_recno )
-	{
-		if(nation_recno==nation_array.player_recno || config.show_ai_info)
-		{
-			int y=INFO_Y1+54;
-			UnitInfo* unitInfo = unit_res[unit_id];
-			if( unitInfo->carry_unit_capacity && unitInfo->carry_goods_capacity )
-				y+=25;
-
-			disp_stop(y, INFO_UPDATE);
-		}
-	}
-}
-//---------- End of function UnitMarine::set_stop_pick_up ----------//
 
 
 //--------- Begin of function UnitMarine::disp_goods ---------//
@@ -1046,179 +811,155 @@ static void i_disp_marine_select_button(ButtonCustom *button, int repaintBody)
 //---------- end static function i_disp_marine_select_button ---------------//
 
 
-//---------- Begin of function UnitMarine::fix_attack_info ----------//
-void UnitMarine::fix_attack_info()
+//------- Begin of function UnitMarine::draw -------//
+
+void UnitMarine::draw()
 {
-	Unit::fix_attack_info();
+	// -------- update splash parameter --------//
+	// ###### begin Gilbert 8/9 #######//
+	char oldSplashAction = splash.cur_action;
 
-	err_when( attack_mode_selected < 0 || attack_mode_selected > unit_count );
-	if( attack_count > 0 )
+	switch(cur_action)
 	{
-		err_when(attack_count > 1);
-		if( attack_mode_selected == 0 )
+	case SPRITE_MOVE:
+		splash.cur_action = SPRITE_MOVE;
+		if( splash.cur_action != oldSplashAction)
+			splash.cur_frame = 1;
+		else
 		{
-			ship_attack_info = *unit_res.get_attack_info(unit_res[unit_id]->first_attack);
+			++splash.cur_frame;
+			if( splash.cur_frame < 1 || splash.cur_frame > splash.cur_sprite_move()->frame_count )
+				splash.cur_frame = 1;
 		}
-		attack_info_array = &ship_attack_info;
+		break;
+
+	default:
+		splash.cur_action = SPRITE_IDLE;
+		if( splash.cur_action != oldSplashAction)
+			splash.cur_frame = 1;
+		else
+		{
+			++splash.cur_frame;
+			if( splash.cur_frame < 1 || splash.cur_frame > splash.cur_sprite_stop()->frame_count)
+				splash.cur_frame = 1;
+		}
+		break;
 	}
+	// ###### end Gilbert 8/9 #######//
+
+	splash.cur_x = cur_x;
+	splash.cur_y = cur_y - wave_height(7);
+	splash.cur_dir = cur_dir;
+	splash.final_dir = final_dir;
+	splash.turn_delay = turn_delay;
+
+	// --------- draw splash and then the unit --------//
+	// ###### begin Gilbert 24/9 #######//
+	if( cur_action != SPRITE_DIE )
+		splash.draw();
+	// ###### end Gilbert 24/9 #######//
+	Unit::draw();
+
+	#ifdef DEBUG2
+		if(selected_flag && 0)
+		{
+			vga_util.d3_panel_up( INFO_X1, INFO_Y1+144, INFO_X2, INFO_Y1+144+87 );
+
+			int 	 x=INFO_X1+4, y=INFO_Y1+200, refreshFlag=INFO_REPAINT;
+			font_san.field( x, y, " " , x+2, sprite_recno, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+20, y, " " , x+22, next_x_loc(), 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+50, y, " " , x+52, next_y_loc(), 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+70, y, " " , x+72, nation_recno, 1, INFO_X2-2, refreshFlag);
+
+			font_san.field( x+100, y, " " , x+102, action_mode, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+120, y, " " , x+122, action_para, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+140, y, " " , x+142, action_x_loc, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+160, y, " " , x+162, action_y_loc, 1, INFO_X2-2, refreshFlag);
+			y-=20;
+			font_san.field( x+100, y, " " , x+102, action_mode2, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+120, y, " " , x+122, action_para2, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+140, y, " " , x+142, action_x_loc2, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+160, y, " " , x+162, action_y_loc2, 1, INFO_X2-2, refreshFlag);
+			y-=20;
+			font_san.field( x+160, y, " " , x+162, cur_action, 1, INFO_X2-2, refreshFlag);
+		}
+	#endif
 }
-//---------- End of function UnitMarine::fix_attack_info ----------//
+//------- End of function UnitMarine::draw -------//
 
 
-//--------- Begin of function UnitMarine::set_stop ---------//
-// <int> stopId 				 - the id. of the stop
-// <int> stopXLoc, stopYLoc - the location of the stop
-//
-void UnitMarine::set_stop(int stopId, int stopXLoc, int stopYLoc, char remoteAction)
+//------- Begin of function UnitMarine::draw_outlined -------//
+
+void UnitMarine::draw_outlined()
 {
-	//-------------------------------------------------------//
-	// check if there is a station in the given location
-	//-------------------------------------------------------//
-	Location *locPtr = world.get_loc(stopXLoc, stopYLoc);
-	if(!locPtr->is_firm())
-		return;
+	// -------- update splash parameter --------//
+	// ###### begin Gilbert 8/9 #######//
+	char oldSplashAction = splash.cur_action;
 
-	Firm *firmPtr = firm_array[locPtr->firm_recno()];
-
-	if( !can_set_stop( firmPtr->firm_recno ) )
-		return;
-
-	//-------------------------------------------------------//
-	// return if the harbor stop is in another territory
-	//-------------------------------------------------------//
-	FirmHarbor	*harborPtr = (FirmHarbor*) firmPtr;
-
-	if(world.get_loc(next_x_loc(), next_y_loc())->region_id!=harborPtr->sea_region_id)
-		return;
-
-	//-----------------------------------------//
-
-	if(!remoteAction && remote.is_enable())
+	switch(cur_action)
 	{
-		// packet structure : <unit recno> <stop id> <stop x> <stop y>
-		short *shortPtr = (short *) remote.new_send_queue_msg(MSG_U_SHIP_SET_STOP, 4*sizeof(short));
-		*shortPtr = sprite_recno;
-		shortPtr[1] = stopId;
-		shortPtr[2] = stopXLoc;
-		shortPtr[3] = stopYLoc;
-		return;
-	}
-
-	if(!stop_array[stopId-1].firm_recno)
-		stop_defined_num++;	// no plus one if the recno is defined originally
-
-	//-------------------------------------------------------//
-	// set the station recno of the stop
-	//-------------------------------------------------------//
-	ShipStop *stopPtr = stop_array + stopId - 1;
-	if(stopPtr->firm_recno==firmPtr->firm_recno)
-	{
-		err_when(stopPtr->firm_loc_x1!=firmPtr->loc_x1 || stopPtr->firm_loc_y1!=firmPtr->loc_y1);
-		return; // same stop as before
-	}
-
-	short oldStopFirmRecno = dest_stop_id ? stop_array[dest_stop_id-1].firm_recno : 0; 
-	stopPtr->firm_recno		= firmPtr->firm_recno;
-	stopPtr->firm_loc_x1		= firmPtr->loc_x1;
-	stopPtr->firm_loc_y1		= firmPtr->loc_y1;
-
-	//-------------------------------------------------------//
-	// set pick up selection based on availability
-	//-------------------------------------------------------//
-	stopPtr->pick_up_set_auto();
-
-	int goodsId, goodsNum = 0;
-	for(int i=harborPtr->linked_firm_count-1; i>=0 && goodsNum<2; --i)
-	{
-		MarketGoods *goodsPtr;
-		int id = 0;
-		err_when(firm_array.is_deleted(harborPtr->linked_firm_array[i]));
-		firmPtr = firm_array[harborPtr->linked_firm_array[i]];
-
-		switch(firmPtr->firm_id)
+	case SPRITE_MOVE:
+		splash.cur_action = SPRITE_MOVE;
+		if( splash.cur_action != oldSplashAction)
+			splash.cur_frame = 1;
+		else
 		{
-		case FIRM_MINE:
-			id = ((FirmMine*)firmPtr)->raw_id;
-			if(id)
-			{
-				if(!goodsNum)
-					goodsId = id;
-				goodsNum++;
-			}
-			break;
-		case FIRM_FACTORY:
-			id = ((FirmFactory*)firmPtr)->product_raw_id+MAX_RAW;
-			if(id)
-			{
-				if(!goodsNum)
-					goodsId = id;
-				goodsNum++;
-			}
-			break;
-		case FIRM_MARKET:
-			goodsPtr = ((FirmMarket*) firmPtr)->market_goods_array;
-
-			for(int j=0; j<MAX_MARKET_GOODS && goodsNum<2; ++j, goodsPtr++)
-			{
-				if(goodsPtr->raw_id)
-				{
-					id = goodsPtr->raw_id;
-
-					if(!goodsNum)
-						goodsId = id;
-					goodsNum++;
-				}
-				else if(goodsPtr->product_raw_id)
-				{
-					id = goodsPtr->product_raw_id+MAX_RAW;
-
-					if(!goodsNum)
-						goodsId = id;
-					goodsNum++;
-				}
-			}
-			break;
-		default:
-			err_here();
-			break;
+			++splash.cur_frame;
+			if( splash.cur_frame < 1 || splash.cur_frame > splash.cur_sprite_move()->frame_count )
+				splash.cur_frame = 1;
 		}
-	}
+		break;
 
-	if(goodsNum==1)
-		stopPtr->pick_up_toggle(goodsId); // cancel auto_pick_up
-	else if(!goodsNum)
-		stopPtr->pick_up_set_none();
-
-	//-------------------------------------------------------//
-	// remove duplicate stop or stop change nation
-	//-------------------------------------------------------//
-	update_stop_list();
-
-	//-------------------------------------------------------//
-	// handle if current stop changed when mobile
-	//-------------------------------------------------------//
-	if(dest_stop_id && journey_status!=INSIDE_FIRM)
-	{
-		short newStopFirmRecno;
-		err_when(firm_array.is_deleted(stop_array[dest_stop_id-1].firm_recno));
-		if((newStopFirmRecno=stop_array[dest_stop_id-1].firm_recno) != oldStopFirmRecno)
+	default:
+		splash.cur_action = SPRITE_IDLE;
+		if( splash.cur_action != oldSplashAction)
+			splash.cur_frame = 1;
+		else
 		{
-			firmPtr = firm_array[newStopFirmRecno];
-			err_when(firmPtr->firm_id!=FIRM_HARBOR);
-			move_to_firm_surround(firmPtr->loc_x1, firmPtr->loc_y1, sprite_info->loc_width, sprite_info->loc_height, FIRM_HARBOR);
-			journey_status = ON_WAY_TO_FIRM;
+			++splash.cur_frame;
+			if( splash.cur_frame < 1 || splash.cur_frame > splash.cur_sprite_stop()->frame_count)
+				splash.cur_frame = 1;
 		}
+		break;
 	}
-	else if(journey_status!=INSIDE_FIRM)
-		stop2();
+	// ###### end Gilbert 8/9 #######//
 
-	//-------------------------------------------------------//
-	// refresh stop info area
-	//-------------------------------------------------------//
-	if(unit_array.selected_recno==sprite_recno)
-	{
-		if(nation_recno==nation_array.player_recno || config.show_ai_info)
-			info.disp();
-	}
+	splash.cur_x = cur_x;
+	splash.cur_y = cur_y - wave_height(7);
+	splash.cur_dir = cur_dir;
+	splash.final_dir = final_dir;
+	splash.turn_delay = turn_delay;
+
+	// --------- draw splash and then the unit --------//
+	// ###### begin Gilbert 24/9 #######//
+	if( cur_action != SPRITE_DIE )
+		splash.draw();
+	// ###### end Gilbert 24/9 #######//
+	Unit::draw_outlined();
+
+	#ifdef DEBUG2
+		if(selected_flag && 0)
+		{
+			vga_util.d3_panel_up( INFO_X1, INFO_Y1+144, INFO_X2, INFO_Y1+144+87 );
+
+			int 	 x=INFO_X1+4, y=INFO_Y1+200, refreshFlag=INFO_REPAINT;
+			font_san.field( x, y, " " , x+2, sprite_recno, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+20, y, " " , x+22, next_x_loc(), 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+50, y, " " , x+52, next_y_loc(), 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+70, y, " " , x+72, nation_recno, 1, INFO_X2-2, refreshFlag);
+
+			font_san.field( x+100, y, " " , x+102, action_mode, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+120, y, " " , x+122, action_para, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+140, y, " " , x+142, action_x_loc, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+160, y, " " , x+162, action_y_loc, 1, INFO_X2-2, refreshFlag);
+			y-=20;
+			font_san.field( x+100, y, " " , x+102, action_mode2, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+120, y, " " , x+122, action_para2, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+140, y, " " , x+142, action_x_loc2, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x+160, y, " " , x+162, action_y_loc2, 1, INFO_X2-2, refreshFlag);
+			y-=20;
+			font_san.field( x+160, y, " " , x+162, cur_action, 1, INFO_X2-2, refreshFlag);
+		}
+	#endif
 }
-//---------- End of function UnitMarine::set_stop ----------//
+//------- End of function UnitMarine::draw_outlined -------//

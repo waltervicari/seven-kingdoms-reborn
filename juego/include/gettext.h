@@ -36,6 +36,36 @@
 #endif
 
 #include <c99_printf.h>
+
+// The game has its own reader of catalogs, see MoCatalog.h. These replace the
+// functions of the C library also inside of gettext-gnu.h. <libintl.h> has to be
+// before, because some headers of the C++ library include it.
+#ifdef ENABLE_NLS
+  #include <libintl.h>
+  #include <locale.h>     // LC_MESSAGES, which pgettext() and npgettext() pass
+  #ifdef __GNUC__
+    #define SK_FORMAT_ARG(n) __attribute__ ((__format_arg__ (n)))
+  #else
+    #define SK_FORMAT_ARG(n)
+  #endif
+  const char *translate_text(const char *msgId) SK_FORMAT_ARG(1);
+  const char *translate_plural(const char *msgId, const char *msgIdPlural, unsigned long n)
+    SK_FORMAT_ARG(1) SK_FORMAT_ARG(2);
+
+  #undef gettext
+  #undef dgettext
+  #undef dcgettext
+  #undef ngettext
+  #undef dngettext
+  #undef dcngettext
+  #define gettext(Msgid) translate_text(Msgid)
+  #define dgettext(Domain, Msgid) translate_text(Msgid)
+  #define dcgettext(Domain, Msgid, Category) translate_text(Msgid)
+  #define ngettext(Msgid1, Msgid2, N) translate_plural(Msgid1, Msgid2, N)
+  #define dngettext(Domain, Msgid1, Msgid2, N) translate_plural(Msgid1, Msgid2, N)
+  #define dcngettext(Domain, Msgid1, Msgid2, N, Category) translate_plural(Msgid1, Msgid2, N)
+#endif
+
 #include "gettext-gnu.h"
 
 #define _(String) gettext(String)

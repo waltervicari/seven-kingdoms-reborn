@@ -529,6 +529,7 @@ void UnitArray::move_to_now(int destXLoc, int destYLoc, short* selectedUnitArray
 		//-******************* auto correct ***********************-//
 		int autoCorrectStartX = x;
 		int autoCorrectStartY = y;
+		int autoCorrectUnprocess = unprocessCount;	// how many were waiting for a place when this lap over the rows started
 		//-******************* auto correct ***********************-//
 		
 		if(lower_right_case >= upper_left_case)
@@ -574,7 +575,12 @@ void UnitArray::move_to_now(int destXLoc, int destYLoc, short* selectedUnitArray
 				err_when(unprocessCount && y<0);
 				#else
 				if(unprocessCount && y<0)
+				{
+					if(unprocessCount==autoCorrectUnprocess)	// no place in the whole lap, the next lap would be the same
+						break;
+					autoCorrectUnprocess = unprocessCount;
 					y = autoCorrectStartY;
+				}
 				#endif
 				//-******************* auto correct ***********************-//
 			}
@@ -620,12 +626,23 @@ void UnitArray::move_to_now(int destXLoc, int destYLoc, short* selectedUnitArray
 				//-******************* auto correct ***********************-//
 				if(unprocessCount && y>=MAX_WORLD_Y_LOC)
 				{
+					if(unprocessCount==autoCorrectUnprocess)
+						break;
+					autoCorrectUnprocess = unprocessCount;
 					MSG("Unit attempted to walk off map...correcting.\n");
 					y = autoCorrectStartY;
 				}
 				//-******************* auto correct ***********************-//
 			}
 		}
+
+		//--- no place left in those rows, the remaining units go there one by one, like a unit which is alone ---//
+		for( ; unprocessCount; unprocessCount--)
+		{
+			unitPtr = (Unit*) get_ptr(selectedSizeOneUnitArray[sorted_member[k++]]);
+			unitPtr->move_to(destXLoc, destYLoc, 1);
+		}
+
 		//---------------- destruct data structure --------------//
 		mem_del(done_flag);
 		mem_del(sorted_distance);

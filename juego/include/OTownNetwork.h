@@ -84,6 +84,10 @@ public:
 	void town_post_changing_nation(int townRecno, int newNationRecno); // Call this just after a town has changed nations
 	void recreate_after_load(); // Recreate the town network after the TownArray has finished loading from file
 
+	// Used by HandOver: the same networks, with the same numbers. recreate_after_load() gives them others
+	int write_file(File *filePtr);
+	int read_file(File *filePtr);
+
 private:
 	TownNetwork* network(int recNo) const {return (TownNetwork*) get_ptr(recNo);}
 	void verify_town_network_before_merge(int nationRecno, int townRecno);

@@ -1,0 +1,71 @@
+{
+ "hoja": {
+  "pide": "macro photograph of a light warm grey granite stone wall, rough coarse speckled grain, a few broad darker stains and shallow weathered hollows, raking light from the top left, tack sharp, high detail, photorealistic",
+  "evita": "text, letters, writing, numbers, runes, watermark, logo, blurry, soft focus, painting, cartoon, plastic, 3d render, people, bricks, tiles, cracks, pebbles, gravel",
+  "fuerzas": [
+   0.45,
+   0.55
+  ],
+  "semilla": 901
+ },
+ "losa": {
+  "pide": "macro photograph of a flat pale cream limestone slab, fine honed grain with tiny pits and subtle warm mottling, even soft light, tack sharp, high detail, photorealistic",
+  "evita": "text, letters, writing, numbers, runes, watermark, logo, blurry, soft focus, painting, cartoon, plastic, 3d render, people, cracks, veins, bricks, holes, circles",
+  "fuerzas": [
+   0.45,
+   0.55
+  ],
+  "semilla": 911
+ },
+ "esquina": {
+  "pide": "museum macro photograph of an antique ornamental corner fitting on a plain flat grey background, aged red terracotta enamel inlay with a spiral of raised hand forged polished gold wire, chiselled edges, fine wear, soft light from the top left, tack sharp, photorealistic",
+  "evita": "text, letters, writing, numbers, runes, watermark, logo, blurry, soft focus, painting, cartoon, plastic, 3d render, people, extra ornaments, pattern on background, gems",
+  "fuerzas": [
+   0.32,
+   0.4
+  ],
+  "semilla": 921
+ },
+ "placa": {
+  "pide": "photograph of one blank rectangular carved granite stone plaque with a chiselled bevelled stone frame and a thin inlaid aged gold line, on a flat grey background, smooth grainy empty center, soft light from the top left, highly detailed, tack sharp, photorealistic",
+  "evita": "text, letters, writing, numbers, runes, watermark, logo, blurry, soft focus, painting, cartoon, plastic, 3d render, people, ornaments, floral, engraving, rivets",
+  "fuerzas": [
+   0.35,
+   0.45
+  ],
+  "semilla": 931
+ },
+ "perilla": {
+  "pide": "macro product photograph of one polished solid brass dome knob on a plain flat grey background, warm gold metal with fine wear and a soft highlight, tack sharp, photorealistic",
+  "evita": "text, letters, writing, numbers, runes, watermark, logo, blurry, soft focus, painting, cartoon, plastic, 3d render, people, engraving, pattern",
+  "fuerzas": [
+   0.35,
+   0.45
+  ],
+  "semilla": 941
+ },
+ "esquina_clara": {
+  "pide": "museum macro photograph of an antique ornamental corner fitting on a plain flat grey background, carved pale limestone inlay with a spiral of raised hand forged polished gold wire, chiselled edges, fine wear, soft light from the top left, tack sharp, photorealistic",
+  "evita": "text, letters, writing, numbers, runes, watermark, logo, blurry, soft focus, painting, cartoon, plastic, 3d render, people, extra ornaments, pattern on background, gems",
+  "fuerzas": [
+   0.32
+  ],
+  "semilla": 971
+ },
+ "barra_flechas": {
+  "pide": "macro product photograph of a small aged solid brass fitting on a plain flat grey background, warm gold metal with fine hammered wear, bevelled edges, tack sharp, photorealistic",
+  "evita": "text, letters, writing, numbers, runes, watermark, logo, blurry, soft focus, painting, cartoon, plastic, 3d render, people, engraving, pattern",
+  "fuerzas": [
+   0.3
+  ],
+  "semilla": 981
+ },
+ "_usadas": {
+  "modelo": "RealVisXL_V5.0_Lightning_fp16.safetensors",
+  "muestreo": "dpmpp_sde, karras, 10 pasos, cfg 2.0",
+  "hoja": "hoja_0",
+  "losa": "losa_1",
+  "piezas": "_0",
+  "pared a 4K": "pared.py: hoja_0 repetida por pedazos fundidos, con las manchas del original y grano fino (no usa los nueve pedazos de gen2.py)"
+ }
+}

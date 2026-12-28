@@ -30,6 +30,7 @@
 #include <OF_FACT.h>
 #include <OF_MINE.h>
 #include <OCONFIG.h>
+#include <SimEvent.h>
 
 static char		mprocessed_raw_qty_array[MAX_LINKED_FIRM_FIRM][MAX_RAW];	// 1 for not unload but can up load, 2 for unload but not up load
 static char		mprocessed_product_raw_qty_array[MAX_LINKED_FIRM_FIRM][MAX_PRODUCT];	// ditto
@@ -42,6 +43,268 @@ static short	linked_market_array[MAX_LINKED_FIRM_FIRM];
 static char		empty_slot_position_array[MAX_LINKED_FIRM_FIRM];
 static char		firm_selected_array[MAX_LINKED_FIRM_FIRM];
 
+//--------- Begin of function UnitMarine::set_stop_pick_up ---------//
+//
+// Set the pickup type of a specific stop of this marine.
+//
+// <int> stopId		  - id. of the stop.  (1 - MAX_STOP_FOR_SHIP)
+// <int> newPickUpType - set the pickup type of the specific stop. (0 - MAX_GOODS_SELECT_BUTTON-1)
+// <int> remoteActoin  - remote action type
+//
+void UnitMarine::set_stop_pick_up(int stopId, int newPickUpType, int remoteAction)
+{
+	if(remote.is_enable())
+	{
+		if(!remoteAction)
+		{
+			// packet structure : <unit recno> <stop id> <new pick_up_type>
+			short *shortPtr = (short *)remote.new_send_queue_msg(MSG_U_SHIP_CHANGE_GOODS, 3*sizeof(short));
+			*shortPtr = sprite_recno;
+
+			shortPtr[1] = stopId;
+			shortPtr[2] = newPickUpType;
+			return;
+		}
+		else //-------- validate remote message ----------//
+		{
+			//-*******************************************************-//
+			/*char mess[255];
+			sprintf(mess, "Change Seed !!!! \r\n");
+			OutputDebugString(mess);
+
+			Firm *firmPtr = firm_array[stop_array[stopId-1].firm_recno];
+			
+			switch(firmPtr->firm_id)
+			{
+				case FIRM_MINE:
+						//firmPtr->sell_firm(COMMAND_AUTO);
+						//firm_array[stop_array[0].firm_recno]->sell_firm(COMMAND_AUTO);
+						break;
+				case FIRM_FACTORY:
+						break;
+				case FIRM_MARKET:
+						break;
+			}
+
+			update_stop_list();
+			if(unit_array.selected_recno == sprite_recno)
+			{
+				if(!remote.is_enable() || nation_recno==nation_array.player_recno || config.show_ai_info)
+				{
+					int y=INFO_Y1+54;
+					UnitInfo* unitInfo = unit_res[unit_id];
+					if( unitInfo->carry_unit_capacity && unitInfo->carry_goods_capacity )
+						y+=25;
+
+					disp_stop(y, INFO_UPDATE);
+				}
+			}*/
+			//-*******************************************************-//
+
+			err_when(!is_visible()); // no action if the unit is invisible
+			if(firm_array.is_deleted(stop_array[stopId-1].firm_recno))
+				return; // firm is deleted
+
+			if(stop_defined_num<stopId)
+				return; // stop_list is updated, stop exists no more
+
+			#ifdef DEBUG
+			//-*******************************************************-//
+			/*//char mess[255];
+			sprintf(mess, "Change Seed : %d %d %d\r\n", stopId, newPickUpType, sprite_recno);
+			OutputDebugString(mess);*/
+			//-*******************************************************-//
+
+			misc.set_random_seed(stopId + newPickUpType*(misc.random(4)+1)*10 + sprite_recno*100*misc.random(100));
+
+			//-*******************************************************-//
+			/*//char mess[255];
+			sprintf(mess, "Change Seed : %d\r\n", misc.random_seed);
+			OutputDebugString(mess);*/
+			//-*******************************************************-//
+			#endif
+		}
+	}
+
+	//--- the firm may be gone while the interface still shows its stop: there is nothing to pick up then ---//
+
+	if( stop_defined_num<stopId || firm_array.is_deleted(stop_array[stopId-1].firm_recno) )
+		return;
+
+	switch(newPickUpType)
+	{
+	case AUTO_PICK_UP:
+		stop_array[stopId-1].pick_up_set_auto();
+		break;
+
+	case NO_PICK_UP:
+		stop_array[stopId-1].pick_up_set_none();
+		break;
+
+	default:
+		err_when(newPickUpType<PICK_UP_RAW_FIRST || newPickUpType>PICK_UP_PRODUCT_LAST);
+		stop_array[stopId-1].pick_up_toggle(newPickUpType);
+		break;
+	}
+
+	sim_events.object(SIM_UNIT, sprite_recno, SIM_UPDATED);
+}
+//---------- End of function UnitMarine::set_stop_pick_up ----------//
+
+
+//--------- Begin of function UnitMarine::set_stop ---------//
+// <int> stopId 				 - the id. of the stop
+// <int> stopXLoc, stopYLoc - the location of the stop
+//
+void UnitMarine::set_stop(int stopId, int stopXLoc, int stopYLoc, char remoteAction)
+{
+	//-------------------------------------------------------//
+	// check if there is a station in the given location
+	//-------------------------------------------------------//
+	Location *locPtr = world.get_loc(stopXLoc, stopYLoc);
+	if(!locPtr->is_firm())
+		return;
+
+	Firm *firmPtr = firm_array[locPtr->firm_recno()];
+
+	if( !can_set_stop( firmPtr->firm_recno ) )
+		return;
+
+	//-------------------------------------------------------//
+	// return if the harbor stop is in another territory
+	//-------------------------------------------------------//
+	FirmHarbor	*harborPtr = (FirmHarbor*) firmPtr;
+
+	if(world.get_loc(next_x_loc(), next_y_loc())->region_id!=harborPtr->sea_region_id)
+		return;
+
+	//-----------------------------------------//
+
+	if(!remoteAction && remote.is_enable())
+	{
+		// packet structure : <unit recno> <stop id> <stop x> <stop y>
+		short *shortPtr = (short *) remote.new_send_queue_msg(MSG_U_SHIP_SET_STOP, 4*sizeof(short));
+		*shortPtr = sprite_recno;
+		shortPtr[1] = stopId;
+		shortPtr[2] = stopXLoc;
+		shortPtr[3] = stopYLoc;
+		return;
+	}
+
+	if(!stop_array[stopId-1].firm_recno)
+		stop_defined_num++;	// no plus one if the recno is defined originally
+
+	//-------------------------------------------------------//
+	// set the station recno of the stop
+	//-------------------------------------------------------//
+	ShipStop *stopPtr = stop_array + stopId - 1;
+	if(stopPtr->firm_recno==firmPtr->firm_recno)
+	{
+		err_when(stopPtr->firm_loc_x1!=firmPtr->loc_x1 || stopPtr->firm_loc_y1!=firmPtr->loc_y1);
+		return; // same stop as before
+	}
+
+	short oldStopFirmRecno = dest_stop_id ? stop_array[dest_stop_id-1].firm_recno : 0; 
+	stopPtr->firm_recno		= firmPtr->firm_recno;
+	stopPtr->firm_loc_x1		= firmPtr->loc_x1;
+	stopPtr->firm_loc_y1		= firmPtr->loc_y1;
+
+	//-------------------------------------------------------//
+	// set pick up selection based on availability
+	//-------------------------------------------------------//
+	stopPtr->pick_up_set_auto();
+
+	int goodsId, goodsNum = 0;
+	for(int i=harborPtr->linked_firm_count-1; i>=0 && goodsNum<2; --i)
+	{
+		MarketGoods *goodsPtr;
+		int id = 0;
+		err_when(firm_array.is_deleted(harborPtr->linked_firm_array[i]));
+		firmPtr = firm_array[harborPtr->linked_firm_array[i]];
+
+		switch(firmPtr->firm_id)
+		{
+		case FIRM_MINE:
+			id = ((FirmMine*)firmPtr)->raw_id;
+			if(id)
+			{
+				if(!goodsNum)
+					goodsId = id;
+				goodsNum++;
+			}
+			break;
+		case FIRM_FACTORY:
+			id = ((FirmFactory*)firmPtr)->product_raw_id+MAX_RAW;
+			if(id)
+			{
+				if(!goodsNum)
+					goodsId = id;
+				goodsNum++;
+			}
+			break;
+		case FIRM_MARKET:
+			goodsPtr = ((FirmMarket*) firmPtr)->market_goods_array;
+
+			for(int j=0; j<MAX_MARKET_GOODS && goodsNum<2; ++j, goodsPtr++)
+			{
+				if(goodsPtr->raw_id)
+				{
+					id = goodsPtr->raw_id;
+
+					if(!goodsNum)
+						goodsId = id;
+					goodsNum++;
+				}
+				else if(goodsPtr->product_raw_id)
+				{
+					id = goodsPtr->product_raw_id+MAX_RAW;
+
+					if(!goodsNum)
+						goodsId = id;
+					goodsNum++;
+				}
+			}
+			break;
+		default:
+			err_here();
+			break;
+		}
+	}
+
+	if(goodsNum==1)
+		stopPtr->pick_up_toggle(goodsId); // cancel auto_pick_up
+	else if(!goodsNum)
+		stopPtr->pick_up_set_none();
+
+	//-------------------------------------------------------//
+	// remove duplicate stop or stop change nation
+	//-------------------------------------------------------//
+	update_stop_list();
+
+	//-------------------------------------------------------//
+	// handle if current stop changed when mobile
+	//-------------------------------------------------------//
+	if(dest_stop_id && journey_status!=INSIDE_FIRM)
+	{
+		short newStopFirmRecno;
+		err_when(firm_array.is_deleted(stop_array[dest_stop_id-1].firm_recno));
+		if((newStopFirmRecno=stop_array[dest_stop_id-1].firm_recno) != oldStopFirmRecno)
+		{
+			firmPtr = firm_array[newStopFirmRecno];
+			err_when(firmPtr->firm_id!=FIRM_HARBOR);
+			move_to_firm_surround(firmPtr->loc_x1, firmPtr->loc_y1, sprite_info->loc_width, sprite_info->loc_height, FIRM_HARBOR);
+			journey_status = ON_WAY_TO_FIRM;
+		}
+	}
+	else if(journey_status!=INSIDE_FIRM)
+		stop2();
+
+	//-------------------------------------------------------//
+	// refresh stop info area
+	//-------------------------------------------------------//
+	sim_events.object(SIM_UNIT, sprite_recno, SIM_CHANGED);
+}
+//---------- End of function UnitMarine::set_stop ----------//
 //--------- Begin of function UnitMarine::del_stop ---------//
 void UnitMarine::del_stop(int stopId, char remoteAction)
 {
@@ -56,18 +319,14 @@ void UnitMarine::del_stop(int stopId, char remoteAction)
 	}
 	// ####### end Gilbert 30/7 #######//
 
-	if(remote.is_enable() && stop_array[stopId-1].firm_recno==0)
+	if(stop_array[stopId-1].firm_recno==0)
 		return;
 
 	stop_array[stopId-1].firm_recno = 0;
 	stop_defined_num--;
 	update_stop_list();
 
-	if(unit_array.selected_recno==sprite_recno)
-	{
-		if(!remote.is_enable() || nation_recno==nation_array.player_recno || config.show_ai_info)
-			info.disp();
-	}
+	sim_events.object(SIM_UNIT, sprite_recno, SIM_CHANGED);
 }
 //---------- End of function UnitMarine::del_stop ----------//
 
@@ -297,7 +556,7 @@ int UnitMarine::get_next_stop_id(int curStopId)
 
 	if(needUpdate)
 	{
-		short preStopRecno = stop_array[curStopId-1].firm_recno;
+		short preStopRecno = curStopId ? stop_array[curStopId-1].firm_recno : 0;
 		update_stop_list();
 
 		if(!stop_defined_num)

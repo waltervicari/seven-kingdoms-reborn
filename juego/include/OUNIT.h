@@ -784,6 +784,7 @@ public:
 
 	void  disappear_in_town(int unitRecno, int townRecno);
 	void  disappear_in_firm(int unitRecno);
+	int   can_assign_firm(int unitRecno, int firmRecno, int ownNationRecno);
 	void  die(int unitRecno);
 	void	return_camp(int remoteAction, short* selectedUnitArray=NULL, int selectedCount=0);
 

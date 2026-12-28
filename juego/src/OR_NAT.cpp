@@ -37,9 +37,11 @@
 #include <OSYS.h>
 #include <ONATION.h>
 #include <OTALKRES.h>
+#include <ONEWS.h>
 #include <OINFO.h>
 #include <OREMOTE.h>
 #include <locale.h>
+#include <TextFit.h>
 #include "gettext.h"
 
 //------------- Define coordinations -----------//
@@ -51,7 +53,7 @@ enum { REPORT_BROWSE_X1 = ZOOM_X1+6,
 
 		 REPORT_BUTTON_X1 = ZOOM_X1+8,
 		 REPORT_BUTTON_Y1 = REPORT_BROWSE_Y2+6,
-		 REPORT_BUTTON_WIDTH = 135,
+		 REPORT_BUTTON_WIDTH = 140,
 		 REPORT_BUTTON_Y2 = REPORT_BUTTON_Y1+20,
 		 REPORT_BUTTON_X_SPACE = 130,
 
@@ -59,7 +61,7 @@ enum { REPORT_BROWSE_X1 = ZOOM_X1+6,
 		 REPORT_DET_Y1 = REPORT_BUTTON_Y2+4,
 		 REPORT_DET_X2 = ZOOM_X2-6,
 		 REPORT_DET_Y2 = ZOOM_Y2-6,
-		 REPORT_TALK_Y2 = ZOOM_Y2-86,		// use a shorter height for the diplomacy menu as it needs to let the player looks at the messages received.
+		 REPORT_TALK_Y2 = ZOOM_Y2-NEWS_REPORT_HEIGHT,		// use a shorter height for the diplomacy menu as it needs to let the player looks at the messages received.
 	 };
 
 //---------- Define report mode strings ---------//
@@ -85,6 +87,7 @@ static const char* chat_receiver_str_array[MAX_CHAT_RECEIVER_TYPE] =
 //----------- Define static variables ----------//
 
 static VBrowseIF 	 browse_nation, browse_talk_msg;
+static ReportTable nation_table;
 static ButtonGroup button_allow_attack(2);
 static ButtonGroup button_chat_receiver(MAX_CHAT_RECEIVER_TYPE);
 static int init_get_chat = 0;
@@ -110,7 +113,6 @@ static void disp_talk_msg_sent(int refreshFlag);
 
 static int  sort_talk_msg( const void *a, const void *b );
 
-static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr);
 static char* nation_color_code_str(int nationRecno);
 
 #define J_L Font::LEFT_JUSTIFY
@@ -133,47 +135,23 @@ void Info::disp_nation(int refreshFlag)
 
 	vga_back.d3_panel_up(REPORT_BROWSE_X1, REPORT_BROWSE_Y1, REPORT_BROWSE_X2, REPORT_BROWSE_Y1+33 );
 
-	put_heading( J_L, x    , y, x+185, y+29, _("Kingdom") );
+	int i, nameWidth=0;
 
-	put_heading( J_C, x+185, y, x+275, y+29, _("Reputation") );
-	put_heading( J_L, x+275, y, x+345, y+29, _("Status") );
+	for( i=nation_filter() ; i>0 ; i-- )
+		nameWidth = MAX( nameWidth, font_san.text_width(nation_array[nation_filter(i)]->nation_name()) );
 
+	int answerWidth = widest_text( {_("Yes"), _("No")} );
 
-#if(defined(SPANISH))
-	font_san.put( x+335, y   , "Allow" );
-	font_san.put( x+335, y+13, "Attack" );
-
-	font_san.put( x+395, y,    "Acuerdo" );
-	font_san.put( x+395, y+13, "Comerc." );
-
-	font_san.put( x+468, y   , "Cantidad" );
-	font_san.put( x+468, y+13, "Comerciada" );
-#elif(defined(FRENCH))
-	font_san.put( x+335, y   , "Allow" );
-	font_san.put( x+335, y+13, "Attack" );
-
-	font_san.put( x+395, y,    "Accord" );
-	font_san.put( x+395, y+13, "Commercial" );
-
-	font_san.put( x+473, y   , "Montant" );
-	font_san.put( x+473, y+13, "Commercial" );
-#elif(defined(GERMAN))
-	font_san.put( x+345, y   , "Allow" );
-	font_san.put( x+343, y+13, "Attack" );
-
-	font_san.put( x+405, y   , "Handels-" );
-	font_san.put( x+405, y+13, "Vertrag" );
-
-	font_san.put( x+465, y   , "Handels-" );
-	font_san.put( x+465, y+13, "Betrag" );
-#else
-	put_heading( J_L, x+345, y   , x+405, y+29, _("Allow Attack") );
-
-	put_heading( J_L, x+405, y   , x+465, y+29, _("Trade Treaty") );
-
-	put_heading( J_L, x+465, y   , REPORT_BROWSE_X2-20, y+29, _("Trade Amount") );
-#endif
-
+	nation_table.init( 2 );
+	nation_table.add( 0  , 185, J_L, _("Kingdom"), 20, nameWidth );
+	nation_table.add( 185, 275, J_C, _("Reputation"), 220, 30 );
+	nation_table.add( 275, 345, J_L, _("Status"), 272, widest_text(NationRelation::relation_status_str_array, 5) );
+	nation_table.add( 345, 405, J_L, _("Allow Attack"), 355, answerWidth );
+	// TRANSLATORS: Column title, 2 lines of 60 pixels
+	nation_table.add( 405, 465, J_L, pgettext("Column","Trade Treaty"), 412, answerWidth );
+	nation_table.add( 465, REPORT_BROWSE_X2-20-x, J_L, _("Trade Amount"), 465, 48 );
+	nation_table.fit();
+	nation_table.put_titles( x, y, -1 );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -195,12 +173,6 @@ void Info::disp_nation(int refreshFlag)
 	disp_button();
 
 	//--------- display detail info --------//
-
-	if( refreshFlag==INFO_REPAINT )
-	{
-		info.last_talk_nation_recno = 0;
-		browse_talk_msg_recno = 1;
-	}
 
 	disp_detail(refreshFlag);
 }
@@ -270,6 +242,19 @@ void Info::init_player_reply(int talkToNationRecno)
 //----------- End of function Info::init_player_reply -----------//
 
 
+//--------- Begin of function Info::reset_nation_talk ---------//
+//
+// Start a new conversation the next time that the report is displayed. It is
+// called when the report is opened, but not when it is only painted again.
+//
+void Info::reset_nation_talk()
+{
+	last_talk_nation_recno = 0;
+	browse_talk_msg_recno = 1;
+}
+//----------- End of function Info::reset_nation_talk -----------//
+
+
 //-------- Begin of static function nation_filter --------//
 //
 // This function has dual purpose :
@@ -321,17 +306,17 @@ static void put_nation_rec(int recNo, int x, int y, int refreshFlag)
 
 	nationPtr->disp_nation_color(x, y+1);
 
-	font_san.put( x+20 , y, nationPtr->nation_name(), 0, x+215 );
-	font_san.put( x+220, y, misc.format((int) nationPtr->reputation) );
+	font_san.put( x+20 , y, nationPtr->nation_name(), 0, x+217+nation_table.shift(1) );
+	font_san.put( x+220+nation_table.shift(1), y, misc.format((int) nationPtr->reputation) );
 
 	//------- display relation parameters --------//
 
 	if( nationRecno != info.viewing_nation_recno )
 	{
-		font_san.put( x+272, y, nationRelation->status_str() );
-		font_san.put( x+355, y, nationRelation->should_attack ? (char*)_("Yes") : (char*)_("No") );
-		font_san.put( x+412, y, nationRelation->trade_treaty ? (char*)_("Yes") : (char*)_("No") );
-		font_san.put( x+465, y, misc.format( (int) viewingNation->total_year_trade(nationRecno),2) );
+		font_san.put( x+272+nation_table.shift(2), y, nationRelation->status_str() );
+		font_san.put( x+355+nation_table.shift(3), y, nationRelation->should_attack ? (char*)_("Yes") : (char*)_("No") );
+		font_san.put( x+412+nation_table.shift(4), y, nationRelation->trade_treaty ? (char*)_("Yes") : (char*)_("No") );
+		font_san.put( x+465+nation_table.shift(5), y, misc.format( (int) viewingNation->total_year_trade(nationRecno),2) );
 
 		if( config.show_ai_info )
 		{
@@ -407,10 +392,6 @@ static int detect_button()
 		if( mouse.single_click( x, REPORT_BUTTON_Y1, x+REPORT_BUTTON_WIDTH-1, REPORT_BUTTON_Y2 ) )
 		{
 			info.nation_report_mode = i;
-			if( info.nation_report_mode == NATION_REPORT_CHAT )
-				SDL_StartTextInput();
-			else
-				SDL_StopTextInput();
 			return 1;
 		}
 
@@ -516,23 +497,28 @@ static void disp_nation_info()
 	}
 	else
 	{
-		// TRANSLATORS: Your Yearly Import from <King>'s Kingdom
-		str = _("Your Yearly Import from %s's Kingdom");
-		snprintf( xstr, MAX_STR_LEN+1, str, nationPtr->king_name(1) );
+		const char* kingName = nationPtr->king_name(1);
+		char importStr[MAX_STR_LEN+1], exportStr[MAX_STR_LEN+1], peaceStr[MAX_STR_LEN+1], attackStr[MAX_STR_LEN+1];
 
-		font_san.field( x1, y    , xstr, x2, (int) viewingNation->get_relation(nationRecno)->import_365days(IMPORT_TOTAL), 2, x3, INFO_REPAINT, "IMPORT" );
+		// TRANSLATORS: Your Yearly Import from <King>'s Kingdom
+		snprintf( importStr, MAX_STR_LEN+1, _("Your Yearly Import from %s's Kingdom"), kingName );
 
 		// TRANSLATORS: Your Yearly Export to <King>'s Kingdom
-		str = _("Your Yearly Export to %s's Kingdom");
-		snprintf( xstr, MAX_STR_LEN+1, str, nationPtr->king_name(1) );
-
-		font_san.field( x1, y+=16, xstr, x2, (int) nationPtr->get_relation(info.viewing_nation_recno)->import_365days(IMPORT_TOTAL), 2, x3, INFO_REPAINT, "EXPORT" );
+		snprintf( exportStr, MAX_STR_LEN+1, _("Your Yearly Export to %s's Kingdom"), kingName );
 
 		// TRANSLATORS: Continuous Peace Time of <King>'s Kingdom
-		str = _("Continuous Peace Time of %s's Kingdom");
-		snprintf( xstr, MAX_STR_LEN+1, str, nationPtr->king_name(1) );
+		snprintf( peaceStr, MAX_STR_LEN+1, _("Continuous Peace Time of %s's Kingdom"), kingName );
 
-		font_san.field( x1, y+=16, xstr, x2, nationPtr->peace_duration_str(), x3, INFO_REPAINT, "PEACE" );
+		// TRANSLATORS: Allow Your Units to Attack <Kings>'s Kingdom
+		snprintf( attackStr, MAX_STR_LEN+1, _("Allow Your Units to Attack %s's Kingdom"), kingName );
+
+		x2 = field_x2( x1, x2, x3-130, {importStr, exportStr, peaceStr, attackStr} );
+
+		font_san.field( x1, y    , importStr, x2, (int) viewingNation->get_relation(nationRecno)->import_365days(IMPORT_TOTAL), 2, x3, INFO_REPAINT, "IMPORT" );
+
+		font_san.field( x1, y+=16, exportStr, x2, (int) nationPtr->get_relation(info.viewing_nation_recno)->import_365days(IMPORT_TOTAL), 2, x3, INFO_REPAINT, "EXPORT" );
+
+		font_san.field( x1, y+=16, peaceStr, x2, nationPtr->peace_duration_str(), x3, INFO_REPAINT, "PEACE" );
 
 		//--------- duration of current status ----------//
 
@@ -540,11 +526,7 @@ static void disp_nation_info()
 
 		//------- display the allow_attack field --------//
 
-		// TRANSLATORS: Allow Your Units to Attack <Kings>'s Kingdom
-		str = _("Allow Your Units to Attack %s's Kingdom");
-		snprintf( xstr, MAX_STR_LEN+1, str, nationPtr->king_name(1) );
-
-		font_san.field( x1, y+=16, xstr, x2, "", x3, INFO_REPAINT, "ALLOWATK" );
+		font_san.field( x1, y+=16, attackStr, x2, "", x3, INFO_REPAINT, "ALLOWATK" );
 
 		button_allow_attack[1].create_text( x2+6 , y, x2+50 , y+15, _("Yes") );
 		button_allow_attack[0].create_text( x2+54, y, x2+100, y+15, _("No")  );
@@ -559,13 +541,13 @@ static void disp_nation_info()
 			str = _("%s's Kingdom's Treasure");
 			snprintf( xstr, MAX_STR_LEN+1, str, nationPtr->king_name(1) );
 
-			font_san.field( x1, y+=16, xstr, x2, nationPtr->cash, 2, x3, INFO_REPAINT );
+			font_san.field( x1, y+=16, xstr, x2, (int) nationPtr->cash, 2, x3, INFO_REPAINT );
 
 			// TRANSLATORS: <King>'s Kingdom's Food
 			str = _("%s's Kingdom's Food");
 			snprintf( xstr, MAX_STR_LEN+1, str, nationPtr->king_name(1) );
 
-			font_san.field( x1, y+=16, xstr, x2, nationPtr->food, 1, x3, INFO_REPAINT );
+			font_san.field( x1, y+=16, xstr, x2, (int) nationPtr->food, 1, x3, INFO_REPAINT );
 		}
 	}
 
@@ -606,7 +588,7 @@ static void disp_nation_info()
 				font_san.put( x1+460, y, misc.format((int)nationPtr->total_year_trade(i),2) );
 #else
 				// German and US
-				font_san.put( x1+450, y, misc.format((int)nationPtr->total_year_trade(i),2) );
+				font_san.put( x1+460, y, misc.format((int)nationPtr->total_year_trade(i),2) );
 #endif
 			}
 
@@ -879,11 +861,22 @@ static void put_talk_msg_rec(int recNo, int x1, int y, int refreshFlag)
 		// TRANSLATORS: From<Nation color> on <Date> :
 		snprintf(str, MAX_STR_LEN+1, _("From%s on %s :"), nation_color, date_str);
 
-	font_san.put( x , y, str );
-
 	//---------------------------------------//
 
-	font_san.put( x1, y+13, talkMsg->msg_str(info.viewing_nation_recno, talkMsgDisp->is_reply), 0, browse_talk_msg.ix2 );
+	char* msgStr = talkMsg->msg_str(info.viewing_nation_recno, talkMsgDisp->is_reply);
+
+	if( x1+font_san.text_width(msgStr) <= browse_talk_msg.ix2 )
+	{
+		font_san.put( x , y, str );
+		font_san.put( x1, y+14, msgStr, 0, browse_talk_msg.ix2 );
+	}
+	else	// it starts on the line of the date and goes on below
+	{
+		char longStr[2*MAX_STR_LEN+2];
+
+		snprintf( longStr, sizeof(longStr), "%s %s", (char*) str, msgStr );
+		font_san.put_paragraph( x, y, browse_talk_msg.ix2, y+30, longStr, -1 );
+	}
 }
 //----------- End of static function put_talk_msg_rec -----------//
 
@@ -1049,21 +1042,6 @@ void Info::player_reply_chat(int withNationRecno)
 	sys.set_view_mode(MODE_NATION);
 }
 //-------- End of function Info::player_reply_chat ---------//
-
-
-//-------- Begin of static function put_heading --------//
-//
-static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr)
-{
-	int dispLines=0;
-	int totalLines=0;
-	font_san.count_line(x1,y1,x2,y2,textPtr,0,dispLines,totalLines);
-	if( dispLines > 1 )
-		font_san.put_paragraph(x1,y1,x2,y2,textPtr,-1,1,1,justify);
-	else if( y1+7<y2 )
-		font_san.put_paragraph(x1,y1+7,x2,y2,textPtr,-1,1,1,justify);
-}
-//----------- End of static function put_heading -----------//
 
 
 #define ASCII_ZERO 0x30

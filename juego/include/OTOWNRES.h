@@ -135,6 +135,7 @@ public:
 
    void init();
    void deinit();
+	void init_ground_bitmap();
 
 	int   scan_build(int slotId, int raceId);
 

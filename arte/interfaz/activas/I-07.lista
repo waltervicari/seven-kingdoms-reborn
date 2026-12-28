@@ -1,0 +1,21 @@
+# I-07 · Menú de partida, Opciones, guardar y cargar
+# Sacale el # a una imagen recién cuando el código ya dibuja su texto, y corré:
+#   python3 herramientas/empaquetar.py rearmar
+# Los rectángulos y colores de cada texto están en arte/interfaz/rectangulos.csv
+
+# -- Menú de partida (OINGMENU.cpp, OGAMMENU.cpp) y Opciones (OOPTMENU.cpp)
+RESOURCE/I_IF.RES GAMEMENU
+RESOURCE/I_IF.RES OPTIONS
+
+# -- Guardar y cargar: los botones se pintan encima de estas pantallas (OGFILEA.cpp)
+RESOURCE/I_IF.RES LOADGAME
+RESOURCE/I_IF.RES SAVEGAME
+RESOURCE/I_BUTTON.RES CANCEL1
+RESOURCE/I_BUTTON.RES SAVE
+RESOURCE/I_BUTTON.RES SAVE-NEW
+RESOURCE/I_BUTTON.RES DELETE
+RESOURCE/I_BUTTON.RES LOAD
+
+# -- RETURN se usa sólo en Opciones; CANCEL también en I-08 y I-09: activarlo cuando TODAS esas pantallas dibujen el texto
+RESOURCE/I_BUTTON.RES RETURN-U
+RESOURCE/I_BUTTON.RES RETURN-D

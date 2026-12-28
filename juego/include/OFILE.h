@@ -49,7 +49,9 @@ public:
 
 	int   file_open(const char*, int=1, int=0);
 	int   file_create(const char*, int=1, int=0);
-	void  file_close();
+	int   file_close();			// return: 0 if something of what was written is missing
+
+	static int file_move(const char *fromPath, const char *toPath);		// in the same folder, over the file that is there
 
 	long  file_size();
 	long  file_seek(long, int = SEEK_SET);

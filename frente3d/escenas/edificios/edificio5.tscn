@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/normandos/fuerte.glb" id="2"]
+[ext_resource type="PackedScene" path="res://escenas/antorcha.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://arte/normandos/fuerte_lejos.glb" id="4"]
+[ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="5"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="6"]
+[ext_resource type="Material" path="res://arte/normandos/fuerte_piezas.tres" id="7"]
+
+[node name="Fuerte" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("4")
+alto = 2.2
+alto_obra = 0.95
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Antorcha1" parent="Modelo" instance=ExtResource("3")]
+position = Vector3(0.227, 0.955, 1.369)
+
+[node name="Antorcha2" parent="Modelo" instance=ExtResource("3")]
+position = Vector3(0.971, 0.955, 0.998)
+
+[node name="Fogon" parent="Modelo" instance=ExtResource("5")]
+position = Vector3(0.620, 0.420, -0.720)
+
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("6")
+datos = "res://arte/normandos/fuerte_piezas"
+material = ExtResource("7")

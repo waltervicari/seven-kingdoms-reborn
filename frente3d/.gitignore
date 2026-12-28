@@ -1,0 +1,5 @@
+/.godot/
+/bin/
+/puente/obj/
+/puente/obj-windows/
+*.translation

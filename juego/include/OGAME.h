@@ -26,6 +26,7 @@
 
 #include <ALL.h>
 #include <OCONFIG.h>
+#include <GameResult.h>
 
 //-------- Define game modes -----------//
 
@@ -90,6 +91,7 @@ struct ScenInfo
 struct GameGF;
 struct Location;
 struct NewNationPara;
+struct InfoBox;
 
 #pragma pack(1)
 class Game
@@ -104,6 +106,10 @@ public:
 
 	ColorRemap	color_remap_array[MAX_COLOR_SCHEME+1];
 
+	//------- how it has ended -------//
+
+	GameResult	result;				// not saved, it is displayed as soon as the step is complete
+
 public:
 	Game();
 
@@ -112,6 +118,7 @@ public:
 
 	void			main_menu();
 	void 			game_end(int winNationRecno, int playerDestroyed=0, int surrenderToNationRecno=0, int retireFlag=0);
+	void 			show_game_end();
 
 	int 			select_run_scenario();
 	int 			select_scenario(int scenCount, ScenInfo* scenInfoArray);
@@ -153,7 +160,8 @@ private:
 	void			view_encyclopedia();
 	void			view_credits();
 
-	int			input_box(const char *tell_string, char *buf, int len, char hide_input=0);
+	int			input_box(const char *tell_string, char *buf, int len, char hide_input=0, char keep_connection=0);
+	int			mp_input_password(InfoBox *info);
 	int			input_name_pass(const char *txt[], char *name, int name_len, char *pass, int pass_len);
 
 	//------- multiplayer game functions -------//

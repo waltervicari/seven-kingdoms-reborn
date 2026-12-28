@@ -33,7 +33,6 @@
 #include <OBOX.h>
 #include <OMOUSE.h>
 #include <OVBROWSE.h>
-#include <OFILETXT.h>
 #include <OHELP.h>
 #include "gettext.h"
 
@@ -45,7 +44,7 @@
 
 enum { HELP_SCR_BUF_WIDTH  = 400,      // 400
 		 HELP_SCR_BUF_HEIGHT = 200,      // 300
-		 HELP_SCR_BUF_SIZE   = HELP_SCR_BUF_WIDTH * HELP_SCR_BUF_HEIGHT };
+		 HELP_SCR_BUF_SIZE   = VGA_WIDTH * 300 };		// a translated title or text can be larger than in the original
 
 enum { MSG_LINE_SPACE = 4 };
 
@@ -54,170 +53,6 @@ enum { X_MARGIN = 10,
 
 enum { MSG_WIN_WIDTH   = 390,
 		 MSG_HEAD_HEIGHT = 16   };
-
-
-//------- Begin of function Help::Help ----------//
-
-Help::Help()
-{
-	memset( this, 0, sizeof(Help) );
-
-	save_scr_x1 = -1;
-}
-//------- Begin of function Help::Help ----------//
-
-
-//------- Begin of function Help::~Help ----------//
-
-Help::~Help()
-{
-	deinit();
-}
-//------- Begin of function Help::~Help ----------//
-
-
-//------- Begin of function Help::init ----------//
-
-void Help::init(const char* resName)
-{
-	help_info_array = (HelpInfo*) mem_add( sizeof(HelpInfo) * MAX_HELP_INFO );
-
-	String str;
-	str  = DIR_RES;
-	str += resName;
-
-	load( str );
-
-	save_scr_buf = mem_add(HELP_SCR_BUF_SIZE);
-}
-//------- Begin of function Help::init ----------//
-
-
-//------- Begin of function Help::deinit ----------//
-
-void Help::deinit()
-{
-   if( save_scr_buf )
-   {
-      mem_del( save_scr_buf );
-		save_scr_buf = NULL;
-   }
-
-   if( help_info_array )
-   {
-		mem_del( help_info_array );
-		help_info_array = NULL;
-   }
-
-	if( help_text_buf )
-	{
-		mem_del( help_text_buf );
-		help_text_buf = NULL;
-		help_text_buf_size = 0;
-	}
-}
-//------- Begin of function Help::deinit ----------//
-
-
-//------- Begin of function Help::load ----------//
-//
-// <char*> helpFileName = name of the help file.
-//
-void Help::load(char* helpFileName)
-{
-	//------ Open the file and allocate buffer -----//
-
-	FileTxt fileTxt( helpFileName );
-
-	int dataSize = fileTxt.file_size();
-
-	if( dataSize > help_text_buf_size )
-	{
-		help_text_buf      = mem_resize( help_text_buf, dataSize );       // allocate a buffer larger than we need for the largest size possible
-		help_text_buf_size = dataSize;
-	}
-
-	//-------- read in help info one by one --------//
-
-	HelpInfo* iptr    = help_info_array;
-	char*     textPtr = help_text_buf;
-	int       readLen, totalReadLen=0;    // total length of text read into the help_text_buf
-	int		 loopCount=0;
-	char*		 tokenStr;
-
-	help_info_count=0;
-
-	while( !fileTxt.is_eof() )
-	{
-		err_when( loopCount++ > 10000 );
-
-		tokenStr = fileTxt.get_token(0);		// don't advance the pointer
-
-		if( !tokenStr )
-			break;
-
-		//--------- if it's a help code ----------//
-
-		if( tokenStr[0] >= 'A' && tokenStr[0] <= 'Z' )
-		{
-			strncpy( iptr->help_code, tokenStr, iptr->HELP_CODE_LEN );
-			iptr->help_code[iptr->HELP_CODE_LEN] = '\0';
-
-			iptr->area_x1 = iptr->area_y1 = iptr->area_x2 = iptr->area_y2 = 0;
-		}
-
-		//------ if it's a help area position ------//
-
-		else if( tokenStr[0] >= '0' && tokenStr[0] <= '9' )
-		{
-			iptr->area_x1 = (short) fileTxt.get_num();
-			iptr->area_y1 = (short) fileTxt.get_num();
-			iptr->area_x2 = (short) fileTxt.get_num();
-			iptr->area_y2 = (short) fileTxt.get_num();
-
-			iptr->help_code[0] = '\0';
-		}
-		else
-			err_here();
-
-		//---------- next line -----------//
-
-		fileTxt.next_line();
-
-		if( fileTxt.is_eof() )
-			break;
-
-		//--------------------------------------------//
-		// get help title
-		//--------------------------------------------//
-
-		fileTxt.read_line( iptr->help_title, iptr->HELP_TITLE_LEN );
-
-		//---------------------------------------------------------//
-		// get help description
-		//---------------------------------------------------------//
-
-		readLen = fileTxt.read_paragraph(textPtr, help_text_buf_size-totalReadLen);
-
-		iptr->help_text_ptr = textPtr;
-		iptr->help_text_len = readLen;
-
-		textPtr      += readLen;
-		totalReadLen += readLen;
-
-		err_when( totalReadLen>help_text_buf_size );
-
-		//----------- next help block -------------//
-
-		fileTxt.next_line();      // pass the page break line
-
-		help_info_count++;
-		iptr++;
-
-		err_when( help_info_count >= MAX_HELP_INFO );
-	}
-}
-//--------- End of function Help::load ----------//
 
 
 //---------- Begin of function Help::save_scr ---------//
@@ -236,6 +71,9 @@ void Help::save_scr(int x1, int y1, int x2, int y2)
 	long saveSize = (long)(x2-x1+1) * (y2-y1+1);
 
 	err_when( saveSize > HELP_SCR_BUF_SIZE );
+
+	if( !save_scr_buf )
+		save_scr_buf = mem_add(HELP_SCR_BUF_SIZE + 2*sizeof(short));		// the width and the height go before the pixels
 
 	save_scr_x1 = x1;
 	save_scr_y1 = y1;
@@ -356,34 +194,31 @@ void Help::disp()
 //------------ End of function Help::disp ----------//
 
 
-//---------- Begin of function Help::disp_help ----------//
+//---------- Begin of function Help::draw_help ----------//
 //
 // <int>   centerX, centerY - the center position of the help area.
 // <char*> helpTitle  - title of the help
 // [char*] helpDetail - detail of the help.
 //
-void Help::disp_help(int centerX, int centerY, const char* helpTitle, const char* helpDetail)
+void Help::draw_help(int centerX, int centerY, const char* helpTitle, const char* helpDetail)
 {
-	if( config.help_mode == NO_HELP )
-		return;
-
-	mouse.hide();
-
 	//------ calculate the position of the help box ------//
 
 	int winWidth, winHeight, dispHelpDetail=0;
+	int titleWidth = MIN( font_san.text_width(helpTitle), VGA_WIDTH-20-X_MARGIN*2 );	// the title is always in one line
+	int maxWidth = MAX( MSG_WIN_WIDTH-X_MARGIN*2, titleWidth );
 
 	if( helpDetail && helpDetail[0] &&		  // with detailed help
 		 config.help_mode == DETAIL_HELP )		  // Detailed Help
 	{
-		winWidth  = font_san.text_width(helpDetail, -1, MSG_WIN_WIDTH-X_MARGIN*2) + X_MARGIN*2;
+		winWidth  = MAX( font_san.text_width(helpDetail, -1, maxWidth), titleWidth ) + X_MARGIN*2;
 		winHeight = Y_MARGIN*2 + font_san.height() + 8 + font_san.text_height(MSG_LINE_SPACE);    // text_width() must be called before calling text_height()
 
 		dispHelpDetail = 1;
 	}
 	else		// Help title only
 	{
-		winWidth  = font_san.text_width(helpTitle, -1, MSG_WIN_WIDTH-X_MARGIN*2) + X_MARGIN*2;
+		winWidth  = titleWidth + X_MARGIN*2;
 		winHeight = Y_MARGIN*2 + font_san.height();
 	}
 
@@ -435,7 +270,7 @@ void Help::disp_help(int centerX, int centerY, const char* helpTitle, const char
 
 	//--------- disp help detail -----------//
 
-	font_san.put( x1+X_MARGIN, y1+Y_MARGIN, helpTitle );
+	font_san.put( x1+X_MARGIN, y1+Y_MARGIN, helpTitle, 0, x2-X_MARGIN+1 );
 
 	if( dispHelpDetail )
 	{
@@ -445,19 +280,42 @@ void Help::disp_help(int centerX, int centerY, const char* helpTitle, const char
 
 		font_san.put_paragraph( x1+X_MARGIN, y+4, x2-X_MARGIN, y2-Y_MARGIN, helpDetail, MSG_LINE_SPACE );
 	}
+}
+//--------- End of function Help::draw_help ----------//
+
+
+//---------- Begin of function Help::disp_help ----------//
+//
+// Display it until the mouse moves, or the player saves or loads a game, and restore the
+// screen. The other keys do nothing meanwhile.
+//
+void Help::disp_help(int centerX, int centerY, const char* helpTitle, const char* helpDetail)
+{
+	if( config.help_mode == NO_HELP )
+		return;
+
+	mouse.hide();
+
+	draw_help( centerX, centerY, helpTitle, helpDetail );
 
 	if( sys.debug_session )
 		sys.blt_virtual_buf();
 
 	//--- in a single player game, pause the game when a help message is disp_helplayed ---//
 
-	while( help.should_disp() )
+	while( help.should_disp() && sys.signal_exit_flag != 1 )		// 1-the user wants to exit
 	{
 		sys.yield();
 		vga.flip();
 		music.yield();
 
-		mouse.get_event();
+		//--- a key for saving or loading closes the message, and is left for Sys::detect() ---//
+
+		if( mouse.get_event() && ( ISKEY(KEYEVENT_SAVE_GAME) || ISKEY(KEYEVENT_LOAD_GAME) ) )
+		{
+			mouse.unget_event();
+			break;
+		}
 	}
 
 	help.rest_scr();

@@ -30,6 +30,7 @@
 #include <OBUTTCUS.h>
 #include <OBUTT3D.h>
 #include <OSLIDCUS.h>
+#include <LocaleRes.h>
 
 class OptionMenu
 {
@@ -39,6 +40,7 @@ public:
 	int	update_flag;
 
 	Config	old_config;
+	char	old_language[LocaleRes::LANGUAGE_LEN+1];
 
 	SlideBar se_vol_slide;
 	SlideBar music_vol_slide;
@@ -50,6 +52,7 @@ public:
 	ButtonCustomGroup report_group;
 	ButtonCustomGroup show_icon_group;
 	ButtonCustomGroup show_path_group;
+	ButtonCustom language_button;
 	Button3D start_button, cancel_button;
 
 public:

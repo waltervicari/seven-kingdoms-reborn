@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://guiones/revisar_edificio.gd" id="1"]
+[ext_resource type="Script" path="res://guiones/camara3d.gd" id="2"]
+[ext_resource type="Environment" path="res://arte/terreno/luz_dorada.tres" id="4"]
+[ext_resource type="Environment" path="res://arte/terreno/luz_mediodia.tres" id="5"]
+
+[node name="RevisarEdificio" type="Node3D"]
+script = ExtResource("1")
+luces = Dictionary[String, Environment]({
+"dorada": ExtResource("4"),
+"mediodia": ExtResource("5")
+})
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 2.0
+shadow_blur = 0.35
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.42
+directional_shadow_blend_splits = true
+
+[node name="Camara" type="Camera3D" parent="."]
+fov = 40.0
+near = 0.3
+far = 260.0
+current = true
+script = ExtResource("2")

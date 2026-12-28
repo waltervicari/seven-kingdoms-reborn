@@ -1,0 +1,12 @@
+# I-11 · Salón de la fama y créditos
+# Sacale el # a una imagen recién cuando el código ya dibuja su texto, y corré:
+#   python3 herramientas/empaquetar.py rearmar
+# Los rectángulos y colores de cada texto están en arte/interfaz/rectangulos.csv
+
+# -- OGAMHALL.cpp y OGAMCRED.cpp
+IMAGE/HALLFAME.ICN
+IMAGE/CREDITS1.ICN
+IMAGE/CREDITS2.ICN
+IMAGE/CREDITS3.ICN
+IMAGE/CREDITS4.ICN
+IMAGE/CREDITS6.ICN

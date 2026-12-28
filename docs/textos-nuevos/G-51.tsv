@@ -1,0 +1,40 @@
+msgctxt	msgid	español	alemán	dónde se ve
+	Keyboard	Teclado	Tastatur	3D: menú principal y opciones, seguido de «: Moderno»; 560 px
+Keyboard	Modern	Moderno	Modern	3D: menú, Teclado; un modo; 450 px
+Keyboard	Classic	Clásico	Klassisch	3D: menú, Teclado; el otro modo; 450 px
+	W, A, S and D move the camera, and Q and E turn it.	W, A, S y D mueven la cámara, y Q y E la giran.	W, A, S und D bewegen die Kamera, Q und E drehen sie.	3D: menú, Teclado; debajo de Moderno; 450 px, dos renglones
+	Every letter does what it did in the original game. The arrows move the camera.	Cada letra hace lo mismo que en el juego original. Las flechas mueven la cámara.	Jeder Buchstabe tut dasselbe wie im Originalspiel. Die Pfeiltasten bewegen die Kamera.	3D: menú, Teclado; debajo de Clásico; 450 px, dos renglones
+Keyboard	Camera	Cámara	Kamera	3D: menú, Teclado; título de una parte; 450 px
+Keyboard	Groups	Grupos	Gruppen	3D: menú, Teclado; título de una parte; 450 px
+Keyboard	Go to (again: the next one)	Ir a (otra vez: al siguiente)	Gehe zu (nochmals: zum nächsten)	3D: menú, Teclado; título de una parte; 450 px
+Keyboard	Orders	Órdenes	Befehle	3D: menú, Teclado; título de una parte; 450 px
+Keyboard	Game	Juego	Spiel	3D: menú, Teclado; título de una parte; 450 px
+Keyboard	Move	Mover	Bewegen	3D: menú, Teclado; renglón; 300 px
+Keyboard	Turn	Girar	Drehen	3D: menú, Teclado; renglón; 300 px
+Keyboard	Face north	Mirar al norte	Nach Norden ausrichten	3D: menú, Teclado; renglón; 300 px
+Keyboard	Zoom	Acercar y alejar	Zoomen	3D: menú, Teclado; renglón; 300 px
+Keyboard	Change the light	Cambiar la luz	Licht wechseln	3D: menú, Teclado; renglón; 300 px
+Keyboard	Let the mouse leave the window	Dejar que el mouse salga de la ventana	Maus aus dem Fenster lassen	3D: menú, Teclado; renglón; 300 px
+Keyboard	Group the selected units	Agrupar las unidades elegidas	Gewählte Einheiten gruppieren	3D: menú, Teclado; renglón; 300 px
+Keyboard	Select a group	Elegir un grupo	Gruppe auswählen	3D: menú, Teclado; renglón; 300 px
+Keyboard	The next or previous one of the same kind and kingdom	El siguiente o el anterior de la misma clase y reino	Nächstes oder voriges derselben Art im selben Königreich	3D: menú, Teclado; renglón; 270 px, dos renglones
+Keyboard	The same, from any kingdom	Lo mismo, de cualquier reino	Dasselbe, in jedem Königreich	3D: menú, Teclado; renglón; 270 px
+Keyboard	Build, train or research	Construir, entrenar o investigar	Bauen, ausbilden oder forschen	3D: menú, Teclado; renglón; 300 px
+Keyboard	Recruit, hire, send out or go back to the fort	Reclutar, contratar, hacer salir o volver al fuerte	Rekrutieren, anheuern, ausrücken oder zum Fort zurückkehren	3D: menú, Teclado; renglón; 300 px, dos renglones
+Keyboard	Found a village	Fundar un pueblo	Ein Dorf gründen	3D: menú, Teclado; renglón; 300 px
+Keyboard	Sell the building or disband the units	Vender el edificio o licenciar a las unidades	Gebäude verkaufen oder Einheiten entlassen	3D: menú, Teclado; renglón; 300 px, dos renglones
+Keyboard	In a list, one more or one less; with Shift, several	En una lista, uno más o uno menos; con Mayús, varios	In einer Liste einer mehr oder weniger; mit Umschalt mehrere	3D: menú, Teclado; renglón; 300 px, dos renglones
+Keyboard	Reply to the oldest diplomatic message	Contestar el mensaje diplomático más viejo	Älteste diplomatische Nachricht beantworten	3D: menú, Teclado; renglón; 300 px, dos renglones
+Keyboard	Reports	Informes	Berichte	3D: menú, Teclado; renglón; 300 px
+Key	Ctrl	Ctrl	Strg	3D: menú, Teclado; nombre de la tecla; se escribe «Ctrl+S»
+Key	Shift	Mayús	Umschalt	3D: menú, Teclado; nombre de la tecla; se escribe «Mayús+Tab»
+Key	Space	Espacio	Leertaste	3D: menú, Teclado; nombre de la tecla
+Key	Page Down	Av Pág	Bild ab	3D: menú, Teclado; nombre de la tecla
+Key	Page Up	Re Pág	Bild auf	3D: menú, Teclado; nombre de la tecla
+Key	Home	Inicio	Pos1	3D: menú, Teclado; nombre de la tecla
+Key	Del	Supr	Entf	3D: menú, Teclado; nombre de la tecla
+Key	Arrows	Flechas	Pfeiltasten	3D: menú, Teclado; nombre de las teclas
+Key	Mouse wheel	Rueda del mouse	Mausrad	3D: menú, Teclado; en lugar de una tecla
+	Group %d	Grupo %d	Gruppe %d	3D: cartel al armar un grupo, seguido de « · Unidades: 5»
+	There is none.	No hay ninguno.	Es gibt keinen.	3D: cartel al ir a algo que el reino no tiene
+	No message is waiting for your reply.	Ningún mensaje espera tu respuesta.	Keine Nachricht wartet auf deine Antwort.	3D: cartel al pedir el mensaje diplomático

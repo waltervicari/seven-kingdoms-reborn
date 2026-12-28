@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://guiones/propuesta.gd" id="1"]
+[ext_resource type="Script" path="res://guiones/terreno.gd" id="2"]
+[ext_resource type="Environment" path="res://arte/terreno/luz_dorada.tres" id="3"]
+[ext_resource type="Environment" path="res://arte/terreno/luz_mediodia.tres" id="4"]
+[ext_resource type="Material" path="res://arte/terreno/suelo.tres" id="5"]
+[ext_resource type="Material" path="res://arte/terreno/agua.tres" id="6"]
+[ext_resource type="Script" path="res://guiones/vegetacion.gd" id="7"]
+[ext_resource type="Script" path="res://guiones/vida.gd" id="8"]
+[ext_resource type="Script" path="res://guiones/camara3d.gd" id="9"]
+
+[node name="Propuesta" type="Node3D"]
+script = ExtResource("1")
+luces = Dictionary[String, Environment]({
+"dorada": ExtResource("3"),
+"mediodia": ExtResource("4")
+})
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 2.0
+shadow_blur = 0.35
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.42
+directional_shadow_blend_splits = true
+
+[node name="Camara" type="Camera3D" parent="."]
+fov = 40.0
+near = 0.3
+far = 200.0
+current = true
+script = ExtResource("9")
+
+[node name="Terreno" type="Node3D" parent="."]
+script = ExtResource("2")
+material_suelo = ExtResource("5")
+material_agua = ExtResource("6")
+
+[node name="Vegetacion" type="Node3D" parent="."]
+script = ExtResource("7")
+
+[node name="Vida" type="Node3D" parent="."]
+script = ExtResource("8")

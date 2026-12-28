@@ -43,6 +43,8 @@
 #include <OIMGRES.h>
 #include <OGAME.h>
 #include <OSYS.h>
+#include <TextFit.h>
+#include <SimView.h>
 #include "gettext.h"
 
 //---------- Define static variables ------------//
@@ -510,10 +512,10 @@ void Firm::disp_worker_list(int dispY1, int refreshFlag)
 			}
 			else
 			{
-				if( firm_id == FIRM_CAMP )
-					font_san.disp(x+30, y+6, workerPtr->combat_level, 1, x+49);
-				else
-					font_san.disp(x+30, y+6, workerPtr->skill_level, 1, x+49);
+				int level = firm_id==FIRM_CAMP ? workerPtr->combat_level : workerPtr->skill_level;
+				int tx = MIN( x+30, x+50-font_san.text_width(misc.format(level)) );		// 100 can be too wide
+
+				font_san.disp(tx, y+6, level, 1, x+50);
 			}
 
 			last_race_id_array[i] = workerPtr->race_id;
@@ -570,6 +572,7 @@ int Firm::detect_worker_list()
 					//--- if the town where the unit lives belongs to the nation of this firm ---//
 
 					mobilize_worker(worker_id_array[i], COMMAND_PLAYER);
+					sim_view.process();		// the list is going to be displayed again
 					return 1;
 				}
 				break;
@@ -672,26 +675,29 @@ void Firm::disp_worker_info(int dispY1, int refreshFlag)
 
 		Worker* workerPtr = worker_array + selected_worker_id - 1;
 
+		int x2 = field_x2( x, x+100, x+125, {_("Residence"), _("Loyalty"), _("Combat"), _("Hit Points"),
+			_(Skill::skill_str_array[workerPtr->skill_id-1])} );
+
 		if( workerPtr->town_recno )		// FirmInfo::live_in_town is 1
 		{
 			Town* townPtr = town_array[workerPtr->town_recno];
-			font_san.field( x, y, _("Residence"), x+100, townPtr->town_name(), INFO_X2-2, refreshFlag);
+			font_san.field( x, y, _("Residence"), x2, townPtr->town_name(), INFO_X2-2, refreshFlag);
 			y+=16;
 
 			if( town_array[workerPtr->town_recno]->nation_recno == nation_recno &&
 				 workerPtr->race_id )
 			{
-				info.disp_loyalty( x, y, x+100, workerPtr->loyalty(), workerPtr->target_loyalty(firm_recno), nation_recno, refreshFlag );
+				info.disp_loyalty( x, y, x2, workerPtr->loyalty(), workerPtr->target_loyalty(firm_recno), nation_recno, refreshFlag );
 			}
 			else
-				font_san.field( x, y, _("Loyalty"), x+100, _("N/A"), INFO_X2-2, refreshFlag );		// no loyalty because it does not belong to your empire
+				font_san.field( x, y, _("Loyalty"), x2, _("N/A"), INFO_X2-2, refreshFlag );		// no loyalty because it does not belong to your empire
 		}
 		else										// FirmInfo::live_in_town is 0
 		{
 			if( workerPtr->race_id )
-				info.disp_loyalty( x, y, x+100, workerPtr->loyalty(), workerPtr->target_loyalty(firm_recno), nation_recno, refreshFlag );
+				info.disp_loyalty( x, y, x2, workerPtr->loyalty(), workerPtr->target_loyalty(firm_recno), nation_recno, refreshFlag );
 			else
-				font_san.field( x, y, _("Loyalty"), x+100, _("N/A"), INFO_X2-2, refreshFlag );		// no loyalty because it does not belong to your empire
+				font_san.field( x, y, _("Loyalty"), x2, _("N/A"), INFO_X2-2, refreshFlag );		// no loyalty because it does not belong to your empire
 		}
 
 		y+=16;
@@ -706,7 +712,7 @@ void Firm::disp_worker_info(int dispY1, int refreshFlag)
 			str = _("N/A");
 
 		font_san.field( x, y, _(Skill::skill_str_array[workerPtr->skill_id-1]),
-			x+100, str, INFO_X2-2, refreshFlag);
+			x2, str, INFO_X2-2, refreshFlag);
 
 		y+=16;
 
@@ -719,7 +725,7 @@ void Firm::disp_worker_info(int dispY1, int refreshFlag)
 			else
 				str = _("N/A");
 
-			font_san.field( x, y, _("Combat"), x+100, str, INFO_X2-2, refreshFlag);
+			font_san.field( x, y, _("Combat"), x2, str, INFO_X2-2, refreshFlag);
 			y+=16;
 
 			//---------------------------------------//
@@ -728,7 +734,7 @@ void Firm::disp_worker_info(int dispY1, int refreshFlag)
 			str += "/";
 			str += workerPtr->max_hit_points();
 
-			font_san.field( x, y, _("Hit Points"), x+100, str, INFO_X2-2, refreshFlag);
+			font_san.field( x, y, _("Hit Points"), x2, str, INFO_X2-2, refreshFlag);
 		}
 	}
 }
@@ -754,20 +760,23 @@ void Firm::disp_overseer_info(int dispY1, int refreshFlag)
 
 	Unit* unitPtr = unit_array[overseer_recno];
 
+	int x2 = field_x2( x, x+100, x+125, {_("Loyalty"), _("Combat"), _("Hit Points"),
+		_(Skill::skill_str_array[unitPtr->skill.skill_id-1])} );
+
 	if( unitPtr->rank_id != RANK_KING )
 	{
-		info.disp_loyalty( x, y, x+100, unitPtr->loyalty, unitPtr->target_loyalty, nation_recno, refreshFlag );
+		info.disp_loyalty( x, y, x2, unitPtr->loyalty, unitPtr->target_loyalty, nation_recno, refreshFlag );
 		y+=16;
 	}
 
 	font_san.field( x, y, _(Skill::skill_str_array[unitPtr->skill.skill_id-1]),
-		x+100, unitPtr->skill.skill_level , 1, INFO_X2-2, refreshFlag);
+		x2, unitPtr->skill.skill_level , 1, INFO_X2-2, refreshFlag);
 
 	y+=16;
 
 	if( firm_id==FIRM_CAMP )		// only display combat level in camps and don't display it in seat of power
 	{
-		font_san.field( x, y, _("Combat") , x+100, unitPtr->skill.combat_level, 1, INFO_X2-2, refreshFlag);
+		font_san.field( x, y, _("Combat") , x2, unitPtr->skill.combat_level, 1, INFO_X2-2, refreshFlag);
 		y+=16;
 	}
 
@@ -776,7 +785,7 @@ void Firm::disp_overseer_info(int dispY1, int refreshFlag)
 	str += "/";
 	str += unitPtr->max_hit_points;
 
-	font_san.field( x, y, _("Hit Points"), x+100, str, INFO_X2-2, refreshFlag);
+	font_san.field( x, y, _("Hit Points"), x2, str, INFO_X2-2, refreshFlag);
 }
 //----------- End of function Firm::disp_overseer_info -----------//
 

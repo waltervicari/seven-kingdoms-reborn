@@ -193,6 +193,7 @@ public:
 	void 		 	 deinit();
 
 	int 			 get_tera_type_id(char* teraTypeCode);
+	void			 init_map_tile();
 	char*			 get_map_tile(int terrainId);
 
 	int 			 scan(int nwType, int nwSubType, int neType, int neSubType,

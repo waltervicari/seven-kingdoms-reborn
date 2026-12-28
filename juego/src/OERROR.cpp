@@ -30,13 +30,11 @@
 #include <windows.h> // OutputDebugString
 #endif
 
-#include <OSYS.h>
-#include <OBOX.h>
-#include <OVGA.h>
+#include <stdarg.h>
 #include <ALL.h>
 
 #include <dbglog.h>
-#include <CmdLine.h>
+#include "gettext.h"
 
 DBGLOG_DEFAULT_CHANNEL(fatal);
 
@@ -51,6 +49,7 @@ DBGLOG_DEFAULT_CHANNEL(fatal);
 //------------------------------------------------//
 
 static void new_func_handler();
+static void quit_program();
 
 //---------- define static variable ----------//
 
@@ -66,6 +65,7 @@ Error::Error()
 	std::set_new_handler(new_func_handler);        // set_new_handler() is a C++ function
 
 	extra_handler = NULL;
+	report_handler = NULL;
 }
 //-------- End of function Error::Error --------------//
 
@@ -77,6 +77,20 @@ static void new_func_handler()
 	err.mem();
 }
 //-------- End of function new_func_handler --------------//
+
+
+//------- Begin of function quit_program ------------//
+//
+// Quit after an error, leaving the objects of the game as they are. exit() would
+// destroy them without Sys::deinit(), in an order in which the map is freed before
+// the firms that are on it.
+//
+static void quit_program()
+{
+	fflush( NULL );		// _Exit() doesn't do it
+	_Exit( -2 );
+}
+//-------- End of function quit_program --------------//
 
 
 //------- BEGIN OF FUNCTION Error::internal -----------//
@@ -109,15 +123,15 @@ void Error::internal(char* errMsg,const char* fileName,int lineNum)
 
 	//-------------------------------------------------//
 
-	char strBuf[100];
+	char strBuf[200];
 
 	if( extra_handler )		// all the extra error handler first
 		(*extra_handler)();
 
 	if( errMsg )
-		sprintf(strBuf, "Error : %s\nFile : %s\nLine : %d\n", errMsg,fileName,lineNum );
+		snprintf(strBuf, sizeof(strBuf), _("Error : %s\nFile : %s\nLine : %d\n"), errMsg,fileName,lineNum );
 	else
-		sprintf(strBuf, "Error on File : %s\nLine : %d\n",fileName,lineNum );
+		snprintf(strBuf, sizeof(strBuf), _("Error on File : %s\nLine : %d\n"),fileName,lineNum );
 
 	//-------- display error message -------//
 
@@ -126,14 +140,10 @@ void Error::internal(char* errMsg,const char* fileName,int lineNum)
 	OutputDebugString( strBuf );
 #endif
 
-	if( sys.init_flag )
-		box.msg( strBuf, 0 );
-	else
-		sys.show_error_dialog( "%s\n", strBuf );
+	if( report_handler )
+		(*report_handler)( strBuf );
 
-	sys.deinit_directx();
-
-	exit( -2 );
+	quit_program();
 }
 //--------- END OF FUNCTION Error::internal ----------//
 
@@ -160,7 +170,7 @@ void Error::mem()
 	if( extra_handler )
 		(*extra_handler)();
 
-	const char* strBuf = "Insufficient Memory, execution interrupt.";
+	const char* strBuf = _("Insufficient Memory, execution interrupt.");
 
 	//-------- display error message -------//
 
@@ -169,14 +179,10 @@ void Error::mem()
 	OutputDebugString( strBuf );
 #endif
 
-	if( sys.init_flag )
-		box.msg( strBuf, 0 );
-	else
-		sys.show_error_dialog( "%s\n", strBuf );
+	if( report_handler )
+		(*report_handler)( strBuf );
 
-	sys.deinit_directx();
-
-	exit( -2 );
+	quit_program();
 }
 //--------- END OF FUNCTION Error::mem ----------//
 
@@ -213,12 +219,8 @@ void Error::msg( const char *format, ... )
 	OutputDebugString( strBuf );
 #endif
 
-	if( sys.init_flag )
-		box.msg( strBuf, 0 );
-	else
-		sys.show_error_dialog( "%s\n", strBuf );
-
-	sys.deinit_directx();
+	if( report_handler )
+		(*report_handler)( strBuf );
 
 	error_flag = 0;		// this error does not exit program
 }
@@ -265,17 +267,10 @@ void Error::run( const char *format, ... )
 	OutputDebugString( strBuf );
 #endif
 
-	if( sys.init_flag && cmd_line.enable_if )
-		box.msg( strBuf, 0 );
-	else
-		sys.show_error_dialog( "%s\n", strBuf );
+	if( report_handler )
+		(*report_handler)( strBuf );
 
-	// Richard 17-1-2014: Set exit flag to signal termination (for atexit cleanup)
-	sys.signal_exit_flag = 1;
-
-	sys.deinit_directx();
-
-	exit( -2 );
+	quit_program();
 }
 //---------- END OF FUNCTION Error::run -----------//
 

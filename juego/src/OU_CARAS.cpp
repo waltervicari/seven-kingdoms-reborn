@@ -27,6 +27,19 @@
 #include <OF_FACT.h>
 #include <OF_MARK.h>
 
+//--------- Begin of function TradeStop::firm_exists ---------//
+//
+// Whether the firm of this stop is still there. After it is gone, its recno may be
+// the one of a firm built somewhere else.
+//
+int TradeStop::firm_exists()
+{
+	return !firm_array.is_deleted(firm_recno) &&
+		firm_array[firm_recno]->loc_x1 == firm_loc_x1 && firm_array[firm_recno]->loc_y1 == firm_loc_y1;
+}
+//----------- End of function TradeStop::firm_exists -----------//
+
+
 //--------- Begin of function TradeStop::pick_up_set_auto ---------//
 void TradeStop::pick_up_set_auto()
 {

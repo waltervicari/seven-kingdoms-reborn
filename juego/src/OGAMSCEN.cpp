@@ -36,11 +36,13 @@
 #include <ONATIONA.h>
 #include <PlayerStats.h>
 #include <ConfigAdv.h>
+#include "gettext.h"
 
 //--------- declare static vars ----------//
 
 static void init_scenario_var(ScenInfo* scenInfo);
 static int sort_scenario_func(const void *arg1, const void *arg2);
+static void recover_victories(ScenInfo* scenInfoArray, int scenInfoSize);
 using namespace nsPlayerStats;
 
 //---------- Begin of function Game::select_run_scenario ----------//
@@ -118,9 +120,11 @@ int Game::select_run_scenario()
 
 	if( scenInfoSize == 0 )
 	{
-		box.msg( "Sorry, there is no scenario in the game directory." );
+		box.msg( _("Sorry, there is no scenario in the game directory.") );
 		return 0;
 	}
+
+	recover_victories( scenInfoArray, scenInfoSize );
 
 	//-------- sort by difficulty ---------- //
 
@@ -140,6 +144,76 @@ int Game::select_run_scenario()
 	return rc;
 }
 //------------ End of function Game::select_run_scenario -----------//
+
+
+//---------- Begin of static function read_saved_name ----------//
+//
+// Read the name in the header of a scenario file: the one of the
+// saved game that the scenario was made from.
+//
+// return : <int> 1 - ok
+//                0 - the header cannot be read
+//
+static int read_saved_name(ScenInfo* scenInfo, char* savedName)
+{
+	GameFile header;
+	String	str;
+
+	str  = DIR_SCENARIO_PATH(scenInfo->dir_id);
+	str += scenInfo->file_name;
+
+	if( !header.read_game_header(str) )
+		return 0;
+
+	strcpy( savedName, header.file_name );
+	return 1;
+}
+//------------ End of static function read_saved_name -----------//
+
+
+//---------- Begin of static function recover_victories ----------//
+//
+// run_scenario() did not set scenario_file_name, so a victory was noted under
+// the name in the header of the scenario, and the list never displayed it.
+// Give these victories to their scenarios.
+//
+// A few scenarios have the same name in the header. The winner must have been
+// played: if it can be more than one, there is no way to know which.
+//
+static void recover_victories(ScenInfo* scenInfoArray, int scenInfoSize)
+{
+	char savedName[FilePath::MAX_FILE_PATH+1], otherName[FilePath::MAX_FILE_PATH+1];
+
+	for( int i=0 ; i<scenInfoSize ; i++ )
+	{
+		ScenInfo* scenInfo = scenInfoArray+i;
+
+		if( scenInfo->play_status != PlayStatus::PLAYED || !read_saved_name(scenInfo, savedName) ||
+			 playerStats.get_scenario_play_status(savedName) != PlayStatus::COMPLETED )
+		{
+			continue;
+		}
+
+		int j;
+
+		for( j=0 ; j<scenInfoSize ; j++ )
+		{
+			if( j!=i && scenInfoArray[j].play_status == PlayStatus::PLAYED &&
+				 read_saved_name(scenInfoArray+j, otherName) && !strcmp(savedName, otherName) )
+			{
+				break;
+			}
+		}
+
+		if( j < scenInfoSize )
+			continue;
+
+		scenInfo->play_status = PlayStatus::COMPLETED;
+		playerStats.set_scenario_play_status(scenInfo->file_name, PlayStatus::COMPLETED);
+		playerStats.set_scenario_play_status(savedName, PlayStatus::UNPLAYED);		// so the player can still change the mark in the list
+	}
+}
+//------------ End of static function recover_victories -----------//
 
 
 //---------- Begin of function Game::run_scenario ----------//
@@ -186,15 +260,24 @@ int Game::run_scenario(ScenInfo* scenInfo)
 			strcpy(config.player_name, playerName);
 			// ##### end Gilbert 1/11 #######//
 
+			//--- load_game() leaves here the name in the header, which is the one of the saved game that the scenario was made from. game_end() needs the one in the list ---//
+
+			misc.extract_file_name(scenario_file_name, str);
+
 			playerStats.set_scenario_play_status(scenInfo->file_name, PlayStatus::PLAYED);
 
+			config.set_loaded_config();		// init_scenario_var() has changed it
+
 			battle.run_loaded();
+
+			config.restore_player_config();
 
 			if( config_adv.scenario_config )
 				config_adv = backup;
 		}
 		else
 		{
+			config.restore_player_config();
 			box.msg(game_file.status_str());
 		}
 		game.deinit();

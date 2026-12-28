@@ -1,0 +1,46 @@
+msgctxt	msgid	español	alemán	dónde se ve
+	Watch the Computer Play	Ver jugar a la computadora	Dem Computer zusehen	menú del 3D, botón de 420 px
+	Preparing the map...	Preparando el mapa...	Die Karte wird vorbereitet ...	menú del 3D, aviso
+	The game could not be started.	No se pudo empezar la partida.	Das Spiel konnte nicht gestartet werden.	menú del 3D, aviso
+	Faster	Más rápido	Schneller	barra del 3D, ayuda del botón
+	Slower	Más lento	Langsamer	barra del 3D, ayuda del botón
+	Cost: %s	Costo: %s	Kosten: %s	ayuda de un botón del 3D; %s es dinero, «$30»
+	Independent	Independiente	Unabhängig	panel del 3D: un pueblo o una persona sin reino, 300 px
+	This Village Only	Solo este pueblo	Nur dieses Dorf	panel del 3D, impuesto automático, botón de 150 px
+	All Your Villages	Todos tus pueblos	Alle deine Dörfer	panel del 3D, impuesto automático, botón de 150 px
+	Days left to reply: %d	Días para contestar: %d	Tage bis zur Antwort: %d	propuesta de otro reino en el 3D
+	Right-click to cancel.	Clic derecho para cancelar.	Rechtsklick zum Abbrechen.	aviso del 3D al elegir un lugar
+	Left-click or drag to select. Right-click to give an order.	Clic izquierdo o arrastrar: elegir. Clic derecho: dar una orden.	Linksklick oder Ziehen: auswählen. Rechtsklick: Befehl geben.	ayuda al pie de la partida en 3D, un renglón de 900 px
+	Move the mouse to the edge of the screen to look around. Use the wheel to zoom.	Lleva el mouse al borde de la pantalla para recorrer el mapa. La rueda acerca y aleja.	Bewege die Maus an den Bildschirmrand, um dich umzusehen. Mit dem Mausrad zoomst du.	ayuda al pie de la partida en 3D, un renglón de 900 px
+	You no longer rule a kingdom.	Ya no gobiernas ningún reino.	Du regierst kein Königreich mehr.	por qué no se puede: botón apagado o aviso, dos renglones de 280 px (éste y los que siguen)
+	That cannot be done.	Eso no se puede hacer.	Das ist nicht möglich.	por qué no se puede
+	It is no longer there.	Ya no está ahí.	Das gibt es dort nicht mehr.	por qué no se puede
+	It is not yours.	No es tuyo.	Das gehört dir nicht.	por qué no se puede
+	This unit does not know how to do that.	Esta unidad no sabe hacer eso.	Diese Einheit kann das nicht.	por qué no se puede
+	That cannot be done now.	Eso no se puede hacer ahora.	Das geht jetzt nicht.	por qué no se puede
+	There is no room for it here.	Aquí no hay lugar.	Hier ist kein Platz dafür.	por qué no se puede
+	There is no way to get there.	No hay forma de llegar.	Dorthin führt kein Weg.	por qué no se puede
+	You do not have enough money.	No tienes suficiente dinero.	Du hast nicht genug Geld.	por qué no se puede
+	Your scientists have to research it first.	Tus científicos tienen que investigarlo primero.	Deine Wissenschaftler müssen das erst erforschen.	por qué no se puede
+	There are not enough people.	No hay suficiente gente.	Es sind nicht genug Leute da.	por qué no se puede
+	Loyalty is too low.	La lealtad es demasiado baja.	Die Loyalität ist zu niedrig.	por qué no se puede
+	It needs one of your forts nearby, with a General.	Hace falta un fuerte tuyo cerca, con un general.	Dafür brauchst du ein eigenes Fort mit einem General in der Nähe.	por qué no se puede
+	There is no idle Construction Worker.	No hay ningún constructor libre.	Kein Bauarbeiter ist frei.	por qué no se puede
+	There is no room for more.	No entra nadie más.	Es ist voll.	por qué no se puede
+	They are too far from each other.	Están demasiado lejos entre sí.	Sie sind zu weit voneinander entfernt.	por qué no se puede
+	Your units are not allowed to attack this kingdom.	Tus unidades no tienen permiso para atacar a este reino.	Deine Einheiten dürfen dieses Königreich nicht angreifen.	por qué no se puede
+	You have not met this kingdom yet.	Todavía no conoces a este reino.	Du kennst dieses Königreich noch nicht.	por qué no se puede
+	This kingdom has not replied to your previous messages.	Este reino todavía no contestó tus mensajes anteriores.	Dieses Königreich hat auf deine früheren Nachrichten noch nicht geantwortet.	por qué no se puede
+	A recorded game is being played back.	Se está repitiendo una partida grabada.	Eine aufgezeichnete Partie wird wiedergegeben.	por qué no se puede
+	Stop	Detenerse	Anhalten	panel de una unidad en 3D, botón de 150 px
+	The selected units stop what they are doing.	Las unidades elegidas dejan lo que están haciendo.	Die ausgewählten Einheiten brechen ab, was sie gerade tun.	ayuda del botón anterior
+	Attack on Sight	Atacar al ver enemigos	Feinde sofort angreifen	panel de una unidad en 3D, botón de 150 px que se prende y apaga
+	Send Out	Hacer salir	Hinausschicken	panel de un edificio en 3D, botón de 150 px
+	The selected person leaves the building.	La persona elegida sale del edificio.	Die ausgewählte Person verlässt das Gebäude.	ayuda del botón anterior
+	Follow the Trade Route	Seguir la ruta comercial	Der Handelsroute folgen	panel de un barco en 3D, botón de 150 px que se prende y apaga
+	The ship sails between its stops by itself.	El barco navega solo entre sus paradas.	Das Schiff fährt von selbst zwischen seinen Halten hin und her.	ayuda del botón anterior
+	Request Repairs	Pedir reparación	Reparatur anfordern	panel de un edificio en 3D, botón de 150 px
+	The nearest idle Construction Worker comes to repair this building.	El constructor libre más cercano viene a reparar este edificio.	Der nächste freie Bauarbeiter kommt, um dieses Gebäude zu reparieren.	ayuda del botón anterior
+	Send Builder Out	Hacer salir al constructor	Bauarbeiter hinausschicken	panel de un edificio en 3D, botón de 150 px
+	The Construction Worker who repairs this building leaves it.	El constructor que repara este edificio sale.	Der Bauarbeiter, der dieses Gebäude repariert, verlässt es.	ayuda del botón anterior
+	Announce Change of Color	Avisar el cambio de color	Farbwechsel melden	panel de un espía en 3D, botón de 150 px que se prende y apaga

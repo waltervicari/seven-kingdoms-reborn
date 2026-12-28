@@ -21,6 +21,8 @@
 //Filename    : OGAMMAIN.CPP
 //Description : Main Game Object - Main menu
 
+#include <HandOver.h>
+#include <HandOverMenu.h>
 #include <version.h>
 #include <OVGA.h>
 #include <vga_util.h>
@@ -38,7 +40,10 @@
 #include <OGAME.h>
 #include <OVGALOCK.h>
 #include "gettext.h"
+#include <CharConv.h>
 #include <ConfigAdv.h>
+#include <LabelText.h>
+#include <LanguageMenu.h>
 
 #ifdef DEMO
 #define DISABLE_MULTI_PLAYER
@@ -52,9 +57,48 @@ struct OptionInfo
 	short x1, y1, x2, y2;
 };
 
+struct SwordLabel
+{
+	short x1, y1, x2, y2;		// the blade in the bitmap of the swords, with 2 pixels above and below for accents and tails
+	short size;			// size of the letter, 0 = the one of the style. In the short sword it is the least it can have
+	const char* text;
+};
+
 // -------- define constant ----------//
 
 enum { SWORD1_X = 258, SWORD1_Y = 194 };
+
+//------- Define the text of the swords -------//
+
+// SWRD-1, SWRD-1B and SWRD-1C
+
+static const SwordLabel main_label_array[] =
+{
+	// TRANSLATORS: The next 11 are the swords of the main menu and its submenus. 187 pixels in capital letters, about 18 letters
+	{ 72,  23, 258,  50,  0, N_("Single Player") },
+	{ 72,  77, 258, 104,  0, N_("Multi-Player") },
+	{ 72, 135, 258, 161,  0, N_("Encyclopedia") },
+	{ 72, 190, 258, 217,  0, N_("Hall of Fame") },
+	{ 72, 247, 258, 273,  0, N_("Credits") },
+	{ 98, 308, 236, 325, 20, N_("Quit") },
+};
+
+// SWRD-2, SWRD-2B and SWRD-2C. SWRD-4 and SWRD-4B, only for the demo version, still have their text painted
+
+static const SwordLabel player_label_array[] =
+{
+	{ 72,  22, 254,  51,  0, N_("Training") },
+	{ 72,  77, 254, 104,  0, N_("New Game") },
+	{ 72, 134, 254, 160,  0, N_("Load Game") },
+	{ 72, 190, 254, 216,  0, N_("Scenario") },
+	{ 98, 250, 234, 268, 20, N_("Cancel") },
+};
+
+//------- Define static functions -------//
+
+static void	put_main_screen();
+static void	put_sword_label(char* bitmapPtr, const SwordLabel* labelArray, const char* flagArray, int labelCount);
+static void	free_sword_bitmap(char*& bitmapPtr);
 
 //---------- Begin of function Game::main_menu ----------//
 //
@@ -116,11 +160,18 @@ void Game::main_menu()
 		{
 			mouse_cursor.set_icon(CURSOR_NORMAL);
 
-			image_interface.put_to_buf( &vga_back, "M_MAIN" );
+			put_main_screen();
 
-			vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1);	// blt the main menu screen from the back buffer to the front buffer
+			vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);	// blt the main menu screen from the back buffer to the front buffer. 0-don't leave the cursor in the back buffer, the language button is painted there
 
 			disp_version();
+			language_menu.disp_button();
+			hand_over_menu.disp_plate();
+
+			// the language may have changed since the text was written on them
+			free_sword_bitmap(menuBitmap);
+			free_sword_bitmap(brightBitmap);
+			free_sword_bitmap(darkBitmap);
 
 			if(!menuBitmap)
 			{
@@ -129,6 +180,7 @@ void Game::main_menu()
 				resFile = image_interface.get_file("SWRD-1", resSize);
 				menuBitmap = mem_add(resSize);
 				resFile->file_read(menuBitmap, resSize);
+				put_sword_label(menuBitmap, main_label_array, main_option_flag, MAIN_OPTION_COUNT);
 			}
 			if(!brightBitmap)
 			{
@@ -137,6 +189,7 @@ void Game::main_menu()
 				resFile = image_interface.get_file("SWRD-1B", resSize);
 				brightBitmap = mem_add(resSize);
 				resFile->file_read(brightBitmap, resSize);
+				put_sword_label(brightBitmap, main_label_array, main_option_flag, MAIN_OPTION_COUNT);
 			}
 			if(!darkBitmap)
 			{
@@ -145,6 +198,7 @@ void Game::main_menu()
 				resFile = image_interface.get_file("SWRD-1C", resSize);
 				darkBitmap = mem_add(resSize);
 				resFile->file_read(darkBitmap, resSize);
+				put_sword_label(darkBitmap, main_label_array, main_option_flag, MAIN_OPTION_COUNT);
 			}
 			
 			for( i = 0; i < MAIN_OPTION_COUNT; ++i )
@@ -260,8 +314,15 @@ void Game::main_menu()
 			}
 		}
 
+		// not with the click that closed the option just run, its return button can be in the same place
+		if( !refreshFlag && language_menu.detect_button() )
+			refreshFlag=1;
+
+		if( !refreshFlag && hand_over_menu.detect_plate() )
+			hand_over.go_back();
+
 		// method to start a game replay at this time
-		if( mouse.is_key_event() && mouse.scan_code == 'r')
+		if( mouse.is_key_event() && mouse.unique_key_code == 'r')
 		{
 			battle.run_replay();
 			refreshFlag=1;
@@ -290,6 +351,112 @@ void Game::main_menu()
 
 }
 //------------ End of function Game::main_menu -----------//
+
+
+//-------- Begin of static function put_main_screen --------//
+//
+// Put the background of the main menu and its submenus on the back buffer, with the
+// copyright, that was painted in the image. The title still is: it is the logo.
+//
+static void put_main_screen()
+{
+	enum { COPYRIGHT_X1=165, COPYRIGHT_X2=790,		// between the language button and the end of the screen
+	       COPYRIGHT_CENTER=399, COPYRIGHT_Y=543 };
+
+	image_interface.put_to_buf( &vga_back, "M_MAIN" );
+
+	// TRANSLATORS: At the bottom of the main menu. Its lettering only has the letters of the original text: with any other one the whole line is written with the usual lettering. 625 pixels, the original takes 468
+	const char* text = _("Copyright 1997/98 Trevor Chan & Enlight Software");
+	int hasLetters=1, len;
+	unsigned code;
+
+	for( const char* p=text ; *p && hasLetters ; p+=len )
+	{
+		len = read_utf8(p, &code);
+		hasLetters = len && font_copyright.has_char(code);
+	}
+
+	int width = font_copyright.text_width(text);
+	int x = MAX( COPYRIGHT_X1, COPYRIGHT_CENTER-width/2 );
+	char useBackBuf = vga.use_back_buf;
+
+	vga.use_back();
+
+	if( hasLetters && x+width <= COPYRIGHT_X2 )
+		font_copyright.put( x, COPYRIGHT_Y, text );
+	else
+		label_text.put( 170, 543, 636, 574, text, LabelFormat(LABEL_CREDIT, 1, 25) );
+
+	if( !useBackBuf )
+		vga.use_front();
+}
+//---------- End of static function put_main_screen ---------//
+
+
+//-------- Begin of static function put_sword_label --------//
+//
+// Write the text of the swords on one of their bitmaps, all with the same letter.
+//
+// <char*>	     bitmapPtr  - the bitmap, just read
+// <SwordLabel*> labelArray - the text of each sword and its place
+// <char*>	     flagArray  - the swords with a negative flag are not shown and don't count
+// <int>	     labelCount - number of swords
+//
+static void put_sword_label(char* bitmapPtr, const SwordLabel* labelArray, const char* flagArray, int labelCount)
+{
+	enum { SHORT_SWORD_SIZE=23 };		// it is almost as large as the other ones in the original
+
+	double tight = 0;
+	int i;
+
+	for( i=0 ; i<labelCount ; i++ )
+	{
+		const SwordLabel* label = labelArray+i;
+		LabelFormat format(LABEL_SWORD, 1, label->size);
+
+		if( flagArray[i] < 0 )
+			continue;
+
+		label_text.fit(label->x2-label->x1+1, label->y2-label->y1+1, _(label->text), &format);
+		if( format.tight > tight )
+			tight = format.tight;
+	}
+
+	for( i=0 ; i<labelCount ; i++ )
+	{
+		const SwordLabel* label = labelArray+i;
+		LabelFormat format(LABEL_SWORD, 1, label->size);
+
+		if( flagArray[i] < 0 )
+			continue;
+
+		// a letter with a tail, as Q, needs more of the height of the short sword
+
+		for( int size=SHORT_SWORD_SIZE ; label->size && size>label->size ; size-- )
+		{
+			LabelFormat largeFormat(LABEL_SWORD, 1, size);
+
+			label_text.fit(label->x2-label->x1+1, label->y2-label->y1+1, _(label->text), &largeFormat);
+			if( largeFormat.tight <= tight )
+			{
+				format = largeFormat;
+				break;
+			}
+		}
+
+		format.tight = tight;
+		label_text.put_bitmap(bitmapPtr, label->x1, label->y1, label->x2, label->y2, _(label->text), format);
+	}
+}
+//---------- End of static function put_sword_label ---------//
+
+
+static void free_sword_bitmap(char*& bitmapPtr)
+{
+	if( bitmapPtr )
+		mem_del(bitmapPtr);
+	bitmapPtr = NULL;
+}
 
 
 //-------- Begin of function Game::run_main_menu_option --------//
@@ -465,7 +632,7 @@ void Game::single_player_menu()
 
 		if( refreshFlag )
 		{
-			image_interface.put_to_buf( &vga_back, "M_MAIN" );
+			put_main_screen();
 
 			vga_util.blt_buf(0,0,VGA_WIDTH-1, VGA_HEIGHT-1);
 
@@ -480,6 +647,9 @@ void Game::single_player_menu()
 #endif
 				menuBitmap = mem_add(resSize);
 				resFile->file_read(menuBitmap, resSize);
+#ifndef DISABLE_SINGLE_PLAYER_NEW_GAME
+				put_sword_label(menuBitmap, player_label_array, single_player_option_flag, SINGLE_PLAYER_OPTION_COUNT);
+#endif
 			}
 			if(!brightBitmap)
 			{
@@ -492,6 +662,9 @@ void Game::single_player_menu()
 #endif
 				brightBitmap = mem_add(resSize);
 				resFile->file_read(brightBitmap, resSize);
+#ifndef DISABLE_SINGLE_PLAYER_NEW_GAME
+				put_sword_label(brightBitmap, player_label_array, single_player_option_flag, SINGLE_PLAYER_OPTION_COUNT);
+#endif
 			}
 			if(!darkBitmap)
 			{
@@ -504,6 +677,9 @@ void Game::single_player_menu()
 #endif
 				darkBitmap = mem_add(resSize);
 				resFile->file_read(darkBitmap, resSize);
+#ifndef DISABLE_SINGLE_PLAYER_NEW_GAME
+				put_sword_label(darkBitmap, player_label_array, single_player_option_flag, SINGLE_PLAYER_OPTION_COUNT);
+#endif
 			}
 
 			for( i = 0; i < SINGLE_PLAYER_OPTION_COUNT; ++i )
@@ -635,6 +811,7 @@ void Game::single_player_menu()
 							game.deinit();   // game.deinit() is needed if game_file_array.menu fails
 							sys.signal_exit_flag = signalExitFlagBackup;
 						}
+						config.restore_player_config();
 						break;
 
 					case 4:	
@@ -722,7 +899,7 @@ void Game::multi_player_menu(int lobbied, char *game_host)
 
 		if( refreshFlag )
 		{
-			image_interface.put_to_buf( &vga_back, "M_MAIN" );
+			put_main_screen();
 
 			vga_util.blt_buf(0,0,VGA_WIDTH-1, VGA_HEIGHT-1);
 
@@ -733,6 +910,7 @@ void Game::multi_player_menu(int lobbied, char *game_host)
 				resFile = image_interface.get_file("SWRD-2", resSize);
 				menuBitmap = mem_add(resSize);
 				resFile->file_read(menuBitmap, resSize);
+				put_sword_label(menuBitmap, player_label_array, multi_player_option_flag, MULTI_PLAYER_OPTION_COUNT);
 			}
 			if(!brightBitmap)
 			{
@@ -741,6 +919,7 @@ void Game::multi_player_menu(int lobbied, char *game_host)
 				resFile = image_interface.get_file("SWRD-2B", resSize);
 				brightBitmap = mem_add(resSize);
 				resFile->file_read(brightBitmap, resSize);
+				put_sword_label(brightBitmap, player_label_array, multi_player_option_flag, MULTI_PLAYER_OPTION_COUNT);
 			}
 			if(!darkBitmap)
 			{
@@ -749,6 +928,7 @@ void Game::multi_player_menu(int lobbied, char *game_host)
 				resFile = image_interface.get_file("SWRD-2C", resSize);
 				darkBitmap = mem_add(resSize);
 				resFile->file_read(darkBitmap, resSize);
+				put_sword_label(darkBitmap, player_label_array, multi_player_option_flag, MULTI_PLAYER_OPTION_COUNT);
 			}
 
 			for( i = 0; i < MULTI_PLAYER_OPTION_COUNT; ++i )
@@ -877,6 +1057,7 @@ void Game::multi_player_menu(int lobbied, char *game_host)
 								game.deinit();		// game.deinit() is needed if game_file_array.menu fails
 								sys.signal_exit_flag = signalExitFlagBackup;
 							}
+							config.restore_player_config();
 						// ##### end Gilbert 26/8 ######//
 						}
 						break;

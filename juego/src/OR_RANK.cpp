@@ -29,6 +29,7 @@
 #include <ONATION.h>
 #include <OINFO.h>
 #include <vga_util.h>
+#include <TextFit.h>
 #include "gettext.h"
 
 //------------- Define coordinations -----------//
@@ -58,7 +59,8 @@ enum { PLAY_TIME_X1 = ZOOM_X1+6,
 //----------- Define static variables ----------//
 
 static VBrowseIF 	browse_nation;
-static int		 	nation_rank_data_array[MAX_RANK_TYPE][MAX_NATION];
+static ReportTable rank_table;
+extern const char*	rank_num_th[MAX_NATION];
 
 //----------- Define static functions ----------//
 
@@ -67,7 +69,6 @@ static int   nation_filter(int recNo=0);
 static void  disp_score();
 static void	 disp_goal();
 static void	 disp_play_time(int y1);
-static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr);
 
 #define J_L Font::LEFT_JUSTIFY
 #define J_C Font::CENTER_JUSTIFY
@@ -84,12 +85,24 @@ void Info::disp_rank(int refreshFlag)
 
 	vga_back.d3_panel_up(NATION_BROWSE_X1, NATION_BROWSE_Y1, NATION_BROWSE_X2, NATION_BROWSE_Y1+32 );
 
-	put_heading( J_L, x    , y, x+180, y+29, _("Kingdom") );
-	put_heading( J_C, x+180, y, x+264, y+29, _("Population") );
-	put_heading( J_L, x+264, y, x+332, y+29, _("Military") );
-	put_heading( J_L, x+332, y, x+406, y+29, _("Economy") );
-	put_heading( J_L, x+406, y, x+484, y+29, _("Reputation") );
-	put_heading( J_L, x+484, y, NATION_BROWSE_X2-20, y+29, _("Fryhtan Battling") );
+	int i, nameWidth=0;
+
+	for( i=nation_filter() ; i>0 ; i-- )
+		nameWidth = MAX( nameWidth, font_san.text_width(nation_array[nation_filter(i)]->nation_name()) );
+
+	int rankWidth = widest_text( rank_num_th, MAX_NATION );
+
+	rank_table.init( 2 );
+	rank_table.add( 0  , 180, J_L, _("Kingdom"), 20, nameWidth );
+	rank_table.add( 180, 264, J_C, _("Population"), 210, rankWidth );
+	// TRANSLATORS: Column title, 2 lines of 68 pixels
+	rank_table.add( 264, 332, J_L, pgettext("Column","Military"), 270, rankWidth );
+	rank_table.add( 332, 406, J_L, _("Economy"), 352, rankWidth );
+	rank_table.add( 406, 484, J_L, _("Reputation"), 435, rankWidth );
+	// TRANSLATORS: Column title, 2 lines of 50 pixels
+	rank_table.add( 484, NATION_BROWSE_X2-20-x, J_L, pgettext("Column","Fryhtan Battling"), 500, rankWidth );
+	rank_table.fit();
+	rank_table.put_titles( x, y, -1 );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -415,167 +428,10 @@ static void put_nation_rec(int recNo, int x, int y, int refreshFlag)
 
 	font_san.put( x+20, y, nationPtr->nation_name() );
 
-	font_san.put( x+210, y, info.get_rank_pos_str(1, nationRecno) );
-	font_san.put( x+270, y, info.get_rank_pos_str(2, nationRecno) );
-	font_san.put( x+352, y, info.get_rank_pos_str(3, nationRecno) );
-	font_san.put( x+435, y, info.get_rank_pos_str(4, nationRecno) );
-  	font_san.put( x+500, y, info.get_rank_pos_str(5, nationRecno) );
+	font_san.put( x+210+rank_table.shift(1), y, info.get_rank_pos_str(1, nationRecno) );
+	font_san.put( x+270+rank_table.shift(2), y, info.get_rank_pos_str(2, nationRecno) );
+	font_san.put( x+352+rank_table.shift(3), y, info.get_rank_pos_str(3, nationRecno) );
+	font_san.put( x+435+rank_table.shift(4), y, info.get_rank_pos_str(4, nationRecno) );
+  	font_san.put( x+500+rank_table.shift(5), y, info.get_rank_pos_str(5, nationRecno) );
 }
 //----------- End of static function put_nation_rec -----------//
-
-
-//-------- Begin of function Info::set_rank_data --------//
-//
-// <int> onlyHasContact - if this is 1, then only nations
-//								  that have contact with the viewing
-//								  nation is counted. Otherwise all nations
-//								  are counted.
-//
-void Info::set_rank_data(int onlyHasContact)
-{
-	Nation* viewingNation = NULL; 
-	Nation* nationPtr;
-	int 	  rankPos=0;
-
-	if( nation_array.player_recno && !nation_array.is_deleted(info.viewing_nation_recno) )
-		viewingNation = nation_array[info.viewing_nation_recno];
-
-	memset( nation_rank_data_array, 0, sizeof(nation_rank_data_array) );
-
-	for( int i=1 ; i<=nation_array.size() ; i++ )
-	{
-		if( nation_array.is_deleted(i) )
-			continue;
-
-		if( onlyHasContact )
-		{
-			if( viewingNation && !viewingNation->get_relation(i)->has_contact )
-				continue;
-		}
-
-		nationPtr = nation_array[i];
-
-		nation_rank_data_array[0][i-1] = nationPtr->population_rating;
-
-		nation_rank_data_array[1][i-1] = nationPtr->military_rating;
-
-		nation_rank_data_array[2][i-1] = nationPtr->economic_rating;
-
-		nation_rank_data_array[3][i-1] = (int) nationPtr->reputation;
-
-		nation_rank_data_array[4][i-1] = (int) nationPtr->kill_monster_score;
-	}
-}
-//----------- End of static function Info::set_rank_data -----------//
-
-
-const char *rank_num_th[MAX_NATION] =
-{
-	// TRANSLATORS: Ordinal number for ranking players
-	N_("1st"),
-	N_("2nd"),
-	N_("3rd"),
-	N_("4th"),
-	N_("5th"),
-	N_("6th"),
-	N_("7th"),
-};
-//-------- Begin of function Info::get_rank_pos_str --------//
-//
-char* Info::get_rank_pos_str(int rankType, int nationRecno)
-{
-	static String rank_pos_msg;
-	Nation* viewingNation = NULL; 
-	int curNationRankData = nation_rank_data_array[rankType-1][nationRecno-1];
-	int rankPos=1;
-
-	if( nation_array.player_recno && !nation_array.is_deleted(info.viewing_nation_recno) )
-		viewingNation = nation_array[info.viewing_nation_recno];
-
-	for( int i=1 ; i<=nation_array.size() ; i++ )
-	{
-		if( nation_array.is_deleted(i) || i == nationRecno )
-			continue;
-
-		if( viewingNation && !viewingNation->get_relation(i)->has_contact )
-			continue;
-
-		if( nation_rank_data_array[rankType-1][i-1] > curNationRankData )		// if another nation's value is higher than the given nation's value
-			rankPos++;
-	}
-
-	rank_pos_msg = _(rank_num_th[rankPos-1]);
-	return rank_pos_msg;
-}
-//----------- End of function Info::get_rank_pos_str -----------//
-
-
-//-------- Begin of function Info::get_rank_score --------//
-//
-// Get the score of the given nation in the given ranking type.
-//
-int Info::get_rank_score(int rankType, int nationRecno)
-{
-	int maxValue;
-
-	switch( rankType )
-	{
-		case 1:     	// population
-			maxValue = 100;
-			break;
-
-		case 2:        // military strength
-			maxValue = 200;
-			break;
-
-		case 3:        // economic strength
-			maxValue = 6000;
-			break;
-
-		case 4:        // reputation
-			maxValue = 100;				// so the maximum score of the reputation portion is 50 only
-			break;
-
-		case 5: 			// monsters slain score
-			maxValue = 1000;
-			break;
-	}
-
-	int rankScore = 100 * nation_rank_data_array[rankType-1][nationRecno-1] / maxValue;
-
-	return MAX(0, rankScore);
-}
-//----------- End of function Info::get_rank_score -----------//
-
-
-//-------- Begin of function Info::get_total_score --------//
-//
-// Get the score of the given nation.
-//
-int Info::get_total_score(int nationRecno)
-{
-	int totalScore=0;
-
-	for( int i=0 ; i<MAX_RANK_TYPE ; i++ )
-	{
-		totalScore += get_rank_score(i+1, nationRecno);
-	}
-
-	return totalScore;
-}
-//----------- End of function Info::get_total_score -----------//
-
-
-//-------- Begin of static function put_heading --------//
-//
-static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr)
-{
-	int dispLines=0;
-	int totalLines=0;
-	font_san.count_line(x1,y1,x2,y2,textPtr,0,dispLines,totalLines);
-	if( dispLines > 1 )
-		font_san.put_paragraph(x1,y1,x2,y2,textPtr,-1,1,1,justify);
-	else if( y1+7<y2 )
-		font_san.put_paragraph(x1,y1+7,x2,y2,textPtr,-1,1,1,justify);
-}
-//----------- End of static function put_heading -----------//

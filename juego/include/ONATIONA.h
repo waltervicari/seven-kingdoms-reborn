@@ -127,7 +127,7 @@ public:
 	void		read_record(NationArrayGF *r);
 
 	void		set_human_name(int nationRecno, char* nameStr);
-	char*		get_human_name(int nationNameId, int firstWordOnly=0);
+	const char*	get_human_name(int nationNameId, int firstWordOnly=0);
 
 	//--------------------------------------//
 
@@ -168,7 +168,8 @@ struct NewNationPara
 		dp_player_id = playerId;
 		color_scheme = scheme;
 		race_id = race;
-		strcpy(player_name, playerName);
+		strncpy(player_name, playerName, HUMAN_NAME_LEN);		// it comes from the network, where it can be longer
+		player_name[HUMAN_NAME_LEN] = '\0';
 	}
 };
 

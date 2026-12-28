@@ -37,6 +37,9 @@
 #include <OGAME.h>
 #include <OHELP.h>
 #include <LocaleRes.h>
+#include <CharConv.h>
+#include <COLCODE.h>
+#include <TextCheck.h>
 #include <OFONT.h>
 
 //--------------------------------------------------------//
@@ -76,6 +79,7 @@ struct FontInfo	// info for each character
 
 #define HYPER_FIELD_COLOR 	V_LIGHT_BLUE
 #define ASCII_ZERO 0x30
+#define HARD_SPACE 0xA0			// in all the codesets of the fonts
 
 //--------- German character table -------//
 
@@ -210,6 +214,17 @@ void Font::init(const char* fontName, int interCharSpace, int italicShift)
 
 	space_width = font_info_array['t'-first_char].width;
 
+	//--- the hard space has almost no width in the fonts: make it a thin space, for the thousands of a number ---//
+
+	if( last_char >= HARD_SPACE )
+	{
+		FontInfo* hardSpace = font_info_array+HARD_SPACE-first_char;
+		char* bitmapPtr = font_bitmap_buf + hardSpace->bitmap_offset;
+
+		hardSpace->width = (space_width*2+2) / 3;
+		memset( bitmapPtr+4, TRANSPARENT_CODE, get_bitmap_width(bitmapPtr)*get_bitmap_height(bitmapPtr) );
+	}
+
 	//----------------------------------------------//
 
 	fontFile.file_close();
@@ -263,6 +278,9 @@ int Font::put(int x,int y,const char* textPtr, char clearBack, int x2 )
 
 	if( !init_flag )
 		return x;
+
+	if( text_check.is_on )
+		text_check.begin_text(this, textPtr, x, y);
 
 #ifdef ENABLE_NLS
 	textPtr = locale_res.conv_str(cd, textPtr);
@@ -343,6 +361,9 @@ int Font::put(int x,int y,const char* textPtr, char clearBack, int x2 )
 
 			if( fontInfo->width > 0 )
 			{
+				if( text_check.is_on )
+					text_check.add_glyph(x, y+fontInfo->offset_y, font_bitmap_buf + fontInfo->bitmap_offset);
+
 				if( clearBack && !Vga::use_back_buf )
 				{
 					if( fontInfo->offset_y > 0 )			// clear the upper space areas of the character
@@ -390,6 +411,15 @@ int Font::put(int x,int y,const char* textPtr, char clearBack, int x2 )
 
 	if( clearBack && !Vga::use_back_buf )	// copy texture from the back buffer as the background color
 		vga_util.blt_buf( x, y, x2, y+max_font_height-1, 0 );
+
+	if( text_check.is_on )
+	{
+		int lineCount = text_line_count;		// text_height() may still need it
+		int isCut = textPtr[strspn(textPtr, " ")] != '\0';
+
+		text_check.end_text(x2, isCut ? text_width(textPtr) : 0);
+		text_line_count = lineCount;
+	}
 
 	if( !Vga::use_back_buf )
 		mouse.show_area();
@@ -449,6 +479,30 @@ void Font::right_put(int x, int y, char* textPtr)
 	put( x-textWidth, y, textPtr );
 }
 //----------- End of function Font::right_put ---------//
+
+
+//--------- Begin of function Font::has_char ----//
+//
+// Whether the font can draw a character as it is, without a replacement.
+//
+// <unsigned> charCode = the Unicode code of the character
+//
+int Font::has_char(unsigned charCode)
+{
+	if( charCode == ' ' )
+		return 1;
+
+#ifdef ENABLE_NLS
+	charCode = conv_char(cd, charCode);
+#else
+	if( charCode >= 0x80 )
+		return 0;
+#endif
+
+	return charCode >= first_char && charCode <= last_char
+		&& font_info_array[charCode-first_char].width > 0;
+}
+//----------- End of function Font::has_char ----//
 
 
 //--------- Begin of function Font::text_width ----//
@@ -634,8 +688,16 @@ int Font::text_height(int lineSpace)
 void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 								 int lineSpace, int startLine, char dispFlag, char justify)
 {
+	const char *originalPtr = textPtr;
+	int checkId = text_check.is_on && dispFlag ? text_check.begin_paragraph() : 0;
+	int isSplit = 0;
+
 	if( !init_flag || y1+font_height-1 > y2 )
+	{
+		if( checkId )
+			text_check.end_paragraph(this, originalPtr, x1, y1, 0, 1);
 		return;
+	}
 
 #ifdef ENABLE_NLS
 	textPtr = locale_res.conv_str(cd, textPtr);
@@ -786,6 +848,7 @@ void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 					// hard break in the middle of this single word since it cannot fit in a single line
 					wordPtr = textPtr-1;
 					wordX = 0;
+					isSplit = 1;
 				}
 			}
 			if( fontInfo->width )
@@ -832,7 +895,11 @@ void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 					else if( justify == CENTER_JUSTIFY )
 						x_line += (x2-x)/2;
 
+					if( checkId )
+						text_check.begin_text(this, originalPtr, x_line, y, checkId);
 					put_paragraph_line(x_line, y, linePtr, trim+1, &flag_under_line);
+					if( checkId )
+						text_check.end_text();
 				}
 
 				y += font_height + lineSpace;
@@ -861,6 +928,9 @@ void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 #endif
 
 	//------------ finish displaying ----------------//
+
+	if( checkId )
+		text_check.end_paragraph(this, originalPtr, x1, y1, isSplit, wordPtr[strspn(wordPtr, " \n")] != '\0');
 
 	if( dispFlag )
 	{
@@ -1473,6 +1543,9 @@ void Font::put_paragraph_line(int x, int y, const char *textPtr, const char *tex
 
 				IMGbltTrans( Vga::active_buf->buf_ptr(), Vga::active_buf->buf_pitch(),
 					x,	y+fontInfo->offset_y, font_bitmap_buf + fontInfo->bitmap_offset );
+
+				if( text_check.is_on )
+					text_check.add_glyph(x, y+fontInfo->offset_y, font_bitmap_buf + fontInfo->bitmap_offset);
 
 				x += fontInfo->width;
 			}

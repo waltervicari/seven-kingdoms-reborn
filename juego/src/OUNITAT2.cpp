@@ -204,6 +204,11 @@ void Unit::attack_unit(short targetRecno, int xOffset, int yOffset, int resetBlo
 		{
 			maxRange = max_attack_range();
 			Unit *unitPtr = unit_array[locPtr->unit_recno(targetMobileType)];
+			if(!unitPtr) // the target has left the map, e.g. it has entered a town, and there is nobody there now
+			{
+				stop2(KEEP_DEFENSE_MODE);
+				return;
+			}
 			if(!possible_place_for_range_attack(targetXLoc, targetYLoc, unitPtr->sprite_info->loc_width, unitPtr->sprite_info->loc_height, maxRange))
 			{
 				if(action_mode2!=ACTION_AUTO_DEFENSE_ATTACK_TARGET && action_mode2!=ACTION_DEFEND_TOWN_ATTACK_TARGET &&

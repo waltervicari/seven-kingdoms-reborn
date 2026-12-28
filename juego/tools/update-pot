@@ -5,7 +5,7 @@ DOMAIN=7kaa
 DIR=$(pwd)
 PODIR=po
 DATADIR=data
-XGETTEXT_OPTIONS="--keyword=_ --keyword=N_"
+XGETTEXT_OPTIONS="--keyword=_ --keyword=N_ --keyword=NC_:1c,2"
 POTFILES=${PODIR}/POTFILES.in
 GENPOT=tools/genpot
 

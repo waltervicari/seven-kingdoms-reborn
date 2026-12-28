@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://arte/normandos/humo_color.webp" id="1"]
+
+[sub_resource type="Gradient" id="tono"]
+offsets = PackedFloat32Array(0, 0.14, 0.5, 1)
+colors = PackedColorArray(0.42, 0.32, 0.22, 0, 0.47, 0.37, 0.26, 0.74, 0.55, 0.46, 0.35, 0.42, 0.63, 0.55, 0.44, 0)
+
+[sub_resource type="GradientTexture1D" id="tono_tex"]
+gradient = SubResource("tono")
+
+[sub_resource type="Curve" id="crece"]
+_data = [Vector2(0, 0.35), 0.0, 1.6, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="crece_tex"]
+curve = SubResource("crece")
+
+[sub_resource type="ParticleProcessMaterial" id="proceso"]
+resource_local_to_scene = true
+emission_shape_scale = Vector3(1, 0.06, 1)
+emission_shape = 1
+emission_sphere_radius = 1.0
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0.1, 1, 0)
+spread = 70.0
+initial_velocity_min = 0.35
+initial_velocity_max = 0.9
+angular_velocity_min = -25.0
+angular_velocity_max = 25.0
+gravity = Vector3(0.1, 0.05, -0.03)
+damping_min = 0.5
+damping_max = 0.8
+scale_min = 0.8
+scale_max = 1.4
+scale_curve = SubResource("crece_tex")
+color_ramp = SubResource("tono_tex")
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+proximity_fade_enabled = true
+proximity_fade_distance = 0.45
+
+[sub_resource type="QuadMesh" id="copo"]
+material = SubResource("mat")
+size = Vector2(1.15, 1.15)
+
+[node name="Polvo" type="GPUParticles3D" groups=["humo"]]
+cast_shadow = 0
+visibility_range_end = 60.0
+emitting = false
+amount = 56
+lifetime = 1.6
+one_shot = true
+randomness = 0.4
+visibility_aabb = AABB(-2.6, -0.3, -2.6, 5.2, 2.6, 5.2)
+process_material = SubResource("proceso")
+draw_pass_1 = SubResource("copo")

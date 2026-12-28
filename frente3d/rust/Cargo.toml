@@ -1,0 +1,21 @@
+# Lo que el 3D calcula en cada cuadro, en Rust. Cómo se compila y cómo se suma una pieza: LEEME.md. GPL-3.0-or-later. Parte de 7k-moderno.
+[package]
+name = "rapido"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+godot = "=0.5.6"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "thin"
+panic = "unwind"          # un error de una pieza llega a Godot como aviso, y no cierra el juego
+strip = "debuginfo"

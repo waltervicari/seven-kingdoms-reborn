@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+; El pueblo de la etnia griega. La escribe arte/etnias/griega/viviendas.py: no se toca a mano. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/pueblo3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/griega/griega_pueblo.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/griega/griega_pueblo_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://arte/etnias/griega/griega_bandera.glb" id="4"]
+
+[node name="Pueblo" type="Node3D"]
+script = ExtResource("1")
+piezas = ExtResource("2")
+piezas_lejos = ExtResource("3")
+casas = Dictionary[int, String]({
+11: "chica_patio,chica_parra,chica_portico,chica_portico,chica_columnas",
+12: "chica_patio,chica_portico,chica_parra,chica_columnas,chica_portico",
+13: "chica_patio,chica_parra,chica_columnas,chica_portico,chica_portico",
+14: "chica_patio,chica_columnas,chica_portico,chica_parra,chica_portico",
+21: "media_galeria,media_galeria,media_torre,media_patio",
+22: "media_torre,media_galeria,media_patio,media_galeria",
+23: "media_patio,media_torre,media_galeria,media_galeria",
+24: "media_galeria,media_galeria,media_patio,media_torre",
+31: "alta_columnas,alta_doble",
+32: "alta_doble,alta_columnas",
+33: "alta_doble,alta_columnas",
+34: "alta_doble,alta_columnas"
+})
+cultivo = "huerta"
+mastil = "mastil"
+bandera = ExtResource("4")
+alto_bandera = 1.92
+adornos = PackedStringArray("brocal", "prensa", "anforas")
+plantas = PackedStringArray("olivo", "cipres", "olivo")
+humos = Dictionary[String, Vector3]({
+
+})

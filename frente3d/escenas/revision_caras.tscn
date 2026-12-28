@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://guiones/revision_caras.gd" id="1"]
+[ext_resource type="Environment" path="res://arte/terreno/luz_mediodia.tres" id="2"]
+[ext_resource type="Texture2D" path="res://arte/normandos/revision_pasto_color.webp" id="3"]
+[ext_resource type="Environment" path="res://arte/terreno/luz_dorada.tres" id="4"]
+
+[node name="RevisionCaras" type="Node3D"]
+script = ExtResource("1")
+pasto = ExtResource("3")
+luces = Dictionary[String, Environment]({
+"dorada": ExtResource("4"),
+"mediodia": ExtResource("2")
+})
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = ExtResource("2")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, 40, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 3.2
+shadow_enabled = true
+shadow_bias = 0.02
+shadow_normal_bias = 0.6
+shadow_opacity = 0.9
+directional_shadow_mode = 0
+directional_shadow_max_distance = 6.0

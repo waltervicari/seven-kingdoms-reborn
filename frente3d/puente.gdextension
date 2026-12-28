@@ -1,0 +1,15 @@
+[configuration]
+
+entry_symbol = "puente_iniciar"
+compatibility_minimum = "4.8"
+reloadable = false
+
+[libraries]
+
+linux.x86_64 = "res://bin/libpuente.linux.template_debug.x86_64.so"
+windows.x86_64 = "res://bin/libpuente.windows.template_debug.x86_64.dll"
+
+[dependencies]
+
+linux.x86_64 = { "res://bin/lib7ksim.so": "", "res://bin/comprobar_partida": "" }
+windows.x86_64 = { "res://bin/7ksim.dll": "", "res://bin/comprobar_partida.exe": "" }

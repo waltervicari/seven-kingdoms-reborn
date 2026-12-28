@@ -21,15 +21,14 @@
 //Filename    : OSYS.CPP
 //Description : System resource management object
 
+#include <HandOver.h>
+#include <HandOverMenu.h>
 #include <cstdio>
 #include <cstdlib>
 #include <limits.h>
 #include <stdint.h>
 #include <string>
-
-#ifdef HAVE__NSGETEXECUTABLEPATH
-# include <mach-o/dyld.h>
-#endif
+#include <SimView.h>
 
 #include <RESOURCE.h>
 #include <ALL.h>
@@ -86,8 +85,11 @@
 #include <OOPTMENU.h>
 #include <OINGMENU.h>
 // ##### end Gilbert 23/10 ######//
+#include <IconInitial.h>
+#include <LabelText.h>
 #include <LocaleRes.h>
 #include <CmdLine.h>
+#include <AutoTest.h>
 #include <FilePath.h>
 #include <ConfigAdv.h>
 
@@ -113,15 +115,15 @@ static void locate_camp();
 static int  locate_ship_in_harbor();
 static int  locate_visible_ship();
 static int  detect_scenario_cheat_key(unsigned scanCode, unsigned skeyState);
+static int  detect_tutor_sign_key();
 static int  get_mouse_loc_in_zoom_map(int &x, int &y);
 static char random_race();
 
 //----------- Define static variables ------------//
 
-static unsigned long last_frame_time=0, last_resend_time=0;
-static char          remote_send_success_flag=1;
 static char          scenario_cheat_flag=0;
-static short         last_frame_speed=0;
+
+extern short         last_frame_speed;		// SysGame.cpp
 
 static KeyEventType cheat_str[] = {
    KEYEVENT_CHEAT_ENABLE1,
@@ -135,65 +137,6 @@ static KeyEventType cheat_str[] = {
    KEYEVENT_CHEAT_ENABLE3,
    KEYEVENT_MAX
 };
-
-static std::string get_bundle_resources_path(void)
-{
-#ifdef HAVE__NSGETEXECUTABLEPATH
-   char path[PATH_MAX];
-   char real_path[PATH_MAX];
-   uint32_t buf_size = sizeof(path);
-
-   int rv = _NSGetExecutablePath(path, &buf_size);
-
-   if (rv != 0)
-      return "";
-
-   if (realpath(path, real_path) == NULL)
-      return "";
-
-   std::string res_path = real_path;
-   size_t sep = res_path.rfind('/');
-   if (sep == std::string::npos)
-      return "";
-
-   res_path = res_path.substr(0, sep + 1);
-   res_path = res_path + "../Resources";
-
-   return res_path;
-#else
-   return "";
-#endif
-}
-
-//----------- Begin of function Sys::Sys -----------//
-
-Sys::Sys()
-{
-   memset(this, 0, sizeof(Sys) );
-
-   common_data_buf = mem_add( COMMON_DATA_BUF_SIZE );
-
-   view_mode = MODE_NORMAL;         // the animation mode
-   sys_flag = SYS_PREGAME;
-
-   is_mp_game = 0;
-   toggle_full_screen_flag = 0;
-   user_pause_flag = 0;
-   disp_fps_flag = 0;
-}
-//----------- End of function Sys::Sys -----------//
-
-
-//----------- Begin of function Sys::~Sys -----------//
-
-Sys::~Sys()
-{
-   mem_del(common_data_buf);
-
-   deinit();
-}
-//----------- End of function Sys::~Sys -----------//
-
 
 //------------ Begin of function Sys::init ----------//
 //
@@ -352,21 +295,13 @@ void Sys::deinit_directx()
 //--------- End of function Sys::deinit_directx ---------//
 
 
-//------- Begin of function Sys::init_objects -----------//
+//------- Begin of function Sys::init_fonts -----------//
 //
-// Initialize system objects which do not change from games to games.
+// Load the fonts of the current language. It is called again by
+// locale_res.set_language() each time the language changes.
 //
-int Sys::init_objects()
+void Sys::init_fonts()
 {
-   //--------- init system class ----------//
-
-   mouse_cursor.init();
-   mouse_cursor.set_frame_border(ZOOM_X1,ZOOM_Y1,ZOOM_X2,ZOOM_Y2);
-
-   mouse.init();
-
-   //------- init resource class ----------//
-
    if( locale_res.fontset[0] )
    {
       String font;
@@ -410,11 +345,33 @@ int Sys::init_objects()
 
    // non-localized fonts
    font_hitpoint.init("HITP");
+   font_copyright.init("COPY", 0);
 
    #ifdef ENABLE_NLS
       // use correct conversion for non-localized fonts
       font_hitpoint.cd = locale_res.cd_latin;
+      font_copyright.cd = locale_res.cd_latin;
    #endif
+}
+//------- End of function Sys::init_fonts -----------//
+
+
+//------- Begin of function Sys::init_objects -----------//
+//
+// Initialize system objects which do not change from games to games.
+//
+int Sys::init_objects()
+{
+   //--------- init system class ----------//
+
+   mouse_cursor.init();
+   mouse_cursor.set_frame_border(ZOOM_X1,ZOOM_Y1,ZOOM_X2,ZOOM_Y2);
+
+   mouse.init();
+
+   //------- init resource class ----------//
+
+   init_fonts();
 
    image_icon.init(DIR_RES"I_ICON.RES",1,0);       // 1-read into buffer
    image_interface.init(DIR_RES"I_IF.RES",0,0);    // 0-don't read into the buffer, don't use common buffer
@@ -426,14 +383,14 @@ int Sys::init_objects()
 
    image_button.init(DIR_RES"I_BUTTON.RES",1,0);
    image_spict.init(DIR_RES"I_SPICT.RES",1,0);
+   write_icon_initials();
    image_tutorial.init(DIR_RES"TUT_PICT.RES",0,0);
 
 		#ifndef DEMO         // do not load these in the demo verison
 			image_menu_plus.init(DIR_RES"I_MENU2.RES",0,0);       // 0-don't read into the buffer, don't use common buffer
 		#endif
 
-   seek_path.init(MAX_BACKGROUND_NODE);
-   seek_path_reuse.init(MAX_BACKGROUND_NODE);
+   init_data();
    group_select.init();
 
    //------------ init flame ------------//
@@ -447,15 +404,12 @@ int Sys::init_objects()
 
    //---------- init other objects ----------//
 
-   game_set.init();     // this must be called before game.init() as game.init() assume game_set has been initialized
-   help.init("HELP.RES");
-
    tutor.init();
-   // Need to init hall_of_fame *before* game_file_array to persist the last savegame filename
-   hall_of_fame.init();
-   game_file_array.init(glob_save_file);
 
-   //---------- init game_set -----------//
+   //------- initialize matrix objects -------//
+
+   world.map_matrix  = new MapMatrix;
+   world.zoom_matrix = new ZoomMatrix;
 
    DEBUG_LOG("Sys::init_objects finish");
 
@@ -481,8 +435,10 @@ void Sys::deinit_objects()
    font_small.deinit();
    font_news.deinit();
    font_hitpoint.deinit();
+   font_copyright.deinit();
    font_bible.deinit();
 	font_bard.deinit();
+   label_text.deinit();
 
    image_icon.deinit();
    image_interface.deinit();
@@ -509,43 +465,18 @@ void Sys::deinit_objects()
    // Need to deinit hall_of_fame *after* game_file_array to persist the last savegame filename
    game_file_array.deinit();
    hall_of_fame.deinit();
+
+   //-------- deinit what the game doesn't need ---------//
+
+   info.free_game_scr();
+   info.deinit();
+
+   delete world.map_matrix;
+   world.map_matrix = NULL;
+   delete world.zoom_matrix;
+   world.zoom_matrix = NULL;
 }
 //------- End of function Sys::deinit_objects -----------//
-
-
-//-------- Begin of function Sys::set_config_dir --------//
-//
-int Sys::set_config_dir()
-{
-   // Get the path for the config directory from SDL. Guaranteed to end with a path separator
-   char *home;
-
-   home = getenv("SKCONFIG");
-   if( home )
-   {
-      strcpy(dir_config, home);
-      strcat(dir_config, PATH_DELIM);
-   }
-   else
-   {
-      home = SDL_GetPrefPath(CONFIG_ORGANIZATION_NAME, CONFIG_APPLICATION_NAME);
-      strcpy(dir_config, home);
-      SDL_free(home);
-   }
-
-   MSG("Game config dir path: %s\n", dir_config);
-
-   // create the config directory
-   if (!misc.mkpath(dir_config))
-   {
-      show_error_dialog(_("Unable to determine a location for storing the game configuration"));
-      dir_config[0] = 0;
-      return 0;
-   }
-
-   return 1;
-}
-//------- End of function Sys::set_config_dir -----------//
 
 
 //-------- Begin of function Sys::run --------//
@@ -580,7 +511,7 @@ void Sys::run(int isLoadedGame)
    //----- sys::disp_frame() will redraw everything when this flag is set to 1 ----//
 
    sys.need_redraw_flag = 1;
-   user_pause_flag = 0;
+   user_pause_flag = hand_over.active_flag && !config.frame_speed;      // paused in the 3D front
 
    option_menu.active_flag = 0;
    in_game_menu.active_flag = 0;
@@ -692,34 +623,14 @@ void Sys::main_loop(int isLoadedGame)
    // int rc;
    // #### end Gilbert 31/10 #####//
 
-   //-------- reset day_frame_count -------//
+   begin_loop(isLoadedGame);
 
-   if( !isLoadedGame )
-   {
-      day_frame_count = 0;       // for determining when the day counter should be increased.
-      frame_count = 1;
-   }
+   vga_front.unlock_buf();
 
-   //----- initialize these vars for every game -----//
-
-   for( int i=nation_array.size() ; i>0 ; i-- )
-   {
-      if( !nation_array.is_deleted(i) )
-         nation_array[i]->next_frame_ready = 0;
-   }
-
-   remote.packet_send_count    = 0;
-   remote.packet_receive_count = 0;
-
-   last_frame_time = misc.get_time()+60000;     // plus 60 seconds buffer for game loading/starting time
-   //frame_count     = 1;
-   is_sync_frame   = 0;
-
-   //----------------------------------------------//
-   mp_clear_request_save();
-   remote.enable_poll_msg();
-   remote.enable_process_queue();
-   remote_send_success_flag = 1;
+   // #### begin Gilbert 23/10 #######//
+   option_menu.active_flag = 0;
+   in_game_menu.active_flag = 0;
+   // #### end Gilbert 23/10 #######//
 
 #ifdef DEBUG_LONG_LOG
    char longLogSuffix = 'A';
@@ -730,45 +641,6 @@ void Sys::main_loop(int isLoadedGame)
       long_log = new LongLog(longLogSuffix);
    }
 #endif
-
-   //-*********** syn game test ***********-//
-   #ifdef DEBUG
-   if(debug_seed_status_flag==DEBUG_SYN_LOAD_AND_COMPARE_ONCE)
-      sp_load_seed_file();
-   #endif
-   //-*********** syn game test ***********-//
-
-   vga_front.unlock_buf();
-
-   // ------- establish_contact again --------//
-   // if the game saved after NationRelation::contact_msg_flag set, but
-   // remote players may have not receive MSG_NATION_CONTACT
-   //
-   // send MSG_NATION_CONTACT now
-   if( !config.explore_whole_map && nation_array.player_recno &&
-      !nation_array.is_deleted(nation_array.player_recno) )
-   {
-      for(short nationRecno = 1; nationRecno <= nation_array.size(); ++nationRecno )
-      {
-         if( nationRecno == nation_array.player_recno ||
-            nation_array.is_deleted(nationRecno) )
-            continue;
-
-         NationRelation *relation = (~nation_array)->get_relation(nationRecno);
-         if( relation->contact_msg_flag && !relation->has_contact)
-         {
-            // packet structure : <player nation> <explored nation>
-            int16_t *shortPtr = (int16_t *)remote.new_send_queue_msg(MSG_NATION_CONTACT, 2*sizeof(int16_t));
-            *shortPtr = nation_array.player_recno;
-            shortPtr[1] = nationRecno;
-         }
-      }
-   }
-
-   // #### begin Gilbert 23/10 #######//
-   option_menu.active_flag = 0;
-   in_game_menu.active_flag = 0;
-   // #### end Gilbert 23/10 #######//
 
    // ##### begin Gilbert 4/11 ######//
    // time the screen was redrawn last time
@@ -782,19 +654,36 @@ void Sys::main_loop(int isLoadedGame)
 	uint32_t firstUnreadyTime = 0;
 	// ##### patch end Gilbert 17/11 #######//
 
+   auto_test.before_loop();
+
    while( 1 )
    {
          // #### begin Gilbert 31/10 ######//
          int rc = 0;
          // #### end Gilbert 31/10 ######//
          if( sys.signal_exit_flag )
-            break;
+         {
+            if( !hand_over.active_flag )
+               break;
+
+            vga_front.lock_buf();
+            int endFlag = hand_over.end_game();    // 0-the game could not be saved for the 3D front, so it goes on
+            if( !endFlag )
+               hand_over_menu.disp_not_saved();
+            vga_front.unlock_buf();
+            if( endFlag )
+               break;
+         }
 
          vga_front.lock_buf();
 
          yield();       // could be improved, give back the control to Windows, so it can do some OS management. Maybe call WaitMessage() here and set up a timer to get messages regularly.
 
          detect();
+
+         sim_view.process();        // what the orders of the player have changed
+
+         game.show_game_end();      // if the player has retired, or has surrendered with an order
 
          //--------------------------------//
 
@@ -822,6 +711,7 @@ void Sys::main_loop(int isLoadedGame)
                misc.unlock_seed();
                rc = is_mp_sync(&unreadyPlayerFlag);         // if all players are synchronized
                misc.lock_seed();
+               sim_view.process();        // what the orders from the network have changed
             }
             else
                rc = should_next_frame();
@@ -832,7 +722,10 @@ void Sys::main_loop(int isLoadedGame)
                misc.unlock_seed();
 
                if( remote.is_replay() )
+               {
                   remote.process_receive_queue();
+                  sim_view.process();
+               }
 
 #ifdef DEBUG_LONG_LOG
                if( remote.is_enable() )
@@ -841,11 +734,22 @@ void Sys::main_loop(int isLoadedGame)
                }
 #endif
 
-               process(); // also calls 'disp_frame()'
+               process();
+
+               sim_view.process();        // what the step has changed
+
+               game.show_game_end();      // if the game has ended in this step
+
+               misc.lock_seed();
+               if( cmd_line.enable_if )
+                  disp_frame();
+               misc.unlock_seed();
 
                if(remote.is_enable() )
                   misc.lock_seed();    // such that random seed is unchanged outside sys::process()
                LOG_END;
+
+               auto_test.after_frame();
 
                // -------- compare objects' crc --------- //
                // ###### patch begin Gilbert 20/1 ######//
@@ -1019,6 +923,12 @@ void Sys::auto_save()
    if( !remote.is_enable() &&          // no auto save in a multiplayer game
        info.game_month%2==0 && info.game_day==1 && day_frame_count==0)
    {
+      if( hand_over.active_flag )      // AUTO.SAV is of the games that the player begins here
+      {
+         hand_over.auto_save();
+         return;
+      }
+
       #ifdef DEBUG2
       if(1)
       #else
@@ -1040,27 +950,9 @@ void Sys::auto_save()
       }
       else
       {
-         //---------- get path to savegames ----------//
+         //--- the existing AUTO.SAV is kept as AUTO2.SAV, once the new one is whole ---//
 
-         FilePath auto1_path(dir_config);
-         FilePath auto2_path(dir_config);
-
-         auto1_path += "AUTO.SAV";
-         auto2_path += "AUTO2.SAV";
-         if( auto1_path.error_flag || auto2_path.error_flag )
-            return;
-
-         //--- rename the existing AUTO.SAV to AUTO2.SAV and save a new game ---//
-
-         if( misc.is_file_exist( auto1_path ) )
-         {
-            if( misc.is_file_exist( auto2_path ) )      // if there is already an AUTO2.SAV, delete it
-               remove( auto2_path );
-
-            rename( auto1_path, auto2_path );
-         }
-
-         game_file.save_game("AUTO.SAV");
+         game_file.save_game("AUTO.SAV", "AUTO2.SAV");
       }
 
       //-*********** syn game test ***********-//
@@ -1089,27 +981,9 @@ void Sys::auto_save()
       day_frame_count==0 && info.game_day==1 && info.game_month%2==0 )
 	// ###### patch end Gilbert 23/1 #######//
    {
-      //---------- get path to savegames ----------//
+      //--- the existing AUTO.SVM is kept as AUTO2.SVM, once the new one is whole ---//
 
-      FilePath auto1_path(dir_config);
-      FilePath auto2_path(dir_config);
-
-      auto1_path += "AUTO.SVM";
-      auto2_path += "AUTO2.SVM";
-      if( auto1_path.error_flag || auto2_path.error_flag )
-         return;
-
-      //--- rename the existing AUTO.SVM to AUTO2.SVM and save a new game ---//
-
-      if( misc.is_file_exist( auto1_path ) )
-      {
-         if( misc.is_file_exist( auto2_path ) )      // if there is already an AUTO2.SVM, delete it
-            remove( auto2_path );
-
-         rename( auto1_path, auto2_path );
-      }
-
-      game_file.save_game("AUTO.SVM");
+      game_file.save_game("AUTO.SVM", "AUTO2.SVM");
    }
 }
 //-------- End of function Sys::auto_save --------//
@@ -1144,29 +1018,6 @@ void Sys::unpause()
    }
 }
 //--------- End of function Sys::unpause ---------//
-
-
-//-------- Begin of function Sys::show_error_dialog ----------//
-//
-// Show SDL error dialog that does not depend on video init. This is a blocking
-// routine, and never should be used after Sys::init.
-//
-void Sys::show_error_dialog(const char *formatStr, ...)
-{
-   enum { RESULT_STR_LEN=200 };
-
-   static char resultStr[RESULT_STR_LEN+1];
-
-   va_list argPtr;
-
-   va_start( argPtr, formatStr );
-   vsnprintf( resultStr, RESULT_STR_LEN, formatStr, argPtr );
-   va_end( argPtr );
-
-   deinit_directx(); // in case vga is full screen, destroy game window to ensure dialog is visible
-   SDL_ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Seven Kingdoms", resultStr, NULL );
-}
-//----------- End of function Sys::show_error_dialog ----------//
 
 
 //-------- Begin of function Sys::yield --------//
@@ -1252,268 +1103,12 @@ void Sys::yield_wsock_msg()
 //--------- End of function Sys::yield_wsock_msg ---------//
 
 
-//-------- Begin of function Sys::is_mp_sync --------//
-//
-// Multiplayer synchronization.
-//
-// Check all players are ready to proceed to the next frame.
-//
-int Sys::is_mp_sync(int *unreadyPlayerFlag)
-{
-   #define RESEND_TIME_OUT            2000    // if the other machines still aren't ready after 2 seconds, send the notification again
-   #define RESEND_AGAIN_TIME_OUT      1000    // keep resending if no responses
-   #define CONNECTION_LOST_TIME_OUT  20000    // ask for connection lost handling aftering waiting for 5 seconds.
-
-   //---- if we haven't been ready for the next frame yet ----//
-
-#ifdef DEBUG
-   int n;
-   DEBUG_LOG("begin nation's next_frame_ready");
-   for (n = 1; n <= nation_array.size(); ++n)
-   {
-      DEBUG_LOG(nation_array[n]->next_frame_ready);
-   }
-   DEBUG_LOG("end nation's next_frame_ready");
-#endif
-
-	// ####### patch begin Gilbert 17/11 ######//
-	if( unreadyPlayerFlag )
-		*unreadyPlayerFlag = 0;
-	// ####### end begin Gilbert 17/11 ######//
-
-   // if last remote.send was fail, attempt to send it again
-   if( !nation_array.player_recno )
-   {
-      // observation mode
-      if( !should_next_frame() )
-         return 0;
-      remote_send_success_flag = 1;
-   }
-   else if( remote_send_success_flag 
-		&& remote.has_send_frame(nation_array.player_recno, frame_count)
-		&& (~nation_array)->next_frame_ready==0 )
-   {
-      //DEBUG_LOG("Local player not ready");
-      if( !should_next_frame() )    // not ready to proceed yet
-         return 0;
-
-      //------------ queue MSG_NEXT_FRAME ----------//
-
-      short* shortPtr = (short*) remote.new_send_queue_msg(MSG_NEXT_FRAME, sizeof(short));
-
-      shortPtr[0] = nation_array.player_recno;  // short_para1 is the nation recno of the current player
-
-      //------------ queue MSG_QUEUE_TRAILER ----------//
-
-      shortPtr = (short*) remote.new_send_queue_msg(MSG_QUEUE_TRAILER, sizeof(short));
-      shortPtr[0] = nation_array.player_recno;  // short_para1 is the nation recno of the current player
-
-      //------ copy all queued action to our own receive buffer to merge with other player's action ----//
-
-      remote.append_send_to_receive();
-
-      //--- copy the whole queue to a buffer in case of resend request from other players ---//
-
-      remote.copy_send_to_backup();
-
-      //----------- queue MSG_TELL_SEND_TIME ----------//
-/*
-      unsigned long* longPtr = (unsigned long*) remote.new_send_queue_msg(MSG_TELL_SEND_TIME, sizeof(unsigned long));
-
-      longPtr[0] = misc.get_time();
-*/
-      //---------- send out all messages in the queue ---------//
-
-      remote_send_success_flag = remote.send_queue_now();               // if not sent successfully, try again next time
-
-      if( remote_send_success_flag )      // still failed, try again next time
-      {
-         DEBUG_LOG("First send success" );
-         remote.init_send_queue(frame_count+1, nation_array.player_recno);    // frame_count, initialize for next frame's send queue
-         // sent random seed
-         char *p = (char *)remote.new_send_queue_msg(MSG_TELL_RANDOM_SEED, sizeof(short)+sizeof(int32_t));
-         *(short *)p = nation_array.player_recno;
-         p += sizeof(short);
-         *(int32_t *)p = misc.get_random_seed();
-      }
-      else
-      {
-         // re_transmit as quickly as possible
-         ec_remote.re_transmit(5);
-      }
-   }
-   else
-   {
-      DEBUG_LOG("Local player nation ready");
-   }
-
-   //----- if previous sending was not successful, send again now -----//
-
-   if( !remote_send_success_flag )
-   {
-      remote_send_success_flag = remote.send_queue_now();               // if not sent successfully, try again next time
-
-      if( remote_send_success_flag )      // still failed, try again next time
-      {
-         DEBUG_LOG("resending ok");
-         remote.init_send_queue(frame_count+1, nation_array.player_recno);    // frame_count, initialize for next frame's send queue
-         // sent random seed
-         char *p = (char *)remote.new_send_queue_msg(MSG_TELL_RANDOM_SEED, sizeof(short)+sizeof(int32_t));
-         *(short *)p = nation_array.player_recno;
-         p += sizeof(short);
-         *(int32_t *)p = misc.get_random_seed();
-      }
-      else
-      {
-         // re_transmit as quickly as possible
-         ec_remote.re_transmit(5);
-         DEBUG_LOG("resending not ok");
-         return 0;
-      }
-   }
-
-   //------ pre_process MSG_NEXT_FRAME in the queue -----//
-
-   remote.process_specific_msg(MSG_NEXT_FRAME);
-
-#ifdef DEBUG
-   DEBUG_LOG("begin nation's next_frame_ready");
-   for (n = 1; n <= nation_array.size(); ++n)
-   {
-      DEBUG_LOG(nation_array[n]->next_frame_ready);
-   }
-   DEBUG_LOG("end nation's next_frame_ready");
-#endif
-
-   //------ check if all remote players are ready to proceed -----//
-
-   int     nationRecno;
-   Nation* nationPtr;
-
-   for( nationRecno=nation_array.size() ; nationRecno>0 ; nationRecno-- )
-   {
-      if( nation_array.is_deleted(nationRecno) )
-         continue;
-
-      nationPtr = nation_array[nationRecno];
-
-      //------- if some remote machines are not ready yet -------//
-
-		// ###### patch begin Gilbert 17/11 ######//
-      if( nationPtr->is_remote() &&
-			(remote.has_send_frame(nationRecno, frame_count) && !nationPtr->next_frame_ready) )
-		{
-			if( unreadyPlayerFlag )
-				*unreadyPlayerFlag |= ( 1 << (nationRecno-1) );
-         break;
-		}
-		// ###### end begin Gilbert 17/11 ######//
-   }
-
-   //------- if some remote machines are not ready yet -------//
-
-   if( nationRecno>0 )
-   {
-      if ( !ec_remote.is_player_valid(nationRecno) )
-      {
-         DEBUG_LOG("Connection Lost");
-         DEBUG_LOG(nationRecno);
-
-         //---- the connection was lost with a remote player, let the ai take over ----//
-         news_array.multi_connection_lost(nationRecno);
-         nationPtr->nation_type = NATION_AI;
-         nation_array.ai_nation_count++;
-      }
-
-      return 0;
-   }
-
-   //--------------------------------------------------------//
-   //
-   // When all players are ready to proceed to the next frame
-   //
-   // As we have already know all players are ready, we can
-   // reset the next_frame_ready flag for all nations.
-   //
-   //--------------------------------------------------------//
-
-   DEBUG_LOG("all nation ready");
-   for( int i=nation_array.size() ; i>0 ; i-- )
-   {
-      if( nation_array.is_deleted(i) )
-         continue;
-
-      nation_array[i]->next_frame_ready=0;      // -- instead of set to 0, set it may be 2 if it has just received an notifying signal for the further next frame from a player as it also sent out a next frame ready msg to all other players
-   }
-
-   //--------- process msgs in the receive queue ----------//
-
-   remote.process_receive_queue();
-
-#ifdef DEBUG
-   DEBUG_LOG("begin nation's next_frame_ready");
-   for (n = 1; n <= nation_array.size(); ++n)
-   {
-      DEBUG_LOG(nation_array[n]->next_frame_ready);
-   }
-   DEBUG_LOG("end nation's next_frame_ready");
-#endif
-
-   //-------- record this frame's time -------//
-
-   last_frame_time  = misc.get_time();
-   last_resend_time = 0;
-
-   return 1;
-}
-//---------- End of function Sys::is_mp_sync --------//
-
-
-//-------- Begin of function Sys::should_next_frame --------//
-//
-// Check if it's now the time for processing the next frame.
-//
-int Sys::should_next_frame()
-{
-   //----- special modes: 0-frozen, 9-fastest possible -----//
-
-   if( config.frame_speed==99 )
-      return 1;
-
-   if( config.frame_speed==0 )
-      return 0;
-
-   //---- check if it's now the time for processing the next frame ----//
-
-   uint32_t curTime = misc.get_time();
-
-   if( next_frame_time )      // if next_frame_time==0, it's the first frame of the game
-   {
-      if( next_frame_time < 1000 )  // the uint32_t variable has been overflow
-      {
-         if( curTime < next_frame_time || curTime >= 1000 )    // >= 1000 if the curTime has been overflow yet, wait for it to overflow so we can compare it when next_frame_time
-            return 0;
-      }
-      else     // normal non-overflow case
-      {
-         if( curTime < next_frame_time )
-            return 0;
-      }
-   }
-
-   //--- Time between frames = 1000 milliseconds / frames per second ---//
-
-   next_frame_time = curTime + 1000 / config.frame_speed;
-
-   return 1;
-}
-//--------- End of function Sys::should_next_frame ---------//
-
-
 //-------- Begin of function Sys::process_key --------//
 //
 void Sys::process_key(unsigned scanCode, unsigned skeyState)
 {
+   scanCode = mouse.latin_key(scanCode, 1);     // 1-the cheat keys have signs too
+
    detect_function_key(scanCode, skeyState);
 
    //----- don't detect letter keys when in chat mode ----//
@@ -1767,8 +1362,57 @@ void Sys::detect_letter_key(unsigned scanCode, unsigned skeyState)
    {
       locate_camp();
    }
+
+   //--------- the other keys for the tutorial text block --------//
+
+   else if( game.game_mode == GAME_TUTORIAL )
+   {
+      int pageKey = detect_tutor_sign_key();
+
+      if( pageKey < 0 )
+         tutor.prev_text_block();
+      else if( pageKey > 0 )
+         tutor.next_text_block();
+   }
 }
 //--------- End of function Sys::detect_letter_key ---------//
+
+
+//-------- Begin of static function detect_tutor_sign_key --------//
+//
+// The lessons name the keys "<" and ">", as the buttons on the screen. In the US keyboard they
+// are the comma and the period with Shift; in the European ones, a key of their own.
+//
+// Return : <int> -1 for the previous page, 1 for the next one, 0 if it is another key.
+//
+static int detect_tutor_sign_key()
+{
+   if( !mouse.is_key_event() || (mouse.event_skey_state & (CONTROL_KEY_MASK | ALT_KEY_MASK)) )
+      return 0;
+
+   int isShift = mouse.event_skey_state & SHIFT_KEY_MASK;
+
+   switch( mouse.latin_key(mouse.scan_code) )
+   {
+   case SDLK_LESS:
+      return isShift ? 1 : -1;
+
+   case SDLK_GREATER:
+      return 1;
+
+   case SDLK_COMMA:
+      return isShift ? -1 : 0;      // without Shift it is KEYEVENT_TUTOR_PREV, that can be another key
+
+   case SDLK_PERIOD:
+      if( !isShift )
+         return 0;
+      // the real period of the Russian keyboard is in the place of "/", and with Shift it writes the comma
+      return mouse.scan_code == SDLK_PERIOD && SDL_GetScancodeFromKey(SDLK_PERIOD) == SDL_SCANCODE_SLASH ? -1 : 1;
+   }
+
+   return 0;
+}
+//--------- End of static function detect_tutor_sign_key ---------//
 
 
 //-------- Begin of function Sys::detect_function_key --------//
@@ -1848,6 +1492,11 @@ void Sys::detect_function_key(unsigned scanCode, unsigned skeyState)
 
       case KEY_F11:
          capture_screen();
+         break;
+
+      case KEY_F12:
+         if( hand_over_menu.is_enabled() )
+            hand_over.go_back();
          break;
       }
    }
@@ -2613,52 +2262,6 @@ int Sys::detect_key_str(int keyStrId, const KeyEventType* keyStr)
 //----------- End of function Sys::detect_key_str --------//
 
 
-//-------- Begin of function Sys::set_speed --------//
-//
-// Set the speed if frameSpeed is greater than zero, and
-// toggle the last speed if it is zero.
-//
-void Sys::set_speed(int frameSpeed, int remoteCall)
-{
-   short requested_speed;
-
-   if( frameSpeed > 0 )
-   {
-      // set the game speed
-      requested_speed = frameSpeed;
-      last_frame_speed = 0;
-   }
-   else
-   {
-      // toggle last game speed
-      requested_speed = last_frame_speed;
-      last_frame_speed = config.frame_speed;
-   }
-
-   //--------- if multiplayer, update remote players setting -------//
-
-   if( remote.is_enable() && !remoteCall )
-   {
-      RemoteMsg *remoteMsg = remote.new_msg(MSG_SET_SPEED, sizeof(short));
-
-      *((short*)remoteMsg->data_buf) = requested_speed;
-
-      remote.send_free_msg( remoteMsg );     // send out the message and free it after finishing sending
-   }
-
-   //---------- set the speed now ----------//
-
-   if( config.frame_speed==0 )
-   {
-      // if it's currently frozen, set last_frame_time to avoid incorrect timeout
-      last_frame_time = misc.get_time();
-   }
-
-   config.frame_speed = requested_speed;
-}
-//--------- End of function Sys::set_speed ---------//
-
-
 //-------- Begin of function Sys::capture_screen --------//
 //
 void Sys::capture_screen()
@@ -2684,16 +2287,21 @@ void Sys::capture_screen()
    if( i>999999 )        // all file names from DWORLD00 to DWORLD999999 have been occupied
       return;
 
+   int rc;
+
    if( sys.debug_session )    // in debug session, the buffer is not locked, we need to lock it for capturing the screen
    {
       vga_true_front.lock_buf();
-      vga_true_front.write_bmp_file(full_path);
+      rc = vga_true_front.write_bmp_file(full_path);
       vga_true_front.unlock_buf();
    }
    else
    {
-      vga_front.write_bmp_file(full_path);
+      rc = vga_front.write_bmp_file(full_path);
    }
+
+   if( !rc )             // there is no folder for it, or no space
+      return;
 
    //------ display msg --------//
 
@@ -2710,9 +2318,9 @@ void Sys::capture_screen()
 //
 void Sys::load_game()
 {
-   //--- load game not enabled in multiplayer game ---//
+   //--- load game not enabled in multiplayer game, nor in a replay: its orders would go on in the loaded game ---//
 
-   if( remote.is_enable() )
+   if( remote.is_enable() || remote.is_replay() )
       return;
 
    signal_exit_flag=2;     // for deinit functions to recognize that this is an end game deinitialization instead of a normal deinitialization
@@ -2727,12 +2335,14 @@ void Sys::load_game()
          rc = 1;                 // fall through to case 0
 
       case 0:
-         signal_exit_flag = 0;
+         if( signal_exit_flag != 1 )      // 1-the user wants to exit
+            signal_exit_flag = 0;
          break;
 	  
 	  default:
 		 // case -1 and otherwise, set sys.signal_exit_flag to 1 to exit the game
 		 sys.signal_exit_flag = 1;
+		 hand_over.game_broken_flag = 1;
    }
 
    game_file_array.menu(-1);               // restore screen area from back buffer
@@ -2752,7 +2362,6 @@ void Sys::load_game()
       disp_view_mode();
       // #### end Gilbert 22/10 ######//
       box.msg( _("Game Loaded Successfully") );
-      signal_exit_flag=0;
       user_pause_flag = !config.frame_speed;
       if( user_pause_flag )
          last_frame_speed = config_adv.game_load_default_frame_speed;
@@ -2793,153 +2402,6 @@ void Sys::save_game()
 	// ##### patch end Gilbert 16/3 #######//
 }
 //-------- End of function Sys::save_game --------//
-
-
-// --------- begin of function Sys::mp_request_save ----------//
-void Sys::mp_request_save(uint32_t frame)
-{
-   if( !mp_save_flag )
-   {
-      mp_save_flag = 1;
-      mp_save_frame = frame;
-   }
-}
-// --------- end of function Sys::mp_request_save ----------//
-
-
-// --------- begin of function Sys::mp_clear_request_save ----------//
-void Sys::mp_clear_request_save()
-{
-   mp_save_flag = 0;
-   mp_save_frame = 0;
-}
-// --------- end of function Sys::mp_clear_request_save ----------//
-
-
-//-------- Begin of function Sys::chdir_to_game_dir ----------//
-//
-// Returns true if we have successfully switched to the game data dir.
-//
-int Sys::chdir_to_game_dir()
-{
-   const char *env_data_path;
-   const char *test_file;
-
-   // test current directory
-   test_file = "IMAGE" PATH_DELIM "HALLFAME.ICN";
-   if (misc.is_file_exist(test_file))
-      return 1;
-
-   // test environment variable SKDATA for the path
-   env_data_path = getenv("SKDATA");
-   if (env_data_path)
-   {
-      chdir(env_data_path);
-      if (misc.is_file_exist(test_file))
-         return 1;
-   }
-
-#if defined(USE_POSIX) && defined(PACKAGE_DATA_WITH_EXE)
-   /* tests for data local to exe on linux */
-   char *path = realpath("/proc/self/exe", NULL);
-   if( path )
-   {
-      char *pos = strrchr(path, '/');
-      if( pos )
-         *pos = 0;
-      chdir(path);
-      free(path);
-      if (misc.is_file_exist(test_file))
-         return 1;
-   }
-#endif
-
-#ifdef HAVE__NSGETEXECUTABLEPATH
-   /* on Mac OS X, test the bundle resources directory */
-   std::string bundle_resources_path = get_bundle_resources_path();
-   if (!bundle_resources_path.empty())
-   {
-      chdir(bundle_resources_path.c_str());
-      if (misc.is_file_exist(test_file))
-	 return 1;
-   }
-#endif
-
-#ifdef USE_FHS
-   /* tests compile time path */
-   chdir(PACKAGE_DATA_DIR);
-   if (misc.is_file_exist(test_file))
-      return 1;
-#endif
-
-   show_error_dialog(_("Unable to locate the game resources"));
-
-   return 0;
-}
-//----------- End of function Sys::chdir_to_game_dir ----------//
-
-
-//-------- Begin of function Sys::set_game_dir ----------//
-//
-// Set all game directories. Return true on success.
-//
-#define P PATH_DELIM
-int Sys::set_game_dir()
-{
-   if (!chdir_to_game_dir())
-      return 0;
-
-   set_one_dir( "HALLFAME.ICN"         , "IMAGE" P   , dir_image );
-   set_one_dir( "SEAT" P "NORMAN.ICN"  , "ENCYC" P   , dir_encyc );
-//#ifdef AMPLUS
-   set_one_dir( "SEAT" P "EGYPTIAN.ICN", "ENCYC2" P  , dir_encyc2 );
-//#endif
-   set_one_dir( "INTRO.AVI"            , "MOVIE" P   , dir_movie );
-
-#ifdef DEMO
-   set_one_dir( "DEMO.WAV"             , "MUSIC" P   , dir_music );
-   set_one_dir( "STANDARD.TUT"         , "TUTORIAL" P, dir_tutorial );
-   set_one_dir( "DEMO.SCN"             , "SCENARIO" P, dir_scenario );
-#else
-   set_one_dir( "NORMAN.WAV"           , "MUSIC" P   , dir_music );
-   set_one_dir( "1BAS_MIL.TUT"         , "TUTORIAL" P, dir_tutorial );
-   set_one_dir( "7FOR7.SCN"            , "SCENARIO" P, dir_scenario );
-#endif
-
-#if(MAX_SCENARIO_PATH >= 2)
-   set_one_dir( "SCN_01.SCN"           , "SCENARI2" P, dir_scenario_path[1] );
-#endif
-
-   //-------- set game version ---------//
-
-   game_version = VERSION_FULL;
-
-   return 1;
-}
-//----------- End of function Sys::set_game_dir ----------//
-#undef P
-
-
-//-------- Begin of function Sys::set_one_dir ----------//
-//
-int Sys::set_one_dir(const char* checkFileName, const char* defaultDir, char* trueDir)
-{
-   FilePath full_path(defaultDir);
-   full_path += checkFileName;
-
-   if( !full_path.error_flag && misc.is_file_exist(full_path) )
-   {
-      strcpy(trueDir, defaultDir);
-   }
-   else
-   {
-      trueDir[0] = 0;
-      return 0;
-   }
-
-   return 1;
-}
-//----------- End of function Sys::set_one_dir ----------//
 
 
 //-------- Start of function locate_king_general -------------//

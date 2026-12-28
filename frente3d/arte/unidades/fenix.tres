@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://arte/unidades/fenix_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/unidades/fenix_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/unidades/fenix_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/unidades/fenix_orm.webp" id="4"]
+[ext_resource type="Texture2D" path="res://arte/unidades/fenix_propio.webp" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/suyo_color = ExtResource("2")
+shader_parameter/suyo_normal = ExtResource("3")
+shader_parameter/suyo_orm = ExtResource("4")
+shader_parameter/propio = ExtResource("5")
+metadata/brotes = {"ala": ["punta_i", Vector3(0.823, 0.576, -0.266), "punta_d", Vector3(-0.823, 0.576, -0.266), "punta_i", Vector3(0.949, 0.597, -0.370), "punta_d", Vector3(-0.949, 0.597, -0.370), "punta_i", Vector3(1.100, 0.626, -0.437), "punta_d", Vector3(-1.100, 0.626, -0.437), "punta_i", Vector3(1.261, 0.659, -0.461), "punta_d", Vector3(-1.261, 0.659, -0.461), "punta_i", Vector3(1.389, 0.686, -0.408), "punta_d", Vector3(-1.389, 0.686, -0.408), "punta_i", Vector3(1.492, 0.689, -0.322), "punta_d", Vector3(-1.492, 0.689, -0.322), "punta_i", Vector3(1.559, 0.691, -0.218), "punta_d", Vector3(-1.559, 0.691, -0.218), "punta_i", Vector3(1.588, 0.692, -0.109), "punta_d", Vector3(-1.588, 0.692, -0.109), "punta_i", Vector3(1.585, 0.692, -0.008), "punta_d", Vector3(-1.585, 0.692, -0.008), "punta_i", Vector3(1.590, 0.694, 0.064), "punta_d", Vector3(-1.590, 0.694, 0.064), "ante_i", Vector3(0.410, 0.580, -0.522), "ante_d", Vector3(-0.410, 0.580, -0.522), "ante_i", Vector3(0.538, 0.598, -0.475), "ante_d", Vector3(-0.538, 0.598, -0.475), "ante_i", Vector3(0.670, 0.616, -0.425), "ante_d", Vector3(-0.670, 0.616, -0.425), "ante_i", Vector3(0.804, 0.635, -0.372), "ante_d", Vector3(-0.804, 0.635, -0.372)], "cola": ["cola_6", Vector3(0.000, 0.471, -2.192), "costa_6_i", Vector3(0.382, 0.479, -2.005), "costa_6_d", Vector3(-0.382, 0.479, -2.005), "costa_5_i", Vector3(0.612, 0.477, -1.662), "costa_5_d", Vector3(-0.612, 0.477, -1.662)], "cinta": ["lava_6_i", Vector3(0.838, 0.512, -1.960), "lava_6_d", Vector3(-0.838, 0.512, -1.960), "oro_6_i", Vector3(0.426, 0.431, -2.314), "oro_6_d", Vector3(-0.426, 0.431, -2.314)], "cresta": ["cresta", Vector3(0.011, 1.218, 0.488), "cresta", Vector3(0.056, 1.209, 0.422), "cresta", Vector3(-0.056, 1.209, 0.422), "cresta", Vector3(0.039, 1.157, 0.451), "cresta", Vector3(-0.039, 1.157, 0.451), "cresta", Vector3(0.069, 1.132, 0.349), "cresta", Vector3(-0.069, 1.132, 0.349), "cresta", Vector3(0.110, 1.115, 0.394), "cresta", Vector3(-0.110, 1.115, 0.394)], "cuerpo": ["pecho", Vector3(0.000, 0.620, 0.120), "cadera", Vector3(0.000, 0.550, -0.200), "cuello_3", Vector3(0.000, 0.800, 0.380), "ala_i", Vector3(0.300, 0.640, -0.050), "ala_d", Vector3(-0.300, 0.640, -0.050), "ante_i", Vector3(0.620, 0.660, -0.050), "ante_d", Vector3(-0.620, 0.660, -0.050), "mano_i", Vector3(1.000, 0.670, -0.100), "mano_d", Vector3(-1.000, 0.670, -0.100), "cola_2", Vector3(0.000, 0.470, -0.900), "cola_4", Vector3(0.000, 0.470, -1.500), "costa_3_i", Vector3(0.300, 0.460, -1.100), "costa_3_d", Vector3(-0.300, 0.460, -1.100)]}
+metadata/sombra = "res://arte/unidades/dios_sombra.gdshader"
+metadata/paso = 2.4

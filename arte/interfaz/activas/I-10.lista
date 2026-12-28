@@ -1,0 +1,15 @@
+# I-10 · Enciclopedia: marco. Las láminas las limpia herramientas/limpiar_enciclopedia.py
+# Sacale el # a una imagen recién cuando el código ya dibuja su texto, y corré:
+#   python3 herramientas/empaquetar.py rearmar
+# Los rectángulos y colores de cada texto están en arte/interfaz/rectangulos.csv
+
+# -- Marco y sublistas: se dibujan una encima de otra, activar todas juntas (OGAMENCY.cpp)
+RESOURCE/I_ENCYC.RES ENCYC
+RESOURCE/I_ENCYC.RES B_PEOP
+RESOURCE/I_ENCYC.RES B_WEAP
+RESOURCE/I_ENCYC.RES B_SHIP
+RESOURCE/I_ENCYC.RES B_STRUCT
+RESOURCE/I_ENCYC.RES B_GBEING
+RESOURCE/I_ENCYC.RES B_FRYH
+RESOURCE/I_ENCYC.RES B_FRYH2
+RESOURCE/I_ENCYC.RES B_FRYH3

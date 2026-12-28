@@ -31,6 +31,10 @@
 #include <OFILE.h>
 #include <errno.h>
 
+#ifdef USE_WINDOWS
+#include <objbase.h>
+#endif
+
 DBGLOG_DEFAULT_CHANNEL(File);
 
 //-------- Begin of function File::file_open ----------//
@@ -119,16 +123,43 @@ int File::file_create(const char* fileName, int handleError, int fileType)
 
 //-------- Begin of function File::file_close ----------//
 //
-void File::file_close()
+// The last data is written here, so this can fail too: with the disk full, for example.
+//
+// return : 1-success, 0-something of what was written is missing
+//
+int File::file_close()
 {
+	int rc = 1;
+
 	if (file_handle != NULL)
 	{
 		file_name[0] = '\0';
-		fclose(file_handle);
+		rc = !ferror(file_handle);
+		if (fclose(file_handle))
+			rc = 0;
 		file_handle = NULL;
 	}
+	return rc;
 }
 //---------- End of function File::file_close ----------//
+
+
+//-------- Begin of function File::file_move ----------//
+//
+// Rename a file. If there is another one with the new name, it takes its place:
+// there is no moment without any.
+//
+// return : 1-success, 0-fail, and then nothing has changed
+//
+int File::file_move(const char *fromPath, const char *toPath)
+{
+#ifdef USE_WINDOWS
+	return MoveFileExA(fromPath, toPath, MOVEFILE_REPLACE_EXISTING) != 0;		// rename() doesn't replace there
+#else
+	return !rename(fromPath, toPath);
+#endif
+}
+//---------- End of function File::file_move ----------//
 
 
 //-------- Begin of function File::~File ----------//

@@ -168,6 +168,8 @@ public:
 
 	char  last_write_offset;				// it is used for an offset locator for excluding static member vars during reading and writing files
 
+	char	close_menu_flag;		// 1-the next repaint of the panel goes back to its main menu, 0-it keeps the sub-menu which is opened
+
 	char* play_time_str(); // return total time played in string
 	char* game_duration_str();
 
@@ -183,16 +185,16 @@ public:
 
 public:
 	Info();
-	~Info();
 
 	void	init();
 	void	deinit();
 
 	void	init_random_seed(int randomSeed);
+	int	read_map_id(const char* text);
 
 	void 	disp_panel();
 
-	void	disp();
+	void	disp(int keepMenu=0);
 	void	update();
 	int 	detect();
 	bool	is_unit_build_menu_opened();
@@ -200,7 +202,7 @@ public:
 	void	next_day();
 
 	void 	save_game_scr();
-	void 	rest_game_scr();
+	void 	rest_game_scr(int keepMenu=0);
 	void 	free_game_scr();
 
 	void	draw_selected();
@@ -239,8 +241,10 @@ public:
 	void 	detect_news_log();
 
 	void	init_player_reply(int talkToNationRecno);
+	void	reset_nation_talk();
 	void 	player_reply_chat(int withNationRecno);
 	void	process_viewing_spy();
+	void	end_viewing_spy();
 
 	void  set_rank_data(int onlyHasContact);
 	char* get_rank_pos_str(int rankType, int nationRecno);

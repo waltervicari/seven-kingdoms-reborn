@@ -26,7 +26,6 @@
 #include <ODATE.h>
 #include <OMLINK.h>
 #include <OWORLD.h>
-#include <OPOWER.h>
 #include <OCONFIG.h>
 #include <OGAME.h>
 #include <OUNIT.h>
@@ -46,8 +45,8 @@
 #include <OREMOTE.h>
 #include <OF_CAMP.h>
 #include <OF_HARB.h>
-#include <OSERES.h>
 #include <OREBEL.h>
+#include <SimEvent.h>
 // ###### begin Gilbert 2/10 ######//
 #include <OFIRMDIE.h>
 // ###### end Gilbert 2/10 ######//
@@ -373,13 +372,9 @@ void Firm::deinit()
 
    loc_x1 = -1;      // mark deleted
 
-   //------- if the current firm is the selected -----//
+   //------- the current firm may be the selected one -----//
 
-   if( firm_array.selected_recno == firm_recno )
-   {
-		firm_array.selected_recno = 0;
-      info.disp();
-   }
+   sim_events.object(SIM_FIRM, firm_recno, SIM_DELETED);
 
    //-------------------------------------------------//
 
@@ -574,7 +569,7 @@ void Firm::assign_unit(int unitRecno)
 	else if( firmInfo->need_worker )
 	{
 		assign_worker(unitRecno);
-		sort_worker();
+		sim_events.object(SIM_FIRM, firm_recno, SIM_WORKERS);
 	}
 }
 //--------- End of function Firm::assign_unit -----------//
@@ -741,8 +736,7 @@ void Firm::assign_overseer(int newOverseerRecno)
 
 	//----------- refresh display if this firm is selected ----------//
 
-	if(firm_array.selected_recno == firm_recno)
-		info.disp();
+	sim_events.object(SIM_FIRM, firm_recno, SIM_CHANGED);
 }
 //----------- End of function Firm::assign_overseer --------//
 
@@ -1206,10 +1200,9 @@ void Firm::set_world_matrix()
 	if( should_set_power )
 		world.set_power(loc_x1, loc_y1, loc_x2, loc_y2, nation_recno);
 
-	//---- if the newly built firm is visual in the zoom window, redraw the zoom buffer ----//
+	//---- if the newly built firm is visual in the zoom window, the zoom buffer has to be redrawn ----//
 
-	if( is_in_zoom_win() )
-		sys.zoom_need_redraw = 1;  // set the flag on so it will be redrawn in the next frame
+	ground_changed();
 }
 //----------- End of function Firm::set_world_matrix --------//
 
@@ -1321,12 +1314,24 @@ void Firm::restore_world_matrix()
 	if( should_set_power ) 			// no power region for harbor as it build on coast which cannot be set with power region
 		world.restore_power(loc_x1, loc_y1, loc_x2, loc_y2, 0, firm_recno);
 
-   //---- if the newly built firm is visual in the zoom window, redraw the zoom buffer ----//
+   //---- if the firm was visual in the zoom window, the zoom buffer has to be redrawn ----//
 
-   if( is_in_zoom_win() )
-      sys.zoom_need_redraw = 1;
+	ground_changed();
 }
 //----------- End of function Firm::restore_world_matrix --------//
+
+
+//--------- Begin of function Firm::ground_changed --------//
+//
+// Tell that the ground under the firm looks different. The area is the one of its bitmap.
+//
+void Firm::ground_changed()
+{
+	FirmBuild* firmBuild = firm_res.get_build(firm_build_id);
+
+	sim_events.ground_changed( abs_x1, abs_y1, abs_x1+firmBuild->max_bitmap_width-1, abs_y1+firmBuild->max_bitmap_height-1 );
+}
+//----------- End of function Firm::ground_changed --------//
 
 
 //---------- Begin of function Firm::own_firm --------//
@@ -1447,7 +1452,7 @@ void Firm::process_construction()
 		{
 			if( config_adv.news_notify_complete )
 				news_array.firm_constructed(firm_recno);
-			se_res.far_sound(center_x, center_y, 1, 'S', unitPtr->sprite_id,
+			sim_events.far_sound(center_x, center_y, 1, 'S', unitPtr->sprite_id,
 				"FINS", 'F',  firm_id);
 		}
 		// ##### end Gilbert 10/10 #######//
@@ -1536,11 +1541,7 @@ int Firm::set_builder(short newBuilderRecno)
 			builder_region_id = world.get_region_id( unitPtr->cur_x_loc(), unitPtr->cur_y_loc() );
 			unitPtr->deinit_sprite();
 
-			if( unitPtr->selected_flag )
-			{
-				unitPtr->selected_flag = 0;
-				unit_array.selected_count--;
-			}
+			sim_events.object(SIM_UNIT, builder_recno, SIM_ARRIVED);
 		}
 
 		err_when( unitPtr->unit_mode != 0 );
@@ -1924,7 +1925,7 @@ void Firm::sell_firm(char remoteAction)
 
 	nationPtr->add_income(INCOME_SELL_FIRM, (float)sellIncome);
 
-	se_res.sound(center_x, center_y, 1, 'F', firm_id, "SELL" );
+	sim_events.sound(center_x, center_y, 1, 'F', firm_id, "SELL" );
 
    firm_array.del_firm(firm_recno);
 }
@@ -1943,7 +1944,7 @@ void Firm::destruct_firm(char remoteAction)
 		return;
 	}
 
-	se_res.sound(center_x, center_y, 1, 'F', firm_id, "DEST" );
+	sim_events.sound(center_x, center_y, 1, 'F', firm_id, "DEST" );
 	
 	firm_array.del_firm(firm_recno);
 }
@@ -2340,7 +2341,7 @@ void Firm::update_worker()
 		}
 	}
 
-	sort_worker();
+	sim_events.object(SIM_FIRM, firm_recno, SIM_WORKERS);
 }
 //----------- End of function Firm::update_worker ---------//
 
@@ -2448,7 +2449,7 @@ int Firm::mobilize_worker(int workerId, char remoteAction)
 	err_when( unitRecno2 && unitRecno );		// only one of them should have value
 	err_when( !unitRecno2 && !unitRecno );		// one of them must have a value
 
-	sort_worker();
+	sim_events.object(SIM_FIRM, firm_recno, SIM_WORKERS);
 
 	if( unitRecno )
 		return unitRecno;
@@ -2491,9 +2492,9 @@ int Firm::create_worker_unit(Worker& thisWorker)
 
 	err_when( unitPtr->skill.combat_level<=0 || unitPtr->skill.combat_level>100 );
 
+	unitPtr->set_rank(thisWorker.rank_id);		// not rank_id=, a general needs his team_info. Before the loyalty, he already got the one for the promotion
 	unitPtr->loyalty    = unitLoyalty;
 	unitPtr->hit_points = thisWorker.hit_points;
-	unitPtr->rank_id    = thisWorker.rank_id;
 
 	if( unit_res[unitPtr->unit_id]->unit_class == UNIT_CLASS_WEAPON )
 	{
@@ -2590,7 +2591,7 @@ void Firm::mobilize_all_workers(char remoteAction)
 	}
 
 	if (nation_recno == nation_array.player_recno)
-		power.reset_selection();
+		sim_events.select_none();
 
 	err_when( !worker_array );    // this function shouldn't be called if this firm does not need worker
 
@@ -2626,19 +2627,11 @@ void Firm::mobilize_all_workers(char remoteAction)
 		Unit* unitPtr = unit_array[unitRecno];
 		unitPtr->team_id = unit_array.cur_team_id;
 
-		if( nation_recno == nation_array.player_recno )
-		{
-			unitPtr->selected_flag = 1;
-			unit_array.selected_count++;
-			if ( !unit_array.selected_recno )
-				unit_array.selected_recno = unitRecno;       // set first worker as selected
-		}
+		if( nation_recno == nation_array.player_recno )		// for player, mobilize_all_workers can only be called when the player presses the button.
+			sim_events.select_unit(unitRecno);
 	}
 
 	unit_array.cur_team_id++;
-
-	if( nation_recno == nation_array.player_recno )		// for player, mobilize_all_workers can only be called when the player presses the button.
-		info.disp();
 }
 //----------- End of function Firm::mobilize_all_workers -----------//
 
@@ -2727,17 +2720,14 @@ int Firm::resign_worker(int workerId)
 	//------- delete the record from the worker_array ------//
 
 	err_when( worker_count > MAX_WORKER );
-	err_when( selected_worker_id > worker_count );
 
 	misc.del_array_rec(worker_array, worker_count, sizeof(Worker), workerId);
 
-	if( selected_worker_id > workerId || selected_worker_id == worker_count )
-		selected_worker_id--;
+	sim_events.object(SIM_FIRM, firm_recno, SIM_WORKER_LEFT, workerId, worker_count);
 
 	worker_count--;
 
 	err_when( worker_count < 0 );
-	err_when( selected_worker_id > worker_count );
 
 	return unitRecno;
 }
@@ -2926,14 +2916,10 @@ void Firm::worker_migrate(int workerId, int destTownRecno, int newLoyalty)
 // Otherwise, set the worker's home town to the new onel.
 //
 // <int> townRecno - the new home town recno
-// [int] workerId  - the id. of the worker to be set to a new home town
-//							(default: the currently selected worker, selected_worker_id)
+// <int> workerId  - the id. of the worker to be set to a new home town
 //
 void Firm::set_worker_home_town(int townRecno, char remoteAction, int workerId)
 {
-	if( !workerId )
-		workerId = selected_worker_id;
-
 	if( !workerId || workerId > worker_count )
 		return;
 
@@ -3507,8 +3493,7 @@ void Firm::change_nation(int newNationRecno)
 
 	//-- refresh display if this firm is currently selected --//
 
-	if( firm_array.selected_recno == firm_recno )
-		info.disp();
+	sim_events.object(SIM_FIRM, firm_recno, SIM_RENEWED);
 }
 //-------- End of function Firm::change_nation ---------//
 
@@ -3602,6 +3587,34 @@ void Firm::toggle_firm_link(int linkId, int toggleFlag, char remoteAction, int s
    }
 }
 //-------- End of function Firm::toggle_firm_link ---------//
+
+
+//------- Begin of function Firm::can_toggle_town_link ---------//
+//
+int Firm::can_toggle_town_link()
+{
+	return firm_id != FIRM_MARKET;		// only a market cannot toggle its link as it is
+}
+//------- End of function Firm::can_toggle_town_link ---------//
+
+
+//------- Begin of function Firm::can_toggle_firm_link ---------//
+//
+int Firm::can_toggle_firm_link(int firmRecno)
+{
+	Firm* firmPtr = firm_array[firmRecno];
+
+	//--- market to harbor link is determined by trade treaty ---//
+
+	if( ( firm_id == FIRM_MARKET && firmPtr->firm_id == FIRM_HARBOR ) ||
+		 ( firm_id == FIRM_HARBOR && firmPtr->firm_id == FIRM_MARKET ) )
+	{
+		return 0;
+	}
+
+	return firm_res[firm_id]->is_linkable_to_firm(firmPtr->firm_id);
+}
+//------- End of function Firm::can_toggle_firm_link ---------//
 
 
 //------- Begin of function Firm::toggle_town_link ---------//

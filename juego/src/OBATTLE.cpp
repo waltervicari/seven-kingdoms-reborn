@@ -49,6 +49,7 @@
 #include <CmdLine.h>
 #include <FilePath.h>
 #include <ConfigAdv.h>
+#include <SimFront.h>
 
 //---------- define static functions -------------//
 
@@ -90,6 +91,55 @@ void Battle::run(NewNationPara *mpGame, int mpPlayerCount)
 	}
 #endif
 
+	create(mpGame, mpPlayerCount);
+
+	//--- highlight the player's town in the beginning of the game ---//
+
+	Town* townPtr;
+	int   viewNationRecno = nation_array.player_recno;
+
+	if( !viewNationRecno && mpPlayerCount )		// a replay: nobody is playing, look at one of those who did
+		viewNationRecno = mpGame[0].nation_recno;
+
+	for( int i=1 ; i<=town_array.size() ; i++ )
+	{
+		townPtr = town_array[i];
+
+		if( townPtr->nation_recno == viewNationRecno )
+		{
+			world.go_loc( townPtr->loc_x1, townPtr->loc_y1 );
+			break;
+		}
+	}
+
+	//------- enable/disable sound effects -------//
+
+	int songId;
+	if( nation_array.player_recno && (~nation_array)->race_id <= 7 )
+		songId = (~nation_array)->race_id+1;
+	else
+		songId = music.random_bgm_track();
+	music.play(songId, sys.cdrom_drive ? MUSIC_CD_THEN_WAV : 0 );
+
+	mouse_cursor.restore_icon(oldCursor);
+
+	//--- give the control to the system main loop, start the game now ---//
+
+	sys.run();
+}
+//--------- End of function Battle::run ---------//
+
+
+//-------- Begin of function Battle::create --------//
+//
+// Create the map, the kingdoms and everything that there is at the beginning of a
+// new game. Nothing is displayed: run() does it, and whoever has its own loop calls
+// this one and Sys::begin_loop().
+//
+// <int> mpGame - whether this is a multiplayer game or not.
+//
+void Battle::create(NewNationPara *mpGame, int mpPlayerCount)
+{
 	// ####### begin Gilbert 24/10 #######//
 	//-- random seed is initalized at connecting multiplayer --//
 	//if( !mpGame )
@@ -154,21 +204,6 @@ void Battle::run(NewNationPara *mpGame, int mpPlayerCount)
 
 	nation_array.update_statistic();
 
-	//--- highlight the player's town in the beginning of the game ---//
-
-	Town* townPtr;
-
-	for( int i=1 ; i<=town_array.size() ; i++ )
-	{
-		townPtr = town_array[i];
-
-		if( townPtr->nation_recno == nation_array.player_recno )
-		{
-			world.go_loc( townPtr->loc_x1, townPtr->loc_y1 );
-			break;
-		}
-	}
-
 	//---- reset config parameter ----//
 
 	if( !remote.is_enable() && cmd_line.game_speed >= 0 )
@@ -209,23 +244,8 @@ void Battle::run(NewNationPara *mpGame, int mpPlayerCount)
 	}
 #endif
 	// ######## end Gilbert 11/11 #######//
-
-	//------- enable/disable sound effects -------//
-
-	int songId;
-	if( nation_array.player_recno && (~nation_array)->race_id <= 7 )
-		songId = (~nation_array)->race_id+1;
-	else
-		songId = music.random_bgm_track();
-	music.play(songId, sys.cdrom_drive ? MUSIC_CD_THEN_WAV : 0 );
-
-	mouse_cursor.restore_icon(oldCursor);
-
-	//--- give the control to the system main loop, start the game now ---//
-
-	sys.run();
 }
-//--------- End of function Battle::run ---------//
+//--------- End of function Battle::create ---------//
 
 
 //-------- Begin of function Battle::run_sim --------//
@@ -418,14 +438,11 @@ void Battle::create_pregame_object()
 	const int dispProgress = 1;
 	const int maxGenMapSteps = 100;
 	const int newWorldSection = 1;
-	vga_front.unlock_buf();
 
 	int curGenMapSteps = 0;
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, newWorldSection);
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, newWorldSection);
 	}
 	// ###### end Gilbert 24/10 ######//
 
@@ -531,9 +548,7 @@ void Battle::create_pregame_object()
 	curGenMapSteps += 10;			// 10
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, newWorldSection);
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, newWorldSection);
 	}
 	// ###### end Gilbert 24/10 ######//
 
@@ -544,9 +559,7 @@ void Battle::create_pregame_object()
 	curGenMapSteps += 5;			// 15
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, newWorldSection);
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, newWorldSection);
 	}
 	// ###### end Gilbert 24/10 ######//
 
@@ -563,9 +576,7 @@ void Battle::create_pregame_object()
 	curGenMapSteps += 10;			// 25
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, newWorldSection);
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, newWorldSection);
 	}
 
 	int targetStep = maxGenMapSteps;
@@ -608,9 +619,7 @@ void Battle::create_pregame_object()
 		// ###### begin Gilbert 24/10 ########//
 		if( dispProgress )
 		{
-			vga_front.lock_buf();
-			game.disp_gen_map_status( curGenMapSteps + j*(targetStep-curGenMapSteps)/maxLoopCount, maxGenMapSteps, newWorldSection);
-			vga_front.unlock_buf();
+			sim_front->create_progress( curGenMapSteps + j*(targetStep-curGenMapSteps)/maxLoopCount, maxGenMapSteps, newWorldSection);
 		}
 		// ###### end Gilbert 24/10 ######//
 	}
@@ -621,13 +630,9 @@ void Battle::create_pregame_object()
 	curGenMapSteps = targetStep;		// 100
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, newWorldSection);
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, newWorldSection);
 	}
 	// ###### end Gilbert 24/10 ######//
-
-	vga_front.lock_buf();
 }
 //--------- End of function Battle::create_pregame_object ---------//
 
@@ -667,14 +672,20 @@ void Battle::run_replay()
 	NewNationPara *mpGame = (NewNationPara *)mem_add(sizeof(NewNationPara)*MAX_NATION);
 	int mpPlayerCount = 0;
 	FilePath full_path(sys.dir_config);
-	Config tmpConfig = config;
 
 	full_path += "NONAME.RPL";
 	if( full_path.error_flag )
 		return;
 
+	config.keep_player_config();		// the replay has the config of its game
+
 	if( !remote.init_replay_load(full_path, mpGame, &mpPlayerCount) )
+	{
+		config.restore_player_config();
 		return;
+	}
+
+	config.set_loaded_config();
 
 	game.init();
 	game.game_mode = GAME_DEMO;
@@ -683,7 +694,7 @@ void Battle::run_replay()
 	mem_del(mpGame);
 	remote.deinit();
 	game.deinit();
-	config = tmpConfig;
+	config.restore_player_config();
 }
 //--------- End of function Battle::run_replay ---------//
 

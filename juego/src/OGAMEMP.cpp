@@ -35,6 +35,7 @@
 #include <OREMOTE.h>
 #include <OBATTLE.h>
 #include <OGAME.h>
+#include <MpLobbyMsg.h>
 #include <multiplayer.h>
 #ifdef HAVE_LIBCURL
 #include <WebService.h>
@@ -55,6 +56,8 @@
 #include <FilePath.h>
 #include <ConfigAdv.h>
 #include <OGF_REC.h>
+#include <GameOptionLabels.h>
+#include <CharConv.h>
 
 
 DBGLOG_DEFAULT_CHANNEL(GameMP);
@@ -66,7 +69,6 @@ DBGLOG_DEFAULT_CHANNEL(GameMP);
 #define PLAYER_RATIO_CDROM 3
 #define PLAYER_RATIO_NOCD -1
 #define PLAYER_RATIO_STRING "four"
-#define FORCE_MAX_FRAME_DELAY 5
 
 enum { OPTION_BASIC,
 		 OPTION_ADVANCED,
@@ -113,297 +115,6 @@ static void disp_virtual_tick(ButtonCustom *, int);
 static void disp_scroll_bar_func(SlideVBar *scroll, int);
 
 
-enum
-{
-	MPMSG_START_GAME = 0x1f5a0001,
-	MPMSG_ABORT_GAME,
-	MPMSG_RANDOM_SEED,			// see MpStructSeed
-	MPMSG_RANDOM_SEED_STR,
-	MPMSG_DECLARE_NATION,		// see MpStructNation
-	MPMSG_END_SETTING,
-	MPMSG_START_LOAD_GAME,
-	MPMSG_ACCEPT_DECLARE_NATION,		// used in loading multiplayer game
-	MPMSG_REFUSE_DECLARE_NATION,
-	MPMSG_SEND_CONFIG,
-
-	MPMSG_NEW_PLAYER,
-	MPMSG_ACCEPT_NEW_PLAYER,
-	MPMSG_REFUSE_NEW_PLAYER,
-	MPMSG_ACQUIRE_COLOR,
-	MPMSG_ACCEPT_COLOR,
-	MPMSG_REFUSE_COLOR,
-	MPMSG_ACQUIRE_RACE,
-	MPMSG_ACCEPT_RACE,
-	MPMSG_REFUSE_RACE,
-	MPMSG_PLAYER_READY,
-	MPMSG_PLAYER_UNREADY,
-	MPMSG_LOAD_GAME_NEW_PLAYER,
-	MPMSG_SEND_CHAT_MSG,
-
-	// ### patch begin Gilbert 22/1 ######//
-	// introduced since version 111
-	MPMSG_SEND_SYNC_TEST_LEVEL,
-	// ### patch begin Gilbert 22/1 ######//
-	MPMSG_TEST_LATENCY_SEND,
-	MPMSG_TEST_LATENCY_ECHO,
-	MPMSG_SET_PROCESS_FRAME_DELAY,
-
-	MPMSG_PLAYER_ID,
-	MPMSG_PLAYER_DISCONNECT,
-	MPMSG_VERSION_CHECKSUM,
-};
-
-struct MpStructBase
-{
-	uint32_t msg_id;
-	MpStructBase(uint32_t msgId) : msg_id(msgId) {}
-};
-
-struct MpStructSeed : public MpStructBase
-{
-	int32_t seed;
-	MpStructSeed(int32_t s) : MpStructBase(MPMSG_RANDOM_SEED), seed(s) {}
-};
-
-struct MpStructSeedStr : public MpStructBase
-{
-	enum { RANDOM_SEED_MAX_LEN = 11 };
-	char	seed_str[RANDOM_SEED_MAX_LEN+1];
-	MpStructSeedStr(char *s) : MpStructBase(MPMSG_RANDOM_SEED_STR)
-	{
-		if(s)
-			strcpy(seed_str, s);
-		else
-			seed_str[0] = '\0';
-	}
-
-	MpStructSeedStr(int32_t l) : MpStructBase(MPMSG_RANDOM_SEED_STR)
-	{
-		sprintf(seed_str,"%d",l);
-	}
-};
-
-struct MpStructNation : public MpStructBase
-{
-	short nation_recno;
-	uint32_t dp_player_id;
-	short color_scheme;
-	short race_id;
-	char  player_name[HUMAN_NAME_LEN+1];
-
-	MpStructNation() : MpStructBase(MPMSG_DECLARE_NATION) {}
-	MpStructNation(short n, uint32_t playerId, short scheme, short race,
-		char *playerName):
-		MpStructBase(MPMSG_DECLARE_NATION), nation_recno(n),
-		dp_player_id(playerId), color_scheme(scheme), race_id(race)
-		{
-			strcpy(player_name, playerName);
-		}
-	void init(short n, uint32_t playerId, short scheme, short race,
-		char *playerName)
-	{
-		msg_id = MPMSG_DECLARE_NATION;
-		nation_recno = n;
-		dp_player_id = playerId;
-		color_scheme = scheme;
-		race_id = race;
-		strcpy(player_name, playerName);
-	}
-};
-
-struct MpStructConfig : public MpStructBase
-{
-	ConfigGF game_config;
-	ConfigAdvGF adv_config;
-
-	MpStructConfig(Config &c, ConfigAdv &a) : MpStructBase(MPMSG_SEND_CONFIG)
-	{
-		c.write_record(&game_config);
-		a.write_record(&adv_config);
-	}
-};
-
-
-struct MpStructNewPlayer : public MpStructBase
-{
-	uint32_t ver1;
-	uint32_t ver2;
-	uint32_t ver3;
-	uint32_t flags;
-	char name[MP_FRIENDLY_NAME_LEN+1];
-	char pass[MP_FRIENDLY_NAME_LEN+1];
-
-	MpStructNewPlayer(char *name, char *pass) : MpStructBase(MPMSG_NEW_PLAYER),
-		ver1(SKVERMAJ), ver2(SKVERMED), ver3(SKVERMIN), flags(config_adv.flags)
-	{
-		strncpy(this->name, name, MP_FRIENDLY_NAME_LEN);
-		strncpy(this->pass, pass, MP_FRIENDLY_NAME_LEN);
-	}
-};
-
-struct MpStructAcceptNewPlayer : public MpStructBase
-{
-	PID_TYPE player_id;
-	char player_name[MP_FRIENDLY_NAME_LEN+1];
-	ENetAddress address;
-	char make_contact;
-	MpStructAcceptNewPlayer(PID_TYPE p, char *name, const ENetAddress& address, char contact) : MpStructBase(MPMSG_ACCEPT_NEW_PLAYER), player_id(p), address(address), make_contact(contact)
-	{
-		strncpy(player_name, name, MP_FRIENDLY_NAME_LEN);
-	}
-};
-
-struct MpStructRefuseNewPlayer : public MpStructBase
-{
-	uint32_t reason;
-	MpStructRefuseNewPlayer(uint32_t r) : MpStructBase(MPMSG_REFUSE_NEW_PLAYER), reason(r) {}
-};
-enum {
-	REFUSE_REASON_SKVER_MISMATCH = 1,
-	REFUSE_REASON_GAME_FULL,
-	REFUSE_REASON_NOT_AUTHORIZED,
-	REFUSE_REASON_SAVEFILE_REQUIRED,
-	REFUSE_REASON_SAVEFILE_NOT_REQUIRED,
-	REFUSE_REASON_SAVEFILE_MISMATCH,
-};
-
-struct MpStructAcquireColor : public MpStructBase
-{
-	short	color_scheme_id;
-	MpStructAcquireColor(short c) : MpStructBase(MPMSG_ACQUIRE_COLOR), color_scheme_id(c) {}
-};
-
-struct MpStructAcceptColor : public MpStructBase
-{
-	PID_TYPE  request_player_id;
-	short	color_scheme_id;
-	MpStructAcceptColor(PID_TYPE p,short c) : MpStructBase(MPMSG_ACCEPT_COLOR),
-		request_player_id(p), color_scheme_id(c) {}
-};
-
-struct MpStructRefuseColor : public MpStructBase
-{
-	PID_TYPE  request_player_id;
-	short	color_scheme_id;
-	MpStructRefuseColor(PID_TYPE p, short c) : MpStructBase(MPMSG_REFUSE_COLOR), 
-		request_player_id(p), color_scheme_id(c) {}
-};
-
-struct MpStructAcquireRace : public MpStructBase
-{
-	short	race_id;
-	MpStructAcquireRace(short raceId) : MpStructBase(MPMSG_ACQUIRE_RACE), race_id(raceId) {}
-};
-
-struct MpStructAcceptRace : public MpStructBase
-{
-	PID_TYPE  request_player_id;
-	short	race_id;
-	MpStructAcceptRace(PID_TYPE p,short raceId) : MpStructBase(MPMSG_ACCEPT_RACE),
-		request_player_id(p), race_id(raceId) {}
-};
-
-struct MpStructRefuseRace : public MpStructBase
-{
-	PID_TYPE  request_player_id;
-	short	race_id;
-	MpStructRefuseRace(PID_TYPE p, short raceId) : MpStructBase(MPMSG_REFUSE_RACE), 
-		request_player_id(p), race_id(raceId) {}
-};
-
-struct MpStructPlayerReady : public MpStructBase
-{
-	PID_TYPE player_id;
-	MpStructPlayerReady(PID_TYPE p) : MpStructBase(MPMSG_PLAYER_READY), player_id(p) {}
-};
-
-struct MpStructPlayerUnready : public MpStructBase
-{
-	PID_TYPE player_id;
-	MpStructPlayerUnready(PID_TYPE p) : MpStructBase(MPMSG_PLAYER_UNREADY), player_id(p) {}
-};
-
-struct MpStructLoadGameNewPlayer : public MpStructBase
-{
-	uint32_t ver1;
-	uint32_t ver2;
-	uint32_t ver3;
-	uint32_t flags;
-	short nation_recno;
-	short color_scheme_id;
-	short race_id;
-	uint32_t frame_count;			// detail to test save game from the same game
-	int32_t random_seed;
-	char  name[MP_FRIENDLY_NAME_LEN+1];
-	char  pass[MP_FRIENDLY_NAME_LEN+1];
-
-	MpStructLoadGameNewPlayer(Nation *n, uint32_t frame, int32_t seed, char *name, char *pass) :
-		MpStructBase(MPMSG_LOAD_GAME_NEW_PLAYER),
-		nation_recno(n->nation_recno), color_scheme_id(n->color_scheme_id),
-		race_id(n->race_id), frame_count(frame), random_seed(seed),
-		ver1(SKVERMAJ), ver2(SKVERMED), ver3(SKVERMIN), flags(config_adv.flags)
-	{
-		strncpy(this->name, name, MP_FRIENDLY_NAME_LEN);
-		strncpy(this->pass, pass, MP_FRIENDLY_NAME_LEN);
-	}
-};
-
-struct MpStructChatMsg : public MpStructBase
-{
-	enum { MSG_LENGTH = 60 };
-	char sender[MP_FRIENDLY_NAME_LEN+1];
-	char content[MSG_LENGTH+1];
-	MpStructChatMsg(char *fromName, char *message) : MpStructBase(MPMSG_SEND_CHAT_MSG)
-	{
-		if( fromName )
-			strcpy(sender, fromName);
-		else
-			sender[0] = '\0';
-		if( message )
-			strcpy(content, message);
-		else
-			content[0] = '\0';
-	}
-};
-
-struct MpStructSyncLevel : public MpStructBase
-{
-	char sync_test_level;
-	MpStructSyncLevel(char syncLevel) : MpStructBase(MPMSG_SEND_SYNC_TEST_LEVEL), sync_test_level(syncLevel)
-	{
-	}
-};
-
-struct MpStructProcessFrameDelay : public MpStructBase
-{
-	int	common_process_frame_delay;
-	MpStructProcessFrameDelay(int newFrameDelay) : MpStructBase(MPMSG_SET_PROCESS_FRAME_DELAY),
-		common_process_frame_delay(newFrameDelay)
-	{
-	}
-};
-
-struct MpStructPlayerId : public MpStructBase
-{
-        PID_TYPE your_id;
-        MpStructPlayerId(PID_TYPE id) : MpStructBase(MPMSG_PLAYER_ID),
-                your_id(id) {}
-};
-
-struct MpStructPlayerDisconnect : public MpStructBase
-{
-	PID_TYPE lost_player_id;
-	MpStructPlayerDisconnect(PID_TYPE lost_player) : MpStructBase(MPMSG_PLAYER_DISCONNECT),
-		lost_player_id(lost_player) {}
-};
-
-struct MpStructVersionChecksum : public MpStructBase
-{
-	uint32_t checksum;
-	MpStructVersionChecksum(uint32_t cksum) : MpStructBase(MPMSG_VERSION_CHECKSUM),
-		checksum(cksum) {}
-};
-
 //--------- Define static functions ------------//
 
 static void pregame_disconnect_handler(uint32_t playerId);
@@ -431,55 +142,6 @@ void Game::mp_disp_players()
 }
 //--------- End of function Game::mp_disp_players ---------//
 */
-
-//-------- Begin of function Game::mp_broadcast_setting --------//
-//
-// Broadcast the latest game settings from the host to all clients.
-// This function should be called by the host only
-//
-// see also to RemoteMsg::update_game_setting
-//
-void Game::mp_broadcast_setting()
-{
-	// send (int32_t) random seed
-	// send (short) no. of nations
-	// for each nation, send :
-	//	(short) nation recno
-	// (uint32_t) directPlay player id
-	// (short) color scheme
-	// (short) race id
-	//
-	short i;
-	int msgSize = sizeof(int32_t)+sizeof(short)+
-		nation_array.size()*(3*sizeof(short)+sizeof(PID_TYPE));
-	RemoteMsg *remoteMsg = remote.new_msg( MSG_UPDATE_GAME_SETTING, msgSize );
-
-	char* dataPtr = remoteMsg->data_buf;
-
-	*(int32_t*)dataPtr = misc.get_random_seed();
-	dataPtr            += sizeof(int32_t);
-
-	*(short*)dataPtr  = nation_array.size();
-	dataPtr           += sizeof(short);
-
-	for( i=1 ; i<=nation_array.size() ; i++)
-	{
-		*(short *)dataPtr = i;
-		dataPtr += sizeof(short);
-		*(PID_TYPE *)dataPtr = nation_array[i]->player_id;
-		dataPtr += sizeof(PID_TYPE);
-		*(short *)dataPtr = nation_array[i]->color_scheme_id;
-		dataPtr += sizeof(short);
-		*(short *)dataPtr = nation_array[i]->race_id;
-		dataPtr += sizeof(short);
-	}
-
-	err_when(dataPtr - remoteMsg->data_buf > msgSize);
-
-	remote.send_free_msg(remoteMsg);		// send out the message and free it after finishing sending
-}
-//--------- End of function Game::mp_broadcast_setting ---------//
-
 
 //-------- Begin of function pregame_disconnect_handler --------//
 //
@@ -614,7 +276,7 @@ void Game::multi_player_game(int lobbied, char *game_host)
 		{
 			char game_name[MP_FRIENDLY_NAME_LEN+1];
 			char password[MP_FRIENDLY_NAME_LEN+1];
-			strncpy(game_name, config.player_name, MP_FRIENDLY_NAME_LEN);
+			strncpy(game_name, config.disp_player_name(config.player_name), MP_FRIENDLY_NAME_LEN);
 			game_name[MP_FRIENDLY_NAME_LEN] = 0;
 			password[0] = 0;
 			if ( !input_name_pass(create_game_dialog_txt, game_name, MP_FRIENDLY_NAME_LEN+1, password, MP_FRIENDLY_NAME_LEN+1) )
@@ -777,7 +439,6 @@ void Game::multi_player_game(int lobbied, char *game_host)
 	remote.init_receive_queue(1);
 
 	init();
-	remote.handle_vga_lock = 0;	// disable lock handling
 
 	sys.signal_exit_flag = 0; // Richard 24-12-2013: If player tried to exit just as the game loaded, cancel the exit request
 
@@ -880,7 +541,7 @@ void Game::load_mp_game(char *fileName, int lobbied, char *game_host)
 		{
 			char game_name[MP_FRIENDLY_NAME_LEN+1];
 			char password[MP_FRIENDLY_NAME_LEN+1];
-			strncpy(game_name, config.player_name, MP_FRIENDLY_NAME_LEN);
+			strncpy(game_name, config.disp_player_name(config.player_name), MP_FRIENDLY_NAME_LEN);
 			game_name[MP_FRIENDLY_NAME_LEN] = 0;
 			password[0] = 0;
 			if ( !input_name_pass(create_game_dialog_txt, game_name, MP_FRIENDLY_NAME_LEN+1, password, MP_FRIENDLY_NAME_LEN+1) )
@@ -1027,7 +688,6 @@ void Game::load_mp_game(char *fileName, int lobbied, char *game_host)
 	remote.init_receive_queue(sys.frame_count);
 
 //	init();
-	remote.handle_vga_lock = 0;	// disable lock handling
 
 	sys.signal_exit_flag = 0; // Richard 24-12-2013: If player tried to exit just as the game loaded, cancel the exit request
 
@@ -1082,6 +742,7 @@ int Game::mp_select_service()
 	// -------- display button ---------//
 	Button3D returnButton;
 	returnButton.create(520, 538, "CANCEL-U", "CANCEL-D", 1, 0);
+	returnButton.set_label( _("Cancel"), LABEL_GOLD );
 
 	ButtonCustom serviceButton[SERVICE_BUTTON_NUM];
 	int b;
@@ -1132,6 +793,7 @@ int Game::mp_select_service()
 				image_menu2.put_to_buf( &vga_back, "MPG-PG1");
 				image_menu.put_back( 234, 15,
 					sub_game_mode == 0 ? (char*)"TOP-NMPG" : (char*)"TOP-LMPG" );
+				put_game_label( GAME_PAGE_SERVICE, sub_game_mode == 0 ? GAME_MODE_MULTI : GAME_MODE_LOAD_MULTI );
 				vga_util.blt_buf(0, 0, vga_back.buf_width()-1, vga_back.buf_height()-1, 0);
 
 				returnButton.paint();
@@ -1241,6 +903,7 @@ int Game::mp_select_mode(char *defSaveFileName, int service_mode)
 		joinButton.enable_flag = 0;		// avoid paint();
 	// ####### end Gilbert 13/2 ##########//
 	returnButton.create(520, 538, "CANCEL-U", "CANCEL-D", 1, 0);
+	set_gold_label( &createButton, _("Create"), &joinButton, _("Join"), &returnButton, _("Cancel") );
 
 	ButtonCustom serviceButton[SERVICE_BUTTON_NUM];
 	for( int b = 0; b < SERVICE_BUTTON_NUM; ++b )
@@ -1280,10 +943,12 @@ int Game::mp_select_mode(char *defSaveFileName, int service_mode)
 	//getSaveFile.init( 394, 447, 582, saveFileName, 8, &font_san, 0);
 	//getSaveFile.enable_flag = 0;
 	//getSaveFile.paint();
+	char playerName[HUMAN_NAME_LEN+1];
+	strcpy( playerName, config.disp_player_name(config.player_name) );
 	GetAGroup keyInField(2);
 	GetA &getName = keyInField[0];
 	GetA &getSaveFile = keyInField[1];
-	getName.init( 319, 423, 582, config.player_name, HUMAN_NAME_LEN, &font_san, 0 ,1);
+	getName.init( 319, 423, 582, playerName, HUMAN_NAME_LEN, &font_san, 0 ,1);
 	getSaveFile.init( 394, 447, 582, saveFileName, 8, &font_san, 0, 1);
 	keyInField.set_focus(0, 0);		// 0 in 2nd parameter - don't display
 
@@ -1323,6 +988,7 @@ int Game::mp_select_mode(char *defSaveFileName, int service_mode)
 				image_menu2.put_to_buf( &vga_back, "MPG-PG1");
 				image_menu.put_back( 234, 15,
 					sub_game_mode == 0 ? (char*)"TOP-NMPG" : (char*)"TOP-LMPG" );
+				put_game_label( GAME_PAGE_SERVICE, sub_game_mode == 0 ? GAME_MODE_MULTI : GAME_MODE_LOAD_MULTI );
 				int b = 0;
 				for( b = 0; b < SERVICE_BUTTON_NUM; ++b )
 				{
@@ -1371,6 +1037,7 @@ int Game::mp_select_mode(char *defSaveFileName, int service_mode)
 
 		if( keyInField.detect() )
 		{
+			config.store_player_name( config.player_name, playerName );
 			// refreshFlag |= SMOPTION_GETA_ALL;
 		}
 		else if( returnButton.detect() )
@@ -1432,7 +1099,7 @@ int Game::mp_select_mode(char *defSaveFileName, int service_mode)
 		char username[MP_FRIENDLY_NAME_LEN+1];
 		char password[MP_FRIENDLY_NAME_LEN+1];
 
-		strncpy(username, config.player_name, MP_FRIENDLY_NAME_LEN);
+		strncpy(username, config.disp_player_name(config.player_name), MP_FRIENDLY_NAME_LEN);
 		username[MP_FRIENDLY_NAME_LEN] = 0;
 		password[0] = 0;
 
@@ -1476,6 +1143,14 @@ struct InfoBox {
 };
 
 
+// Whether the first letter of the text of the button has been pressed, see Box::ask_button().
+static int detect_letter(Button &button)
+{
+	unsigned letter = first_letter(button.str_buf);
+
+	return letter && mouse.scan_code == letter;
+}
+
 void mp_info_box_show(InfoBox *info, const char *tell_string, const char *button_text)
 {
 	const int box_button_margin = 32;
@@ -1494,8 +1169,7 @@ int mp_info_box_detect(InfoBox *info)
 	if (!info->visible)
 		return 0;
 
-	if (info->button.detect(info->button.str_buf[0], KEY_RETURN) ||
-		info->button.detect(KEY_ESC) || mouse.any_click(1))
+	if (info->button.detect(KEY_RETURN, KEY_ESC) || detect_letter(info->button) || mouse.any_click(1))
 	{
 		mouse.get_event();
 		info->visible = 0;
@@ -1510,7 +1184,9 @@ int mp_info_box_detect(InfoBox *info)
 // Display a box to input a string. The buf provided will be used
 // to initialize the field. The user may edit the box as appropriate.
 // The return is 1 when ok is pressed, and 0 when cancel is pressed.
-int Game::input_box(const char *tell_string, char *buf, int len, char hide_input)
+// With keep_connection, the network is attended meanwhile, or else the host would
+// drop the player. What it sends is lost. It returns 0 if the host disconnects.
+int Game::input_box(const char *tell_string, char *buf, int len, char hide_input, char keep_connection)
 {
 	const char *buttonDes1 = _("Ok");
 	const char *buttonDes2 = _("Cancel");
@@ -1529,6 +1205,9 @@ int Game::input_box(const char *tell_string, char *buf, int len, char hide_input
 
 	width = box_x2 - box_x1 + 1;
 	buttonWidth1 = 20 + font_san.text_width(buttonDes1);
+
+	// the other callers leave the screen
+	char *save_scr = keep_connection ? vga_front.save_area(box_x1, box_y1, box_x2, box_y2) : NULL;
 
 	vga_back.d3_panel_up(box_x1, box_y1, box_x2, box_y2, 2, 1);
 	vga_front.d3_panel_up(box_x1, box_y1, box_x2, box_y2, 2, 1);
@@ -1552,7 +1231,7 @@ int Game::input_box(const char *tell_string, char *buf, int len, char hide_input
 		       box_y1 + box_top_margin + font_san.text_height() + 2,
 		       box_x2 - box_side_margin,
 		       buf,
-		       len,
+		       len-1,
 		       &font_san,
 		       0,
 		       0,
@@ -1572,6 +1251,16 @@ int Game::input_box(const char *tell_string, char *buf, int len, char hide_input
 		if( sys.signal_exit_flag == 1 )
 		{
 			break;
+		}
+
+		if( keep_connection )
+		{
+			uint32_t from, size;
+			int sysMsg;
+
+			mp_obj.receive(&from, &size, &sysMsg);
+			if( sysMsg < 0 )
+				break;
 		}
 
 		input_box.detect();
@@ -1599,7 +1288,43 @@ int Game::input_box(const char *tell_string, char *buf, int len, char hide_input
 	if (!vga_front.buf_locked)
 		vga_front.lock_buf();
 
+	if( save_scr )
+		vga_front.rest_area(save_scr, 1);
+
 	return ret;
+}
+
+
+// The host has refused the player. When joining by address, it is not known
+// before that the game has a password, so it is asked now, and kept in the
+// current session.
+//
+// return : 1 - the player has entered a password, send it to the host
+//          0 - it is over, and the box tells why
+//         -1 - the player has cancelled
+int Game::mp_input_password(InfoBox *info)
+{
+	SessionDesc *session = mp_obj.get_current_session();
+
+	if( session->password[0] )		// the player has entered one already, and it is wrong
+	{
+		mp_info_box_show(info, _("The host refused to authorize your connection."), _("Ok"));
+		return 0;
+	}
+
+	if( input_box(_("Enter the game's password:"), session->password, MP_FRIENDLY_NAME_LEN+1, 1, 1) )
+	{
+		sys.need_redraw_flag = 1;		// the box was drawn on the back buffer too
+		return 1;
+	}
+
+	if( !mp_obj.is_player_connecting(1) )
+	{
+		mp_info_box_show(info, _("The game host has disconnected."), _("Ok"));
+		return 0;
+	}
+
+	return -1;
 }
 
 
@@ -1675,7 +1400,7 @@ int Game::input_name_pass(const char *txt[], char *name, int name_len, char *pas
 		box_y1 + box_top_margin + titleHeight,
 		box_x2 - box_side_margin,
 		name,
-		name_len,
+		name_len-1,
 		&font_san,
 		0,
 		0 );
@@ -1684,7 +1409,7 @@ int Game::input_name_pass(const char *txt[], char *name, int name_len, char *pas
 		box_y1 + box_top_margin + titleHeight + font_san.max_font_height,
 		box_x2 - box_side_margin,
 		pass,
-		pass_len,
+		pass_len-1,
 		&font_san,
 		0,
 		0,
@@ -1788,6 +1513,7 @@ int Game::mp_select_session()
 
 	Button3D cancelButton;
 	cancelButton.create(CANCEL_BUTTON_X, CANCEL_BUTTON_Y, "CANCEL-U", "CANCEL-D", 1, 0);
+	set_gold_label( &joinButton, _("Join"), &cancelButton, _("Cancel") );
 
 	SlideVBar scrollBar;
 
@@ -1839,6 +1565,7 @@ int Game::mp_select_session()
 				image_menu2.put_to_buf( &vga_back, "MPG-PG2" );
 				image_menu.put_back( 234, 15,
 					sub_game_mode == 0 ? (char*)"TOP-NMPG" : (char*)"TOP-LMPG" );
+				put_game_label( GAME_PAGE_SESSION, sub_game_mode == 0 ? GAME_MODE_MULTI : GAME_MODE_LOAD_MULTI );
 				vga_util.blt_buf(0, 0, vga_back.buf_width()-1, vga_back.buf_height()-1, 0);
 
 				scrollBar.paint();
@@ -2106,7 +1833,7 @@ int Game::mp_join_session(int session_id)
 		sys.yield();
 		mouse.get_event();
 
-		if (buttonCancel.detect(buttonCancel.str_buf[0], KEY_ESC) ||
+		if (buttonCancel.detect(KEY_ESC) || detect_letter(buttonCancel) ||
 		    mouse.any_click(1))     // detect right button only when the button is "Cancel"
 		{
 			mouse.get_event();
@@ -2198,7 +1925,7 @@ void Game::mp_close_session()
 		sys.yield();
 		mouse.get_event();
 
-		if (buttonCancel.detect(buttonCancel.str_buf[0], KEY_ESC) ||
+		if (buttonCancel.detect(KEY_ESC) || detect_letter(buttonCancel) ||
 		    mouse.any_click(1))     // detect right button only when the button is "Cancel"
 		{
 			mouse.get_event();
@@ -2258,7 +1985,7 @@ int Game::mp_get_leader_board()
 			break;
 		}
 
-		if (buttonCancel.detect(buttonCancel.str_buf[0], KEY_ESC) ||
+		if (buttonCancel.detect(KEY_ESC) || detect_letter(buttonCancel) ||
 		    mouse.any_click(1))     // detect right button only when the button is "Cancel"
 		{
 			mouse.get_event();
@@ -2739,8 +2466,10 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 	readyButton.create(120, 538, "READY-U", "READY-D", 1, 0);
 	startButton.create(320, 538, "START-U", "START-D", 1, 0);
 	returnButton.create(520, 538, "CANCEL-U", "CANCEL-D", 1, 0);
+	set_gold_label( &readyButton, _("Ready"), &startButton, _("Start"), &returnButton, _("Cancel") );
 
 	InfoBox info_box;
+	int passwordFlag = 0;		// see mp_input_password()
 
 	// ###### begin Gilbert 24/10 #######//
 	vga_front.unlock_buf();
@@ -2782,6 +2511,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 					image_menu2.put_to_buf( &vga_back, "MPG-BSC");
 #endif
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_BASIC, GAME_MODE_MULTI );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_RACE )
@@ -2816,6 +2546,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 				{
 					image_menu.put_to_buf( &vga_back, "MPG-O1");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_ADVANCED, GAME_MODE_MULTI );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				// ###### begin Gilbert 25/10 #######//
@@ -2845,6 +2576,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 				{
 					image_menu.put_to_buf( &vga_back, "MPG-O2");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_ADVANCE2, GAME_MODE_MULTI );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_RAW )
@@ -2879,6 +2611,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 				{
 					image_menu.put_to_buf( &vga_back, "MPG-GOAL");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_GOAL, GAME_MODE_MULTI, tempConfig.goal_year_limit );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_CLEAR_ENEMY )
@@ -2913,6 +2646,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 				if( refreshFlag & SGOPTION_TIME_LIMIT )
 				{
 					timeLimitButton.paint(tempConfig.goal_year_limit_flag);
+					put_year_limit_label( GAME_MODE_MULTI, tempConfig.goal_year_limit );
 					font_san.center_put( 446, offsetY+271, 446+33, offsetY+271+21,
 						misc.format(tempConfig.goal_year_limit), 1);
 					yearInc.paint();
@@ -2932,7 +2666,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 						image_menu.put_front( tickX[p]+3, tickY[p]+3, "NMPG-RCH" );
 					}
 					PlayerDesc *dispPlayer = mp_obj.search_player(regPlayerId[p]);
-					font_san.put( tickX[p]+nameOffsetX, tickY[p]+nameOffsetY, dispPlayer?dispPlayer->name:(char*)_("?anonymous?") );
+					font_san.put( tickX[p]+nameOffsetX, tickY[p]+nameOffsetY, dispPlayer?config.disp_player_name(dispPlayer->name):_("?anonymous?") );
 				}
 			}
 
@@ -2949,7 +2683,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 				for( p = 1; p <= 4 && p <= messageList.size() ; ++p)
 				{
 					int ny = 136+(p-1)*16;
-					int nx = font_san.put( 102, ny, ((MpStructChatMsg *)messageList.get(p))->sender );
+					int nx = font_san.put( 102, ny, config.disp_player_name(((MpStructChatMsg *)messageList.get(p))->sender) );
 					nx = font_san.put( nx, ny, " : ");
 					nx = font_san.put( nx, ny, ((MpStructChatMsg *)messageList.get(p))->content, 0, 700);
 				}
@@ -2975,7 +2709,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 			mRefreshFlag = 0;
 		}
 
-		if( mp_info_box_detect(&info_box) )
+		if( passwordFlag < 0 || mp_info_box_detect(&info_box) )
 		{
 			return 0;
 		}
@@ -3381,7 +3115,12 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 						mp_info_box_show(&info_box, _("The game you tried to join is currently full."), _("Ok"));
 						break;
 					case REFUSE_REASON_NOT_AUTHORIZED:
-						mp_info_box_show(&info_box, _("The host refused to authorize your connection."), _("Ok"));
+						passwordFlag = mp_input_password(&info_box);
+						if( passwordFlag > 0 )
+						{
+							MpStructNewPlayer msgNewPlayer(config.player_name, mp_obj.get_current_session()->password);
+							mp_obj.send(1, &msgNewPlayer, sizeof(msgNewPlayer));
+						}
 						break;
 					case REFUSE_REASON_SAVEFILE_REQUIRED:
 						mp_info_box_show(&info_box, _("You cannot join the game because the host is loading a save."), _("Ok"));
@@ -3995,7 +3734,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 			// -------- put random seed -------- //
 			do
 			{
-				info.init_random_seed( atol(msgSeedStr.seed_str) );
+				info.init_random_seed( info.read_map_id(msgSeedStr.seed_str) );
 			} while (misc.get_random_seed() == 0L);
 			{
 				MpStructSeed msgSeed(misc.get_random_seed());
@@ -4648,8 +4387,10 @@ int Game::mp_select_load_option(char *fileName)
 	readyButton.create(120, 538, "READY-U", "READY-D", 1, 0);
 	startButton.create(320, 538, "START-U", "START-D", 1, 0);
 	returnButton.create(520, 538, "CANCEL-U", "CANCEL-D", 1, 0);
+	set_gold_label( &readyButton, _("Ready"), &startButton, _("Start"), &returnButton, _("Cancel") );
 
 	InfoBox info_box;
+	int passwordFlag = 0;		// see mp_input_password()
 
 	// ###### begin Gilbert 24/10 #######//
 	vga_front.unlock_buf();
@@ -4689,6 +4430,7 @@ int Game::mp_select_load_option(char *fileName)
 					image_menu2.put_to_buf( &vga_back, "MPG-BSC");
 #endif
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_BASIC, GAME_MODE_LOAD_MULTI );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_RACE )
@@ -4723,6 +4465,7 @@ int Game::mp_select_load_option(char *fileName)
 				{
 					image_menu.put_to_buf( &vga_back, "MPG-O1");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_ADVANCED, GAME_MODE_LOAD_MULTI );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				// ###### begin Gilbert 24/10 #######//
@@ -4752,6 +4495,7 @@ int Game::mp_select_load_option(char *fileName)
 				{
 					image_menu.put_to_buf( &vga_back, "MPG-O2");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_ADVANCE2, GAME_MODE_LOAD_MULTI );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_RAW )
@@ -4786,6 +4530,7 @@ int Game::mp_select_load_option(char *fileName)
 				{
 					image_menu.put_to_buf( &vga_back, "MPG-GOAL");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_GOAL, GAME_MODE_LOAD_MULTI, tempConfig.goal_year_limit );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_CLEAR_ENEMY )
@@ -4820,6 +4565,7 @@ int Game::mp_select_load_option(char *fileName)
 				if( refreshFlag & SGOPTION_TIME_LIMIT )
 				{
 					timeLimitButton.paint(tempConfig.goal_year_limit_flag);
+					put_year_limit_label( GAME_MODE_LOAD_MULTI, tempConfig.goal_year_limit );
 					font_san.center_put( 446, offsetY+271, 446+33, offsetY+271+21,
 						misc.format(tempConfig.goal_year_limit), 1);
 					yearInc.paint();
@@ -4839,7 +4585,7 @@ int Game::mp_select_load_option(char *fileName)
 						image_menu.put_front( tickX[p]+3, tickY[p]+3, "NMPG-RCH" );
 					}
 					PlayerDesc *dispPlayer = mp_obj.search_player(regPlayerId[p]);
-					font_san.put( tickX[p]+nameOffsetX, tickY[p]+nameOffsetY, dispPlayer?dispPlayer->name:(char*)_("?anonymous?") );
+					font_san.put( tickX[p]+nameOffsetX, tickY[p]+nameOffsetY, dispPlayer?config.disp_player_name(dispPlayer->name):_("?anonymous?") );
 				}
 			}
 
@@ -4856,7 +4602,7 @@ int Game::mp_select_load_option(char *fileName)
 				for( p = 1; p <= 4 && p <= messageList.size() ; ++p)
 				{
 					int ny = 136+(p-1)*16;
-					int nx = font_san.put( 102, ny, ((MpStructChatMsg *)messageList.get(p))->sender );
+					int nx = font_san.put( 102, ny, config.disp_player_name(((MpStructChatMsg *)messageList.get(p))->sender) );
 					nx = font_san.put( nx, ny, " : ");
 					nx = font_san.put( nx, ny, ((MpStructChatMsg *)messageList.get(p))->content, 0, 700);
 				}
@@ -4882,7 +4628,7 @@ int Game::mp_select_load_option(char *fileName)
 			mRefreshFlag = 0;
 		}
 
-		if( mp_info_box_detect(&info_box) )
+		if( passwordFlag < 0 || mp_info_box_detect(&info_box) )
 		{
 			return 0;
 		}
@@ -5164,7 +4910,13 @@ int Game::mp_select_load_option(char *fileName)
 						mp_info_box_show(&info_box, _("The game you tried to join is currently full."), _("Ok"));
 						break;
 					case REFUSE_REASON_NOT_AUTHORIZED:
-						mp_info_box_show(&info_box, _("The host refused to authorize your connection."), _("Ok"));
+						passwordFlag = mp_input_password(&info_box);
+						if( passwordFlag > 0 )
+						{
+							MpStructLoadGameNewPlayer msgNewPlayer(~nation_array, sys.frame_count, misc.get_random_seed(),
+								config.player_name, mp_obj.get_current_session()->password);
+							mp_obj.send(1, &msgNewPlayer, sizeof(msgNewPlayer));
+						}
 						break;
 					case REFUSE_REASON_SAVEFILE_REQUIRED:
 						mp_info_box_show(&info_box, _("You cannot join the game because the host is loading a save."), _("Ok"));
@@ -5314,11 +5066,11 @@ int Game::mp_select_load_option(char *fileName)
 				{
 					String str;
 
-					str.catf(ngettext("This multiplayer saved game needs %d human player",
-						"This multiplayer saved game needs %d human players", maxPlayer), maxPlayer);
+					str.catf(ngettext("This multiplayer saved game needs %d human player.",
+						"This multiplayer saved game needs %d human players.", maxPlayer), maxPlayer);
 					str += " ";
-					str.catf(ngettext("while now there is %d human player.",
-						"while now there are %d human players.", regPlayerCount), regPlayerCount);
+					str.catf(ngettext("There is %d human player now.",
+						"There are %d human players now.", regPlayerCount), regPlayerCount);
 					str += " ";
 					str += _("The game cannot start.");
 
@@ -5469,11 +5221,11 @@ int Game::mp_select_load_option(char *fileName)
 			{
 				String str;
 
-				str.catf(ngettext("This multiplayer saved game needs %d human player",
-					"This multiplayer saved game needs %d human players", maxPlayer), maxPlayer);
+				str.catf(ngettext("This multiplayer saved game needs %d human player.",
+					"This multiplayer saved game needs %d human players.", maxPlayer), maxPlayer);
 				str += " ";
-				str.catf(ngettext("while now there is %d human player.",
-					"while now there are %d human players.", playerCount), playerCount);
+				str.catf(ngettext("There is %d human player now.",
+					"There are %d human players now.", playerCount), playerCount);
 				str += " ";
 				str += _("The game cannot start.");
 
@@ -5719,4 +5471,3 @@ static void disp_scroll_bar_func(SlideVBar *scroll, int)
 		vga_front.d3_panel_up(scroll->scrn_x1, rectTop, scroll->scrn_x2, rectBottom,2,0);
 	}
 }
-

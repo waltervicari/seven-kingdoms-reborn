@@ -1,0 +1,168 @@
+# Etiquetas para medir la función LabelText (./sk etiquetas). Son de prueba: el juego no las lee.
+# Las que ya estaban en juego/po salen de ahí; las demás son provisorias hasta I-06 a I-10, que las ponen en los catálogos.
+# Columnas separadas por tabulación. La primera es el texto original, con su contexto delante si lo tiene (Options|Speed|Low). Los renglones se separan con \n.
+en	es	de	fr	pl	pt_BR	ru	eo
+Single Player	Un jugador	Einzelspieler	Un joueur	Jeden gracz	Um jogador	Одиночная игра	Unu ludanto
+Multi-Player	Multijugador	Mehrspieler	Multijoueur	Wielu graczy	Multijogador	Сетевая игра	Pluraj ludantoj
+Encyclopedia	Enciclopedia	Enzyklopädie	Encyclopédie	Encyklopedia	Enciclopédia	Энциклопедия	Enciklopedio
+Hall of Fame	Salón de la fama	Ruhmeshalle	Panthéon	Galeria sław	Galeria da fama	Зал славы	Halo de famuloj
+Credits	Créditos	Mitwirkende	Crédits	Autorzy	Créditos	Создатели	Aŭtoroj
+Quit	Salir	Beenden	Quitter	Wyjście	Sair	Выход	Eliri
+Training	Entrenamiento	Lektionen	Entraînement	Szkolenie	Treinamento	Обучение	Trejnado
+New Game	Partida nueva	Neues Spiel	Nouvelle partie	Nowa gra	Novo jogo	Новая игра	Nova ludo
+Load Game	Cargar partida	Spiel laden	Charger une partie	Wczytaj grę	Carregar jogo	Загрузить игру	Ŝargi ludon
+Scenario	Escenario	Szenario	Scénario	Scenariusz	Cenário	Сценарий	Scenaro
+Cancel	Cancelar	Abbrechen	Abandon	Anuluj	Cancelar	Отмена	Nuligi
+Kingdoms	Reinos	Königreiche	Royaumes	Królestwo	Reinos	Королевства	Regnoj
+Villages	Pueblos	Dörfer	Villages	Wioski	Vilas	Деревни	Vilaĝoj
+Economy	Economía	Wirtschaft	Économie	Gospodarka	Economia	Экономика	Ekonomio
+Trade	Comercio	Handel	Commerce	Handel	Comércio	Торговля	Komerco
+Military	Militar	Militär	Militaire	Wojskowość	Exército	Армия	Armeo
+Technology	Tecnología	Technologie	Technologie	Technologie	Tecnologia	Технология	Teknologio
+Espionage	Espionaje	Spionage	Espionnage	Wywiad	Espionagem	Шпионаж	Spionado
+Ranking	Clasificación	Rangliste	Classement	Ranking	Classificação	Рейтинг	Rangoj
+Start	Comenzar	Starten	Commencer	Rozpocznij	Iniciar	Начать	Komenci
+Create	Crear	Erstellen	Créer	Utwórz	Criar	Создать	Krei
+Join	Unirse	Beitreten	Rejoindre	Dołącz	Entrar	Войти	Aliĝi
+Ready	Listo	Bereit	Prêt	Gotowy	Pronto	Готов	Preta
+Return	Volver	Zurück	Retour	Powrót	Voltar	Назад	Reveni
+Menu	Menú	Menü	Menu	Menu	Menu	Меню	Menuo
+Save	Guardar	Speichern	Sauver	Zapisz	Salvar	Сохранить	Konservi
+Save New	Guardar nueva	Neu speichern	Nouvelle sauvegarde	Zapisz nową	Salvar novo	Новая запись	Konservi novan
+Delete	Borrar	Löschen	Supprimer	Usuń	Excluir	Удалить	Forigi
+Load	Cargar	Laden	Charger	Wczytaj	Carregar	Загрузить	Ŝargi
+Retire	Retirarse	Abdanken	Se retirer	Zrezygnuj	Desistir	Сдаться	Rezigni
+Quit to Main Menu	Salir al menú principal	Zum Hauptmenü	Quitter vers le menu principal	Wyjdź do menu głównego	Sair para o menu principal	Выйти в главное меню	Eliri al la ĉefa menuo
+Quit to Windows	Salir del juego	Spiel beenden	Quitter le jeu	Wyjdź z gry	Sair do jogo	Выйти из игры	Eliri el la ludo
+Continue Game	Continuar partida	Spiel fortsetzen	Continuer la partie	Kontynuuj grę	Continuar jogo	Продолжить игру	Daŭrigi ludon
+Build button|Factory	Fábrica	Fabrik	Fabrique	Fabryka	Fábrica	Завод	Fabriko
+Build button|Inn	Posada	Gasthof	Taverne	Gospoda	Taverna	Посто-\nялый\nдвор	Gastejo
+Build button|Market	Mercado	Markt	Marché	Rynek	Mercado	Рынок	Bazaro
+Build button|Fort	Fuerte	Fort	Fort	Fort	Forte	Форт	Fortikaĵo
+Build button|Mine	Mina	Mine	Mine	Kopal-\nnia	Mina	Шахта	Minejo
+Build button|Tower of Science	Torre\nde la\nciencia	Turm der\nWissen-\nschaft	Tour\ndu\nSavoir	Wieża\nNauki	Torre\nda\nCiência	Башня\nзнаний	Turo\nde\nScienco
+Build button|War Factory	Fábrica\nde\nguerra	Waffen-\nfabrik	Manufac-\nture\nd’Armes	Fabryka\nWojenna	Fábrica\nde\nGuerra	Воен-\nный\nзавод	Milita\nFabriko
+Build button|Harbor	Puerto	Hafen	Port	Port	Porto	Гавань	Haveno
+Build button|Seat of Power	Sede\ndel\npoder	Sitz\nder\nMacht	Temple\ndu\nPouvoir	Świą-\ntynia\nBóstw	Sede\ndo\nPoder	Владе-\nния	Seĝo\nde\nPovo
+Chinese	Chino	Chinesen	Chinois	Chińczyk	Chinês	Китаец	Ĉinoj
+Egyptian	Egipcio	Ägypter	Égyptien	Egipcjanin	Egípcio	Египтянин	Egipta
+Greek	Griego	Griechen	Grec	Grek	Grego	Грек	Grekoj
+Japanese	Japonés	Japaner	Japonais	Japończyk	Japonês	Японец	Japanoj
+Maya	Maya	Maya	Maya	Maj	Maia	Майя	Majaa
+Mughul	Mogol	Moguln	Mongol	Mogoł	Mogol	Мугул	Mogola
+Norman	Normando	Normannen	Normand	Norman	Normando	Норманн	Normanda
+Persian	Persa	Perser	Perse	Pers	Persa	Перс	Persian
+Viking	Vikingo	Wikinger	Viking	Wiking	Viking	Викинг	Vikinga
+Zulu	Zulú	Zulu	Zoulou	Zulus	Zulu	Зулус	Zulua
+Basic Options	Opciones básicas	Grundoptionen	Options de base	Opcje podstawowe	Opções básicas	Основные настройки	Bazaj agordoj
+Advanced Options I	Opciones avanzadas I	Erweiterte Optionen I	Options avancées I	Opcje zaawansowane I	Opções avançadas I	Расширенные настройки I	Altnivelaj agordoj I
+Advanced Options II	Opciones avanzadas II	Erweiterte Optionen II	Options avancées II	Opcje zaawansowane II	Opções avançadas II	Расширенные настройки II	Altnivelaj agordoj II
+Goals	Objetivos	Ziele	Objectifs	Cele	Objetivos	Цели	Celoj
+Language	Idioma	Sprache	Langue	Język	Idioma	Язык	Lingvo
+Português (Brasil)	Português (Brasil)	Português (Brasil)	Português (Brasil)	Português (Brasil)	Português (Brasil)	Português (Brasil)	Português (Brasil)
+Options	Opciones	Optionen	Options	Opcje	Opções	Настройки	Agordoj
+Save Game	Guardar partida	Spiel speichern	Sauver la partie	Zapisz grę	Salvar jogo	Сохранить игру	Konservi ludon
+Sound Effects Volume	Volumen de efectos	Effektlautstärke	Volume des effets	Głośność efektów	Volume dos efeitos	Громкость звуков	Laŭteco de efektoj
+Music Volume	Volumen de música	Musiklautstärke	Volume de la musique	Głośność muzyki	Volume da música	Громкость музыки	Laŭteco de muziko
+Play Music	Tocar música	Musik spielen	Jouer la musique	Zagraj muzykę	Tocar música	Включить музыку	Ludi muzikon
+Help	Ayuda	Hilfe	Aide	Pomoc	Ajuda	Помощь	Helpo
+Reports Background	Fondo de los informes	Berichtshintergrund	Fond des rapports	Tło raportów	Fundo dos relatórios	Фон отчётов	Fono de raportoj
+Display News	Mostrar noticias	Nachrichten	Nouvelles	Wiadomości	Mostrar notícias	Новости	Montri novaĵojn
+Show Unit Identities	Insignias de las unidades	Einheitensymbole	Emblèmes des unités	Symbole jednostek	Emblemas das unidades	Значки юнитов	Emblemoj de unuoj
+Game Speed	Velocidad del juego	Spieltempo	Vitesse du jeu	Szybkość gry	Velocidade do jogo	Скорость игры	Rapido de ludo
+Scrolling Speed	Velocidad del mapa	Scrolltempo	Défilement	Przewijanie	Rolagem do mapa	Прокрутка карты	Rulumado
+Show Unit Paths	Rutas de las unidades	Einheitenwege	Trajets des unités	Trasy jednostek	Rotas das unidades	Пути юнитов	Vojoj de unuoj
+Options|Volume|Silent	Silencio	Stumm	Muet	Cisza	Mudo	Выкл.	Muta
+Options|Volume|Low	Bajo	Leise	Bas	Cicho	Baixo	Тихо	Mallaŭta
+Options|Volume|High	Alto	Laut	Fort	Głośno	Alto	Громко	Laŭta
+Options|Speed|Paused	Pausa	Pause	Pause	Pauza	Pausa	Пауза	Paŭzo
+Options|Speed|Low	Lenta	Langsam	Lente	Wolno	Lenta	Медленно	Malrapida
+Options|Speed|High	Rápida	Schnell	Rapide	Szybko	Rápida	Быстро	Rapida
+Options|Help|None	Ninguna	Keine	Aucune	Brak	Nenhuma	Нет	Neniu
+Options|Help|Brief	Breve	Kurz	Brève	Krótka	Breve	Краткая	Mallonga
+Options|Help|Detailed	Detallada	Ausführlich	Détaillée	Pełna	Detalhada	Подробная	Detala
+Options|Reports|Opaque	Opaco	Deckend	Opaque	Pełne	Opaco	Сплошной	Opaka
+Options|Reports|Transparent	Transparente	Durchsichtig	Transparent	Przejrzyste	Transparente	Прозрачный	Travidebla
+Options|News|All	Todas	Alle	Toutes	Wszystkie	Todas	Все	Ĉiuj
+Options|News|Major	Importantes	Wichtige	Importantes	Ważne	Importantes	Важные	Gravaj
+Options|Identities|Always	Siempre	Immer	Toujours	Zawsze	Sempre	Всегда	Ĉiam
+Options|Identities|Under Cursor	Al apuntar	Beim Zeigen	Sous le curseur	Pod kursorem	Sob o cursor	Под курсором	Sub kursoro
+Options|Paths|World Map	Minimapa	Weltkarte	Carte du monde	Mapa świata	Minimapa	Миникарта	Mondmapo
+Options|Paths|Main Map	Pantalla	Hauptfenster	Écran principal	Ekran główny	Tela	Экран	Ĉefa ekrano
+Options|Paths|Both	Ambos	Beide	Les deux	Oba	Ambos	Везде	Ambaŭ
+No	No	Nein	Non	Nie	Não	Нет	Ne
+New Single Player Game	Partida nueva de un jugador	Neue Einzelspielerpartie	Nouvelle partie solo	Nowa gra dla jednego gracza	Novo jogo para um jogador	Новая одиночная игра	Nova ludo por unu ludanto
+New Multi-Player Game	Partida nueva multijugador	Neue Mehrspielerpartie	Nouvelle partie multijoueur	Nowa gra dla wielu graczy	Novo jogo multijogador	Новая сетевая игра	Nova ludo por pluraj ludantoj
+Load Multi-Player Game	Cargar partida multijugador	Mehrspielerpartie laden	Charger une partie multijoueur	Wczytaj grę dla wielu graczy	Carregar jogo multijogador	Загрузка сетевой игры	Ŝargi ludon por pluraj ludantoj
+Difficulty	Dificultad	Schwierigkeit	Difficulté	Trudność	Dificuldade	Сложность	Facileco
+Your Nationality	Tu nacionalidad	Dein Volk	Votre peuple	Twoja narodowość	Sua nacionalidade	Ваш народ	Via nacio
+Your Color	Tu color	Deine Farbe	Votre couleur	Twój kolor	Sua cor	Ваш цвет	Via koloro
+Terrain	Terreno	Gelände	Terrain	Teren	Terreno	Местность	Tereno
+Land Mass	Tamaño de las tierras	Landmasse	Étendue des terres	Powierzchnia lądu	Tamanho das terras	Площадь суши	Grandeco de la tero
+Computer Controlled Kingdoms	Reinos de la computadora	Königreiche des Computers	Royaumes de l'ordinateur	Królestwa komputera	Reinos do computador	Королевства компьютера	Regnoj de la komputilo
+Your Name	Tu nombre	Dein Name	Votre nom	Twoje imię	Seu nome	Ваше имя	Via nomo
+Level I	Nivel I	Stufe I	Niveau I	Poziom I	Nível I	Уровень I	Nivelo I
+Level II	Nivel II	Stufe II	Niveau II	Poziom II	Nível II	Уровень II	Nivelo II
+Level III	Nivel III	Stufe III	Niveau III	Poziom III	Nível III	Уровень III	Nivelo III
+Level IV	Nivel IV	Stufe IV	Niveau IV	Poziom IV	Nível IV	Уровень IV	Nivelo IV
+Level V	Nivel V	Stufe V	Niveau V	Poziom V	Nível V	Уровень V	Nivelo V
+New Game|Difficulty|Custom	A medida	Angepasst	Sur mesure	Własny	Sob medida	Особый	Propra
+New Game|Terrain|Standard	Normal	Standard	Normal	Zwykły	Normal	Обычная	Norma
+New Game|Terrain|Snow	Nevado	Schnee	Neige	Śnieg	Nevado	Снег	Neĝo
+New Game|Terrain|Badlands	Árido	Ödland	Aride	Pustkowie	Árido	Пустошь	Dezerto
+Small	Pequeño	Klein	Petite	Mała	Pequeno	Малая	Malgranda
+Medium	Mediano	Mittel	Moyenne	Średnia	Médio	Средняя	Meza
+Large	Grande	Groß	Grande	Duża	Grande	Большая	Granda
+World Map	Mapa del mundo	Weltkarte	Carte du monde	Mapa świata	Mapa do mundo	Карта мира	Mondmapo
+Fog of War	Niebla de guerra	Nebel des Krieges	Brouillard de guerre	Mgła wojny	Névoa de guerra	Туман войны	Nebulo de milito
+Human's Treasure	Tesoro del jugador	Schatz des Spielers	Trésor du joueur	Majątek gracza	Tesouro do jogador	Казна игрока	Trezoro de la ludanto
+Computer's Treasure	Tesoro de la computadora	Schatz des Computers	Trésor de l'ordinateur	Majątek komputera	Tesouro do computador	Казна компьютера	Trezoro de la komputilo
+Computer's Aggressiveness	Agresividad de la computadora	Aggressivität des Computers	Agressivité de l'ordinateur	Agresywność komputera	Agressividade do computador	Агрессивность компьютера	Agresemo de la komputilo
+Fryhtans	Fryhtans	Fryhtans	Fryhtans	Stwory	Fryhtanianos	Фрихтаны	Frihtanoj
+Random Kingdoms	Reinos al azar	Zufällige Königreiche	Royaumes aléatoires	Losowe królestwa	Reinos aleatórios	Случайные королевства	Hazardaj regnoj
+Map I.D.	ID del mapa	Karten-ID	ID de carte	ID mapy	ID do mapa	ID карты	Kodo de mapo
+New Game|World Map|Explored	Explorado	Erkundet	Explorée	Odkryta	Explorado	Открыта	Esplorita
+New Game|World Map|Unexplored	Inexplorado	Unerkundet	Inexplorée	Nieodkryta	Inexplorado	Скрыта	Neesplorita
+New Game|Fog of War|On	Activada	An	Activé	Włączona	Ativada	Вкл.	Ŝaltita
+New Game|Fog of War|Off	Desactivada	Aus	Désactivé	Wyłączona	Desativada	Выкл.	Malŝaltita
+New Game|Treasure|Small	Pequeño	Klein	Petit	Mały	Pequeno	Малая	Malgranda
+New Game|Treasure|Medium	Mediano	Mittel	Moyen	Średni	Médio	Средняя	Meza
+New Game|Treasure|Large	Grande	Groß	Grand	Duży	Grande	Большая	Granda
+New Game|Treasure|Very Large	Muy grande	Sehr groß	Très grand	Ogromny	Muito grande	Огромная	Tre granda
+New Game|Aggressiveness|Low	Baja	Niedrig	Faible	Niska	Baixa	Низкая	Malalta
+New Game|Aggressiveness|Medium	Media	Mittel	Moyenne	Średnia	Média	Средняя	Meza
+New Game|Aggressiveness|High	Alta	Hoch	Élevée	Wysoka	Alta	Высокая	Alta
+New Game|Aggressiveness|Very High	Muy alta	Sehr hoch	Très élevée	Bardzo wysoka	Muito alta	Высшая	Tre alta
+New Game|Fryhtans|None	Ninguno	Keine	Aucun	Brak	Nenhum	Нет	Neniu
+New Game|Fryhtans|Defensive	Defensivos	Defensiv	Défensifs	Obronne	Defensivos	Защита	Defendaj
+New Game|Fryhtans|Offensive	Ofensivos	Offensiv	Offensifs	Agresywne	Ofensivos	Атака	Atakaj
+Natural Resources at Start	Recursos naturales al inicio	Bodenschätze zu Beginn	Ressources naturelles au départ	Zasoby naturalne na początku	Recursos naturais no início	Природные ресурсы в начале	Naturaj risurcoj komence
+Natural Resources Nearby?	¿Recursos naturales cerca?	Bodenschätze in der Nähe?	Ressources naturelles proches ?	Zasoby naturalne w pobliżu?	Recursos naturais por perto?	Природные ресурсы рядом?	Ĉu naturaj risurcoj proksime?
+Independent Villages	Pueblos independientes	Unabhängige Dörfer	Villages indépendants	Niezależne wioski	Vilas independentes	Независимые деревни	Sendependaj vilaĝoj
+Independent Village Resistance	Resistencia de los pueblos independientes	Widerstand unabhängiger Dörfer	Résistance des villages indépendants	Opór niezależnych wiosek	Resistência das vilas independentes	Сопротивление независимых деревень	Rezisto de sendependaj vilaĝoj
+New Villages Emerge?	¿Surgen pueblos nuevos?	Entstehen neue Dörfer?	De nouveaux villages apparaissent ?	Powstają nowe wioski?	Surgem novas vilas?	Появляются новые деревни?	Ĉu aperas novaj vilaĝoj?
+New Kingdoms Emerge?	¿Surgen reinos nuevos?	Entstehen neue Königreiche?	De nouveaux royaumes apparaissent ?	Powstają nowe królestwa?	Surgem novos reinos?	Появляются новые королевства?	Ĉu aperas novaj regnoj?
+Random Events	Sucesos al azar	Zufallsereignisse	Événements aléatoires	Zdarzenia losowe	Eventos aleatórios	Случайные события	Hazardaj eventoj
+New Game|Villages|Few	Pocos	Wenige	Peu	Mało	Poucas	Мало	Malmultaj
+New Game|Villages|More	Varios	Einige	Plus	Więcej	Várias	Больше	Pli
+New Game|Villages|Many	Muchos	Viele	Beaucoup	Dużo	Muitas	Много	Multaj
+New Game|Resistance|Low	Baja	Niedrig	Faible	Niski	Baixa	Низкое	Malalta
+New Game|Resistance|Medium	Media	Mittel	Moyenne	Średni	Média	Среднее	Meza
+New Game|Resistance|High	Alta	Hoch	Élevée	Wysoki	Alta	Высокое	Alta
+New Game|Random Events|Never	Nunca	Nie	Jamais	Nigdy	Nunca	Никогда	Neniam
+New Game|Random Events|Seldom	Rara vez	Selten	Rarement	Rzadko	Raramente	Редко	Malofte
+New Game|Random Events|Occasional	A veces	Manchmal	Parfois	Czasami	Às vezes	Иногда	Foje
+New Game|Random Events|Frequent	A menudo	Häufig	Souvent	Często	Sempre	Часто	Ofte
+A Kingdom will achieve Victory when:	Un reino consigue la victoria cuando:	Ein Königreich siegt, wenn:	Un royaume remporte la victoire quand :	Królestwo zwycięża, gdy:	Um reino alcança a vitória quando:	Королевство побеждает, если:	Regno venkas, kiam:
+It Defeats all other Kingdoms	Vence a todos los demás reinos	es alle anderen Königreiche besiegt	Il vainc tous les autres royaumes	pokona wszystkie inne królestwa	Derrota todos os outros reinos	оно победит все остальные королевства	Ĝi venkas ĉiujn aliajn regnojn
+All Fryhtans have been Destroyed and it achieves the highest Fryhtan Battling Score	Todos los Fryhtans han sido destruidos y tiene la mayor puntuación contra ellos	alle Fryhtans vernichtet sind und es die höchste Fryhtan-Kampfwertung erreicht	Tous les Fryhtans sont détruits et il a le meilleur score de lutte contre eux	wszystkie Stwory zostaną zniszczone, a ono osiągnie najwyższy wynik walk z nimi	Todos os Fryhtanianos foram destruídos e ele tem a maior pontuação contra eles	все Фрихтаны уничтожены, и у него больше всех очков за бои с ними	Ĉiuj Frihtanoj estas detruitaj kaj ĝi havas la plej altan poentaron kontraŭ ili
+It achieves a Population of %s	Su población llega a %s	es eine Bevölkerung von %s erreicht	Il atteint une population de %s	osiągnie liczbę ludności %s	Sua população chega a %s	его население достигнет %s	Ĝi atingas loĝantaron de %s
+It reaches an Economic Score of %s	Su puntuación económica llega a %s	es eine Wirtschaftswertung von %s erreicht	Il atteint un score économique de %s	osiągnie wynik gospodarki %s	Sua pontuação econômica chega a %s	его очки экономики достигнут %s	Ĝi atingas ekonomian poentaron de %s
+It reaches a Total Score of %s	Su puntuación total llega a %s	es eine Gesamtwertung von %s erreicht	Il atteint un score total de %s	osiągnie wynik całkowity %s	Sua pontuação total chega a %s	его общий счёт достигнет %s	Ĝi atingas tutan poentaron de %s
+The Goal must be achieved within %d Year	El objetivo debe cumplirse en %d años	Frist für das Ziel: %d Jahre	L'objectif doit être atteint en %d ans	Cel trzeba osiągnąć w ciągu %d roku	O objetivo deve ser alcançado em %d anos	Цели нужно достичь за %d года	La celo devas esti atingita en %d jaroj
+Messages:	Mensajes:	Nachrichten:	Messages :	Wiadomości:	Mensagens:	Сообщения:	Mesaĝoj:
+Your Name:	Tu nombre:	Dein Name:	Votre nom :	Twoje imię:	Seu nome:	Ваше имя:	Via nomo:
+Saved Game File Name:	Archivo para guardar:	Spielstanddatei:	Fichier de sauvegarde :	Nazwa pliku zapisu:	Nome do arquivo salvo:	Имя файла сохранения:	Konservota dosiero:
+Available Games	Partidas disponibles	Verfügbare Partien	Parties disponibles	Dostępne gry	Jogos disponíveis	Доступные игры	Disponeblaj ludoj
+A New World is being Created ...	Se está creando un mundo nuevo ...	Eine neue Welt entsteht ...	Un nouveau monde se crée ...	Powstaje nowy świat ...	Um novo mundo está sendo criado ...	Создаётся новый мир ...	Nova mondo kreiĝas ...
+Yes	Sí	Ja	Oui	Tak	Sim	Да	Jes

@@ -1,0 +1,58 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://arte/normandos/humo_color.webp" id="1"]
+
+[sub_resource type="Gradient" id="tono"]
+offsets = PackedFloat32Array(0, 0.15, 0.55, 1)
+colors = PackedColorArray(0.55, 0.52, 0.48, 0, 0.6, 0.57, 0.53, 0.36, 0.7, 0.68, 0.65, 0.17, 0.76, 0.75, 0.73, 0)
+
+[sub_resource type="GradientTexture1D" id="tono_tex"]
+gradient = SubResource("tono")
+
+[sub_resource type="Curve" id="crece"]
+_data = [Vector2(0, 0.28), 0.0, 1.2, 0, 0, Vector2(1, 1), 0.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="crece_tex"]
+curve = SubResource("crece")
+
+[sub_resource type="ParticleProcessMaterial" id="proceso"]
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0.25, 1, -0.1)
+spread = 9.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.3
+angular_velocity_min = -18.0
+angular_velocity_max = 18.0
+gravity = Vector3(0.055, 0.015, -0.02)
+scale_min = 0.75
+scale_max = 1.2
+scale_curve = SubResource("crece_tex")
+color_ramp = SubResource("tono_tex")
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="cartel"]
+material = SubResource("mat")
+size = Vector2(0.42, 0.42)
+
+[node name="Humo" type="GPUParticles3D" groups=["humo"]]
+cast_shadow = 0
+amount = 14
+lifetime = 5.5
+preprocess = 6.0
+randomness = 0.4
+visibility_aabb = AABB(-0.6, -0.2, -1, 2.4, 2.4, 1.6)
+process_material = SubResource("proceso")
+draw_pass_1 = SubResource("cartel")

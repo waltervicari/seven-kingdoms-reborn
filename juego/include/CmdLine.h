@@ -30,6 +30,13 @@ enum StartupMode
 	STARTUP_MULTI_PLAYER,
 	STARTUP_TEST,
 	STARTUP_DEMO,
+	STARTUP_NEW_GAME,
+	STARTUP_TEST_LABELS,
+	STARTUP_TEST_LOAD,
+	STARTUP_HAND_OVER,
+	STARTUP_TEST_HELPS,
+	STARTUP_TEST_REPLAY,
+	STARTUP_CHECK_LOAD,
 };
 
 struct CmdLine
@@ -40,6 +47,15 @@ struct CmdLine
 	int		rnd;
 	StartupMode	startup_mode;
 	char		*join_host;
+	int		test_frames;
+	char		*test_report;
+	char		*test_labels;
+	char		*test_language;
+	char		*test_state;
+	int		test_interval;
+	char		*test_save;
+	char		*test_load;
+	char		*check_load;
 
 	CmdLine();
 	~CmdLine();

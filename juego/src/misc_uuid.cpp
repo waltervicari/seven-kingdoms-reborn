@@ -52,6 +52,10 @@
 #include <io.h>
 #include <winsock.h> // for timeval
 
+// their own names: some versions of MinGW already have the first one
+#define gettimeofday uuid_gettimeofday
+#define getuid uuid_getuid
+
 static void gettimeofday (struct timeval *tv, void *dummy)
 {
 	FILETIME	ftime;

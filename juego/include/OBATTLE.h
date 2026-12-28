@@ -39,6 +39,7 @@ public:
 	// ##### begin Gilbert 18/8 ######//
 	void	run(NewNationPara* mpGame, int mpPlayerCount=0);
 	// ##### end Gilbert 18/8 ######//
+	void	create(NewNationPara* mpGame, int mpPlayerCount=0);
 
 	#ifdef DEBUG
 		void	run_sim();

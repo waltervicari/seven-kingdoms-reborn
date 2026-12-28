@@ -36,6 +36,10 @@
 #include <OTALKMSG.h>
 #endif
 
+#ifndef __LOCALERES_H
+#include <LocaleRes.h>
+#endif
+
 //-------- define constant ----------//
 
 enum { MAX_TALK_CHOICE = MAX_TALK_TYPE	};
@@ -163,6 +167,8 @@ public:
 	char			save_view_mode;
 
 	char			msg_add_nation_color;
+	char			message_sent_flag;		// the question is the notice that the message has been sent
+	char			talk_language[LocaleRes::LANGUAGE_LEN+1];	// the one of the last question displayed
 
 	DynArrayB	talk_msg_array;
 
@@ -185,6 +191,9 @@ public:
 	int			can_send_any_msg(int toNationRecno, int fromNationRecno);
 
 	int			set_talk_choices();
+	void			set_message_sent();
+	void			set_reply_choices();
+	void			update_language();
 	void			player_reply(int talkMsgRecno);
 
 	int			talk_msg_count()			{ return talk_msg_array.size(); }
@@ -193,6 +202,7 @@ public:
 	TalkMsg* 	get_talk_msg(int recNo);
 	void 			del_talk_msg(int recNo);
 	int			is_talk_msg_deleted(int recNo);
+	int			can_reply_talk_msg(int recNo);
 	void 			del_all_nation_msg(int nationRecno);
 
 	int 			is_talk_msg_exist(TalkMsg* thisTalkMsg, int checkPara);

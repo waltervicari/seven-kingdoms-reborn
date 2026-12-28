@@ -63,7 +63,7 @@ public:
 	short        terrain_set;
 
 public:
-	int   save_game(const char* fileName=NULL);
+	int   save_game(const char* fileName=NULL, const char* olderFileName=NULL);
 	int   load_game(const char* base_path, const char* filePath=NULL);
 
 	void  set_file_name();
@@ -127,7 +127,6 @@ public:
 	GameFile* operator[](int recNo);
 
 private:
-	void set_file_name(char* /*out*/ fileName, int size);
 
 	void disp_browse();
 	static void disp_entry_info(const GameFile* entry, int x, int y);

@@ -22,46 +22,32 @@
 //Description : Locale Resources
 
 #include <stdlib.h>
-#ifdef ENABLE_NLS
-#include <libintl.h>
-#include <locale.h>
-#endif
+#include <string>
 
 #include <ALL.h>
+#include <CharConv.h>
+#include <MoCatalog.h>
 #include <ODB.h>
+#include <OSYS.h>
+#include <SimFront.h>
 #include <LocaleRes.h>
-
-
-#ifndef HAVE_SETENV
-static String lc_all_str;
-int setenv(const char *name, const char *value, int overwrite)
-{
-	if( !value )
-		return putenv(name);
-
-	lc_all_str = name;
-	lc_all_str += "=";
-	lc_all_str += value;
-	return putenv(lc_all_str);
-}
-#endif
+#include "gettext.h"
 
 
 //------------- End of function Constructor -------//
 //
 LocaleRes::LocaleRes()
 {
-	lang[0] = 0;
+	strcpy(language, "en");
 	fontset[0] = 0;
-	codeset[0] = 0;
+	strcpy(codeset, "ISO-8859-1");
 	init_flag = 0;
 #ifdef ENABLE_NLS
 	cd = (iconv_t)-1;
 	cd_latin = (iconv_t)-1;
-	cd_from_sdl = (iconv_t)-1;
 #endif
-	in_buf = NULL;
 	out_buf = NULL;
+	out_buf_size = 0;
 }
 //------------- End of function Constructor -------//
 
@@ -77,24 +63,31 @@ LocaleRes::~LocaleRes()
 
 //-------- Begin of function LocaleRes::init -----------//
 //
+// Choose the first language that has a catalog among:
+//
+// 1. SKMESSAGES
+// 2. the settings of the system, see set_system_language()
+// 3. English
+//
+// After this, main() uses the one that the player chose in the game, see
+// LanguageMenu::load_choice(), or else the "locale" of config.txt, so both go
+// before all of these.
+//
+// It never calls setlocale(): neither the numbers nor the simulation can depend
+// on the language, and the system may not have that locale installed.
+//
 #define INIT_BUF_SIZE 2048
 void LocaleRes::init()
 {
 #ifdef ENABLE_NLS
-	const char *locale_dir;
-	locale_dir = get_locale_dir();
-	if( locale_dir )
-	{
-		bindtextdomain(PACKAGE, locale_dir);
-	}
-	textdomain(PACKAGE);
-	setlocale(LC_ALL, "");
-	load(getenv("SKMESSAGES"));
-
-	in_buf = mem_add(INIT_BUF_SIZE+1);
-	in_buf_size = INIT_BUF_SIZE;
-	out_buf = mem_add(INIT_BUF_SIZE+1);
 	out_buf_size = INIT_BUF_SIZE;
+	out_buf = mem_add(out_buf_size);
+
+	// for the fonts that are the same in all the languages
+	cd_latin = iconv_open("ISO-8859-1", "UTF-8");
+
+	if( !set_language(getenv("SKMESSAGES")) && !set_system_language() )
+		set_language("en");
 #endif
 
 	init_flag = 1;
@@ -116,32 +109,115 @@ void LocaleRes::deinit()
 	cd = (iconv_t)-1;
 	cd_latin = (iconv_t)-1;
 #endif
-	if( in_buf )
-		mem_del(in_buf);
 	if( out_buf )
 		mem_del(out_buf);
+	out_buf = NULL;
+	out_buf_size = 0;
 	init_flag = 0;
 }
 //------------- End of function LocaleRes::deinit ---------//
 
 
-//----------- Start of function LocaleRes::load ---------//
+#ifdef ENABLE_NLS
+//-------- Begin of static function get_language_code -----------//
 //
-// Performs setlocale and initializes codeset conversion.
+// Get the code that names the directory of the catalog: "es_AR" from
+// "es_AR.UTF-8", "pt_BR" from "pt-br" and "en" from "C". It is empty if the
+// locale is not valid.
 //
-void LocaleRes::load(const char *locale)
+static void get_language_code(const char *locale, char *code)
+{
+	int len = strcspn(locale, ".@");
+	int isCountry = 0;
+	int i;
+
+	code[0] = 0;
+	if( len > LocaleRes::LANGUAGE_LEN )
+		return;
+
+	for( i = 0; i < len; i++ )
+	{
+		char c = locale[i];
+		if( c == '-' || c == '_' )
+		{
+			c = '_';
+			isCountry = 1;
+		}
+		else if( c >= 'A' && c <= 'Z' )
+			c += isCountry ? 0 : 'a'-'A';
+		else if( c >= 'a' && c <= 'z' )
+			c -= isCountry ? 'a'-'A' : 0;
+		else
+		{
+			code[0] = 0;        // it is going to be part of a path
+			return;
+		}
+		code[i] = c;
+	}
+	code[i] = 0;
+
+	if( !strcmp(code, "c") || !strcmp(code, "posix") )
+		strcpy(code, "en");
+}
+//---------- End of static function get_language_code ----------//
+
+
+static const MoCatalog *find_catalog(const char *localeDir, const char *code)
+{
+	if( !localeDir )
+		return NULL;
+
+	std::string fileName = std::string(localeDir) + "/" + code + "/LC_MESSAGES/" PACKAGE ".mo";
+	return MoCatalog::get(fileName.c_str());
+}
+#endif
+
+
+//-------- Begin of function LocaleRes::set_language -----------//
+//
+// Change the language: the catalog, the codeset and, if there is a screen, the fonts. It can be called
+// at any moment and as many times as needed. The pointers to translated texts
+// are still valid after it, but they are in the language they had.
+//
+// <const char*> locale = "es", "pt_BR", "es_AR.UTF-8"...
+//                        If there is no catalog for the country, that of the
+//                        language is used. "C" and "en" are always available.
+//
+// Return : 1 - done, see the language in use in LocaleRes::language
+//          0 - there is no such language, nothing has changed
+//
+// It redraws the game, but the menus have to redraw themselves.
+//
+int LocaleRes::set_language(const char *locale)
 {
 #ifdef ENABLE_NLS
-	if( !locale || !locale[0] )
+	char code[LANGUAGE_LEN+1];
+
+	if( !locale )
+		return 0;
+	get_language_code(locale, code);
+	if( !code[0] )
+		return 0;
+
+	//------- find the catalog -------//
+
+	const char *localeDir = get_locale_dir();
+	const MoCatalog *catalog = NULL;
+
+	while( 1 )
 	{
-		// Try some recognizable language
-		locale = get_messages_locale();
-		if( !locale )
-			locale = "en_US";
+		catalog = find_catalog(localeDir, code);
+
+		char *country = strchr(code, '_');
+		if( catalog || !country )
+			break;
+		*country = 0;
 	}
 
-	setlocale(LC_ALL, locale); // for LC_MESSAGES and LC_CTYPE
-	setenv("LANGUAGE", locale, 1); // if setlocale is not supported
+	if( !catalog && strcmp(code, "en") )    // the texts of the game are in English
+		return 0;
+
+	//------ find the codeset and the fonts ------//
 
 	LocaleRec *localeRec;
 	String localeDbName;
@@ -152,15 +228,18 @@ void LocaleRes::load(const char *locale)
 
 	short locale_count = (short) dbLocale->rec_count();
 
-	//------ read in locale information -------//
+	// the languages without a record use the original fonts
+	fontset[0] = 0;
+	strcpy(codeset, "ISO-8859-1");
 
-	int i;
-	for( i=0 ; i<locale_count ; i++ )
+	for( int i=0 ; i<locale_count ; i++ )
 	{
+		char lang[LocaleRec::LANG_LEN+1];
+
 		localeRec = (LocaleRec*) dbLocale->read(i+1);
 
 		misc.rtrim_fld( lang, localeRec->lang, localeRec->LANG_LEN );
-		if( !misc.str_icmpx(locale, lang) )
+		if( !misc.str_icmpx(code, lang) )
 			continue;
 
 		misc.rtrim_fld( fontset, localeRec->fontset, localeRec->FONTSET_LEN );
@@ -168,66 +247,132 @@ void LocaleRes::load(const char *locale)
 		break;
 	}
 
-	if( i >= locale_count )
-	{
-		strcpy(lang, "??");
-		strcpy(codeset, "ISO-8859-1");
-	}
+	//------- change the language -------//
 
-	String tocode(codeset);
-	tocode += "//TRANSLIT";
+	strcpy(language, code);
+	MoCatalog::set_current(catalog);
 
 	if( cd != (iconv_t)-1 )
 		iconv_close(cd);
-	if( cd_latin != (iconv_t)-1 )
-		iconv_close(cd_latin);
-	cd = iconv_open(tocode, "");
-	cd_latin = iconv_open("ISO-8859-1", "");
-	cd_from_sdl = iconv_open("ISO-8859-1//TRANSLIT//IGNORE", "UTF-8");
+	cd = iconv_open(codeset, "UTF-8");
+
+	sim_front->language_changed();
+	return 1;
+#else
+	return 0;
 #endif
 }
-//------------- End of function LocaleRes::load ---------//
+//---------- End of function LocaleRes::set_language ----------//
+
+
+//-------- Begin of function LocaleRes::has_language -----------//
+//
+// Whether set_language() can set exactly this code, "es" or "pt_BR".
+//
+int LocaleRes::has_language(const char *code)
+{
+#ifdef ENABLE_NLS
+	return !strcmp(code, "en") || find_catalog(get_locale_dir(), code);
+#else
+	return 0;
+#endif
+}
+//---------- End of function LocaleRes::has_language ----------//
+
+
+//-------- Begin of function LocaleRes::thousand_separator -----------//
+//
+// What goes between the thousands of a number in the current language, in UTF-8.
+// It is only for the texts that the player sees: see Misc::format().
+//
+const char *LocaleRes::thousand_separator()
+{
+	static char separator[8];
+
+	// TRANSLATORS: One thousand, as numbers are written in this language: all the numbers of the game take from here what is between the 1 and the zeros. It can be "1.000", "1000" or "1 000", this one with a hard space (U+00A0), so that a number is never split between two lines.
+	const char *thousand = pgettext("Number", "1,000");
+	int len = strlen(thousand)-4;
+
+	if( len < 0 || len >= (int) sizeof(separator) || thousand[0] != '1' || strcmp(thousand+1+len, "000") )
+		return ",";
+
+	memcpy(separator, thousand+1, len);
+	separator[len] = 0;
+	return separator;
+}
+//---------- End of function LocaleRes::thousand_separator ----------//
+
+
+//-------- Begin of function LocaleRes::set_system_language -----------//
+//
+// Use the same variables as gettext, but the locale does not have to be
+// installed. LANGUAGE is a list like "es_AR:pt", and it is ignored if the
+// locale is "C".
+//
+// Windows does not have these variables, although the player can set them. If there
+// is none of them, use what the settings of the system say, see set_sdl_language().
+//
+int LocaleRes::set_system_language()
+{
+	const char *locale = getenv("LC_ALL");
+	if( !locale || !locale[0] )
+		locale = getenv("LC_MESSAGES");
+	if( !locale || !locale[0] )
+		locale = getenv("LANG");
+	if( !locale )
+		locale = "";
+
+	int isC = !strcmp(locale, "C") || !strncmp(locale, "C.", 2) || !strcmp(locale, "POSIX");
+	const char *list = getenv("LANGUAGE");
+	while( list && list[0] && !isC )
+	{
+		int len = strcspn(list, ":");
+		if( set_language(std::string(list, len).c_str()) )
+			return 1;
+		list += len;
+		list += *list == ':';
+	}
+
+	if( !locale[0] && (!getenv("LANGUAGE") || !getenv("LANGUAGE")[0]) )
+		return set_sdl_language();
+
+	return set_language(locale);
+}
+//---------- End of function LocaleRes::set_system_language ----------//
 
 
 #ifdef ENABLE_NLS
-#define BUF_INCR 1000
+//-------- Begin of function LocaleRes::conv_str -----------//
+//
+// Convert a text to the codeset of a font. The result is in a buffer that the
+// next call reuses.
+//
 const char *LocaleRes::conv_str(iconv_t cd, const char *s)
 {
 	if( cd == (iconv_t)-1 )
 		return s;
 
-	size_t in_left;
-	size_t out_left;
-	char *p1 = in_buf;
-	char *p2 = out_buf;
+	// Font::count_line() goes on with the text that is already converted
+	if( s >= out_buf && s < out_buf + out_buf_size )
+		return s;
 
-	in_left = strlen(s);
-	if( in_left > in_buf_size )
+	// ASCII is the same in all the codesets
+	const char *p = s;
+	while( *p && !(*p & 0x80) )
+		p++;
+	if( !*p )
+		return s;
+
+	size_t size = conv_text_size(strlen(s));
+	if( size > out_buf_size )
 	{
-		in_buf_size = in_left;
-		in_buf = mem_resize(in_buf, in_buf_size+1);
+		out_buf_size = size;
+		out_buf = mem_resize(out_buf, out_buf_size);
 	}
-	strncpy(in_buf, s, in_left);
-	in_buf[in_left] = 0;
-	out_left = out_buf_size;
-
-	size_t c;
-	while( in_left>0 )
-	{
-		c = iconv(cd, &p1, &in_left, &p2, &out_left);
-		if( c == (size_t)-1 )
-			return s;
-		if( in_left )
-		{
-			out_left += BUF_INCR;
-			out_buf_size += BUF_INCR;
-			out_buf = mem_resize(out_buf, out_buf_size+1);
-		}
-	}
-	out_buf[out_buf_size-out_left] = 0;
-
+	conv_text(cd, s, out_buf);
 	return out_buf;
 }
+//---------- End of function LocaleRes::conv_str ----------//
 #endif
 
 
@@ -246,40 +391,3 @@ const char *LocaleRes::get_locale_dir()
 	return NULL;
 }
 //---------- End of function LocaleRes::get_locale_dir ----------//
-
-
-//-------- Begin of function LocaleRes::get_messages_locale -----------//
-//
-const char *LocaleRes::get_messages_locale()
-{
-	const char *locale;
-
-	locale = getenv("LANGUAGE");
-	if( locale && locale[0] )
-		return locale;
-
-	locale = getenv("LC_ALL");
-	if( locale && locale[0] )
-		return locale;
-
-	locale = getenv("LC_MESSAGES");
-	if( locale && locale[0] )
-		return locale;
-
-	locale = getenv("LANG");
-	if( locale && locale[0] )
-		return locale;
-
-#if defined ENABLE_NLS && defined HAVE_LC_MESSAGES
-	locale = setlocale(LC_MESSAGES, NULL);
-	if( locale && locale[0] )
-		return locale;
-#endif
-
-	// We don't spend the time to map what Windows uses for locales. And
-	// some platforms don't have a POSIX setlocale, so if the user does not
-	// manually set an option in this case, we don't know the locale.
-
-	return NULL;
-}
-//---------- End of function LocaleRes::get_messages_locale ----------//

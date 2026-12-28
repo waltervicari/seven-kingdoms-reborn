@@ -1,16 +1,32 @@
 noinst_HEADERS = \
 	ALL.h \
+	ArtLabel.h \
+	AutoTest.h \
 	COLCODE.h \
 	COLOR.h \
 	CRC.h \
+	CharConv.h \
 	ConfigAdv.h \
 	CmdLine.h \
+	CreditText.h \
+	EncyPlate.h \
 	FilePath.h \
 	GAMEDEF.h \
+	GameOptionLabels.h \
+	GameResult.h \
+	HandOver.h \
+	HandOverMenu.h \
 	IMGFUN.h \
 	KEY.h \
+	LabelTest.h \
+	IconInitial.h \
+	LabelText.h \
+	LanguageMenu.h \
+	LoadCheck.h \
 	LocaleRes.h \
 	MPTYPES.h \
+	MoCatalog.h \
+	RuleTrig.h \
 	OANLINE.h \
 	OAUDIO.h \
 	OBATTLE.h \
@@ -32,6 +48,7 @@ noinst_HEADERS = \
 	ODYNARR.h \
 	ODYNARRB.h \
 	OEFFECT.h \
+	OENCYTXT.h \
 	OERRCTRL.h \
 	OERROR.h \
 	OEXPMASK.h \
@@ -84,6 +101,7 @@ noinst_HEADERS = \
 	OMOUSE.h \
 	OMOUSE2.h \
 	OMOUSECR.h \
+	MpLobbyMsg.h \
 	OMP_CRC.h \
 	OMUSIC.h \
 	ONATION.h \
@@ -162,6 +180,9 @@ noinst_HEADERS = \
 	PlayerStats.h \
 	RESOURCE.h \
 	ReplayFile.h \
+	SimEvent.h \
+	SimView.h \
+	StateHash.h \
 	WALLTILE.h \
 	WebService.h \
 	asmfun.h \

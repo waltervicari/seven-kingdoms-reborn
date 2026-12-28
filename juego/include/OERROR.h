@@ -27,11 +27,13 @@
 //------- Define Class Error ------------//
 
 typedef void (*ExtraHandler)();
+typedef void (*ReportHandler)(const char* errMsg);
 
 class Error
 {
 private:
    ExtraHandler extra_handler;          // extra error handler
+   ReportHandler report_handler;        // how to show an error to the player. It is also in the standard error output
 
 public:
    Error();
@@ -42,6 +44,7 @@ public:
    void run(const char*,...);
 
    void set_extra_handler(ExtraHandler extraHandler) { extra_handler = extraHandler; }
+   void set_report_handler(ReportHandler reportHandler) { report_handler = reportHandler; }
 };
 
 extern Error err;

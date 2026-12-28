@@ -45,6 +45,7 @@
 #include <OCOLTBL.h>
 #include <OINFO.h>
 #include <OOPTMENU.h>
+#include <SimView.h>
 #include "gettext.h"
 
 //------------ Define static vars ----------------//
@@ -65,90 +66,6 @@ static	char *save_buf_3 = NULL;
 static	char *save_buf_4 = NULL;
 
 
-//-------- Begin of function Info::Info --------//
-//
-Info::Info() : report_array(sizeof(short), 50),
-					report_array2(sizeof(short), 50),
-					talk_msg_disp_array(sizeof(TalkMsgDisp), 50)
-{
-	info_background_bitmap = NULL;
-}
-//--------- End of function Info::Info ---------//
-
-
-//-------- Begin of function Info::~Info --------//
-//
-Info::~Info()
-{
-	free_game_scr();
-	deinit();
-}
-//--------- End of function Info::~Info ---------//
-
-
-//-------- Begin of function Info::init --------//
-//
-void Info::init()
-{
-	deinit();
-
-	game_day   = 1;
-	game_month = 6;
-	game_year  = 1000;
-
-	game_start_date = date.julian( game_year, game_month, game_day );
-
-	game_date  = game_start_date;
-
-	year_day   = date.day_year( game_year, game_month, game_day );
-
-	year_passed= 0;      // no. of years has been passed since the game begins
-
-	goal_deadline = date.julian( date.year(info.game_start_date)+config.goal_year_limit,
-						 date.month(info.game_start_date),
-						 date.day(info.game_start_date) );
-
-	goal_difficulty  = 0;
-	goal_score_bonus = 0;
-
-	//------ reset report browsers recno -----//
-
-	browse_nation_recno  = 0;
-	browse_race_recno    = 0;
-	browse_firm_recno    = 0;
-	browse_income_recno	= 0;
-	browse_expense_recno	= 0;
-	browse_troop_recno   = 0;
-	browse_unit_recno    = 0;
-	browse_tech_recno    = 0;
-	browse_god_recno		= 0;
-	browse_town_recno    = 0;
-	browse_spy_recno     = 0;
-	browse_caravan_recno = 0;
-	browse_ship_recno	   = 0;
-	browse_talk_msg_recno= 0;
-	browse_news_recno	   = 0;
-	browse_ai_action_recno = 0;
-	browse_ai_attack_recno = 0;
-
-	//------ vars of the nation report ------//
-
-	nation_report_mode = NATION_REPORT_INFO;
-	player_reply_mode  = 0;
-	chat_receiver_type = CHAT_RECEIVER_CURRENT;
-
-	//----------------------------------//
-
-	start_play_time = misc.get_time();	// the time player start playing the game
-	total_play_time = 0;             // total time the player has played in all saved games
-
-	// these will be updated during loading game and saving game
-
-	err_when( MAX_REMOTE_CHAT_STR < DISP_NEWS_COUNT );			// it must not fewer then the maximum number of news that can be displayed on the screen at a time.
-}
-//--------- End of function Info::init ---------//
-
-
 //-------- Begin of function Info::deinit --------//
 //
 void Info::deinit()
@@ -162,103 +79,37 @@ void Info::deinit()
 //--------- End of function Info::deinit ---------//
 
 
-//------- Begin of function Info::init_random_seed ------//
+//------- Begin of function Info::read_map_id ------//
 //
-// [unsigned] randomSeed - if given, it will be the random seed of the game.
-//									random seed. otherwise a random seed will be
-//								   picked.
-//								   (default:0)
+// Read the random seed that the player has written. The number can have commas, points,
+// spaces or anything else between the digits, as 12,345 or 12.345.
 //
-void Info::init_random_seed(int randomSeed)
+// Return : 0 if there is no number
+//
+int Info::read_map_id(const char* text)
 {
-	if( randomSeed )
-		random_seed = randomSeed;
-	else
+	uint32_t mapId=0;
+	int isNegative=0, digitCount=0;
+
+	for( const char* p=text ; *p ; p++ )
 	{
-		randomSeed = time(NULL);
-		randomSeed = randomSeed << 4 | randomSeed >> (32-4); // _rotr( randomSeed, 4 )
-		if( randomSeed < 0 )
-			randomSeed = ~randomSeed;
-		if( randomSeed == 0 )
-			randomSeed = 1;
-		random_seed = randomSeed;
+		if( *p >= '0' && *p <= '9' )
+		{
+			if( !digitCount++ )
+				isNegative = p > text && p[-1] == '-';
+			mapId = mapId*10 + (*p-'0');
+		}
 	}
 
-	misc.set_random_seed(random_seed);
-
-	//------ write random seed --------//
-
-	if( sys.testing_session )
-	{
-		File fileMapSeed;
-
-		fileMapSeed.file_create( "MAP.RS" );
-
-		String str(misc.format(random_seed,1));
-
-		fileMapSeed.file_write(str, str.len());
-	}
+	return (int32_t) (isNegative ? 0-mapId : mapId);
 }
-//------- End of function Info::init_random_seed ------//
+//------- End of function Info::read_map_id ------//
 
 
-//-------- Begin of function Info::next_day ---------//
-//
-void Info::next_day()
-{
-	if( ++game_day > 30 )
-		game_day = 30;            // game_day is limited to 1-30 for
-										  // calculation of e.g. revenue_30days()
-	game_date++;
+// The area to clear before the info of something else is displayed. It includes the frame around the info area, where
+// the shadows of the buttons, the last button of a long menu and a long text can get.
 
-	week_day=game_date%7;
-
-	//-----------------------------------------//
-
-	if( date.month(game_date) != game_month )
-	{
-		game_day   = 1;
-		game_month = date.month(game_date);
-
-		firm_array.next_month();
-		nation_array.next_month();
-	}
-
-	if( date.year(game_date) != game_year )
-	{
-		game_month = 1;
-		game_year  = date.year(game_date);
-		year_passed++;
-
-		firm_array.next_year();
-		nation_array.next_year();
-	}
-
-	//-------- set year_day ----------//
-
-	year_day = date.day_year( game_year, game_month, game_day );
-
-	//--- if a spy is viewing secret reports of other nations ---//
-
-	if( viewing_spy_recno )
-		process_viewing_spy();
-
-	//-------- deadline approaching message -------//
-
-	if( !game.game_has_ended && config.goal_year_limit_flag )
-	{
-		int dayLeft = goal_deadline-game_date;
-		int yearLeft = dayLeft/365;
-
-		if( dayLeft%365==0 && yearLeft>=1 && yearLeft<=5 )
-			news_array.goal_deadline( yearLeft, 0 );
-
-		if( dayLeft==0 )		// deadline arrives, everybody loses the game
-			game.game_end(0, 0);
-	}
-}
-//---------- End of function Info::next_day --------//
-
+enum { BACK_X1=ZOOM_X2+1, BACK_Y1=INFO_Y1-6, BACK_X2=VGA_WIDTH-1, BACK_Y2=VGA_HEIGHT-1 };
 
 //-------- Begin of function Info::disp_panel --------//
 //
@@ -266,12 +117,18 @@ void Info::disp_panel()
 {
 	image_interface.put_to_buf( &vga_back, "MAINSCR" );
 
+	char useBackBuf = vga.use_back_buf;
+	vga.use_back();
+	sys.disp_view_mode_name();
+	if( !useBackBuf )
+		vga.use_front();
+
 	//------ keep a copy of bitmap of the panel texture -----//
 
 	if( !info_background_bitmap ) 
-		info_background_bitmap = mem_add( 4 + (INFO_X2-INFO_X1+1)*(INFO_Y2-INFO_Y1+1) );
+		info_background_bitmap = mem_add( 4 + (BACK_X2-BACK_X1+1)*(BACK_Y2-BACK_Y1+1) );
 
-	vga_back.read_bitmap( INFO_X1, INFO_Y1, INFO_X2, INFO_Y2, info_background_bitmap );
+	vga_back.read_bitmap( BACK_X1, BACK_Y1, BACK_X2, BACK_Y2, info_background_bitmap );
 }
 //--------- End of function Info::disp_panel ---------//
 
@@ -280,8 +137,17 @@ void Info::disp_panel()
 //
 // Display the side info area.
 //
-void Info::disp()
+// [int] keepMenu - 1 if the panel has not changed and it is only being drawn again:
+//						  the sub-menu which is opened (e.g. training) stays opened.
+//						  (default : 0)
+//
+void Info::disp(int keepMenu)
 {
+	sim_view.process();			// the selection has to be up to date
+
+	if( !keepMenu )
+		close_menu_flag = 1;		// even if the panel cannot be drawn now, as when the option menu is covering it
+
 //	mouse.handle_flicking = 0;		// since it will be called by Firm detect functions directly which may have set mouse.handle_flicking to 1 first, so we need to cancel it here
 
 	if( !power.enable_flag )
@@ -293,8 +159,8 @@ void Info::disp()
 	if( option_menu.is_active() )
 		return;
 
-	vga_back.put_bitmap( INFO_X1, INFO_Y1, info_background_bitmap );
-	vga_front.put_bitmap( INFO_X1, INFO_Y1, info_background_bitmap );
+	vga_back.put_bitmap( BACK_X1, BACK_Y1, info_background_bitmap );
+	vga_front.put_bitmap( BACK_X1, BACK_Y1, info_background_bitmap );
 
 	//------- use front buffer -------//
 
@@ -325,6 +191,8 @@ void Info::disp()
 		wall_res.disp_info(INFO_REPAINT);
 	}
 
+	close_menu_flag = 0;
+
 	//----- restore use back buffer if it was ----//
 
 	if( saveUseBackBuf )
@@ -337,6 +205,8 @@ void Info::disp()
 
 void Info::update()
 {
+	sim_view.process();
+
 	if( !power.enable_flag )
 		return;
 
@@ -545,117 +415,6 @@ short Info::get_report_data2(int recNo)
 
 //-------- Begin of function Info::process_viewing_spy --------//
 
-void Info::process_viewing_spy()
-{
-	//---- check if the viewing spy is still valid ----//
-
-	int isValid=1;
-
-	if( spy_array.is_deleted(viewing_spy_recno) )	// the spy is dead
-	{
-		isValid = 0;
-	}
-	else
-	{
-		Spy* spyPtr = spy_array[viewing_spy_recno];
-
-		//-- check if the spy still stay in the same place --//
-
-		if( spyPtr->spy_place_nation_recno() != info.viewing_nation_recno )
-		{
-			isValid = 0;
-		}
-		else
-		{
-		/*
-			//--- on average, a spy will get caught in 5 to 15 days when viewing the secret of its enemy ---//
-
-			if( misc2.random(5+spyPtr->spy_skill/5) ) // use m2 to avoid multiplayer sync problem
-			{
-				spyPtr->set_exposed(COMMAND_PLAYER);
-				isValid = 0;
-			}
-		*/
-		}
-	}
-
-	if( !isValid )		//-- if not valid, set the mode back to normal viewing mode
-		sys.set_view_mode(MODE_NORMAL);
-}
-//-------- End of function Info::process_viewing_spy --------//
-
-
-//------- Begin of function Info::play_time_str --------//
-//
-char* Info::play_time_str()
-{
-	int totalMin = total_play_time / (60*1000);
-	int playHour = totalMin / 60;
-	int playMin  = totalMin - playHour*60;
-
-	static String str;
-
-	str = "";
-
-	if( playHour )
-	{
-		// TRANSLATORS: Part of "%d hour(s) and %d minute(s)"
-		str.catf(ngettext("%d hour and", "%d hours and", playHour), playHour);
-		str += " ";
-	}
-
-	str.catf(ngettext("%d minute", "%d minutes", playMin), playMin);
-
-	return str;
-}
-//---------- End of function Info::play_time_str ---------//
-
-
-//------- Begin of function Info::game_duration_str --------//
-//
-char* Info::game_duration_str()
-{
-	//------- get the true game start date --------//
-
-	int gameStartDate;
-
-	//-- For scenarios (whose goal_difficulty are > 0 ), the actual game start date is no info.game_start_date, we must calculate it
-
-	if( info.goal_difficulty )
-	{
-		gameStartDate =  date.julian( date.year(info.goal_deadline)-config.goal_year_limit,
-							  date.month(info.goal_deadline),
-							  date.day(info.goal_deadline) );
-	}
-	else
-	{
-		gameStartDate = info.game_start_date;
-	}
-
-	//---------------------------------------------//
-
-	int totalDay = info.game_date - gameStartDate;
-	int playYear = totalDay / 365;
-	int playDay  = totalDay - playYear*365;
-
-	static String str;
-
-	str = "";
-
-	if( playYear )
-	{
-		// TRANSLATORS: Part of "%d year(s) and %d day(s)"
-		str.catf(ngettext("%d year and", "%d years and", playYear), playYear);
-		str += " ";
-	}
-
-	str.catf(ngettext("%d day", "%d days", playDay), playDay);
-
-	return str;
-}
-//---------- End of function Info::game_duration_str ---------//
-
-
 //------- Begin of function Info::save_game_scr --------//
 //
 void Info::save_game_scr()
@@ -684,7 +443,7 @@ void Info::save_game_scr()
 
 //------- Begin of function Info::rest_game_scr --------//
 //
-void Info::rest_game_scr()
+void Info::rest_game_scr(int keepMenu)
 {
 	// restore area outside front buffer
 	if(save_buf_4)
@@ -713,7 +472,7 @@ void Info::rest_game_scr()
 		save_buf_1b = NULL;
 	}
 
-	info.disp();
+	info.disp(keepMenu);
 	sys.blt_virtual_buf();		// blt the virtual front buffer to the screen
 }
 //---------- End of function Info::rest_game_scr ---------//

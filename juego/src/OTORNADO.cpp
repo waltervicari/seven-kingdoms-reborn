@@ -29,10 +29,11 @@
 #include <OWORLD.h>
 #include <OWEATHER.h>
 #include <math.h>
+#include <RuleTrig.h>
 #include <OFIRM.h>
 #include <OFIRMA.h>
-#include <OSERES.h>
 #include <OTOWN.h>
+#include <SimEvent.h>
 
 
 #define PI 3.141592654
@@ -65,8 +66,8 @@ void Tornado::init(short startX, short startY, short lifeTime)
 void Tornado::pre_process()
 {
 	double angle = misc.random(32) / 16.0 * PI;
-	dmg_offset_x = short(DAMAGE_POINT_RADIUS * sin(angle));
-	dmg_offset_y = short(DAMAGE_POINT_RADIUS * cos(angle));
+	dmg_offset_x = short(DAMAGE_POINT_RADIUS * rule_sin(angle));
+	dmg_offset_y = short(DAMAGE_POINT_RADIUS * rule_cos(angle));
 	if( --life_time <= 0)
 		cur_action = SPRITE_DIE;
 }
@@ -84,8 +85,8 @@ void Tornado::process_move()
 		speed = 10;
 
 	double windDir = weather.wind_direct_rad() + (misc.random(31)-15)*PI/180.0;
-	cur_x += short(speed * sin(windDir));
-	cur_y -= short(speed * cos(windDir));
+	cur_x += short(speed * rule_sin(windDir));
+	cur_y -= short(speed * rule_cos(windDir));
 	if( ++cur_frame > cur_sprite_move()->frame_count )
 		cur_frame = 1;
 	// static UCHAR nextFrame[] = { 1,6,1,1,1,1,4 };		// 1->6->4->1 ...
@@ -167,7 +168,7 @@ void Tornado::hit_building()
 		{
 			firmPtr->hit_points = (float) 0;
 
-			se_res.sound(firmPtr->center_x, firmPtr->center_y, 1,
+			sim_events.sound(firmPtr->center_x, firmPtr->center_y, 1,
 				'F', firmPtr->firm_id, "DIE" );
 
 			firm_array.del_firm(locPtr->firm_recno());
@@ -292,11 +293,6 @@ void TornadoArray::process()
 
 		if( !tornadoPtr)
 			continue;
-
-		//-------- system yield ---------//
-
-		if( i%20==1 )
-			sys.yield();
 
 		//------- process tornado --------//
 

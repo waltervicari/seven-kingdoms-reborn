@@ -47,6 +47,9 @@ enum { SMALL_STARTUP_RESOURCE  = 4000,
 		 LARGE_STARTUP_RESOURCE  = 12000,
 		 VERY_LARGE_STARTUP_RESOURCE = 20000 };
 
+// name of a player who has never entered one, see Config::disp_player_name()
+#define DEFAULT_PLAYER_NAME "New Player"
+
 //---------- Define class Config -----------//
 
 struct ConfigGF;
@@ -64,7 +67,13 @@ public:
 	void			default_preference();
 	void			change_game_setting( ConfigGF &in );
 	void			change_preference( Config & );
+	void			keep_player_config();
+	void			set_loaded_config();
+	void			restore_player_config();
 	void			change_difficulty(int);
+
+	static const char*	disp_player_name(const char* name);
+	static void		store_player_name(char* dest, const char* dispName);
 
 	int			single_player_difficulty();
 	int			multi_player_difficulty(int remotePlayers);

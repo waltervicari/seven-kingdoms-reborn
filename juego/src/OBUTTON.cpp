@@ -31,6 +31,7 @@
 #include <vga_util.h>
 #include <OIMGRES.h>
 #include <OBUTTON.h>
+#include <CharConv.h>
 
 //----------- Begin of function Button::Button -----------//
 //
@@ -476,7 +477,8 @@ int Button::detect(unsigned keyCode1, unsigned keyCode2, int detectRight, int su
 
 //--------- Begin of function Button::wait_press ----------//
 //
-// Wait for user to press the button
+// Wait for user to press the button. The first letter of the button also
+// presses it, as in Box::ask_button().
 //
 // [int] timeOut - 1=enable inactive timeout
 //                 0=disable inactive timeout
@@ -488,10 +490,12 @@ void Button::wait_press(int timeOut)
 
 	int   lastMouseX= -1, lastMouseY;
 	unsigned long timeOutTime = misc.get_time()+INACTIVE_TIMEOUT_SECONDS*1000;
+	unsigned letter = first_letter(str_buf);
 
 	mouse.get_event();			// clean up previous mouse events
 
-	while( !detect(KEY_RETURN,KEY_ESC) && !mouse.any_click(1) )  // 1-only right mouse button
+	while( !detect(KEY_RETURN,KEY_ESC) && !mouse.any_click(1)    // 1-only right mouse button
+		&& !(letter && mouse.scan_code == letter) )
 	{
 		sys.yield();
 		vga.flip();

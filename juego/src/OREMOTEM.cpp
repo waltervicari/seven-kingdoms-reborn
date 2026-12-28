@@ -22,7 +22,6 @@
 //Description : Object RemoteMsg
 
 #include <ALL.h>
-#include <OFONT.h>
 #include <ONEWS.h>
 #include <OSYS.h>
 #include <ONATION.h>
@@ -38,6 +37,7 @@
 #include <OTALKRES.h>
 #include <OLONGLOG.h>
 #include <OCRC_STO.h>
+#include <SimEvent.h>
 // ##### patch begin Gilbert 20/1 #######//
 #include <OBOX.h>
 // ##### patch end Gilbert 20/1 #######//
@@ -261,6 +261,55 @@ void RemoteMsg::new_nation()
 //--------- End of function RemoteMsg::new_nation ---------//
 
 
+//-------- Begin of function Game::mp_broadcast_setting --------//
+//
+// Broadcast the latest game settings from the host to all clients.
+// This function should be called by the host only
+//
+// see also to RemoteMsg::update_game_setting
+//
+void Game::mp_broadcast_setting()
+{
+	// send (int32_t) random seed
+	// send (short) no. of nations
+	// for each nation, send :
+	//	(short) nation recno
+	// (uint32_t) directPlay player id
+	// (short) color scheme
+	// (short) race id
+	//
+	short i;
+	int msgSize = sizeof(int32_t)+sizeof(short)+
+		nation_array.size()*(3*sizeof(short)+sizeof(PID_TYPE));
+	RemoteMsg *remoteMsg = remote.new_msg( MSG_UPDATE_GAME_SETTING, msgSize );
+
+	char* dataPtr = remoteMsg->data_buf;
+
+	*(int32_t*)dataPtr = misc.get_random_seed();
+	dataPtr            += sizeof(int32_t);
+
+	*(short*)dataPtr  = nation_array.size();
+	dataPtr           += sizeof(short);
+
+	for( i=1 ; i<=nation_array.size() ; i++)
+	{
+		*(short *)dataPtr = i;
+		dataPtr += sizeof(short);
+		*(PID_TYPE *)dataPtr = nation_array[i]->player_id;
+		dataPtr += sizeof(PID_TYPE);
+		*(short *)dataPtr = nation_array[i]->color_scheme_id;
+		dataPtr += sizeof(short);
+		*(short *)dataPtr = nation_array[i]->race_id;
+		dataPtr += sizeof(short);
+	}
+
+	err_when(dataPtr - remoteMsg->data_buf > msgSize);
+
+	remote.send_free_msg(remoteMsg);		// send out the message and free it after finishing sending
+}
+//--------- End of function Game::mp_broadcast_setting ---------//
+
+
 //-------- Begin of function RemoteMsg::update_game_setting ---------//
 //
 // Sent from the host to clients, update the client with the latest
@@ -386,16 +435,10 @@ void RemoteMsg::request_resend()
 //
 void RemoteMsg::tell_send_time()
 {
-	String str;
-
 	unsigned long sendTime = *((unsigned long*)data_buf);
+	unsigned long curTime  = misc.get_time();
 
-	str  = "Packet Delivery Time: ";
-	str += misc.get_time() - sendTime;
-	str += " ms ";
-	str += misc.get_time();
-
-	font_san.disp( ZOOM_X1, 4, str, ZOOM_X1+249);
+	sim_events.packet_time(curTime-sendTime, curTime);
 }
 //--------- End of function RemoteMsg::tell_send_time ---------//
 
@@ -1030,8 +1073,7 @@ void RemoteMsg::unit_succeed_king()
 		long_log->printf("unit %d succeed nation %d\n", shortPtr[0], shortPtr[1]);
 #endif
 		nation_array[shortPtr[1]]->succeed_king(*shortPtr);
-		if(unit_array.selected_recno == *shortPtr)
-			info.disp();
+		sim_events.object(SIM_UNIT, *shortPtr, SIM_CHANGED);
 	}
 }
 // ------- End of function RemoteMsg::unit_succeed_king ------//
@@ -1214,8 +1256,7 @@ void RemoteMsg::ship_unload_unit()
 				long_log->printf("ship %d unload unit %d\n", shortPtr[0], shortPtr[1]);
 #endif
 				shipPtr->unload_unit(shortPtr[1], COMMAND_REMOTE);
-				if( unit_array.selected_recno == *shortPtr )
-					info.disp();
+				sim_events.object(SIM_UNIT, *shortPtr, SIM_CHANGED);
 			}
 		}
 		else
@@ -1248,8 +1289,7 @@ void RemoteMsg::ship_unload_all_units()
 #endif
 			UnitMarine *shipPtr = (UnitMarine *)unitPtr;
 			shipPtr->unload_all_units(COMMAND_REMOTE);
-			if( unit_array.selected_recno == *shortPtr )
-				info.disp();
+			sim_events.object(SIM_UNIT, *shortPtr, SIM_CHANGED);
 		}
 		else
 		{
@@ -1378,8 +1418,7 @@ void RemoteMsg::ship_change_mode()
 			shipPtr = (UnitMarine *)unitPtr;
 			shipPtr->auto_mode = (char) shortPtr[1];
 
-			if(*shortPtr==unit_array.selected_recno)
-				info.disp();
+			sim_events.object(SIM_UNIT, *shortPtr, SIM_CHANGED);
 		}
 	}
 }
@@ -1431,9 +1470,7 @@ void RemoteMsg::change_spy_nation()
 		long_log->printf("unit %d changes nation %d (groupDefect=%d)\n", shortPtr[0], shortPtr[1], shortPtr[2]);
 #endif
 		unit_array[*shortPtr]->spy_change_nation(shortPtr[1], COMMAND_REMOTE, shortPtr[2]);
-		if( unit_array.selected_recno == *shortPtr || 
-			unit_array[*shortPtr]->selected_flag)
-			info.disp();
+		sim_events.object(SIM_UNIT, *shortPtr, SIM_CHANGED);
 	}
 }
 // ------- End of function RemoteMsg::change_spy_nation ------//
@@ -1463,9 +1500,7 @@ void RemoteMsg::notify_cloaked_nation()
 			spy_array[unit_array[*shortPtr]->spy_recno]->notify_cloaked_nation_flag
 				= (char) shortPtr[1];
 		}
-		if( unit_array.selected_recno == *shortPtr || 
-			unit_array[*shortPtr]->selected_flag)
-			info.disp();
+		sim_events.object(SIM_UNIT, *shortPtr, SIM_CHANGED);
 	}
 }
 // ------- End of function RemoteMsg::notify_cloaked_nation ------//
@@ -1879,8 +1914,7 @@ void RemoteMsg::toggle_camp_patrol()
 				shortPtr[1] ? "set":"clear");
 #endif
 			camp->defense_flag = char(shortPtr[1]);
-			if( firm_array.selected_recno == *shortPtr)
-				info.disp();
+			sim_events.object(SIM_FIRM, *shortPtr, SIM_CHANGED);
 		}
 		else
 		{
@@ -1932,9 +1966,7 @@ void RemoteMsg::inn_hire()
 #endif
 			inn->hire_remote(shortPtr[1], shortPtr[2], shortPtr[3], shortPtr[4], shortPtr[5], shortPtr[6]);
 			if( shortPtr[7] == nation_array.player_recno)
-			{
-				inn->put_info(INFO_REPAINT);
-			}
+				sim_events.object(SIM_FIRM, *shortPtr, SIM_CHANGED);
 		}
 		else
 		{
@@ -1980,8 +2012,7 @@ void RemoteMsg::market_scrap()
 			}
 			marketGoods->stock_qty = (float) 0;
 
-			if( firm_array.selected_recno == *shortPtr )
-				info.disp();
+			sim_events.object(SIM_FIRM, *shortPtr, SIM_CHANGED);
 		}
 	}
 }
@@ -2315,8 +2346,7 @@ void RemoteMsg::town_recruit()
 		{
 			err_here();
 		}
-		if( town_array.selected_recno == *shortPtr )
-			info.update();
+		sim_events.object(SIM_TOWN, *shortPtr, SIM_UPDATED);
 	}
 }
 // ------- End of function RemoteMsg::town_recruit ---------//
@@ -2335,8 +2365,7 @@ void RemoteMsg::town_skip_recruit()
 #endif
 		town_array[*shortPtr]->cancel_train_unit();
 
-		if( town_array.selected_recno == *shortPtr )
-			info.disp();
+		sim_events.object(SIM_TOWN, *shortPtr, SIM_RENEWED);
 	}
 }
 // ------- End of function RemoteMsg::town_skip_recruit ---------//
@@ -2482,8 +2511,7 @@ void RemoteMsg::town_auto_tax()
 			long_log->printf("town %d auto collect tax at loyal %d\n", shortPtr[0], shortPtr[1]);
 #endif
 			town_array[*shortPtr]->set_auto_collect_tax_loyalty(shortPtr[1]);
-			if( town_array.selected_recno == *shortPtr )
-				info.disp();
+			sim_events.object(SIM_TOWN, *shortPtr, SIM_RENEWED);
 		}
 	}
 	else
@@ -2504,8 +2532,7 @@ void RemoteMsg::town_auto_tax()
 					townPtr->nation_recno == nationRecno )
 				{
 					townPtr->set_auto_collect_tax_loyalty(shortPtr[1]);
-					if( town_array.selected_recno == townRecno )
-						info.disp();
+					sim_events.object(SIM_TOWN, townRecno, SIM_RENEWED);
 				}
 			}
 		}
@@ -2530,8 +2557,7 @@ void RemoteMsg::town_auto_grant()
 			long_log->printf("town %d auto grant at loyal %d\n", shortPtr[0], shortPtr[1]);
 #endif
 			town_array[*shortPtr]->set_auto_grant_loyalty(shortPtr[1]);
-			if( town_array.selected_recno == *shortPtr )
-				info.disp();
+			sim_events.object(SIM_TOWN, *shortPtr, SIM_RENEWED);
 		}
 	}
 	else
@@ -2552,8 +2578,7 @@ void RemoteMsg::town_auto_grant()
 					townPtr->nation_recno == nationRecno )
 				{
 					townPtr->set_auto_grant_loyalty(shortPtr[1]);
-					if( town_array.selected_recno == townRecno )
-						info.disp();
+					sim_events.object(SIM_TOWN, townRecno, SIM_RENEWED);
 				}
 			}
 		}
@@ -2718,8 +2743,8 @@ void RemoteMsg::spy_drop_identity()
 			return;
 		short sprite_recno = spyPtr->spy_place_para; // mobile spy
 		spyPtr->drop_spy_identity();
-		if( sprite_recno && sprite_recno == unit_array.selected_recno )
-			info.disp();
+		if( sprite_recno )
+			sim_events.object(SIM_UNIT, sprite_recno, SIM_CHANGED);
 	}
 }
 // ------- End of function RemoteMsg::spy_drop_identity ------//
@@ -2986,6 +3011,8 @@ void RemoteMsg::player_quit()
 	// packet structure : <nation recno> <retire flag>
 
 	short *shortPtr = (short *)data_buf;
+	if( *shortPtr < 1 || *shortPtr > nation_array.size() || nation_array.is_deleted(*shortPtr) )	// already gone here
+		return;
 	if( shortPtr[1])
 		news_array.multi_retire(*shortPtr);
 	else

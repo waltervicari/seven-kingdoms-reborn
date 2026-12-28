@@ -28,6 +28,7 @@
 #include <ORACERES.h>
 #include <OUNIT.h>
 #include <OREMOTE.h>
+#include <SimEvent.h>
 
 //--------- Begin of function Firm::kill_overseer ---------//
 //
@@ -108,21 +109,14 @@ void Firm::kill_worker(int workerId)
 	//------- delete the record from the worker_array ------//
 
 	err_when( worker_count > MAX_WORKER );
-	err_when( selected_worker_id > worker_count );
 
 	misc.del_array_rec(worker_array, worker_count, sizeof(Worker), workerId);
 
-	if( selected_worker_id > workerId || selected_worker_id == worker_count )
-		selected_worker_id--;
+	sim_events.object(SIM_FIRM, firm_recno, SIM_WORKER_LEFT, workerId, worker_count);
 
 	worker_count--;
 
-	if( worker_count==0 )
-		selected_worker_id = 0;
-
-	err_when( selected_worker_id > worker_count );
-
-	sort_worker();
+	sim_events.object(SIM_FIRM, firm_recno, SIM_WORKERS);
 }
 //----------- End of function Firm::kill_worker -----------//
 

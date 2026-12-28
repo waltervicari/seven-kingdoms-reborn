@@ -46,6 +46,8 @@
 #include <OBUTTCUS.h>
 
 #include <OU_MARI.h>
+#include <ArtLabel.h>
+#include <TextFit.h>
 #include "gettext.h"
 
 #ifdef NO_DEBUG_UNIT
@@ -257,26 +259,6 @@ void Unit::disp_main_menu(int refreshFlag)
 	#endif
 }
 //----------- End of function Unit::disp_main_menu -----------//
-
-
-//-------- Begin of function Unit::should_show_info ------//
-//
-int Unit::should_show_info()
-{
-	if( config.show_ai_info || is_own() )
-		return 1;
-
-	//---- if there is a phoenix of the player over this firm ----//
-
-	if( nation_array.player_recno &&
-		 (~nation_array)->revealed_by_phoenix(next_x_loc(), next_y_loc()) )
-	{
-		return 1;
-	}
-
-	return 0;
-}
-//---------- End of function Unit::should_show_info --------//
 
 
 //--------- Begin of function Unit::detect_main_menu ---------//
@@ -704,14 +686,6 @@ void Unit::detect_button()
 */
 }
 //----------- End of function Unit::detect_button -----------//
-
-
-//----- Begin of static function Unit::can_resign -----//
-int Unit::can_resign()
-{
-  return rank_id != RANK_KING;
-}
-//------ End of static function Unit::can_resign ----//
 
 
 //----- Begin of static function group_change_aggressive_mode -----//
@@ -1145,6 +1119,9 @@ void Unit::disp_unit_info(int dispY1, int refreshFlag)
 	int 	 x=INFO_X1+4, y=dispY1+4;
 	String str;
 
+	int	 x2 = field_x2( x, x+92, x+125, {_("Loyalty"), _("Combat"), skill.skill_id ? skill.skill_des() : "",
+		_("Spying"), _("Contribution")} );
+
 	//--------- display loyalty ---------//
 
 	if( rank_id != RANK_KING && (nation_recno || spy_recno) )
@@ -1152,11 +1129,11 @@ void Unit::disp_unit_info(int dispY1, int refreshFlag)
 		if( spy_recno &&			// only display spy loyalty instead of unit loyalty if this is a spy and this spy is ours
 			 true_nation_recno() == nation_array.player_recno )
 		{
-			font_san.field( x, y, _("Loyalty"), x+92, spy_array[spy_recno]->spy_loyalty, 1, INFO_X2-2, refreshFlag);
+			font_san.field( x, y, _("Loyalty"), x2, spy_array[spy_recno]->spy_loyalty, 1, INFO_X2-2, refreshFlag);
 		}
 		else if( nation_recno )
 		{
-			info.disp_loyalty( x, y, x+92, loyalty, target_loyalty, nation_recno, refreshFlag );
+			info.disp_loyalty( x, y, x2, loyalty, target_loyalty, nation_recno, refreshFlag );
 		}
 
 		y+=16;
@@ -1164,7 +1141,7 @@ void Unit::disp_unit_info(int dispY1, int refreshFlag)
 
 	//--------- display combat level ----------//
 
-	font_san.field( x, y, _("Combat") , x+92, skill.combat_level, 1, INFO_X2-2, refreshFlag);
+	font_san.field( x, y, _("Combat") , x2, skill.combat_level, 1, INFO_X2-2, refreshFlag);
 
 	y+=16;
 
@@ -1173,9 +1150,9 @@ void Unit::disp_unit_info(int dispY1, int refreshFlag)
 	if( skill.skill_id )
 	{
 		if( refreshFlag == INFO_REPAINT )
-			font_san.field( x, y, skill.skill_des(), x+92, skill.skill_level , 1, INFO_X2-2, refreshFlag);
+			font_san.field( x, y, skill.skill_des(), x2, skill.skill_level , 1, INFO_X2-2, refreshFlag);
 		else
-			font_san.field( x, y, skill.skill_des(), x+92, skill.skill_level , 1, INFO_X2-2, refreshFlag);
+			font_san.field( x, y, skill.skill_des(), x2, skill.skill_level , 1, INFO_X2-2, refreshFlag);
 
 		y+=16;
 	}
@@ -1184,7 +1161,7 @@ void Unit::disp_unit_info(int dispY1, int refreshFlag)
 
 	if( spy_recno && spy_array[spy_recno]->true_nation_recno == nation_array.player_recno )		// only spies of the player's nation can see the spy skill details
 	{
-		font_san.field( x, y, _("Spying"), x+92, spy_array[spy_recno]->spy_skill, 1, INFO_X2-2, refreshFlag);
+		font_san.field( x, y, _("Spying"), x2, spy_array[spy_recno]->spy_skill, 1, INFO_X2-2, refreshFlag);
 
 		y+=16;
 	}
@@ -1192,7 +1169,7 @@ void Unit::disp_unit_info(int dispY1, int refreshFlag)
 	//--------- display debug info ---------//
 
 	if( !is_civilian() && rank_id != RANK_KING )
-		font_san.field( x, y, _("Contribution"), x+92, nation_contribution, 1, INFO_X2-2, refreshFlag);
+		font_san.field( x, y, _("Contribution"), x2, nation_contribution, 1, INFO_X2-2, refreshFlag);
 }
 //----------- End of function Unit::disp_unit_info -----------//
 
@@ -1709,6 +1686,7 @@ static void disp_firm_button(ButtonCustom *button, int)
 	mouse.hide_area(button->x1, button->y1, button->x2, button->y2 );
 
 	vga_front.put_bitmap_trans_remap_decompress(button->x1, button->y1,	bitmap, (char*) button->custom_para.ptr);
+	put_build_label(button->x1, button->y1, firmId, raceId);
 
 	if( button->pushed_flag )
 	{

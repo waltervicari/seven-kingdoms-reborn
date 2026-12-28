@@ -90,6 +90,7 @@ public:
 	void		assign_unit(int unitRecno);
 
 	int		hire(short recNo);
+	void		hire_list_left(int leftRecords);
 	int		hire_remote(short unitId, short combat_level, short skill_id, short skill_level, short hire_cost, short spy_recno);
 
 	virtual	void auto_defense(short targetRecno);

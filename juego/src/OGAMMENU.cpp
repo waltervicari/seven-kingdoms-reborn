@@ -25,6 +25,7 @@
 #include <OSYS.h>
 #include <OIMGRES.h>
 #include <OGAME.h>
+#include <GameOptionLabels.h>
 
 
 void Game::disp_gen_map_status( int curStep, int maxStep, int section )
@@ -45,6 +46,7 @@ void Game::disp_gen_map_status( int curStep, int maxStep, int section )
 	if( section == 0 && curStep == 0)
 	{
 		image_menu.put_front(POPUP_WINDOW_X1, POPUP_WINDOW_Y1, "NEWWORLD");
+		put_new_world_label(POPUP_WINDOW_X1, POPUP_WINDOW_Y1);
 	}
 
 	err_when( section < 0 || section >= MAX_SECTION );

@@ -88,6 +88,7 @@ public:
 	char	pick_up_array[MAX_PICK_UP_GOODS]; // useful for selective mode
 
 public:
+	int			firm_exists();
 	int			num_of_pick_up_goods(char *enableTable);
 
 	void			pick_up_set_auto();

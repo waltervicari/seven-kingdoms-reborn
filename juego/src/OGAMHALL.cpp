@@ -34,6 +34,7 @@
 #include <ORACERES.h>
 #include <OGAME.h>
 #include <ONATION.h>
+#include <ArtLabel.h>
 #include <dbglog.h>
 #include "gettext.h"
 #include <FilePath.h>
@@ -148,6 +149,7 @@ int HallOfFame::write_hall_of_fame()
 void HallOfFame::disp_hall_of_fame()
 {
 	vga_util.disp_image_file("HALLFAME");
+	put_hall_label();
 
 	//---------- display hall of fame records ------------//
 
@@ -211,6 +213,13 @@ int HallOfFame::add_hall_of_fame(int totalScore)
 //------- End of function HallOfFame::add_hall_of_fame -----//
 
 
+static void set_item(String& str, const char* label, int value)
+{
+	// TRANSLATORS: "Score : 280", "Difficulty : 1". Without the space before the colon if it is not used in your language
+	snprintf( str, MAX_STR_LEN+1, pgettext("Label and value","%s : %s"), label, misc.format(value) );
+}
+
+
 //------ Begin of function HallFameEntry::disp_info -------//
 //
 // Display a Hall of Fame record
@@ -254,23 +263,19 @@ void HallFameEntry::disp_info(int x, int y, int pos)
 
 	str  = _("King");
 	str += " ";
-	str += player_name;
+	str += config.disp_player_name(player_name);
 
 	fontPtr->put( x, y, str );
 
 	//----------------------------------------//
 
-	str  = _("Score");
-	str += " : ";
-	str += score;
+	set_item( str, _("Score"), score );
 
 	fontPtr->put( x, y2, str );
 
 	//----------------------------------------//
 
-	str  = _("Population");
-	str += " : ";
-	str += population;
+	set_item( str, _("Population"), population );
 
 	fontPtr->put( x+110, y2, str );
 
@@ -280,9 +285,7 @@ void HallFameEntry::disp_info(int x, int y, int pos)
 		x-=10;			// position adjustment for the German version
 	#endif
 
-	str  = _("Period");
-	str += " : ";
-	str += misc.num_to_str(start_year);     // without adding comma separators
+	snprintf( str, MAX_STR_LEN+1, pgettext("Label and value","%s : %s"), _("Period"), misc.num_to_str(start_year) );     // without adding comma separators
 	str += "-";
 	str += misc.num_to_str(end_year);
 
@@ -290,9 +293,7 @@ void HallFameEntry::disp_info(int x, int y, int pos)
 
 	//----------------------------------------//
 
-	str  = _("Difficulty");
-	str += " : ";
-	str += difficulty_rating;
+	set_item( str, _("Difficulty"), difficulty_rating );
 
 	fontPtr->put( x+420, y2, str );
 }
@@ -305,18 +306,17 @@ void HallFameEntry::disp_info(int x, int y, int pos)
 //
 void HallFameEntry::record_data(int totalScore)
 {
-	Nation* playerNation = ~nation_array;
+	GameResult& result = game.result;		// the kingdom of the player may have been deleted
 
-	strncpy( player_name, playerNation->king_name(), HUMAN_NAME_LEN );
-	player_name[HUMAN_NAME_LEN] = '\0';
+	config.store_player_name( player_name, result.king_name );
 
-	race_id	  = playerNation->race_id;
+	race_id	  = result.race_id;
 
 	start_year = date.year(info.game_start_date);
-	end_year   = info.game_year;
+	end_year   = result.game_year;
 
 	score  	  = totalScore;
-	population = playerNation->all_population();
+	population = result.population;
 
 	difficulty_rating = config.difficulty_rating;
 }

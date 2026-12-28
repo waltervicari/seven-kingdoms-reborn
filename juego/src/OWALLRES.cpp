@@ -30,6 +30,8 @@
 #include <ONATION.h>
 #include <WALLTILE.h>
 #include <OWALLRES.h>
+#include <TextFit.h>
+#include "gettext.h"
 
 //---------- #define constant ------------//
 
@@ -184,7 +186,7 @@ void WallRes::disp_info(int refreshFlag)
 
 	if( refreshFlag == INFO_REPAINT )
 	{
-		font_san.d3_put( INFO_X1, INFO_Y1, INFO_X2, INFO_Y1+17, "Defense Wall" );
+		font_san.d3_put( INFO_X1, INFO_Y1, INFO_X2, INFO_Y1+17, _("Defense Wall") );
 		vga_front.d3_panel_up( INFO_X1, INFO_Y1+20, INFO_X2, INFO_Y1+40, 1 );
 	}
 
@@ -196,7 +198,7 @@ void WallRes::disp_info(int refreshFlag)
 	str  = locPtr->wall_abs_hit_point();
 	str += " / 100";
 
-	font_san.field( x, y, "Hit Points",  x+80, str, INFO_X2-4, refreshFlag );
+	font_san.field( x, y, _("Hit Points"), field_x2(x, x+80, x+120, {_("Hit Points")}), str, INFO_X2-4, refreshFlag );
 }
 //--------- End of function WallRes::disp_info ---------//
 

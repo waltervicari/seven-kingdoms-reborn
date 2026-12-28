@@ -1,0 +1,5 @@
+# Lo compilado, afuera de frente3d/ (Godot lo recorrería) y con «3d» en el nombre, para no confundirlo con lo demás. Nunca se baja nada solo.
+[build]
+target-dir = "../../.sk/rust3d"
+[net]
+offline = true

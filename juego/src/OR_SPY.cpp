@@ -30,6 +30,7 @@
 #include <OVBROWIF.h>
 #include <OSPY.h>
 #include <OINFO.h>
+#include <TextFit.h>
 #include "gettext.h"
 
 //------------- Define coordinations -----------//
@@ -43,12 +44,14 @@ enum { SPY_BROWSE_X1 = ZOOM_X1+6,
 //----------- Define static variables ----------//
 
 static VBrowseIF browse_spy;
+static ReportTable spy_table;
 
 //----------- Define static functions ----------//
 
 static void put_spy_rec(int recNo, int x, int y, int refreshFlag);
 static int  spy_filter(int recNo=0);
 static void	disp_total();
+static const char* spy_place_str(Spy* spyPtr);
 
 //--------- Begin of function Info::disp_spy ---------//
 //
@@ -61,22 +64,28 @@ void Info::disp_spy(int refreshFlag)
 
 	vga_back.d3_panel_up(SPY_BROWSE_X1, SPY_BROWSE_Y1, SPY_BROWSE_X2, SPY_BROWSE_Y1+20 );
 
-#if(defined(FRENCH))
-	font_san.put( x	 , y, "Spy Name" );
-	font_san.put( x+155, y, "Cloak" );
-	font_san.put( x+205, y, "Location" );
-	font_san.put( x+320, y, "Skill" );
-	font_san.put( x+384, y, "Loyalty" );
-	font_san.put( x+448, y, "Action" );
-#else
-	// German and US
-	font_san.put( x	 , y, _("Spy Name") );
-	font_san.put( x+155, y, _("Cloak") );
-	font_san.put( x+205, y, _("Location") );
-	font_san.put( x+330, y, _("Skill") );
-	font_san.put( x+370, y, _("Loyalty") );
-	font_san.put( x+435, y, _("Action") );
-#endif
+	int i, nameWidth=0, placeWidth=0, actionWidth=0;
+
+	for( i=spy_filter() ; i>0 ; i-- )
+	{
+		Spy* spyPtr = spy_array[spy_filter(i)];
+
+		nameWidth   = MAX( nameWidth, font_san.text_width(race_res[spyPtr->race_id]->get_name(spyPtr->name_id)) );
+		placeWidth  = MAX( placeWidth, font_san.text_width(spy_place_str(spyPtr)) );
+		actionWidth = MAX( actionWidth, font_san.text_width(spyPtr->action_str()) );
+	}
+
+	spy_table.init( 1 );
+	spy_table.add( 0  , 155, Font::LEFT_JUSTIFY, _("Spy Name"), 39, nameWidth );
+	spy_table.add( 155, 205, Font::LEFT_JUSTIFY, _("Cloak"), 170, 13 );
+	spy_table.add( 205, 330, Font::LEFT_JUSTIFY, _("Location"), 205, placeWidth );
+	// TRANSLATORS: Column title, 40 pixels
+	spy_table.add( 330, 370, Font::LEFT_JUSTIFY, pgettext("Column","Skill"), 335, 22 );
+	// TRANSLATORS: Column title, 65 pixels
+	spy_table.add( 370, 435, Font::LEFT_JUSTIFY, pgettext("Column","Loyalty"), 385, 22 );
+	spy_table.add( 435, 548, Font::LEFT_JUSTIFY, _("Action"), 435, actionWidth );
+	spy_table.fit();
+	spy_table.put_titles( x, y, 0 );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -224,11 +233,11 @@ static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 
 	//----------- display name -----------//
 
-	font_san.put( x+39, y, race_res[spyPtr->race_id]->get_name(spyPtr->name_id), 0, 185 );
+	font_san.put( x+39, y, fit_name(race_res[spyPtr->race_id]->get_name(spyPtr->name_id), spy_table.room()) );
 
 	//------- display cloaked nation color ------//
 
-	int tx = x+170;
+	int tx = x+170+spy_table.shift(1);
 
 	if( spyPtr->cloaked_nation_recno==0 )		// independent nation
 	{
@@ -241,6 +250,21 @@ static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 	}
 
 	//---------- display other info ----------//
+
+	font_san.put( x+205+spy_table.shift(2), y, spy_place_str(spyPtr) );
+
+	font_san.put( x+335+spy_table.shift(3), y, spyPtr->spy_skill );
+	font_san.put( x+385+spy_table.shift(4), y, spyPtr->spy_loyalty );
+	font_san.put( x+435+spy_table.shift(5), y, spyPtr->action_str() );
+}
+//----------- End of static function put_spy_rec -----------//
+
+
+//-------- Begin of static function spy_place_str --------//
+//
+static const char* spy_place_str(Spy* spyPtr)
+{
+	static String str;
 
 	switch( spyPtr->spy_place )
 	{
@@ -276,12 +300,6 @@ static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 			str = "";
 	}
 
-	font_san.put( x+205, y, str );
-
-	font_san.put( x+335, y, spyPtr->spy_skill );
-	font_san.put( x+385, y, spyPtr->spy_loyalty );
-	font_san.put( x+435, y, spyPtr->action_str() );
+	return str;
 }
-//----------- End of static function put_spy_rec -----------//
-
-
+//----------- End of static function spy_place_str -----------//

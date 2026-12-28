@@ -36,7 +36,6 @@
 #include <OTOWN.h>
 #include <ORACERES.h>
 #include <ORAWRES.h>
-#include <OPOWER.h>
 #include <OU_VEHI.h>
 #include <OU_MARI.h>
 #include <OU_MONS.h>
@@ -46,6 +45,7 @@
 #include <OMONSRES.h>
 #include <OREMOTE.h>
 #include <OSYS.h>
+#include <SimEvent.h>
 #include "gettext.h"
 #include <ConfigAdv.h>
 
@@ -161,7 +161,6 @@ void Unit::init(int unitId, int nationRecno, int rankId, int unitLoyalty, int st
 
 	leader_unit_recno= 0;
    team_id          = 0;
-   selected_flag    = 0;
 
    waiting_term     = 0;
    swapping         = 0;      // indicate whether swapping is processed.
@@ -518,6 +517,19 @@ void Unit::deinit()
 		firm_array[unit_mode_para]->builder_recno = 0;
 	}
 
+	//----- if this unit is being trained in a town -------//
+	//
+	// Usually it is the town that deletes it, but a spy can be killed during
+	// the training, see Spy::get_killed(), or disappear with its nation.
+	//
+	//-----------------------------------------------------//
+
+	else if( unit_mode == UNIT_MODE_UNDER_TRAINING )
+	{
+		if( !town_array.is_deleted(unit_mode_para) && town_array[unit_mode_para]->train_unit_recno == sprite_recno )
+			town_array[unit_mode_para]->train_unit_recno = 0;
+	}
+
    //-------- if this is a spy ---------//
 
    if( spy_recno )
@@ -526,10 +538,9 @@ void Unit::deinit()
 		spy_recno = 0;
    }
 
-   //---------- reset command ----------//
+   //---- whoever is giving it a command has to forget it ----//
 
-   if( power.command_unit_recno == sprite_recno )
-      power.reset_command();
+   sim_events.object(SIM_UNIT, sprite_recno, SIM_DELETED);
 
    //-----------------------------------//
 
@@ -644,16 +655,7 @@ void Unit::deinit_sprite(int keepSelected)
    //---- reset other parameters related to this unit ----//
 
    if( !keepSelected )
-   {
-      if( unit_array.selected_recno == sprite_recno )
-		{
-         unit_array.selected_recno = 0;
-         info.disp();
-      }
-
-      if( power.command_unit_recno == sprite_recno )
-         power.command_id = 0;
-   }
+      sim_events.object(SIM_UNIT, sprite_recno, SIM_HIDDEN);
 
 	//------- deinit unit mode -------//
 
@@ -865,6 +867,14 @@ int Unit::is_civilian()
 			 unit_mode != UNIT_MODE_REBEL;
 }
 //----------- End of function Unit::is_civilian ---------//
+
+
+//----------- Begin of function Unit::is_visible ----------//
+int Unit::is_shealth()
+{
+	return config.fog_of_war && world.get_loc(next_x_loc(), next_y_loc())->visibility() < unit_res[unit_id]->shealth;
+}
+//----------- End of function Unit::is_visible ----------//
 
 
 //--------- Begin of function Unit::true_nation_recno ---------//
@@ -1535,15 +1545,6 @@ void Unit::change_nation(int newNationRecno)
 	if(way_point_count)
 		reset_way_point_array();
 
-	//-- if the player is giving a command to this unit, cancel the command --//
-
-   if( nation_recno == nation_array.player_recno &&
-		 sprite_recno == unit_array.selected_recno &&
-		 power.command_id )
-   {
-		power.command_id = 0;
-   }
-
 	//---------- stop all action to attack this unit ------------//
 
 	unit_array.stop_attack_unit(sprite_recno);
@@ -1625,18 +1626,18 @@ void Unit::change_nation(int newNationRecno)
 	{
 		Unit* leaderUnit = unit_array[leader_unit_recno];
 
-		if( leaderUnit->nation_recno != nation_recno )
+		if( !leaderUnit || leaderUnit->nation_recno != nation_recno )		// the leader may have been deleted already
 		{
-			leaderUnit->del_team_member(sprite_recno);
+			if( leaderUnit )
+				leaderUnit->del_team_member(sprite_recno);
 			leader_unit_recno = 0;
 			team_id = 0;
 		}
 	}
 
-	//------ if it is currently selected -------//
+	//------ if it is currently selected, or the player is giving it a command -------//
 
-	if( selected_flag )
-		info.disp();
+	sim_events.object(SIM_UNIT, sprite_recno, SIM_RENEWED, oldNationRecno);
 }
 //----------- End of function Unit::change_nation -----------//
 
@@ -2015,8 +2016,7 @@ void Unit::set_rank(int rankId)
 
    //------ refresh if the current unit is selected -----//
 
-   if( unit_array.selected_recno == sprite_recno )
-      info.disp();
+   sim_events.object(SIM_UNIT, sprite_recno, SIM_CHANGED);
 }
 //-------- End of function Unit::set_rank -----------//
 
@@ -2330,6 +2330,34 @@ int Unit::can_spy_change_nation()
    return 1;
 }
 //----------- End of function Unit::can_spy_change_nation -----------//
+
+
+//----- Begin of static function Unit::can_resign -----//
+int Unit::can_resign()
+{
+  return rank_id != RANK_KING;
+}
+//------ End of static function Unit::can_resign ----//
+
+
+//-------- Begin of function Unit::should_show_info ------//
+//
+int Unit::should_show_info()
+{
+	if( config.show_ai_info || is_own() )
+		return 1;
+
+	//---- if there is a phoenix of the player over this firm ----//
+
+	if( nation_array.player_recno &&
+		 (~nation_array)->revealed_by_phoenix(next_x_loc(), next_y_loc()) )
+	{
+		return 1;
+	}
+
+	return 0;
+}
+//---------- End of function Unit::should_show_info --------//
 
 
 //--------- Begin of function Unit::resign ---------//

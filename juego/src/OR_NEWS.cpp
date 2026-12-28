@@ -44,6 +44,7 @@ enum { NEWS_BROWSE_X1 = ZOOM_X1+6,
 //----------- Define static variables ----------//
 
 static VBrowseIF browse_news;
+static int max_date_width;
 
 //----------- Define static functions ----------//
 
@@ -55,6 +56,11 @@ void Info::disp_news_log(int refreshFlag)
 {
 	int x=NEWS_BROWSE_X1+9;
 	int y=NEWS_BROWSE_Y1+4;
+
+	max_date_width = 90;
+
+	for( int month=1 ; month<=12 ; month++ )		// each language has its own way to shorten them
+		max_date_width = MAX( max_date_width, font_san.text_width(date.date_str(date.julian(info.game_year, month, 28), 1))+10 );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -97,16 +103,10 @@ static void put_news_rec(int recNo, int x, int y, int refreshFlag)
 {
 	News* newsPtr = news_array[ news_array.size()-recNo+1 ]; 	// display in reversed order
 
-	char* dateStr = date.date_str(newsPtr->news_date, 1);
-	int dateWidth = font_san.text_width(dateStr) + 5;
-	static int maxDateWidth = 90;
-
-	maxDateWidth = MAX(maxDateWidth, dateWidth);
-
-	font_san.put( x+20, y, dateStr );
+	font_san.put( x+20, y, date.date_str(newsPtr->news_date, 1) );
 
    talk_res.msg_add_nation_color = 1; 
-	font_san.put_paragraph( x+20+maxDateWidth, y, browse_news.ix2-30, y+30, newsPtr->msg() );
+	font_san.put_paragraph( x+20+max_date_width, y, browse_news.ix2-14, y+30, newsPtr->msg() );
 	talk_res.msg_add_nation_color = 0;
 
 	//----- display and detect the go icon -----//

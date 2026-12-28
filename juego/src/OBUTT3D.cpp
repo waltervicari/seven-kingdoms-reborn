@@ -33,11 +33,28 @@
 
 static char save_back_buf[BUTTON_ACTION_WIDTH * BUTTON_ACTION_HEIGHT + 4];
 
+//------ space for the text in the images, for each style of lettering ------//
+
+struct LabelRect
+{
+	short x1, y1, x2, y2;
+};
+
+static const LabelRect label_rect_array[LABEL_STYLE_COUNT] =
+{
+	{  0, 0,   0,  0 },		// LABEL_SWORD, no button has it
+	{  0, 0,   0,  0 },		// LABEL_SCROLL
+	{ 13, 9, 152, 35 },		// LABEL_GOLD, START-U
+	{  7, 7,  63, 34 },		// LABEL_MENU, MENU-U
+	{  5, 3,  93, 22 },		// LABEL_BUTTON, SAVE
+};
+
 
 //-------- Begin of function Button3D::Button3D -------//
 //
-Button3D::Button3D()
+Button3D::Button3D() : label_format(LABEL_BUTTON)
 {
+	label_str = NULL;
 	init_flag = 0;
 	enable_flag = 0;
 	button_key = 0;
@@ -135,6 +152,7 @@ void Button3D::create(int pX1, int pY1, const char* upButtonName,
 	//------ set button parameters -----//
 
 	button_type	 = BUTTON_TYPE_BITMAP;
+	label_str	 = NULL;
 	elastic_flag = elasticFlag;
 	pushed_flag  = defIsPushed;
 	enable_flag  = 1;
@@ -159,6 +177,17 @@ void Button3D::update_bitmap(char* buttonName)
 	paint();
 }
 //--------- End of function Button3D::update_bitmap --------//
+
+
+//-------- Begin of function Button3D::fit_label -------//
+//
+void Button3D::fit_label(const char* labelStr, LabelFormat* format)
+{
+	const LabelRect* rect = label_rect_array + format->style_id;
+
+	label_text.fit( rect->x2-rect->x1+1, rect->y2-rect->y1+1, labelStr, format );
+}
+//--------- End of function Button3D::fit_label --------//
 
 
 //-------- Begin of function Button3D::set_help_code -------//
@@ -234,10 +263,21 @@ void Button3D::paint(int defIsPushed)
 	}
 	else if( button_type == BUTTON_TYPE_BITMAP )
 	{
+		if( !pushed_flag || label_str )		// the image of a pushed button may be only its frame, erase the text under it
+			Vga::active_buf->put_bitmap_trans_decompress( x1, y1, button_up_ptr );
+
 		if( pushed_flag )
 			Vga::active_buf->put_bitmap_trans_decompress( x1, y1, button_down_ptr );
-		else
-			Vga::active_buf->put_bitmap_trans_decompress( x1, y1, button_up_ptr );
+
+		if( label_str )
+		{
+			const LabelRect* rect = label_rect_array + label_format.style_id;
+
+			int tx = x1 + (pushed_flag ? 1 : 0);		// the images of both states are very similar, move the text to tell them apart
+			int ty = y1 + (pushed_flag ? 1 : 0);
+
+			label_text.put( tx+rect->x1, ty+rect->y1, tx+rect->x2, ty+rect->y2, label_str, label_format );
+		}
 	}
 
 	//--------------------------------------//

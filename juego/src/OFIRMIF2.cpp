@@ -41,6 +41,7 @@
 #include <OUNIT.h>
 #include <OFIRM.h>
 #include <OREMOTE.h>
+#include <TextFit.h>
 #include "gettext.h"
 
 //------------- Define coordinations -----------//
@@ -91,9 +92,7 @@ void Firm::disp_spy_menu(int refreshFlag)
 
 		vga_util.d3_panel_up( SPY_BROWSE_X1, y, SPY_BROWSE_X2, SPY_BROWSE_Y1-3 );
 
-		font_san.put( x+4  , y+4, _("Spy Skill") );
-		font_san.put( x+70 , y+4, _("Loyalty") );
-		font_san.put( x+130, y+4, _("Action") );
+		put_panel_titles( y+4, {x+4-INFO_X1, x+70-INFO_X1, x+130-INFO_X1}, {_("Spy Skill"), pgettext("Column","Loyalty"), _("Action")} );
 
 		//------------ create browser ------------//
 
@@ -670,55 +669,3 @@ static int get_player_spy_recno(int firmRecno)
 	return 0;
 }
 //------- End of function Firm::get_player_spy_recno ---------//
-
-
-//--------- Begin of function Firm::can_worker_capture --------//
-//
-// Return whether current workers of <captureNationRecno> can
-// capture this firm or not.
-//
-int Firm::can_worker_capture(int captureNationRecno)
-{
-	if ( ! captureNationRecno)
-		return 0;									// neutral units cannot capture
-
-	if( nation_recno == captureNationRecno )		// cannot capture its own firm
-		return 0;
-
-	//----- if this firm needs an overseer, can only capture it when the overseer is the spy ---//
-
-	if( firm_res[firm_id]->need_overseer )
-	{
-		return overseer_recno &&
-				 unit_array[overseer_recno]->true_nation_recno() == captureNationRecno;
-	}
-
-	//--- if this firm doesn't need an overseer, can capture it if all the units in the firm are the player's spies ---//
-
-	Worker* workerPtr = worker_array;
-	int 	  captureUnitCount=0, otherUnitCount=0;
-
-	for( int i=0 ; i<worker_count ; i++, workerPtr++ )
-	{
-		if( workerPtr->spy_recno &&
-			 spy_array[workerPtr->spy_recno]->true_nation_recno == captureNationRecno )
-		{
-			captureUnitCount++;
-		}
-		else if( workerPtr->town_recno )
-		{
-			if( town_array[ workerPtr->town_recno ]->nation_recno == captureNationRecno )
-				captureUnitCount++;
-			else
-				otherUnitCount++;
-		}
-		else
-		{
-			otherUnitCount++;		// must be an own unit in camps and bases if the unit is not a spy
-		}
-	}
-
-	return captureUnitCount>0 && otherUnitCount==0;
-}
-//--------- End of function Firm::can_worker_capture --------//
-

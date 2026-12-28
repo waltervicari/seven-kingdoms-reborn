@@ -449,7 +449,7 @@ int Firm::draw_detect_link_line(int actionDetect)
 			{
 				if( firm_res[firm_id]->live_in_town )
 				{
-					set_worker_home_town(townPtr->town_recno, COMMAND_PLAYER);
+					set_worker_home_town(townPtr->town_recno, COMMAND_PLAYER, selected_worker_id);
 					se_ctrl.immediate_sound("PULL_MAN");
 					return 1;
 				}
@@ -465,31 +465,6 @@ int Firm::draw_detect_link_line(int actionDetect)
 	return 0;
 }
 //------- End of function Firm::draw_detect_link_line ---------//
-
-
-//------- Begin of function Firm::is_in_zoom_win -----------//
-//
-// Whether the firm is in the current zoom window.
-//
-int Firm::is_in_zoom_win()
-{
-	FirmBuild* firmBuild = firm_res.get_build(firm_build_id);
-
-	//-------- check if the firm is within the view area --------//
-
-	int x1 = abs_x1 - World::view_top_x;
-
-	if( x1 <= -firmBuild->max_bitmap_width || x1 >= ZOOM_WIDTH )	// out of the view area, not even a slight part of it appears in the view area
-		return 0;
-
-	int y1 = abs_y1 - World::view_top_y;
-
-	if( y1 <= -firmBuild->max_bitmap_height || y1 >= ZOOM_HEIGHT )
-		return 0;
-
-	return 1;
-}
-//--------- End of function Firm::is_in_zoom_win -----------//
 
 
 
@@ -599,34 +574,6 @@ void Firm::draw_cargo(int cargoCount, char* cargoBitmapPtr)
 	}
 }
 //--------- End of function Firm::draw_cargo -----------//
-
-
-//------- Begin of function Firm::can_toggle_town_link ---------//
-//
-int Firm::can_toggle_town_link()
-{
-	return firm_id != FIRM_MARKET;		// only a market cannot toggle its link as it is
-}
-//------- Begin of function Firm::can_toggle_town_link ---------//
-
-
-//------- Begin of function Firm::can_toggle_firm_link ---------//
-//
-int Firm::can_toggle_firm_link(int firmRecno)
-{
-	Firm* firmPtr = firm_array[firmRecno];
-
-	//--- market to harbor link is determined by trade treaty ---//
-
-	if( ( firm_id == FIRM_MARKET && firmPtr->firm_id == FIRM_HARBOR ) ||
-		 ( firm_id == FIRM_HARBOR && firmPtr->firm_id == FIRM_MARKET ) )
-	{
-		return 0;
-	}
-
-	return firm_res[firm_id]->is_linkable_to_firm(firmPtr->firm_id);
-}
-//------- End of function Firm::can_toggle_firm_link ---------//
 
 
 //------- Begin of function Firm::construction_frame ---------//

@@ -739,16 +739,17 @@ void UnitArray::assign_to_camp(int destX, int destY, char remoteAction, short* s
 		//----------------------------------------------------------------//
 		// Only human and weapon can be assigned to the camp. Others are
 		// ordered to move to camp as close as possible.
+		// Ships and gods are not here: they get their own order below.
 		//----------------------------------------------------------------//
-		for(int i=0; i<selectedCount; i++)
+		for(int i=0; i<selected_land_unit_count; i++)
 		{
-			err_when(unit_array.is_deleted(selectedUnitArray[i]));
-			unitPtr = operator[](selectedUnitArray[i]);
+			err_when(unit_array.is_deleted(selected_land_unit_array[i]));
+			unitPtr = operator[](selected_land_unit_array[i]);
 			unitClass = unit_res[unitPtr->unit_id]->unit_class;
 			if(unitClass==UNIT_CLASS_HUMAN || unitClass==UNIT_CLASS_WEAPON)
-				assignArray[assignCount++] = selectedUnitArray[i];
+				assignArray[assignCount++] = selected_land_unit_array[i];
 			else
-				moveArray[moveCount++] = selectedUnitArray[i];
+				moveArray[moveCount++] = selected_land_unit_array[i];
 		}
 
 		if(assignCount)

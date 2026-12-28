@@ -30,7 +30,7 @@
 #include <OSYS.h>
 #include <ctype.h>
 #include <dbglog.h>
-#include <LocaleRes.h>
+#include <CharConv.h>
 
 DBGLOG_DEFAULT_CHANNEL(Mouse);
 
@@ -501,6 +501,11 @@ void Mouse::add_key_event(unsigned scanCode, unsigned long timeStamp)
 //
 int Mouse::get_event()
 {
+	//--- no field is reading the keyboard any more: the letters are keys again ---//
+
+	if( text_input_count > 0 && --text_input_count == 0 )
+		SDL_StopTextInput();
+
 	if(head_ptr == tail_ptr)     // no event queue left in the buffer
 	{
 		scan_code      =0;        // no keyboard event
@@ -544,8 +549,8 @@ int Mouse::get_event()
 
 	case KEY_PRESS:
 		scan_code = eptr->scan_code;
-		key_code = mouse.is_key(scan_code, event_skey_state, (unsigned short)0, K_CHAR_KEY);
-		unique_key_code = mouse.is_key(scan_code, 0, (unsigned short)0, K_UNIQUE_KEY);
+		key_code = mouse.is_key(latin_key(scan_code), event_skey_state, (unsigned short)0, K_CHAR_KEY);
+		unique_key_code = mouse.is_key(latin_key(scan_code), 0, (unsigned short)0, K_UNIQUE_KEY);
 		typing_char     = 0;
 		has_mouse_event = 0;
 		break;
@@ -1700,14 +1705,15 @@ unsigned Mouse::get_key_code(KeyEventType key_event)
 
 
 // ------ Begin of Mouse::add_typing_event -------//
+//
+// <char*> text = one or more characters in UTF-8
+//
 void Mouse::add_typing_event(char *text, unsigned long timeStamp)
 {
-#ifdef ENABLE_NLS
-	const char *str = locale_res.conv_str(locale_res.cd_from_sdl, text);
-#else
-	char *str = text;
-#endif
-	while( *str )
+	unsigned charCode;
+	int len;
+
+	while( *text && (len = read_utf8(text, &charCode)) > 0 )
 	{
 		if((head_ptr == tail_ptr-1) ||               // see if the buffer is full
 			(head_ptr == EVENT_BUFFER_SIZE-1 && tail_ptr == 0))
@@ -1721,7 +1727,7 @@ void Mouse::add_typing_event(char *text, unsigned long timeStamp)
 		ev->scan_code = 0;
 		ev->skey_state = skey_state;
 		ev->time = timeStamp;
-		ev->typing = *str;
+		ev->typing = charCode;
 
 		// put mouse state
 		// ev->state = 0;			//ev->state = left_press | right_press;
@@ -1731,10 +1737,91 @@ void Mouse::add_typing_event(char *text, unsigned long timeStamp)
 		if(++head_ptr >= EVENT_BUFFER_SIZE)  // increment the head ptr
 			head_ptr = 0;
 
-		str++;
+		text += len;
 	}
 }
 // ------ End of Mouse::add_typing_event -------//
+
+
+// ------ Begin of Mouse::use_text_input -------//
+//
+// A field that reads the keyboard calls this every time before it looks at the
+// event. Meanwhile, the letters come in typing_char, with the accents and the
+// alphabet of the keyboard of the player, and not in key_code: so they are not
+// shortcuts either. The keys that do not write are still in key_code.
+//
+// It is over by itself, some events after the last call. The fields do not have
+// to say when they close, and a box that opens over one has its shortcuts.
+//
+void Mouse::use_text_input()
+{
+	enum { TEXT_INPUT_EVENTS = 3 };		// a click on another control can skip the field in a loop
+
+	text_input_count = TEXT_INPUT_EVENTS;
+	if( !SDL_IsTextInputActive() )
+		SDL_StartTextInput();
+}
+// ------ End of Mouse::use_text_input -------//
+
+
+// ------ Begin of Mouse::is_text_key -------//
+//
+// Whether SDL also sends a key as text.
+//
+int Mouse::is_text_key(unsigned scanCode)
+{
+	if( scanCode & SDLK_SCANCODE_MASK )		// F1, the arrows, the numeric keypad...
+	{
+		int keyCode = is_key(scanCode, 0, (unsigned short)0, K_CHAR_KEY);
+		return keyCode >= ' ' && keyCode < 0x7f;
+	}
+
+	return scanCode >= ' ' && scanCode != SDLK_DELETE;		// a Unicode code
+}
+// ------ End of Mouse::is_text_key -------//
+
+
+// ------ Begin of Mouse::latin_key -------//
+//
+// The shortcuts are Latin letters. With a keyboard of another alphabet, as the
+// Russian one, a key works as the one in the same place of an English keyboard,
+// which is usually printed on it too. The letters of the Latin alphabet, with
+// accents or not, are returned as they are.
+//
+// [int] signFlag - 1 to do the same with the signs of that keyboard. In the Russian
+//                  one, the key of "/" writes ".".
+//                  (default: 0)
+//
+unsigned Mouse::latin_key(unsigned scanCode, int signFlag)
+{
+	enum { FIRST_NON_LATIN = 0x370 };		// the Unicode codes from here are Greek, Cyrillic and so on
+
+	if( scanCode & SDLK_SCANCODE_MASK )
+		return scanCode;
+
+	if( scanCode < FIRST_NON_LATIN && !(signFlag && SDL_GetKeyFromScancode(SDL_SCANCODE_A) >= FIRST_NON_LATIN) )
+		return scanCode;
+
+	int place = SDL_GetScancodeFromKey(scanCode);
+
+	if( place >= SDL_SCANCODE_A && place <= SDL_SCANCODE_Z )
+		return SDLK_a + place - SDL_SCANCODE_A;
+
+	switch( place )
+	{
+	case SDL_SCANCODE_LEFTBRACKET: return SDLK_LEFTBRACKET;
+	case SDL_SCANCODE_RIGHTBRACKET: return SDLK_RIGHTBRACKET;
+	case SDL_SCANCODE_SEMICOLON: return SDLK_SEMICOLON;
+	case SDL_SCANCODE_APOSTROPHE: return SDLK_QUOTE;
+	case SDL_SCANCODE_GRAVE: return SDLK_BACKQUOTE;
+	case SDL_SCANCODE_COMMA: return SDLK_COMMA;
+	case SDL_SCANCODE_PERIOD: return SDLK_PERIOD;
+	case SDL_SCANCODE_SLASH: return SDLK_SLASH;
+	}
+
+	return scanCode;
+}
+// ------ End of Mouse::latin_key -------//
 
 
 // ------ Begin of static function reset_key -------//

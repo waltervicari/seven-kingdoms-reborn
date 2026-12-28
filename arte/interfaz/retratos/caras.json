@@ -1,0 +1,635 @@
+{
+ "unidad1_rey": {
+  "icono": [
+   "KI",
+   "K_NORMAN"
+  ],
+  "pide": "photorealistic close-up portrait of a medieval Norman king, older stern man, thick curly brown hair, very full bushy brown beard and moustache, ornate gold crown low on the forehead, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad1_general": {
+  "icono": [
+   "GI",
+   "G_NORMAN"
+  ],
+  "pide": "photorealistic close-up portrait of a medieval Norman general, stern man with dark beard, grey steel helmet with heavy cheek guards covering the sides of the face, chainmail, three quarter view facing right, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad1": {
+  "icono": [
+   "LI",
+   "L_NORMAN"
+  ],
+  "pide": "photorealistic close-up portrait of a medieval Norman soldier wearing a closed grey steel great helm that covers the whole face, only a narrow eye opening showing fierce eyes, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad2_rey": {
+  "icono": [
+   "KI",
+   "K_MAYA"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Maya king, stern mature man with weathered brown skin, large headdress with green quetzal feathers and jade, jade ornaments at both sides of the face, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad2_general": {
+  "icono": [
+   "GI",
+   "G_MAYA"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Maya war leader, brown skin, dark long hair, headdress with green feathers, round jade ear spools and green jade bead necklace, serious, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad2": {
+  "icono": [
+   "LI",
+   "L_MAYA"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Maya warrior, brown skin, short brown cloth cap, round jade ear spool, bare shoulders, serious, wooden spear beside him, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad3_rey": {
+  "icono": [
+   "KI",
+   "K_GREEK"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Greek king in a grey bronze hoplite helmet with engraved dome and blue horsehair crest at the back, grey brown beard, stern, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad3_general": {
+  "icono": [
+   "GI",
+   "G_GREEK"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Greek general in a grey bronze hoplite helmet with engraved dome and orange red horsehair crest at the back, short beard, stern, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad3": {
+  "icono": [
+   "LI",
+   "L_GREEK"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Greek hoplite wearing a closed corinthian bronze and steel helmet covering the whole face, dark eye openings, dark horsehair crest at the back, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad4_rey": {
+  "icono": [
+   "KI",
+   "K_VIKING"
+  ],
+  "pide": "photorealistic close-up portrait of a Viking king, fierce man with brown beard, steel helmet with nose guard and two large pale horns, chainmail, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad4_general": {
+  "icono": [
+   "GI",
+   "G_VIKING"
+  ],
+  "pide": "photorealistic close-up portrait of a Viking warlord, grim man with short grey brown beard, steel helmet with brow guard and two large pale horns, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad4": {
+  "icono": [
+   "LI",
+   "L_VIKING"
+  ],
+  "pide": "photorealistic close-up portrait of a Viking warrior wearing a steel helmet with golden spectacle face guard, two large pale horns, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad5_rey": {
+  "icono": [
+   "KI",
+   "K_PERSIA"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Persian king, stern man with long curled dark brown beard, blue turban with headband, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad5_general": {
+  "icono": [
+   "GI",
+   "G_PERSIA"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Persian general, man with huge bushy auburn beard and long moustache, white and gold beaded headband, blue cloth headwear, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad5": {
+  "icono": [
+   "LI",
+   "L_PERSIA"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Persian soldier, man with long dark brown beard, blue turban, scale armor, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad6_rey": {
+  "icono": [
+   "KI",
+   "K_CHINES"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Chinese emperor, pale stern face, thin long black drooping moustache and long narrow goatee, black slanted eyebrows, red imperial hat, red robe, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad6_general": {
+  "icono": [
+   "GI",
+   "G_CHINES"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Chinese general, stern man with dark moustache and beard, light grey cloth covered wide brim helmet with neck cloth, white scarf, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad6": {
+  "icono": [
+   "LI",
+   "L_CHINES"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Chinese soldier, grey wide brim helmet shading the eyes, grey cloth neck guard and white scarf around the neck, face in shadow, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad7_rey": {
+  "icono": [
+   "KI",
+   "K_JAPANE"
+  ],
+  "pide": "photorealistic close-up portrait of a Japanese shogun in full samurai armor, kabuto helmet with golden horned crest and round violet jewel, silver armored face mask covering mouth, wide silver lamellar neck guards at both sides, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad7_general": {
+  "icono": [
+   "GI",
+   "G_JAPANE"
+  ],
+  "pide": "photorealistic close-up portrait of a Japanese samurai general, grim face in shadow, dark green and grey kabuto helmet with large grey lamellar neck guards framing the face, lavender cloth on the helmet, three quarter view facing right, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad7": {
+  "icono": [
+   "LI",
+   "L_JAPANE"
+  ],
+  "pide": "photorealistic close-up portrait of a Japanese samurai soldier, blue kabuto helmet with blue horns, large silver lamellar neck guard, grim face partly in shadow, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad38_rey": {
+  "icono": [
+   "KI",
+   "K_EGYPTI"
+  ],
+  "pide": "photorealistic close-up portrait of a Egyptian pharaoh, stern intense gaze, dark kohl eyeliner, gold and black striped nemes headdress with golden cobra, clean shaven adult man with lean face, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad38_general": {
+  "icono": [
+   "GI",
+   "G_EGYPTI"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Egyptian general, clean shaven bronze skinned adult man, intense gaze, tall ornate golden headdress with red gems, gold collar, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad38": {
+  "icono": [
+   "LI",
+   "L_EGYPTI"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Egyptian soldier, clean shaven bronze skinned adult man, serious, long dark hair, golden diadem band on the forehead, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad39_rey": {
+  "icono": [
+   "KI",
+   "K_INDIAN"
+  ],
+  "pide": "photorealistic close-up portrait of a Turkic Mughal emperor, muslim sultan, stern man with thick black beard and moustache, dark brown silk turban with a gold band and one large ruby brooch high on the turban, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "bindi, tilaka, red dot, jewel hanging on forehead, pendant, earrings, pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 631,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad39_general": {
+  "icono": [
+   "GI",
+   "G_INDIAN"
+  ],
+  "pide": "photorealistic close-up portrait of a Turkic Mughal general, muslim commander, man with black moustache and short beard, dark teal green silk turban with plain golden band, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "bindi, tilaka, red dot, jewel hanging on forehead, pendant, earrings, pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 631,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad39": {
+  "icono": [
+   "LI",
+   "L_INDIAN"
+  ],
+  "pide": "photorealistic close-up portrait of a Mughal Indian soldier, man with black moustache and short beard, clear bare forehead, large grey white turban, blue tunic, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "bindi, tilaka, red dot on forehead, forehead jewel, forehead mark, pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 502,
+  "fuerza": 0.72,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad40_rey": {
+  "icono": [
+   "KI",
+   "K_ZULU"
+  ],
+  "pide": "photorealistic close-up portrait of a Zulu king, dignified mature black African man, grey fur headring, golden brown fur and feathers at both sides of the face, thick beard, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad40_general": {
+  "icono": [
+   "GI",
+   "G_ZULU"
+  ],
+  "pide": "photorealistic close-up portrait of a Zulu war general, stern black African man, brown fur headdress with thick headring, long golden brown fur strands hanging at both sides of the face, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad40": {
+  "icono": [
+   "LI",
+   "L_ZULU"
+  ],
+  "pide": "photorealistic close-up portrait of a Zulu warrior, serious black African man, blue and white headband, teal feather at the side, clean shaven, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "deezboanz": {
+  "icono": [
+   "LI",
+   "M_SKELET"
+  ],
+  "pide": "photorealistic close-up portrait of a monstrous living skeleton warrior, blue tinted skull seen from the side, glowing red eye in the socket, sharp teeth, bony blue neck and shoulders, brown dark background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "rattus": {
+  "icono": [
+   "LI",
+   "M_LYW"
+  ],
+  "pide": "photorealistic close-up portrait of a monstrous giant rat man, dark grey fur, long snout, glowing red orange eye, round ear, head in profile facing left, yellow green background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "broosken": {
+  "icono": [
+   "LI",
+   "M_HOBGLO"
+  ],
+  "pide": "photorealistic close-up portrait of a huge shaggy furry beast monster made of long hanging brown hair like a haystack, hair covers the whole head, two small glowing red eyes in the hair, green background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "haubudam": {
+  "icono": [
+   "LI",
+   "M_GIANTE"
+  ],
+  "pide": "photorealistic close-up portrait of a two headed ogre giant, two bald brutish heads side by side on the same body, human dark brown skin, angry faces, bared teeth, dark blue background, dramatic light, highly detailed, cinematic film still",
+  "evita": "green skin, green, hair, third head, pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 521,
+  "fuerza": 0.68,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "pfith": {
+  "icono": [
+   "LI",
+   "M_GITH"
+  ],
+  "pide": "photorealistic close-up portrait of a undead skull faced demon warrior, dark mummified skin stretched over a skull, glowing red eyes, sharp fangs, brown ribbed headdress, dark purple background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "rokken": {
+  "icono": [
+   "LI",
+   "M_ROCKMA"
+  ],
+  "pide": "photorealistic close-up portrait of a giant golem made of brown boulders, massive rock shoulders, small sunken stone head with deep dark eye hollows in the middle, blue sky background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "doink": {
+  "icono": [
+   "LI",
+   "M_GREMJE"
+  ],
+  "pide": "photorealistic close-up portrait of a brutish bald ogre man, heavy brow, glowing green eyes, pointed ear, angry frown, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "wyrm": {
+  "icono": [
+   "LI",
+   "M_FIREKI"
+  ],
+  "pide": "photorealistic close-up portrait of a fire demon beast, orange red scaly head with flame shaped spikes and fins, angry glowing eye, fiery beard, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "droog": {
+  "icono": [
+   "LI",
+   "M_GNOLL"
+  ],
+  "pide": "photorealistic close-up portrait of a gnoll hyena man monster, brown spotted fur, long dark muzzle, pointed ears, grey mane, head in three quarter profile facing left, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "ick": {
+  "icono": [
+   "LI",
+   "M_GOBLIN"
+  ],
+  "pide": "photorealistic close-up portrait of a goblin, long pointed nose, big pointed ears, wrinkled grey brown skin, red cap, sly grumpy look, facing the viewer, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "sauroid": {
+  "icono": [
+   "LI",
+   "M_LIZARD"
+  ],
+  "pide": "photorealistic close-up portrait of a bird like lizard man monster with pale bony beaked reptile skull head, large dark eye socket, long grey green mane, head in profile facing left, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "karrotten": {
+  "icono": [
+   "LI",
+   "M_MAN"
+  ],
+  "pide": "photorealistic close-up portrait of a eerie alien humanoid creature with bald smooth skull, very long narrow pale olive green face, high sharp cheekbones, narrow slanted closed eyes, no ears, long neck, teal green background, dramatic light, highly detailed, cinematic film still",
+  "evita": "open eyes, round eyes, normal man, ears, pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 622,
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "holgh": {
+  "icono": [
+   "LI",
+   "M_HEADLE"
+  ],
+  "pide": "photorealistic close-up portrait of a headless brutish monster, broad muscular brown shoulders with no head, one big round open toothed mouth on top between the shoulders and one yellow eye below it, white claws, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "text, letters, writing, neck, human head, face with nose, horns, pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 611,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "dragon": {
+  "icono": [
+   "LI",
+   "L_DRAGON"
+  ],
+  "pide": "photorealistic close-up portrait of a red dragon head in profile facing left, long snout, long swept back pale horns, red brown scales, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "jing_nung": {
+  "icono": [
+   "LI",
+   "L_CHDRAG"
+  ],
+  "pide": "photorealistic close-up portrait of a golden Chinese dragon head in profile facing left, open jaws with teeth, antlers, golden green scales and mane, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "gran_sanador": {
+  "icono": [
+   "LI",
+   "L_PE_GOD"
+  ],
+  "pide": "photorealistic close-up portrait of a ancient Persian winged divine healer, old man with long curled grey beard, tall golden ribbed hat, large grey feathered wing behind the shoulder, looking left in profile, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "thor": {
+  "icono": [
+   "LI",
+   "L_VI_GOD"
+  ],
+  "pide": "photorealistic close-up portrait of a Norse god Thor, old mighty god with enormous flowing silver lavender white beard, winged silver helmet, glowing red eyes, orange cloak, dark red background, looking left, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fenix": {
+  "icono": [
+   "LI",
+   "L_PHEONI"
+  ],
+  "pide": "photorealistic close-up portrait of a phoenix bird of fire, fierce eagle like head with orange and red feathers, curved dark beak pointing down, blue crest feather, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "kukulcan": {
+  "icono": [
+   "LI",
+   "L_KUKULC"
+  ],
+  "pide": "photorealistic close-up portrait of a Kukulkan feathered serpent god, turquoise blue scaly serpent dragon head with open jaws, yellow crest, orange and blue feathers around the neck, looking left, plain dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 203,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "dominamentes": {
+  "icono": [
+   "LI",
+   "L_JA_GOD"
+  ],
+  "pide": "photorealistic close-up portrait of a mystical mind god, adult man with glowing violet blue metallic skin, stern expression, hard angular face, violet aura, facing the viewer, dark violet background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 202,
+  "fuerza": 0.62,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "isis": {
+  "icono": [
+   "LI",
+   "L_EG_GOD"
+  ],
+  "pide": "photorealistic close-up portrait of a Egyptian goddess Isis, serene adult woman, golden bronze skin, kohl eyeliner, long black hair with golden band, golden throne headdress with sun disk, white collar, facing the viewer, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "genio": {
+  "icono": [
+   "LI",
+   "L_IN_GOD"
+  ],
+  "pide": "photorealistic close-up portrait of a green skinned genie ogre with two white tusks from the lower jaw, pointed ears with golden earrings, bald head with black topknot, massive green neck, facing the viewer, dark red background, dramatic light, highly detailed, cinematic film still",
+  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 204,
+  "fuerza": 0.7,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unkulunkulu": {
+  "base": "unkulunkulu_base.webp",
+  "pide": "photorealistic portrait of an obese old Zulu man, african creator god, enormous round fat face, puffy fat cheeks, stern look, (long bushy curly white beard:1.3), thick white eyebrows, wearing a real taxidermy leopard head on top of his head as a headdress, short sleek golden fur, natural black rosettes, whiskers, half closed eyes, leopard pelt over his shoulders, facing the viewer, dark red background, dramatic light, highly detailed skin, cinematic film still",
+  "evita": "goatee, trimmed beard, short beard, black beard, clean chin, fur trim, ear flaps, hanging fur, fur strips, feathers, scarf, plush, toy, stuffed animal, fluffy, thin, slim, skinny, gaunt, hollow cheeks, thin neck, celebrity, actor, monkey, ape, gorilla, freckles, pipe, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
+  "semilla": 4021,
+  "fuerza": 0.45,
+  "cfg": 2.0,
+  "pasos": 10
+ }
+}

@@ -38,6 +38,7 @@
 #include <OSERES.h>
 #include <OSYS.h>
 #include <OWARPT.h>
+#include <SimEvent.h>
 
 #ifdef NO_DEBUG_UNIT
 #undef err_when
@@ -629,7 +630,7 @@ void Unit::hit_firm(Unit* attackUnit, int targetXLoc, int targetYLoc, float atta
 	{
 		targetFirm->hit_points = (float) 0;
 
-		se_res.sound(targetFirm->center_x, targetFirm->center_y, 1,
+		sim_events.sound(targetFirm->center_x, targetFirm->center_y, 1,
 			'F', targetFirm->firm_id, "DIE" );
 
 		if( targetFirm->nation_recno == nation_array.player_recno )

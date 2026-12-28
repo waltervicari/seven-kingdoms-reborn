@@ -29,6 +29,9 @@
 #include <OVGABUF.h>
 #include <OIMGRES.h>
 #include <OBUTT3D.h>
+#include <ArtLabel.h>
+#include <TextCheck.h>
+#include <TextFit.h>
 #include <OSLIDCUS.h>
 #include <OBOX.h>
 #include <OPOWER.h>
@@ -51,6 +54,9 @@
 static void disp_scroll_bar_func(SlideVBar *scroll, int);
 enum CHECKBOX_STATE { UNCHECKED = 0, PART_CHECKED = 1, CHECKED = 2 };
 static void draw_checkbox(int x, int y, CHECKBOX_STATE checked);
+static void difficulty_str(String& str, const ScenInfo& scenInfo);
+static void bonus_str(String& str, const ScenInfo& scenInfo);
+static void place_columns(const ScenInfo* scenInfoArray, int scenCount, int* xArray);
 
 enum { TUTOR_MENU_X1 = 0,
 		 TUTOR_MENU_Y1 = 0,
@@ -85,6 +91,11 @@ enum { TEXT_SCROLL_X1 = SCROLL_X1,
 
 enum { TEXT_OFFSET_X = 11,
 		 TEXT_OFFSET_Y = 9 };
+
+enum { DIFFICULTY_OFFSET_X = 400,		// from TEXT_OFFSET_X
+		 BONUS_OFFSET_X = 530,
+		 CHECKBOX_OFFSET_X = 675,
+		 CHECKBOX_GAP = 8 };
 
 // ####### begin Gilbert 1/11 #########//
 enum { 
@@ -122,6 +133,8 @@ void draw_checkbox(int x, int y, CHECKBOX_STATE checked)
 	// PLAYED    = Line in checkbox
 	// COMPLETED = Checked
 
+	int markX = x, markY = y;
+
 	if (checked == CHECKBOX_STATE::CHECKED) {
 		image_menu.put_front(x, y, "NMPG-RCH");             // Checked checkbox
 	}
@@ -152,8 +165,67 @@ void draw_checkbox(int x, int y, CHECKBOX_STATE checked)
 			vga_front.line(x + 2, y + 7, x + 12, y + 7, V_WHITE - 8);   // slight shadow bottom-right
 		}
 	}
+
+	if( text_check.is_on )
+		text_check.add_mark(1, markX, markY, markX+14, markY+14);
 }
 //---------- End of function draw_checkbox ----------//
+
+
+static void difficulty_str(String& str, const ScenInfo& scenInfo)
+{
+	snprintf( str, MAX_STR_LEN+1, pgettext("Label and value","%s : %s"), _("Difficulty"), misc.num_to_str(scenInfo.goal_difficulty) );
+}
+
+
+static void bonus_str(String& str, const ScenInfo& scenInfo)
+{
+	str  = _("Score Bonus");
+	str += ": ";
+	str += scenInfo.goal_score_bonus;
+}
+
+
+//---------- Begin of static function place_columns ----------//
+//
+// Where the name, the difficulty and the bonus start, from TEXT_OFFSET_X. They only
+// move if the longest text of a column doesn't fit before the next one.
+//
+static void place_columns(const ScenInfo* scenInfoArray, int scenCount, int* xArray)
+{
+	enum { COLUMN_COUNT=3 };
+	String longestArray[COLUMN_COUNT];
+	int widthArray[COLUMN_COUNT] = {};
+
+	for( int i=0 ; i<scenCount ; i++ )
+	{
+		String strArray[COLUMN_COUNT];
+
+		snprintf( strArray[0], MAX_STR_LEN+1, "%d. %s", i+1, _(scenInfoArray[i].scen_name) );
+		difficulty_str( strArray[1], scenInfoArray[i] );
+		bonus_str( strArray[2], scenInfoArray[i] );
+
+		for( int j=0 ; j<COLUMN_COUNT ; j++ )
+		{
+			int width = font_bible.text_width(strArray[j]);
+
+			if( width > widthArray[j] )
+			{
+				widthArray[j] = width;
+				longestArray[j] = strArray[j];
+			}
+		}
+	}
+
+	const char* textArray[COLUMN_COUNT] = { longestArray[0], longestArray[1], longestArray[2] };
+
+	xArray[0] = 0;
+	xArray[1] = DIFFICULTY_OFFSET_X;
+	xArray[2] = BONUS_OFFSET_X;
+	spread_texts( COLUMN_COUNT, xArray, textArray, CHECKBOX_OFFSET_X-CHECKBOX_GAP, &font_bible );
+}
+//---------- End of static function place_columns ----------//
+
 
 //---------- Begin of function Game::select_scenario ----------//
 //
@@ -210,6 +282,12 @@ int Game::select_scenario(int scenCount, ScenInfo* scenInfoArray)
 	cancelButton.create(menuX1+548, menuY1+529, "CANCEL-U", "CANCEL-D", 1, 0);
 	// ###### end Gilbert 1/11 ########//
 
+	LabelFormat labelFormat(LABEL_GOLD);
+	Button3D::fit_label( _("Start"), &labelFormat );
+	Button3D::fit_label( _("Cancel"), &labelFormat );
+	startButton.set_label( _("Start"), labelFormat );
+	cancelButton.set_label( _("Cancel"), labelFormat );
+
 	SlideVBar scrollBar;
 	scrollBar.init_scroll(menuX1+SCROLL_X1, menuY1+SCROLL_Y1, menuX1+SCROLL_X2, menuY1+SCROLL_Y2,
 		MAX_BROWSE_DISP_REC, disp_scroll_bar_func);
@@ -226,6 +304,8 @@ int Game::select_scenario(int scenCount, ScenInfo* scenInfoArray)
 
 	Font &textFont = font_std;
 	const int TEXT_LINE_SPACE = 4;
+	int columnX[3];
+	place_columns( scenInfoArray, scenCount, columnX );
 	const int ESTIMATED_LINE_IN_TEXT_AREA = 
 		(TEXT_AREA_Y2 - TEXT_AREA_Y1 + 1) / (textFont.font_height + TEXT_LINE_SPACE);
 
@@ -233,11 +313,14 @@ int Game::select_scenario(int scenCount, ScenInfo* scenInfoArray)
 	textScrollBar.init_scroll(menuX1+TEXT_SCROLL_X1, menuY1+TEXT_SCROLL_Y1, 
 		menuX1+TEXT_SCROLL_X2, menuY1+TEXT_SCROLL_Y2,
 		ESTIMATED_LINE_IN_TEXT_AREA, disp_scroll_bar_func);
+	int canScrollToEnd = 0;
 
 	// ###### begin Gilbert 1/11 ########//
+	char playerName[HUMAN_NAME_LEN+1];
+	strcpy( playerName, config.disp_player_name(config.player_name) );
 	GetA playerNameField;
 	playerNameField.init( menuX1+NAME_FIELD_X1, menuY1+NAME_FIELD_Y1, menuX1+NAME_FIELD_X2, 
-		config.player_name, HUMAN_NAME_LEN, &font_san, 0, 1);
+		playerName, HUMAN_NAME_LEN, &font_san, 0, 1);
 	// ###### end Gilbert 1/11 ########//
 
 #ifdef TU_USE_BACKUP_SURFACE
@@ -283,6 +366,7 @@ int Game::select_scenario(int scenCount, ScenInfo* scenInfoArray)
 				mouse.hide_area(menuX1, menuY1, menuX1+TUTOR_MENU_WIDTH, menuY1+TUTOR_MENU_HEIGHT);
 
 				image_interface.put_front( menuX1, menuY1, "SCENARIO" );
+				put_name_label( menuX1, menuY1 );
 #ifdef TU_USE_BACKUP_SURFACE
 				// capture into browseArea, scrollArea, textArea
 				for( int j = 0; j < MAX_BROWSE_DISP_REC; ++j)
@@ -339,6 +423,7 @@ int Game::select_scenario(int scenCount, ScenInfo* scenInfoArray)
 					pictFile.file_open(str);
 					vga_front.put_large_bitmap(menuX1+21,menuY1+19, &pictFile);
 					pictFile.file_close();
+					put_banner_label( menuX1+21, menuY1+19, pictName, _(scenInfoArray[browseRecno-1].scen_name), LABEL_BANNER );
 				}
 				else
 				{
@@ -385,6 +470,7 @@ int Game::select_scenario(int scenCount, ScenInfo* scenInfoArray)
 
 					// textScrollBar.view_size = dispLines;
 					textScrollBar.set(1, totalLines ,1);
+					canScrollToEnd = textScrollBar.max_view_recno()-1+dispLines >= totalLines;
 					refreshFlag |= TUOPTION_TEXT_SCROLL;
 				}
 			}
@@ -396,6 +482,7 @@ int Game::select_scenario(int scenCount, ScenInfo* scenInfoArray)
 				vga_front.put_bitmap(menuX1+TEXT_AREA_X1, menuY1+TEXT_AREA_Y1, 
 					textArea.ptr);
 #endif
+					text_check.set_scroll( canScrollToEnd && textScrollBar.view_recno < textScrollBar.max_view_recno() );
 					textFont.put_paragraph(menuX1+TEXT_AREA_X1, menuY1+TEXT_AREA_Y1, menuX1+TEXT_AREA_X2, menuY1+TEXT_AREA_Y2,
 						_(textBuffer.queue_buf), TEXT_LINE_SPACE, textScrollBar.view_recno );		// 4 - space between lines
 			}
@@ -453,24 +540,20 @@ int Game::select_scenario(int scenCount, ScenInfo* scenInfoArray)
 
 							//---- display the scenario's play status ----//
 
-							draw_checkbox(browseSlotX1 + TEXT_OFFSET_X + 675,
+							draw_checkbox(browseSlotX1 + TEXT_OFFSET_X + CHECKBOX_OFFSET_X,
 										  browseSlotY1 + TEXT_OFFSET_Y + 5,
 										  static_cast<CHECKBOX_STATE>(scenInfoArray[rec - 1].play_status));
 
 							//---- display the scenario difficulty and bonus points ----//
 
-							String str(_("Difficulty"));
-							str += " : ";
-							str += scenInfoArray[rec-1].goal_difficulty;
+							String str;
 
-							font_bible.put(browseSlotX1+TEXT_OFFSET_X+400, browseSlotY1+TEXT_OFFSET_Y,
+							difficulty_str( str, scenInfoArray[rec-1] );
+							font_bible.put(browseSlotX1+TEXT_OFFSET_X+columnX[1], browseSlotY1+TEXT_OFFSET_Y,
 												str, 0, browseSlotX2 );
 
-							str  = _("Score Bonus");
-							str += ": ";
-							str += scenInfoArray[rec-1].goal_score_bonus;
-
-							font_bible.put(browseSlotX1+TEXT_OFFSET_X+530, browseSlotY1+TEXT_OFFSET_Y,
+							bonus_str( str, scenInfoArray[rec-1] );
+							font_bible.put(browseSlotX1+TEXT_OFFSET_X+columnX[2], browseSlotY1+TEXT_OFFSET_Y,
 												str, 0, browseSlotX2 );
 
 							//--------------------------------------//
@@ -595,6 +678,7 @@ int Game::select_scenario(int scenCount, ScenInfo* scenInfoArray)
 		// ######## begin Gilbert 1/11 #########//
 		else if( playerNameField.detect() )
 		{
+			config.store_player_name( config.player_name, playerName );
 			// load button
 			refreshFlag = TUOPTION_NAME_FIELD;
 		}

@@ -104,7 +104,7 @@ void SERequest::clear_request()
 
 
 // ------ Begin Function SECtrl::SECtrl -------//
-SECtrl::SECtrl(Audio *audioPtr) : audio_ptr(audioPtr), res_supp(audioPtr->wav_res)
+SECtrl::SECtrl(AudioBase *audioPtr) : audio_ptr(audioPtr), res_supp(audioPtr->wav_res)
 {
 	init_flag = 0;
 	audio_flag = 0;

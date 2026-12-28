@@ -22,14 +22,9 @@
 //Description : Firm Factory
 
 #include <OINFO.h>
-#include <OVGA.h>
-#include <vga_util.h>
 #include <OSTR.h>
 #include <OUNIT.h>
 #include <OGAME.h>
-#include <OFONT.h>
-#include <OMOUSE.h>
-#include <OBUTT3D.h>
 #include <ONATION.h>
 #include <ORAWRES.h>
 #include <ORACERES.h>
@@ -39,19 +34,12 @@
 #include <OF_MARK.h>
 #include <OF_FACT.h>
 #include <OREMOTE.h>
-#include <OSE.h>
-#include "gettext.h"
 
 
 //-------- define constant ---------//
 
 #define DEFAULT_FACTORY_MAX_STOCK_QTY 		500
 #define DEFAULT_FACTORY_MAX_RAW_STOCK_QTY 500
-
-//------- define static vars -------//
-
-static Button3D	button_change_production;
-static Button3D	button_vacate_firm;
 
 //--------- Begin of function FirmFactory::FirmFactory ---------//
 //
@@ -200,100 +188,6 @@ void FirmFactory::auto_set_product()
 //------- End of function FirmFactory::auto_set_product -------//
 
 
-//--------- Begin of function FirmFactory::put_info ---------//
-//
-void FirmFactory::put_info(int refreshFlag)
-{
-	//---------- display info ------------//
-
-	disp_basic_info(INFO_Y1, refreshFlag);
-
-	if( !should_show_info() )
-		return;
-
-	disp_factory_info(INFO_Y1+54, refreshFlag);
-	disp_worker_list(INFO_Y1+126, refreshFlag);
-	disp_worker_info(INFO_Y1+190, refreshFlag);
-
-	//------ display mobilize button -------//
-
-	int x = INFO_X1;
-
-	if(own_firm())
-	{
-		if (refreshFlag == INFO_REPAINT)
-		{
-			button_change_production.paint(INFO_X1, INFO_Y1 + 248, 'A', "CHGPROD");
-			button_vacate_firm.paint(INFO_X1 + BUTTON_ACTION_WIDTH, INFO_Y1 + 248, 'A', "RECRUIT");
-			button_vacate_firm.set_help_code("MOBILIZE");
-		}
-
-		if( have_own_workers() )
-			button_vacate_firm.enable();
-		else
-			button_vacate_firm.disable();
-
-		x += (BUTTON_ACTION_WIDTH * 2);
-	}
-
-	//---------- display spy button ----------//
-
-	disp_spy_button(x, INFO_Y1+248, refreshFlag);
-}
-//----------- End of function FirmFactory::put_info -----------//
-
-
-//--------- Begin of function FirmFactory::detect_info ---------//
-//
-int FirmFactory::detect_info()
-{
-	//-------- detect basic info -----------//
-
-	if( detect_basic_info() )
-		return 1;
-
-	//-------- detect workers ----------//
-
-	if( detect_worker_list() )		// detect this when: it's the player's firm or the player has spies in this firm
-	{
-		disp_worker_list(INFO_Y1+126, INFO_UPDATE);
-		disp_worker_info(INFO_Y1+190, INFO_UPDATE);
-		return 1;
-	}
-
-	//-------- detect spy button ----------//
-
-	if( detect_spy_button() )
-		return 1;
-
-	if( !own_firm() )
-		return 0;
-
-	//---- detect change production button -----//
-
-	if( button_change_production.detect() )
-	{	
-		change_production();
-		disp_factory_info(INFO_Y1+54, INFO_UPDATE);
-		// ##### begin Gilbert 25/9 ######//
-		se_ctrl.immediate_sound("TURN_ON");
-		// ##### end Gilbert 25/9 ######//
-		return 1;
-	}
-
-	//-------- detect mobilize button ----------//
-
-	if (button_vacate_firm.detect())
-	{		
-		mobilize_all_workers(COMMAND_PLAYER);
-		return 1;
-	}
-
-	return 0;
-}
-//----------- End of function FirmFactory::detect_info -----------//
-
-
 //--------- Begin of function FirmFactory::next_day ---------//
 //
 void FirmFactory::next_day()
@@ -330,83 +224,6 @@ void FirmFactory::next_month()
 	cur_month_production  = (float) 0;
 }
 //----------- End of function FirmFactory::next_month -----------//
-
-
-//------- Begin of function FirmFactory::draw -----------//
-//
-// Draw product stocks.
-//
-void FirmFactory::draw(int displayLayer)
-{
-	Firm::draw(displayLayer);
-
-	if( !should_show_info() )
-		return;
-
-	if( under_construction )
-		return;
-
-	if( product_raw_id && displayLayer == 1 )
-	{
-		int cargoCount = MAX_CARGO * (int)stock_qty / (int)max_stock_qty;
-
-		draw_cargo( MAX(1,cargoCount), raw_res.small_product_icon(product_raw_id) );
-	}
-}
-//--------- End of function FirmFactory::draw -----------//
-
-
-const char *producing_product_msg[MAX_RAW] =
-{
-	N_("Producing Clay Products"),
-	N_("Producing Copper Products"),
-	N_("Producing Iron Products"),
-};
-//--------- Begin of function FirmFactory::disp_factory_info ---------//
-//
-void FirmFactory::disp_factory_info(int dispY1, int refreshFlag)
-{
-	//---------------- paint the panel --------------//
-
-	if( refreshFlag == INFO_REPAINT )
-		vga_util.d3_panel_up( INFO_X1, dispY1, INFO_X2, dispY1+70);
-
-	//---------- display production info -------------//
-
-	int x=INFO_X1+4, y=dispY1+4;
-
-	vga_front.put_bitmap_trans( x+1, y+1, raw_res.small_product_icon(product_raw_id) );
-
-	String str;
-
-	str = _(producing_product_msg[product_raw_id-1]);
-
-	font_san.use_max_height();							// make sure the old text is replaced completely
-#if(defined(FRENCH) || defined(SPANISH))
-	font_san.disp( x+15, y, str, INFO_X2-1);
-#else
-	font_san.disp( x+20, y, str, INFO_X2-2);
-#endif
-	font_san.use_std_height();
-
-	y+=16;
-
-	font_san.field( x, y, _("Monthly Production"), x+133, (int) production_30days(), 1, INFO_X2-2, refreshFlag, "FC_PROD" );
-	y+=16;
-
-	str  = (int) raw_stock_qty;
-	str += " / ";
-	str += (int) max_raw_stock_qty;
-	font_san.field( x, y, _("Raw Material Stock"), x+133, str, INFO_X2-2, refreshFlag, "FC_RAW" );
-	y+=16;
-
-	str  = (int) stock_qty;
-	str += " / ";
-	str += (int) max_stock_qty;
-
-	font_san.field( x, y, _("Product Stock"), x+133, str, INFO_X2-2, refreshFlag, "FC_PROD");
-}
-//----------- End of function FirmFactory::disp_factory_info -----------//
 
 
 //------ Begin of function FirmFactory::change_production -------//
@@ -626,5 +443,3 @@ void FirmFactory::set_next_output_firm()
 	next_output_firm_recno = 0;		// this mine has no linked output firms
 }
 //-------- End of function FirmFactory::set_next_output_firm ---------//
-
-

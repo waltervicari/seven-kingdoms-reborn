@@ -40,20 +40,19 @@ struct LocaleRec
 class LocaleRes
 {
 public:
+	enum { LANGUAGE_LEN=15 };
+
 	int init_flag;
-	char lang[LocaleRec::LANG_LEN+1];
+	char language[LANGUAGE_LEN+1];      // the one in use: "es", "pt_BR", "en"
 	char fontset[LocaleRec::FONTSET_LEN+1];
 	char codeset[LocaleRec::CODESET_LEN+1];
 #ifdef ENABLE_NLS
 	iconv_t cd;
 	iconv_t cd_latin;
-	iconv_t cd_from_sdl;
 #endif
 
 private:
-	char *in_buf;
 	char *out_buf;
-	size_t in_buf_size;
 	size_t out_buf_size;
 
 //---------------------------------------//
@@ -64,13 +63,18 @@ public:
 
 	void init();
 	void deinit();
-	void load(const char *locale);
+	int set_language(const char *locale);
+	int has_language(const char *code);
+	const char *thousand_separator();
 
 #ifdef ENABLE_NLS
 	const char *conv_str(iconv_t cd, const char *s);
 #endif
 	const char *get_locale_dir();
-	const char *get_messages_locale();
+
+private:
+	int set_system_language();
+	int set_sdl_language();
 };
 
 extern LocaleRes locale_res;

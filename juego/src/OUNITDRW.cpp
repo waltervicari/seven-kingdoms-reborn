@@ -365,14 +365,6 @@ void Unit::draw_skill_icon()
 //----------- End of function Unit::draw_skill_icon ----------//
 
 
-//----------- Begin of function Unit::is_visible ----------//
-int Unit::is_shealth()
-{
-	return config.fog_of_war && world.get_loc(next_x_loc(), next_y_loc())->visibility() < unit_res[unit_id]->shealth;
-}
-//----------- End of function Unit::is_visible ----------//
-
-
 //--------- Begin of function Unit::draw_outlined ---------//
 //
 void Unit::draw_outlined()

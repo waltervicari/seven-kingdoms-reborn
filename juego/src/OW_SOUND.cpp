@@ -22,10 +22,8 @@
 // Description: Ambient Sound Functions
 
 #include <OSYS.h>
-#include <OAUDIO.h>
-#include <OSE.h>
-#include <OVOLUME.h>
 #include <OWEATHER.h>
+#include <SimEvent.h>
 #include <OWORLD.h>
 
 // ------- define constant -------//
@@ -44,14 +42,10 @@ void World::process_ambient_sound()
 		sndFile[5] = (bird / 10) + '0';
 		sndFile[6] = (bird % 10) + '0';
 
-		int xLoc = misc.random(max_x_loc) - (zoom_matrix->top_x_loc + zoom_matrix->disp_x_loc/2);
-		int yLoc = misc.random(max_y_loc) - (zoom_matrix->top_y_loc + zoom_matrix->disp_y_loc/2);
-		PosVolume p(PosVolume(xLoc, yLoc));
-		RelVolume relVolume(p, 200, MAX_MAP_WIDTH);
-		if( relVolume.rel_vol < 80)
-			relVolume.rel_vol = 80;
+		int xLoc = misc.random(max_x_loc);
+		int yLoc = misc.random(max_y_loc);
 
-		se_ctrl.request(sndFile, relVolume);
+		sim_events.ambient_sound(xLoc, yLoc, sndFile);
 	}
 }
 //-------- End of function World::process_ambient_sound --------//

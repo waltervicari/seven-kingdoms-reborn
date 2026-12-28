@@ -36,7 +36,6 @@
 #include <OMONSRES.h>
 #include <ONATION.h>
 #include <ONEWS.h>
-#include <OPOWER.h>
 #include <ORACERES.h>
 #include <ORAWRES.h>
 #include <OREBEL.h>
@@ -51,12 +50,12 @@
 #include <OTORNADO.h>
 #include <OTOWN.h>
 #include <OTOWNRES.h>
-#include <OTUTOR.h>
 #include <OUNIT.h>
 #include <OWEATHER.h>
 #include <OWORLD.h>
 #include <dbglog.h>
 #include <OGF_REC.h>
+#include <SimFront.h>
 
 DBGLOG_DEFAULT_CHANNEL(GameFile);
 
@@ -318,7 +317,7 @@ int GameFile::write_file_2(File* filePtr)
 
 	write_book_mark( filePtr, BOOK_MARK+105 );
 
-	if( !power.write_file(filePtr) )
+	if( !saved_view.write_power(filePtr) )
 		return 0;
 
 	write_book_mark( filePtr, BOOK_MARK+106 );
@@ -343,7 +342,7 @@ int GameFile::write_file_2(File* filePtr)
 
 	write_book_mark( filePtr, BOOK_MARK+110 );
 
-	if( !tutor.write_file(filePtr) )
+	if( !saved_view.write_tutor(filePtr) )
 		return 0;
 
 	//### begin alex 23/9 ###//
@@ -555,7 +554,7 @@ int GameFile::read_file_2(File* filePtr)
 	if( !read_book_mark( filePtr, BOOK_MARK+105 ) )
 		return 0;
 
-	if( !power.read_file(filePtr) )
+	if( !saved_view.read_power(filePtr) )
 		return 0;
 
 	if( !read_book_mark( filePtr, BOOK_MARK+106 ) )
@@ -596,7 +595,7 @@ int GameFile::read_file_2(File* filePtr)
 	if( !read_book_mark( filePtr, BOOK_MARK+110 ) )
 		return 0;
 
-	if( !tutor.read_file(filePtr) )
+	if( !saved_view.read_tutor(filePtr) )
 		return 0;
 
 	//### begin alex 23/9 ###//
@@ -729,7 +728,7 @@ int GameFile::read_file_3(File* filePtr)
 //
 void GameFile::write_book_mark(File* filePtr, short bookMark)
 {
-	sys.yield();
+	sim_front->file_progress();
 
 	filePtr->file_put_short(bookMark);
 }
@@ -743,7 +742,7 @@ void GameFile::write_book_mark(File* filePtr, short bookMark)
 //
 int GameFile::read_book_mark(File* filePtr, short bookMark)
 {
-	sys.yield();
+	sim_front->file_progress();
 
 	return filePtr->file_get_short() == bookMark;
 }
@@ -1364,28 +1363,28 @@ int Info::read_file(File* filePtr)
 
 //***//
 
-//-------- Start of function Power::write_file -------------//
+//-------- Start of function SavedView::write_power -------------//
 //
-int Power::write_file(File* filePtr)
+int SavedView::write_power(File* filePtr)
 {
 	write_record(&gf_rec.power);
 	if( !filePtr->file_write(&gf_rec, sizeof(PowerGF)) )
 		return 0;
 	return 1;
 }
-//--------- End of function Power::write_file ---------------//
+//--------- End of function SavedView::write_power ---------------//
 
 
-//-------- Start of function Power::read_file -------------//
+//-------- Start of function SavedView::read_power -------------//
 //
-int Power::read_file(File* filePtr)
+int SavedView::read_power(File* filePtr)
 {
 	if( !filePtr->file_read(&gf_rec, sizeof(PowerGF)) )
 		return 0;
 	read_record(&gf_rec.power);
 	return 1;
 }
-//--------- End of function Power::read_file ---------------//
+//--------- End of function SavedView::read_power ---------------//
 
 //***//
 
@@ -1512,22 +1511,7 @@ int World::write_file(File* filePtr)
 	filePtr->file_put_long(plant_limit);
 	// ######## end Gilbert 18/7 #########//
 
-	map_matrix->last_map_mode = -1;
-
-	filePtr->file_put_short(map_matrix->map_mode);
-	filePtr->file_put_short(map_matrix->power_mode);
-
-	filePtr->file_put_long(map_matrix->cur_x_loc);
-	filePtr->file_put_long(map_matrix->cur_y_loc);
-
-	filePtr->file_put_long(zoom_matrix->init_lightning);
-	filePtr->file_put_long(zoom_matrix->vibration);
-	filePtr->file_put_short(zoom_matrix->lightning_x1);
-	filePtr->file_put_short(zoom_matrix->lightning_y1);
-	filePtr->file_put_short(zoom_matrix->lightning_x2);
-	filePtr->file_put_short(zoom_matrix->lightning_y2);
-
-	return 1;
+	return saved_view.write_map(filePtr);
 }
 //--------- End of function World::write_file ---------------//
 
@@ -1560,7 +1544,7 @@ int World::read_file(File* filePtr)
 
 	mem_del(locMatrix);
 
-	assign_map();
+	sim_front->map_ready();
 
 	//--------- read in vars ----------//
 
@@ -1572,59 +1556,79 @@ int World::read_file(File* filePtr)
 	plant_limit      = filePtr->file_get_long();
 	// ######## end Gilbert 18/7 #########//
 
-	map_matrix->last_map_mode = -1;
-
-	map_matrix->map_mode   = (char) filePtr->file_get_short();
-	map_matrix->power_mode = (char) filePtr->file_get_short();
-
-	map_matrix->cur_x_loc = filePtr->file_get_long();
-	map_matrix->cur_y_loc = filePtr->file_get_long();
-
-	zoom_matrix->top_x_loc = map_matrix->cur_x_loc;
-	zoom_matrix->top_y_loc = map_matrix->cur_y_loc;
-
-	sys.zoom_need_redraw = 1;
-
-	zoom_matrix->init_lightning = filePtr->file_get_long();
-	zoom_matrix->vibration = filePtr->file_get_long();
-	zoom_matrix->lightning_x1 = filePtr->file_get_short();
-	zoom_matrix->lightning_y1 = filePtr->file_get_short();
-	zoom_matrix->lightning_x2 = filePtr->file_get_short();
-	zoom_matrix->lightning_y2 = filePtr->file_get_short();
-
-	return 1;
+	return saved_view.read_map(filePtr);
 }
 //--------- End of function World::read_file ---------------//
 
 //***//
 
-//-------- Start of function Tutor::write_file -------------//
+//-------- Start of function SavedView::write_map -------------//
 //
-int Tutor::write_file(File* filePtr)
+int SavedView::write_map(File* filePtr)
+{
+	filePtr->file_put_short(map_mode);
+	filePtr->file_put_short(power_mode);
+
+	filePtr->file_put_long(cur_x_loc);
+	filePtr->file_put_long(cur_y_loc);
+
+	filePtr->file_put_long(init_lightning);
+	filePtr->file_put_long(vibration);
+	filePtr->file_put_short(lightning_x1);
+	filePtr->file_put_short(lightning_y1);
+	filePtr->file_put_short(lightning_x2);
+	filePtr->file_put_short(lightning_y2);
+
+	return 1;
+}
+//--------- End of function SavedView::write_map ---------------//
+
+
+//-------- Start of function SavedView::read_map -------------//
+//
+int SavedView::read_map(File* filePtr)
+{
+	map_mode   = (char) filePtr->file_get_short();
+	power_mode = (char) filePtr->file_get_short();
+
+	cur_x_loc = filePtr->file_get_long();
+	cur_y_loc = filePtr->file_get_long();
+
+	init_lightning = filePtr->file_get_long();
+	vibration = filePtr->file_get_long();
+	lightning_x1 = filePtr->file_get_short();
+	lightning_y1 = filePtr->file_get_short();
+	lightning_x2 = filePtr->file_get_short();
+	lightning_y2 = filePtr->file_get_short();
+
+	return 1;
+}
+//--------- End of function SavedView::read_map ---------------//
+
+//***//
+
+//-------- Start of function SavedView::write_tutor -------------//
+//
+int SavedView::write_tutor(File* filePtr)
 {
 	filePtr->file_put_short(cur_tutor_id);
 	filePtr->file_put_short(cur_text_block_id);
 
 	return 1;
 }
-//--------- End of function Tutor::write_file ---------------//
+//--------- End of function SavedView::write_tutor ---------------//
 
 
-//-------- Start of function Tutor::read_file -------------//
+//-------- Start of function SavedView::read_tutor -------------//
 //
-int Tutor::read_file(File* filePtr)
+int SavedView::read_tutor(File* filePtr)
 {
-	int curTutorId =	filePtr->file_get_short();
-
-	if( curTutorId > 0 )
-		tutor.load(curTutorId);		// load() will reset cur_text_block_id
-
+	cur_tutor_id		= filePtr->file_get_short();
 	cur_text_block_id	= filePtr->file_get_short();
-	last_text_block_id = 0;
 
 	return 1;
 }
-//--------- End of function Tutor::read_file ---------------//
+//--------- End of function SavedView::read_tutor ---------------//
 
 //### begin alex 23/9 ###//
 //-------- Start of function SeekPath::write_file -------------//

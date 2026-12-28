@@ -33,6 +33,7 @@
 #include <ONATION.h>
 #include <OUNIT.h>
 #include <OINFO.h>
+#include <TextFit.h>
 #include "gettext.h"
 
 //------------- Define coordinations -----------//
@@ -52,6 +53,7 @@ enum { UNIT_BROWSE_X1 = ZOOM_X1+6,
 //----------- Define static variables ----------//
 
 static VBrowseIF browse_troop;
+static ReportTable troop_table;
 static VBrowseIF browse_unit;
 
 //----------- Define static functions ----------//
@@ -62,7 +64,6 @@ static int  troop_filter(int recNo=0);
 static int  unit_filter(int recNo=0);
 static void	disp_troop_total();
 static void disp_unit_total();
-static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr);
 
 #define J_L Font::LEFT_JUSTIFY
 #define J_C Font::CENTER_JUSTIFY
@@ -79,30 +80,24 @@ void Info::disp_military(int refreshFlag)
 
 	vga_back.d3_panel_up(TROOP_BROWSE_X1, TROOP_BROWSE_Y1, TROOP_BROWSE_X2, TROOP_BROWSE_Y1+33 );
 
-	#if(defined(FRENCH))
-		font_san.put( x	 , y+7 , "Commander" );
-		font_san.put( x+170, y+7,  "Leadership" );
-		font_san.put( x+275, y+7,  "Loyalty" );
-		font_san.put( x+350, y,    "Points" );
-		font_san.put( x+350, y+13, "de vie" );
-		font_san.put( x+410, y+7,  "Garnison" );
-		font_san.put( x+480, y+7, "Status" );
-	#elif(defined(GERMAN))
-		font_san.put( x	 , y+7 , "Commander" );
-		font_san.put( x+210, y+7 , "Leadership" );
-		font_san.put( x+275, y+7 , "Loyalty" );
-		font_san.put( x+342, y+7 , "Hit Points" );
-		font_san.put( x+406, y   , "Commanded" );
-		font_san.put( x+415, y+13, "Soldiers" );
-		font_san.put( x+485, y+7 , "Status" );
-	#else
-		put_heading( J_L, x    , y, x+200, y+29, _("Commander") );
-		put_heading( J_C, x+200, y, x+285, y+29, _("Leadership") );
-		put_heading( J_L, x+285, y, x+342, y+29, _("Loyalty") );
-		put_heading( J_C, x+342, y, x+406, y+29, _("Hit Points") );
-		put_heading( J_C, x+406, y, x+490, y+29, _("Commanded Soldiers") );
-		put_heading( J_R, x+490, y, TROOP_BROWSE_X2-20, y+29, _("Status") );
-	#endif
+	int i, nameWidth=0;
+
+	for( i=troop_filter() ; i>0 ; i-- )
+		nameWidth = MAX( nameWidth, font_san.text_width(unit_array[troop_filter(i)]->unit_name()) );
+
+	troop_table.init( 2 );
+	troop_table.add( 0  , 200, J_L, _("Commander"), 28, nameWidth );
+	// TRANSLATORS: Column title, 2 lines of 85 pixels
+	troop_table.add( 200, 285, J_C, pgettext("Column","Leadership"), 240, 22 );
+	// TRANSLATORS: Column title, 2 lines of 57 pixels
+	troop_table.add( 285, 342, J_L, pgettext("Column","Loyalty"), 295, 22 );
+	// TRANSLATORS: Column title, 2 lines of 64 pixels
+	troop_table.add( 342, 406, J_C, pgettext("Column","Hit Points"), 352, 48 );
+	troop_table.add( 406, 490, J_C, _("Commanded Soldiers"), 445, 14 );
+	troop_table.add( 490, TROOP_BROWSE_X2-20-x, J_R, _("Status"), 486,
+		widest_text( {_("In Fort"), _("In Seat"), _("On Ship"), _("Mobile")} ) );
+	troop_table.fit();
+	troop_table.put_titles( x, y, 0 );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -225,27 +220,19 @@ static void disp_troop_total()
 
 	//------ display commander count ------//
 
-	String str;
+	String str, str2, str3;
 
 	snprintf( str, MAX_STR_LEN+1, _("Total Commanders: %s"), misc.format(browse_troop.total_rec()) );
 
-	font_san.put( x, y, str );
-
 	//------ display soldiers under command count ------//
 
-	snprintf( str, MAX_STR_LEN+1, _("Total Soldiers Under Command: %s"), misc.format(totalCommandedSoldier) );
-
-	font_san.put( x+160, y, str );
+	snprintf( str2, MAX_STR_LEN+1, _("Total Soldiers Under Command: %s"), misc.format(totalCommandedSoldier) );
 
 	//------ display soldiers count ------//
 
-	snprintf( str, MAX_STR_LEN+1, _("Total Soldiers: %s"), misc.format(totalSoldier) );
+	snprintf( str3, MAX_STR_LEN+1, _("Total Soldiers: %s"), misc.format(totalSoldier) );
 
-#if(defined(FRENCH))
-	font_san.put( x+396, y, str );
-#else
-	font_san.put( x+410, y, str );
-#endif
+	put_totals( x, y, {0, 160, 410}, {str, str2, str3} );
 }
 //----------- End of static function disp_troop_total -----------//
 
@@ -350,11 +337,11 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 
 	y+=2;
 
-	font_san.put( x+28 , y, unitPtr->unit_name(), 0, 238 );
-	font_san.put( x+240, y, unitPtr->skill.get_skill(SKILL_LEADING) );
+	font_san.put( x+28 , y, fit_name(unitPtr->unit_name(), troop_table.room()) );
+	font_san.put( x+240+troop_table.shift(1), y, unitPtr->skill.get_skill(SKILL_LEADING) );
 
 	if( unitPtr->rank_id != RANK_KING )
-		font_san.put( x+295, y, unitPtr->loyalty );
+		font_san.put( x+295+troop_table.shift(2), y, unitPtr->loyalty );
 
 	//--------- display hit points -----------//
 
@@ -364,11 +351,11 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 	str += "/";
 	str += unitPtr->max_hit_points;
 
-	font_san.put( x+352, y, str );
+	font_san.put( x+352+troop_table.shift(3), y, str );
 
 	//---- display the no. of soldiers led by this general ---//
 
-	font_san.put( x+445, y, unitPtr->commanded_soldier_count() );
+	font_san.put( x+445+troop_table.shift(4), y, unitPtr->commanded_soldier_count() );
 
 	//---- display the status of the general ----//
 
@@ -396,12 +383,7 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 		statusStr = _("Mobile");
 	}
 
-#if(defined(FRENCH))
-	font_san.put( x+470, y, statusStr );
-#else
-	// German and US
-	font_san.put( x+486, y, statusStr );
-#endif
+	font_san.put( x+486+troop_table.shift(5), y, statusStr );
 }
 //----------- End of static function put_troop_rec -----------//
 
@@ -490,18 +472,3 @@ static void put_unit_rec(int recNo, int x, int y, int refreshFlag)
 	font_san.put( x+320, y, misc.format(unitCount,1) );
 }
 //----------- End of static function put_unit_rec -----------//
-
-
-//-------- Begin of static function put_heading --------//
-//
-static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr)
-{
-	int dispLines=0;
-	int totalLines=0;
-	font_san.count_line(x1,y1,x2,y2,textPtr,0,dispLines,totalLines);
-	if( dispLines > 1 )
-		font_san.put_paragraph(x1,y1,x2,y2,textPtr,0,1,1,justify);
-	else if( y1+7<y2 )
-		font_san.put_paragraph(x1,y1+7,x2,y2,textPtr,0,1,1,justify);
-}
-//----------- End of static function put_heading -----------//

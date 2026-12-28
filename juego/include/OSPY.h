@@ -145,6 +145,12 @@ public:
 };
 #pragma pack()
 
+//----- the reports that a spy can steal, see OSPYA.cpp ------//
+
+#define SECRET_REPORT_COUNT 7
+
+extern char secret_view_mode_array[], secret_view_skill_array[];
+
 //-------- Define class SpyArray -------//
 
 class SpyArray : public DynArrayB

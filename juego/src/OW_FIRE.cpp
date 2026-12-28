@@ -32,10 +32,9 @@
 #include <OFIRM.h>
 #include <OFIRMA.h>
 #include <OCONFIG.h>
-// #### begin Gilbert 29/5 #######//
-#include <OSERES.h>
-// #### end Gilbert 29/5 #######//
+#include <SimEvent.h>
 #include <math.h>
+#include <RuleTrig.h>
 //### begin alex 6/8 ###//
 #ifdef DEBUG
 #include <OSYS.h>
@@ -125,8 +124,8 @@ void World::spread_fire(Weather &w)
 	Location *locPtr;
 
 	// -------- normalize wind_speed between -WIND_SPREADFIRE*SPREAD_RATE to +WIND_SPREADFIRE*SPREAD_RATE -------
-	int windCos = int(w.wind_speed() * cos(w.wind_direct_rad()) / 100.0 * SPREAD_RATE * WIND_SPREADFIRE);
-	int windSin = int(w.wind_speed() * sin(w.wind_direct_rad()) / 100.0 * SPREAD_RATE * WIND_SPREADFIRE);
+	int windCos = int(w.wind_speed() * rule_cos(w.wind_direct_rad()) / 100.0 * SPREAD_RATE * WIND_SPREADFIRE);
+	int windSin = int(w.wind_speed() * rule_sin(w.wind_direct_rad()) / 100.0 * SPREAD_RATE * WIND_SPREADFIRE);
 	char rainSnowReduction = 0;
 	
 	rainSnowReduction = (w.rain_scale() > 0 || w.snow_scale() > 0) ? 
@@ -187,7 +186,7 @@ void World::spread_fire(Weather &w)
 					{
 						targetFirm->hit_points = (float) 0;
 						// ###### begin Gilbert 29/5 ########//
-						se_res.sound(targetFirm->center_x, targetFirm->center_y, 1,
+						sim_events.sound(targetFirm->center_x, targetFirm->center_y, 1,
 							'F', targetFirm->firm_id, "DIE" );
 						// ###### end Gilbert 29/5 ########//
 						firm_array.del_firm(locPtr->firm_recno());

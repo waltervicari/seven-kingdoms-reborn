@@ -275,6 +275,7 @@ public:
 	void 		resign_overseer()		{ assign_overseer(0); }
 
 	void     set_world_matrix();
+	void     ground_changed();
 	void     restore_world_matrix();
 	int		get_should_set_power();
 
@@ -294,7 +295,6 @@ public:
 	int 		can_toggle_town_link();
 	int 		can_toggle_firm_link(int firmRecno);
 
-	int      is_in_zoom_win();
 	int		find_settle_town();
 	int 		should_show_info();
 
@@ -310,7 +310,7 @@ public:
 	virtual int	 is_worker_full();
 	int		have_own_workers(int checkSpy=0);
 
-	void 		set_worker_home_town(int townRecno, char remoteAction, int workerId=0);
+	void 		set_worker_home_town(int townRecno, char remoteAction, int workerId);
 	int 		can_spy_bribe(int bribeWorkerId, int briberNationRecno);
 	int 		spy_bribe(int bribeAmount, short briber, short workerId);
 	int 		spy_bribe_succeed_chance(int bribeAmount, short briberSpyRecno, short workerId);

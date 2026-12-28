@@ -1,0 +1,122 @@
+{
+ "fondo5_b": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, one long deep horizontal crack between two huge slabs, soft patches of warm and cold light, raking light, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, slate, flakes, shards, gravel, bricks, masonry, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 892,
+  "fuerza": 0.4,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "espadas3_a": {
+  "pide": "product photograph of six medieval swords laid horizontally one below the other on a plain empty flat grey background, wide straight clean mirror polished steel blades with short pointed tips, round gold pomel with curved thin gold guard, silver pomel with silver straight guard and brown leather grip, carved bronze gold guard, white bone handle with brown wooden guard, golden winged guard with a red gem and black grip, small sword with silver crescent guard and red grip, highly detailed, sharp, photorealistic",
+  "evita": "text, letters, writing, engraving, scrollwork, floral ornaments, filigree, pattern on background, rust, pitted, dirty, corroded, stains, blood, watermark, blurry, cartoon, painting",
+  "semilla": 851,
+  "fuerza": 0.42,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "espadas6_a": {
+  "pide": "product photograph of six medieval swords laid horizontally one below the other on a plain empty flat grey background, wide straight clean polished steel blades, gold and silver fittings, leather, bone and wood grips, highly detailed, tack sharp, photorealistic",
+  "evita": "text, letters, engraving, scrollwork, filigree, rust, dirty, stains, watermark, blurry, soft, cartoon, painting",
+  "semilla": 911,
+  "fuerza": 0.22,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "placa_1": {
+  "pide": "photograph of one blank rectangular dark carved stone plaque with a raised bevelled stone border, smooth empty center, weathered, highly detailed, sharp, photorealistic",
+  "evita": "text, letters, writing, runes, symbols, watermark, logo, blurry, cartoon, painting, people, frame picture, metal",
+  "semilla": 821,
+  "fuerza": 0.5,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "placa3_a": {
+  "pide": "photograph of one blank rectangular dark grey stone plaque, smooth honed slate surface, simple raised bevelled chiselled stone border, empty, soft light from the top left, highly detailed, sharp, photorealistic",
+  "evita": "text, letters, floral ornaments, carving, white specks, terrazzo, metal, watermark, blurry",
+  "semilla": 871,
+  "fuerza": 0.55,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "placa6_a": {
+  "pide": "photograph of one blank rectangular dark grey granite stone plaque, fine grained honed stone surface, straight raised bevelled chiselled border, empty, soft light from the top left, tack sharp, photorealistic",
+  "evita": "text, letters, floral ornaments, carving, white specks, cracks, metal, watermark, blurry",
+  "semilla": 921,
+  "fuerza": 0.4,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fondo6_00": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, flakes, gravel, bricks, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 900,
+  "fuerza": 0.3,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fondo6_01": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, flakes, gravel, bricks, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 901,
+  "fuerza": 0.3,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fondo6_02": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, flakes, gravel, bricks, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 902,
+  "fuerza": 0.3,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fondo6_10": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, flakes, gravel, bricks, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 903,
+  "fuerza": 0.3,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fondo6_11": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, flakes, gravel, bricks, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 904,
+  "fuerza": 0.3,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fondo6_12": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, flakes, gravel, bricks, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 905,
+  "fuerza": 0.3,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fondo6_20": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, flakes, gravel, bricks, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 906,
+  "fuerza": 0.3,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fondo6_21": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, flakes, gravel, bricks, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 907,
+  "fuerza": 0.3,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "fondo6_22": {
+  "pide": "macro photograph of a rough dark grey granite rock wall, coarse grainy pitted stone surface, tack sharp focus, high detail, photorealistic",
+  "evita": "shale, flakes, gravel, bricks, veins, orange, text, letters, watermark, blurry, soft focus, painting, cartoon",
+  "semilla": 908,
+  "fuerza": 0.3,
+  "cfg": 2.0,
+  "pasos": 10
+ }
+}

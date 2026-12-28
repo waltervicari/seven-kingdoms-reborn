@@ -31,7 +31,7 @@
 #define NOCLIP          0
 #define CLIP            1
 
-#define MAX_STR_LEN  200
+#define MAX_STR_LEN  400		// in bytes: a letter that is not in ASCII takes two or more in UTF-8
 
 //------- Define class String --------------//
 

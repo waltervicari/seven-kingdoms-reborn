@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://arte/unidades/gran_sanador_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/unidades/gran_sanador_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/unidades/gran_sanador_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/unidades/gran_sanador_orm.webp" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/propio = ExtResource("2")
+shader_parameter/suyo_normal = ExtResource("3")
+shader_parameter/suyo_orm = ExtResource("4")
+shader_parameter/luz_propia = Color(0.30, 0.95, 0.90, 1)
+shader_parameter/debajo = Color(0.62, 0.42, 0.36, 1)
+shader_parameter/sube = 0.9
+shader_parameter/brillo = 0.30
+shader_parameter/palma = Vector3(1.13, -0.416, 0.885)
+metadata/sombra = "res://arte/unidades/sabios_sombra.gdshader"
+metadata/paso = 1.6

@@ -114,8 +114,6 @@ public:
 	void			play_speech();
 	void			stop_speech();
 
-	int         write_file(File*);
-	int         read_file(File*);
 
 	TutorInfo*  operator[](int tutorId);      // pass tutorId  as recno
 

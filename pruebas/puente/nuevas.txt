@@ -1,0 +1,10 @@
+# Partidas nuevas que se empiezan tres veces: en el menú del 2D, con clics (nueva.cpp); por el puente; y en el menú del 3D, con el mouse
+# (probar_mouse.gd). Tienen que ser la misma. Las corre "./sk probar puente".
+# Columnas, separadas por tabuladores: el caso, el nombre que se escribe (- si no se toca), el número de mapa como se escribe, y qué se
+# elige, en ese orden. Los nombres y los valores son los de SIM_AJUSTES (frente3d/puente/sim/sim.h), más raza y color.
+de fábrica	-	1234	
+sólo el nivel	-	777	raza=4 color=3 dificultad=4
+el nivel y el terreno	Flo Blox Jury 47	12.345	terreno=2 dificultad=3 tierra=3
+todo cambiado	José Ñandú	-12,345	raza=6 color=5 dificultad=2 reinos=6 terreno=3 tierra=1 explorado=0 niebla=1 tesoro=1 tesoro_rivales=4 agresividad=4 fryhtans=2 reinos_al_azar=1 recursos=9 recursos_cerca=0 pueblos=7 resistencia=3 surgen_pueblos=0 surgen_reinos=1 sucesos=3 meta_fryhtans=1 meta_poblacion=1 cuanta_poblacion=700 meta_economia=1 cuanta_economia=200 meta_puntaje=1 cuanto_puntaje=2500 meta_plazo=1 cuantos_anios=30
+a medida, y de vuelta a un nivel	Ana	2 147 483 000	dificultad=5 pueblos=30 sucesos=1 dificultad=2 meta_plazo=1 cuantos_anios=3 meta_poblacion=1 meta_poblacion=0
+sin sucesos, con un nombre largo	Alejandra Fernández Núñez	999	raza=10 color=7 niebla=1 sucesos=0 recursos=1 reinos=2 terreno=2 terreno=1

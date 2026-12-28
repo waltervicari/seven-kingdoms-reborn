@@ -30,6 +30,7 @@
 #include <OGAMESET.h>
 #include <OWORLD.h>
 #include <OCONFIG.h>
+#include <SimFront.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -414,8 +415,11 @@ void SERes::sound(short xLoc, short yLoc, short frame,
 		return;
 	//### end trevor 20/8 ###//
 
-	short relXLoc = xLoc - (world.zoom_matrix->top_x_loc + world.zoom_matrix->disp_x_loc/2);
-	short relYLoc = yLoc - (world.zoom_matrix->top_y_loc + world.zoom_matrix->disp_y_loc/2);
+	int viewXLoc, viewYLoc;
+	sim_front->view_center(&viewXLoc, &viewYLoc);
+
+	short relXLoc = xLoc - viewXLoc;
+	short relYLoc = yLoc - viewYLoc;
 	PosVolume posv(relXLoc, relYLoc);
 	RelVolume relVolume( posv );
 	if( !config.pan_control )
@@ -447,8 +451,11 @@ void SERes::far_sound(short xLoc, short yLoc, short frame,
 		return;
 	//### end trevor 20/8 ###//
 
-	short relXLoc = xLoc - (world.zoom_matrix->top_x_loc + world.zoom_matrix->disp_x_loc/2);
-	short relYLoc = yLoc - (world.zoom_matrix->top_y_loc + world.zoom_matrix->disp_y_loc/2);
+	int viewXLoc, viewYLoc;
+	sim_front->view_center(&viewXLoc, &viewYLoc);
+
+	short relXLoc = xLoc - viewXLoc;
+	short relYLoc = yLoc - viewYLoc;
 	PosVolume posv(relXLoc, relYLoc);
 	RelVolume relVolume( posv, 200, MAX_MAP_WIDTH );
 	if( !config.pan_control )

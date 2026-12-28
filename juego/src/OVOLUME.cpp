@@ -21,9 +21,10 @@
 // Filename    : OVOLUME.CPP
 // Description : volume unit type
 
-#include <OAUDIO.h>
+#include <ALL.h>
 #include <OCONFIG.h>
 #include <OVOLUME.h>
+#include <SimFront.h>
 
 const int DEFAULT_VOL_DROP = 100;	// distance 100, no sound
 const int DEFAULT_DIST_LIMIT = 40;
@@ -41,7 +42,7 @@ DsVolume::DsVolume(AbsVolume &absVolume) : ds_vol(absVolume.abs_vol*100-10000), 
 
 DsVolume::DsVolume(RelVolume &relVolume)
 {
-	ds_vol = audio.get_wav_volume() * relVolume.rel_vol - 10000;
+	ds_vol = sim_front->wav_volume() * relVolume.rel_vol - 10000;
 	ds_vol = MIN(ds_vol, 0);
 	ds_vol = MAX(ds_vol, -10000);
 

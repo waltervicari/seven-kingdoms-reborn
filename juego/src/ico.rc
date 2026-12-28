@@ -3,6 +3,7 @@
 //Note: when added or removing headers & resource files, be sure to update the makefile.am to include/remove the dependencies 
 
 MAINICON ICON "7k.ico"
+1 24 "7kaa.manifest"
 
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION     SKVERMAJ,SKVERMED,SKVERMIN,0

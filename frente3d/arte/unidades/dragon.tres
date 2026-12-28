@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://arte/unidades/dragon_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/unidades/dragon_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/unidades/dragon_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/unidades/dragon_orm.webp" id="4"]
+[ext_resource type="Texture2D" path="res://arte/unidades/dragon_propio.webp" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/suyo_color = ExtResource("2")
+shader_parameter/suyo_normal = ExtResource("3")
+shader_parameter/suyo_orm = ExtResource("4")
+shader_parameter/propio = ExtResource("5")
+metadata/boca = Vector3(0.0000, 0.7238, 1.5632)
+metadata/garganta = Vector3(0.0000, 0.8477, 1.1125)
+metadata/nariz = Vector3(0.0503, 0.8667, 1.6383)
+metadata/sombra = "res://arte/unidades/dios_sombra.gdshader"
+metadata/paso = 2.4

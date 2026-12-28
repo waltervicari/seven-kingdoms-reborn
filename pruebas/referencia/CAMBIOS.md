@@ -1,0 +1,1 @@
+- 2026-12-23: Base nueva: 2.15.7 oficial en lugar de 2.15.6. Cambia reglas e IA (entre otras cosas, el día pasa de 11 a 10 cuadros).

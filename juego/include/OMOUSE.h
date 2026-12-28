@@ -147,7 +147,7 @@ struct MouseEvent               // event buffer structure
 
 	int      x, y;               // mousecursor coordinates
 	unsigned scan_code;          // if scan_code>0 then it's a key press event
-	char typing;
+	unsigned typing;             // KEY_TYPING: the Unicode code of the character
 };
 
 #define LEFT_BUTTON_MASK	1
@@ -241,7 +241,7 @@ public:
 	unsigned scan_code;             // key pressed, keyboard event
 	unsigned key_code;				// converted from scan_code and event_skey_state
 	unsigned unique_key_code;	// any key pressed unfiltered by modifiers
-	char typing_char;
+	unsigned typing_char;		// Unicode code of the character that the player has typed in a field, see use_text_input()
 
 	//-------- wheel/touch scrolling ---------//
 
@@ -262,6 +262,7 @@ public:
 	void 	add_event(MouseEventType type);
 	void 	add_key_event(unsigned, unsigned long);
 	int  	get_event();
+	void	unget_event()					{ tail_ptr = (tail_ptr ? tail_ptr : EVENT_BUFFER_SIZE)-1; }		// the next get_event() gets the same event again. Call it at once after get_event() has returned 1
 	void	poll_event();
 	void    process_mouse_motion(int x, int y);
 	// #### begin Gilbert 31/10 #########//
@@ -321,7 +322,13 @@ public:
 	unsigned get_key_code(KeyEventType key_event);
 	void add_typing_event(char *text, unsigned long timeStamp);
 
+	void use_text_input();
+	int is_text_key(unsigned scanCode);
+	unsigned latin_key(unsigned scanCode, int signFlag=0);
+
 private:
+	int text_input_count = 0;		// no. of events before the letters are keys again, see use_text_input()
+
 	int micky_to_displacement(int d);
 };
 //---------- End of define class ---------------//

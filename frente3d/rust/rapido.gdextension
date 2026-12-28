@@ -1,0 +1,11 @@
+; Va al lado de la biblioteca: ./sk compilar los deja en frente3d/bin/rapido, y en un juego instalado esa carpeta va entera junto al programa (guiones/rapido.gd)
+[configuration]
+
+entry_symbol = "rapido_iniciar"
+compatibility_minimum = "4.8"
+reloadable = false
+
+[libraries]
+
+linux.x86_64 = "librapido.so"
+windows.x86_64 = "rapido.dll"

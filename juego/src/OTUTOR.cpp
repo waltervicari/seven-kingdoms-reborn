@@ -38,10 +38,12 @@
 #include <OWORLD.h>
 #include <OFILETXT.h>
 #include <OTUTOR.h>
+#include <TextCheck.h>
 #include <OBOX.h>
 #include <OMOUSE.h>
 #include <dbglog.h>
 #include <ConfigAdv.h>
+#include <LocaleRes.h>
 
 #include <posix_string_compat.h>
 
@@ -71,6 +73,7 @@ static Button button_new_tutor, button_quit_tutor;
 static Button button_restart, button_prev, button_next;
 static Button3D button_sample;
 static int text_start_line, text_disp_lines, text_max_lines;
+static char text_language[LocaleRes::LANGUAGE_LEN+1];		// the one in which the lines were counted
 static Button3D textScrollUp, textScrollDown;
 
 DBGLOG_DEFAULT_CHANNEL(Tutor);
@@ -287,7 +290,7 @@ void Tutor::load(int tutorId)
 
 		readLen = fileTxt.read_paragraph(textPtr, tutor_text_buf_size-totalReadLen);
 
-		tutorTextBlock->text_ptr = _(textPtr);
+		tutorTextBlock->text_ptr = textPtr;		// it is translated when it is displayed, the language can change
 		tutorTextBlock->text_len = strlen(textPtr)+1;
 
 		textPtr      += readLen;
@@ -399,6 +402,7 @@ void Tutor::run(int tutorId, int inGameCall)
 
 		if (rc <= 0)
 		{
+			config.restore_player_config();
 			box.msg(game_file.status_str());
 			return;
 		}
@@ -454,6 +458,8 @@ void Tutor::run(int tutorId, int inGameCall)
 		battle.run_loaded();
 		game.deinit();
 
+		config.restore_player_config();
+
 		if( config_adv.scenario_config )
 			config_adv = backup;
 	}
@@ -485,14 +491,18 @@ void Tutor::disp()
 
 	//-------- display tutorial text --------//
 
-	if( !text_max_lines )
+	const char* tutorText = _(tutorTextBlock->text_ptr);
+
+	if( !text_max_lines || strcmp(text_language, locale_res.language) )
 	{
+		strcpy(text_language, locale_res.language);
 		font_san.count_line( TUTOR_X1+10, TUTOR_Y1+10, textX2, TUTOR_Y2-10,
-					tutorTextBlock->text_ptr, 4, text_disp_lines, text_max_lines );
+					tutorText, 4, text_disp_lines, text_max_lines );
 		text_start_line = 0;
 	}
+	text_check.set_scroll( text_start_line < text_max_lines-text_disp_lines );
 	font_san.put_paragraph( TUTOR_X1+10, TUTOR_Y1+10, textX2, TUTOR_Y2-10,
-									tutorTextBlock->text_ptr, 4, text_start_line+1 );
+									tutorText, 4, text_start_line+1 );
 
 	//--------- display controls ---------//
 

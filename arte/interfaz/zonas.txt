@@ -1,0 +1,1867 @@
+# Textos pintados en las imágenes de la interfaz: dónde están y cómo borrarlos.
+# Se edita a mano; después, `python3 herramientas/limpiar_fondos.py hacer` rehace lo que cambió y rectangulos.csv,
+# que es de donde sale el lugar de cada texto para quien lo dibuja por código.
+#
+# == ARCHIVO [IMAGEN]          empieza una imagen (archivo relativo a juego/data)
+# letra: TIPO [clave=valor]    para las zonas que siguen: oscura | grabada | marron | dorada | cartel, y ajustes de la detección (ver LETRAS en el script)
+# donante: ARCHIVO [IMAGEN] @ dx dy [lut | color]   comparte el fondo: el píxel (x, y) de ésta es el (x+dx, y+dy) de aquélla;
+#                              con otra paleta: lut = se traduce por estadística, color = al color más parecido
+# copia: ARCHIVO [IMAGEN] @ dx dy x y ancho alto   ese rectángulo entero se toma de otra imagen que tiene el mismo dibujo (corrido
+#                              dx dy, como en `donante:`): para una letra chica que no es del tipo de las que se buscan solas
+# junto: ARCHIVO IMAGEN        misma forma y mismo texto que esa imagen: se rellenan copiando de los mismos lugares
+# igual: ARCHIVO IMAGEN [@ clave=valor]   mismas zonas que esa imagen, con otros ajustes de letra
+# relleno: clave=valor         parche (lado), margenx/margeny (cuánto alrededor se puede copiar), banda (renglones de
+#                              diferencia), suavex/suavey (interpola el tono y copia sólo el grano;
+#                              pico = grano máximo que se copia), plano=1 (color único), mota (no copiar píxeles
+#                              tanto más oscuros que su renglón), parecido (cuánto puede diferir un donante),
+#                              seguro=1 (el donante es el mismo fondo, no se comprueba), tono (peso del tono general)
+# evita: x y ancho alto        de ese rectángulo no se copia, ni para esta imagen ni como donante
+# fijo: x y ancho alto         ese rectángulo no se toca, aunque esté pegado a una letra
+# suelta: C ... [@ ARCHIVO IMAGEN ...]   letra pintada con los colores C ("todo": la imagen entera) sobre un ícono y lo
+#                              transparente que lo rodea; las imágenes que siguen son el mismo dibujo con otra letra
+# losetas: N @ x y            el suelo son losetas de RESOURCE/I_TERNn.RES; una empieza en (x, y)
+# presta: ARCHIVO IMAGEN @ x y ancho alto   piedra de otra imagen (misma paleta) de donde copiar parches
+# plantas: N                  y tiene encima plantas de RESOURCE/I_PLANTn.RES, que se reconocen solas
+# sombreada: K x y            la planta K (desde 0) de ese conjunto, puesta en (x, y) y oscurecida: hay que decir dónde está
+# x y ancho alto | alineación | texto original [| busca x y ancho alto ...] [| margen mx my [banda]] [| fuente x y ancho alto]
+#                              rectángulo ÚTIL (donde el texto nuevo puede crecer); " / " separa renglones;
+#                              "busca": rectángulos donde están las letras viejas, si no es el mismo; "margen": cuánto
+#                              alrededor se puede copiar; "fuente": otro lugar de donde copiar; texto "-" = resto de otro cartel que sólo se borra
+
+# ---- a. barra superior, espadas y pantallas de I_IF
+
+== RESOURCE/I_IF.RES MAINSCR
+letra: marron
+relleno: plano=1
+13 9 46 15 | centro | Kingdoms
+75 9 46 15 | centro | Villages
+138 9 46 15 | centro | Economy
+201 9 46 15 | centro | Trade
+19 30 46 15 | centro | Military
+81 30 46 15 | centro | Technology
+144 30 46 15 | centro | Espionage
+207 30 46 15 | centro | Ranking
+
+== RESOURCE/I_BUTTON.RES SCROLL-B
+letra: marron
+relleno: plano=1
+13 9 46 15 | centro | Kingdoms
+75 9 46 15 | centro | Villages
+138 9 46 15 | centro | Economy
+201 9 46 15 | centro | Trade
+19 30 46 15 | centro | Military
+81 30 46 15 | centro | Technology
+144 30 46 15 | centro | Espionage
+207 30 46 15 | centro | Ranking
+
+== RESOURCE/I_IF.RES M_MAIN
+# sólo el copyright; "SEVEN KINGDOMS / ANCIENT ADVERSARIES" es la marca y se queda
+letra: dorada umbral=70 flojo=45 dilata=2 sombra=4
+relleno: margenx=0 margeny=16 parche=7
+168 545 472 29 | centro | Copyright 1997/98 Trevor Chan & Enlight Software | busca 166 543 476 34
+
+== RESOURCE/I_IF.RES SWRD-1
+letra: grabada dilata=1 flojo=15
+relleno: banda=1 margenx=0 margeny=2 suavex=3 suavey=.4 parche=5 tono=2 pico=20
+68 26 200 21 | centro | SINGLE PLAYER | busca 88 28 160 19
+68 79 200 22 | centro | MULTI-PLAYER | busca 88 82 160 19
+72 137 196 22 | centro | ENCYCLOPEDIA | busca 88 140 160 19
+72 192 196 22 | centro | HALL OF FAME | busca 90 195 156 19
+74 248 192 22 | centro | CREDITS | busca 118 251 90 19
+98 306 140 20 | centro | QUIT | busca 134 308 60 19
+
+== RESOURCE/I_IF.RES SWRD-1B
+igual: RESOURCE/I_IF.RES SWRD-1
+junto: RESOURCE/I_IF.RES SWRD-1
+
+== RESOURCE/I_IF.RES SWRD-1C
+igual: RESOURCE/I_IF.RES SWRD-1 @ umbral=25 flojo=12
+
+== RESOURCE/I_IF.RES SWRD-2
+letra: grabada dilata=1 flojo=15
+relleno: banda=1 margenx=0 margeny=2 suavex=3 suavey=.4 parche=5 tono=2 pico=20
+68 26 200 21 | centro | TRAINING | busca 112 27 112 19
+70 79 196 22 | centro | NEW GAME | busca 100 82 130 19
+72 135 194 22 | centro | LOAD GAME | busca 98 138 138 19
+72 192 194 22 | centro | SCENARIO | busca 112 194 112 19
+98 249 140 20 | centro | CANCEL | busca 119 251 92 19
+
+== RESOURCE/I_IF.RES SWRD-2B
+igual: RESOURCE/I_IF.RES SWRD-2
+junto: RESOURCE/I_IF.RES SWRD-2
+
+== RESOURCE/I_IF.RES SWRD-2C
+igual: RESOURCE/I_IF.RES SWRD-2 @ umbral=25 flojo=12
+
+== RESOURCE/I_IF.RES SWRD-4
+letra: grabada dilata=1 flojo=15
+relleno: banda=1 margenx=0 margeny=2 suavex=3 suavey=.4 parche=5 tono=2 pico=20
+68 27 200 21 | centro | TRAINING | busca 112 28 112 19
+72 77 194 22 | centro | SCENARIO | busca 112 79 112 19
+72 130 194 22 | centro | LOAD GAME | busca 98 133 138 19
+98 185 140 20 | centro | QUIT | busca 134 187 60 19
+
+== RESOURCE/I_IF.RES SWRD-4B
+igual: RESOURCE/I_IF.RES SWRD-4
+junto: RESOURCE/I_IF.RES SWRD-4
+
+== RESOURCE/I_IF.RES GAMEMENU
+letra: oscura
+relleno: margenx=0 margeny=0
+95 98 157 25 | centro | Options (O) | margen 0 6 2
+95 132 157 25 | centro | Save Game (S) | margen 0 6 2
+95 166 157 25 | centro | Load Game (L) | margen 0 6 2
+95 200 157 25 | centro | Training | margen 0 6 2
+95 234 157 25 | centro | Retire | margen 0 6 2
+95 268 157 25 | centro | Quit to Main Menu | margen 0 6 2
+95 302 157 25 | centro | Quit to Windows | margen 0 6 2
+95 336 157 25 | centro | Continue Game | margen 0 6 2
+
+== RESOURCE/I_IF.RES LOADGAME
+letra: oscura
+donante: RESOURCE/I_IF.RES SAVEGAME @ 0 0
+relleno: margenx=0 margeny=0 parche=7
+39 358 88 17 | centro | Load
+478 358 88 17 | centro | Cancel
+
+== RESOURCE/I_IF.RES SAVEGAME
+letra: oscura
+donante: RESOURCE/I_IF.RES LOADGAME @ 0 0
+relleno: margenx=0 margeny=0 parche=7
+39 358 88 17 | centro | Save
+152 358 88 17 | centro | Save New
+265 358 88 17 | centro | Delete
+478 358 88 17 | centro | Cancel
+
+== RESOURCE/I_IF.RES OPTIONS
+letra: oscura
+relleno: margenx=16 margeny=3 mota=75
+68 116 190 32 | izquierda | Sound Effects Volume
+266 104 36 16 | izquierda | Silent
+304 104 40 16 | izquierda | Low
+372 104 42 16 | derecha | High
+434 116 128 32 | izquierda | Music Volume
+568 104 36 16 | izquierda | Silent
+606 104 40 16 | izquierda | Low
+674 104 42 16 | derecha | High
+68 162 110 32 | izquierda | Play Music
+186 166 69 23 | centro | Chinese | margen 0 6 0
+264 166 69 23 | centro | Greek | margen 0 6 0
+342 166 69 23 | centro | Japanese | margen 0 6 0
+420 166 69 23 | centro | Maya | margen 0 6 0
+498 166 69 23 | centro | Persian | margen 0 6 0
+576 166 69 23 | centro | Norman | margen 0 6 0
+654 166 69 23 | centro | Viking | margen 0 6 0
+68 244 50 32 | izquierda | Help
+125 248 69 23 | centro | None | margen 0 6 0
+203 248 69 23 | centro | Brief | margen 0 6 0
+281 248 69 23 | centro | Detailed | margen 0 6 0
+394 244 174 32 | izquierda | Reports Background
+577 248 69 23 | centro | Opaque | margen 0 6 0
+655 248 69 23 | centro | Transparent | margen 0 6 0
+68 320 126 32 | izquierda | Display News
+203 324 69 23 | centro | All | margen 0 6 0
+281 324 69 23 | centro | Major | margen 0 6 0
+394 320 174 32 | izquierda | Show Unit Identities
+577 324 69 23 | centro | Always | margen 0 6 0
+655 324 69 23 | centro | Under / Cursor | margen 0 6 0
+68 402 122 32 | izquierda | Game Speed
+194 391 40 16 | izquierda | Paused
+235 391 40 16 | izquierda | Low
+304 391 42 16 | derecha | High
+66 448 128 32 | izquierda | Scrolling Speed
+200 434 40 16 | izquierda | Low
+304 434 42 16 | derecha | High
+394 422 174 32 | centro | Show Unit Paths
+577 412 69 23 | centro | No | margen 0 6 0
+655 412 69 23 | centro | World Map | margen 0 6 0
+577 444 69 23 | centro | Main Map | margen 0 6 0
+655 444 69 23 | centro | Both | margen 0 6 0
+
+== RESOURCE/I_IF.RES SCENARIO
+letra: oscura
+relleno: margenx=0 margeny=0
+95 548 84 18 | izquierda | Your Name: | fuente 180 548 170 18
+
+# ---- b. botones
+
+== RESOURCE/I_BUTTON.RES MENU-U
+letra: dorada umbral=100 flojo=45 dilata=2 sombra=2
+relleno: margenx=0 margeny=0 parche=7 tono=2
+presta: RESOURCE/I_IF.RES MAINSCR @ 590 272 190 130
+7 7 59 27 | centro | MENU | busca 7 7 60 27
+
+== RESOURCE/I_BUTTON.RES MENU-D
+letra: dorada umbral=100 flojo=45 dilata=2 sombra=2
+relleno: margenx=0 margeny=0 parche=7 tono=2
+presta: RESOURCE/I_IF.RES MAINSCR @ 590 272 190 130
+junto: RESOURCE/I_BUTTON.RES MENU-U
+7 7 59 27 | centro | MENU | busca 7 7 60 27
+
+== RESOURCE/I_BUTTON.RES START-U
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+donante: RESOURCE/I_BUTTON.RES CANCEL-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-U @ 0 0
+14 11 140 24 | centro | START
+
+== RESOURCE/I_BUTTON.RES START-D
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+junto: RESOURCE/I_BUTTON.RES START-U
+donante: RESOURCE/I_BUTTON.RES CANCEL-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-D @ 0 0
+14 11 140 24 | centro | START
+
+== RESOURCE/I_BUTTON.RES CANCEL-U
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+donante: RESOURCE/I_BUTTON.RES START-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-U @ 0 0
+14 11 140 24 | centro | CANCEL
+
+== RESOURCE/I_BUTTON.RES CANCEL-D
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+junto: RESOURCE/I_BUTTON.RES CANCEL-U
+donante: RESOURCE/I_BUTTON.RES START-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-D @ 0 0
+14 11 140 24 | centro | CANCEL
+
+== RESOURCE/I_BUTTON.RES CREATE-U
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+donante: RESOURCE/I_BUTTON.RES START-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES CANCEL-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-U @ 0 0
+14 11 140 24 | centro | CREATE
+
+== RESOURCE/I_BUTTON.RES CREATE-D
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+junto: RESOURCE/I_BUTTON.RES CREATE-U
+donante: RESOURCE/I_BUTTON.RES START-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES CANCEL-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-D @ 0 0
+14 11 140 24 | centro | CREATE
+
+== RESOURCE/I_BUTTON.RES JOIN-U
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+donante: RESOURCE/I_BUTTON.RES START-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES CANCEL-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-U @ 0 0
+14 11 140 24 | centro | JOIN
+
+== RESOURCE/I_BUTTON.RES JOIN-D
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+junto: RESOURCE/I_BUTTON.RES JOIN-U
+donante: RESOURCE/I_BUTTON.RES START-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES CANCEL-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-D @ 0 0
+14 11 140 24 | centro | JOIN
+
+== RESOURCE/I_BUTTON.RES READY-U
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+donante: RESOURCE/I_BUTTON.RES START-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES CANCEL-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-U @ 0 0
+14 11 140 24 | centro | READY
+
+== RESOURCE/I_BUTTON.RES READY-D
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+junto: RESOURCE/I_BUTTON.RES READY-U
+donante: RESOURCE/I_BUTTON.RES START-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES CANCEL-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES RETURN-D @ 0 0
+14 11 140 24 | centro | READY
+
+== RESOURCE/I_BUTTON.RES RETURN-U
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+donante: RESOURCE/I_BUTTON.RES START-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES CANCEL-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-U @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-U @ 0 0
+14 11 140 24 | centro | RETURN
+
+== RESOURCE/I_BUTTON.RES RETURN-D
+letra: dorada umbral=90 flojo=45 dilata=1 sombra=3
+relleno: margenx=4 margeny=1 parche=5 seguro=1
+junto: RESOURCE/I_BUTTON.RES RETURN-U
+donante: RESOURCE/I_BUTTON.RES START-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES CANCEL-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES CREATE-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES JOIN-D @ 0 0
+donante: RESOURCE/I_BUTTON.RES READY-D @ 0 0
+14 11 140 24 | centro | RETURN
+
+== RESOURCE/I_BUTTON.RES CANCEL1
+letra: oscura
+relleno: margenx=0 margeny=0 parche=5
+donante: RESOURCE/I_BUTTON.RES SAVE @ 0 0
+donante: RESOURCE/I_BUTTON.RES SAVE-NEW @ 0 0
+donante: RESOURCE/I_BUTTON.RES DELETE @ 0 0
+donante: RESOURCE/I_BUTTON.RES LOAD @ 0 0
+5 4 88 17 | centro | Cancel
+
+== RESOURCE/I_BUTTON.RES SAVE
+letra: oscura
+relleno: margenx=0 margeny=0 parche=5
+donante: RESOURCE/I_BUTTON.RES CANCEL1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES SAVE-NEW @ 0 0
+donante: RESOURCE/I_BUTTON.RES DELETE @ 0 0
+donante: RESOURCE/I_BUTTON.RES LOAD @ 0 0
+5 4 88 17 | centro | Save
+
+== RESOURCE/I_BUTTON.RES SAVE-NEW
+letra: oscura
+relleno: margenx=0 margeny=0 parche=5
+donante: RESOURCE/I_BUTTON.RES CANCEL1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES SAVE @ 0 0
+donante: RESOURCE/I_BUTTON.RES DELETE @ 0 0
+donante: RESOURCE/I_BUTTON.RES LOAD @ 0 0
+5 4 88 17 | centro | Save New
+
+== RESOURCE/I_BUTTON.RES DELETE
+letra: oscura
+relleno: margenx=0 margeny=0 parche=5
+donante: RESOURCE/I_BUTTON.RES CANCEL1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES SAVE @ 0 0
+donante: RESOURCE/I_BUTTON.RES SAVE-NEW @ 0 0
+donante: RESOURCE/I_BUTTON.RES LOAD @ 0 0
+5 4 88 17 | centro | Delete
+
+== RESOURCE/I_BUTTON.RES LOAD
+letra: oscura
+relleno: margenx=0 margeny=0 parche=5
+donante: RESOURCE/I_BUTTON.RES CANCEL1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES SAVE @ 0 0
+donante: RESOURCE/I_BUTTON.RES SAVE-NEW @ 0 0
+donante: RESOURCE/I_BUTTON.RES DELETE @ 0 0
+5 4 88 17 | centro | Load
+
+== RESOURCE/I_BUTTON.RES F-2
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+57 5 37 24 | derecha | Factory
+
+== RESOURCE/I_BUTTON.RES F-3
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+54 4 40 24 | derecha | Inn
+
+== RESOURCE/I_BUTTON.RES F-4
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+57 3 37 24 | derecha | Market
+
+== RESOURCE/I_BUTTON.RES F-5
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+58 4 36 18 | derecha | Fort | busca 72 6 21 14
+
+== RESOURCE/I_BUTTON.RES F-6
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+64 4 30 24 | derecha | Mine
+
+== RESOURCE/I_BUTTON.RES F-7
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+54 4 40 40 | derecha | Tower / of / Science
+
+== RESOURCE/I_BUTTON.RES F-8
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+56 3 38 34 | derecha | War / Factory
+
+== RESOURCE/I_BUTTON.RES F-9
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+fijo: 57 28 3 5
+58 16 36 24 | derecha | Harbor | busca 58 20 35 12
+
+== RESOURCE/I_BUTTON.RES F-1-1
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 69 3 25 12 78 15 16 14 62 29 32 14
+
+== RESOURCE/I_BUTTON.RES F-1-2
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 70 3 24 12 79 15 15 14 63 29 31 14
+
+== RESOURCE/I_BUTTON.RES F-1-3
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 69 3 25 12 78 15 16 14 62 29 32 14
+
+== RESOURCE/I_BUTTON.RES F-1-4
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 72 3 22 12 81 15 13 14 65 29 29 14
+
+== RESOURCE/I_BUTTON.RES F-1-5
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 71 3 23 12 80 15 14 14 64 29 30 14
+
+== RESOURCE/I_BUTTON.RES F-1-6
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 70 3 24 12 79 15 15 14 63 29 31 14
+
+== RESOURCE/I_BUTTON.RES F-1-7
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 68 3 26 12 77 15 17 14 61 29 33 14
+
+== RESOURCE/I_BUTTON.RES F-1-8
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 70 5 24 12 79 17 15 14 63 31 31 14
+
+== RESOURCE/I_BUTTON.RES F-1-9
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-10 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 69 5 25 12 78 17 16 14 62 31 32 14
+
+== RESOURCE/I_BUTTON.RES F-1-10
+letra: oscura flojo=115
+relleno: margenx=0 margeny=6 parche=5
+donante: RESOURCE/I_BUTTON.RES F-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-9 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-1 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-2 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-3 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-4 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-5 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-6 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-7 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-8 @ 0 0
+donante: RESOURCE/I_BUTTON.RES F-1-9 @ 0 0
+60 3 34 43 | derecha | Seat / of / Power | busca 70 5 24 12 79 17 15 14 63 31 31 14
+
+== RESOURCE/I_BUTTON.RES SCROLL-1
+letra: marron umbral=180 flojo=215
+relleno: plano=1
+13 9 46 15 | centro | Kingdoms
+20 29 41 4 | centro | -
+
+== RESOURCE/I_BUTTON.RES SCROLL-2
+letra: marron umbral=180 flojo=215
+relleno: plano=1
+13 9 46 15 | centro | Villages
+20 29 40 3 | centro | -
+
+== RESOURCE/I_BUTTON.RES SCROLL-3
+letra: marron umbral=180 flojo=215
+relleno: plano=1
+14 9 46 15 | centro | Economy
+21 29 41 4 | centro | -
+
+== RESOURCE/I_BUTTON.RES SCROLL-4
+letra: marron umbral=180 flojo=215
+relleno: plano=1
+15 9 46 15 | centro | Trade
+22 29 41 3 | centro | -
+
+== RESOURCE/I_BUTTON.RES SCROLL-5
+letra: marron umbral=180 flojo=215
+relleno: plano=1
+12 11 46 14 | centro | Military
+9 0 46 3 | centro | -
+12 3 43 1 | centro | -
+
+== RESOURCE/I_BUTTON.RES SCROLL-6
+letra: marron umbral=180 flojo=215
+relleno: plano=1
+13 11 46 14 | centro | Technology
+9 0 46 3 | centro | -
+12 3 43 1 | centro | -
+
+== RESOURCE/I_BUTTON.RES SCROLL-7
+letra: marron umbral=180 flojo=215
+relleno: plano=1
+15 11 46 14 | centro | Espionage
+9 0 46 3 | centro | -
+12 3 43 1 | centro | -
+
+== RESOURCE/I_BUTTON.RES SCROLL-8
+letra: marron umbral=180 flojo=215
+relleno: plano=1
+15 11 46 14 | centro | Ranking
+9 0 46 3 | centro | -
+12 3 43 1 | centro | -
+
+# ---- c. partida nueva y multijugador
+
+== RESOURCE/I_MENU.RES SPG-O1
+letra: oscura
+relleno: margeny=2 margenx=60 parche=7 mota=75
+donante: RESOURCE/I_MENU.RES SPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES SPG-BSC @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES MPG-BSC @ 0 0
+98 133 120 44 | centro | Basic / Options | margen 0 4 8
+234 133 128 44 | centro | Advanced / Options I | margen 0 4 8
+376 133 130 44 | centro | Advanced / Options II | margen 0 4 8
+520 133 128 44 | centro | Goals | margen 0 4 8
+716 184 66 24 | centro | Difficulty | margen 0 4 8
+154 231 178 24 | izquierda | World Map
+340 231 69 23 | centro | Explored | margen 0 6 0
+418 231 69 23 | centro | Unexplored | margen 0 6 0
+498 231 62 24 | izquierda | Map I.D.
+fijo: 486 231 5 23
+154 263 178 24 | izquierda | Fog of War
+340 263 69 23 | centro | On | margen 0 6 0
+418 263 69 23 | centro | Off | margen 0 6 0
+154 295 178 24 | izquierda | Human's Treasure
+340 295 69 23 | centro | Small | margen 0 6 0
+418 295 69 23 | centro | Medium | margen 0 6 0
+496 295 69 23 | centro | Large | margen 0 6 0
+574 295 69 23 | centro | Very Large | margen 0 6 0
+154 327 178 24 | izquierda | Computer's Treasure
+340 327 69 23 | centro | Small | margen 0 6 0
+418 327 69 23 | centro | Medium | margen 0 6 0
+496 327 69 23 | centro | Large | margen 0 6 0
+574 327 69 23 | centro | Very Large | margen 0 6 0
+154 359 178 24 | izquierda | Computer's Aggressiveness
+340 359 69 23 | centro | Low | margen 0 6 0
+418 359 69 23 | centro | Medium | margen 0 6 0
+496 359 69 23 | centro | High | margen 0 6 0
+574 359 69 23 | centro | Very High | margen 0 6 0
+154 391 178 24 | izquierda | Fryhtans
+340 391 69 23 | centro | None | margen 0 6 0
+418 391 69 23 | centro | Defensive | margen 0 6 0
+496 391 69 23 | centro | Offensive | margen 0 6 0
+154 423 178 24 | izquierda | Random Kingdoms
+340 423 69 23 | centro | Yes | margen 0 6 0
+418 423 69 23 | centro | No | margen 0 6 0
+
+== RESOURCE/I_MENU.RES SPG-O2
+letra: oscura
+relleno: margeny=2 margenx=60 parche=7 mota=75
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES SPG-BSC @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES MPG-BSC @ 0 0
+98 133 120 44 | centro | Basic / Options | margen 0 4 8
+234 133 128 44 | centro | Advanced / Options I | margen 0 4 8
+376 133 130 44 | centro | Advanced / Options II | margen 0 4 8
+520 133 128 44 | centro | Goals | margen 0 4 8
+716 184 66 24 | centro | Difficulty | margen 0 4 8
+136 228 193 24 | izquierda | Natural Resources at Start
+136 260 193 24 | izquierda | Natural Resources Nearby?
+337 260 69 23 | centro | Yes | margen 0 6 0
+415 260 69 23 | centro | No | margen 0 6 0
+136 292 193 24 | izquierda | Independent Villages
+337 292 69 23 | centro | Few | margen 0 6 0
+415 292 69 23 | centro | More | margen 0 6 0
+493 292 69 23 | centro | Many | margen 0 6 0
+136 324 193 24 | izquierda | Independent Village Resistance
+337 324 69 23 | centro | Low | margen 0 6 0
+415 324 69 23 | centro | Medium | margen 0 6 0
+493 324 69 23 | centro | High | margen 0 6 0
+136 356 193 24 | izquierda | New Villages Emerge?
+337 356 69 23 | centro | Yes | margen 0 6 0
+415 356 69 23 | centro | No | margen 0 6 0
+136 388 193 24 | izquierda | New Kingdoms Emerge?
+337 388 69 23 | centro | Yes | margen 0 6 0
+415 388 69 23 | centro | No | margen 0 6 0
+136 420 193 24 | izquierda | Random Events
+337 420 69 23 | centro | Never | margen 0 6 0
+415 420 69 23 | centro | Seldom | margen 0 6 0
+493 420 69 23 | centro | Occasional | margen 0 6 0
+571 420 69 23 | centro | Frequent | margen 0 6 0
+
+== RESOURCE/I_MENU.RES SPG-GOAL
+letra: oscura
+relleno: margeny=2 margenx=60 parche=7 mota=75
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O2 @ 0 0
+donante: RESOURCE/I_MENU2.RES SPG-BSC @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES MPG-BSC @ 0 0
+98 133 120 44 | centro | Basic / Options | margen 0 4 8
+234 133 128 44 | centro | Advanced / Options I | margen 0 4 8
+376 133 130 44 | centro | Advanced / Options II | margen 0 4 8
+520 133 128 44 | centro | Goals | margen 0 4 8
+716 184 66 24 | centro | Difficulty | margen 0 4 8
+210 229 490 30 | izquierda | A Kingdom will achieve Victory when:
+240 267 460 24 | izquierda | It Defeats all other Kingdoms
+240 294 460 36 | izquierda | All Fryhtans have been Destroyed and it achieves the highest / Fryhtan Battling Score | busca 240 295 380 21 240 312 190 23 | margen 20 0
+240 335 208 23 | izquierda | It achieves a Population of
+240 368 208 23 | izquierda | It reaches an Economic Score of
+240 401 208 23 | izquierda | It reaches a Total Score of
+240 433 208 23 | izquierda | The Goal must be achieved within
+482 430 38 23 | derecha | Years | margen 0 6 2 | fuente 451 334 69 23
+
+== RESOURCE/I_MENU2.RES SPG-BSC
+letra: oscura
+relleno: margeny=2 margenx=60 parche=7 mota=75
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES MPG-BSC @ 0 0
+98 133 120 44 | centro | Basic / Options | margen 0 4 8
+234 133 128 44 | centro | Advanced / Options I | margen 0 4 8
+376 133 130 44 | centro | Advanced / Options II | margen 0 4 8
+520 133 128 44 | centro | Goals | margen 0 4 8
+716 184 66 24 | centro | Difficulty | margen 0 4 8
+98 226 122 24 | centro | Your Nationality
+227 209 69 23 | centro | Chinese | margen 0 6 0
+305 209 69 23 | centro | Egyptian | margen 0 6 0
+383 209 69 23 | centro | Greek | margen 0 6 0
+461 209 69 23 | centro | Japanese | margen 0 6 0
+539 209 69 23 | centro | Maya | margen 0 6 0
+227 241 69 23 | centro | Mughul | margen 0 6 0
+305 241 69 23 | centro | Norman | margen 0 6 0
+383 241 69 23 | centro | Persian | margen 0 6 0
+461 241 69 23 | centro | Viking | margen 0 6 0
+539 241 69 23 | centro | Zulu | margen 0 6 0
+98 291 94 24 | derecha | Your Color
+446 280 110 48 | derecha | Computer / Controlled / Kingdoms
+98 339 104 24 | centro | Difficulty
+210 339 69 23 | centro | Level I | margen 0 6 0
+288 339 69 23 | centro | Level II | margen 0 6 0
+366 339 69 23 | centro | Level III | margen 0 6 0
+444 339 69 23 | centro | Level IV | margen 0 6 0
+522 339 69 23 | centro | Level V | margen 0 6 0
+600 339 69 23 | centro | Custom | margen 0 6 0
+168 374 234 24 | centro | Terrain
+439 374 234 24 | centro | Land Mass
+173 403 69 23 | centro | Standard | margen 0 6 0
+251 403 69 23 | centro | Snow | margen 0 6 0
+329 403 69 23 | centro | Badlands | margen 0 6 0
+444 403 69 23 | centro | Small | margen 0 6 0
+522 403 69 23 | centro | Medium | margen 0 6 0
+600 403 69 23 | centro | Large | margen 0 6 0
+168 448 146 24 | derecha | Your Name
+
+== RESOURCE/I_MENU.RES MPG-O1
+letra: oscura
+relleno: margeny=2 margenx=60 parche=7 mota=75
+donante: RESOURCE/I_MENU.RES MPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES MPG-BSC @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES SPG-BSC @ 0 0
+98 221 120 44 | centro | Basic / Options | margen 0 4 8
+234 221 128 44 | centro | Advanced / Options I | margen 0 4 8
+376 221 130 44 | centro | Advanced / Options II | margen 0 4 8
+520 221 128 44 | centro | Goals | margen 0 4 8
+716 272 66 24 | centro | Difficulty | margen 0 4 8
+96 112 120 24 | izquierda | Messages:
+154 290 178 24 | izquierda | World Map
+340 290 69 23 | centro | Explored | margen 0 6 0
+418 290 69 23 | centro | Unexplored | margen 0 6 0
+498 290 62 24 | izquierda | Map I.D.
+fijo: 486 290 5 23
+154 322 178 24 | izquierda | Fog of War
+340 322 69 23 | centro | On | margen 0 6 0
+418 322 69 23 | centro | Off | margen 0 6 0
+154 354 178 24 | izquierda | Human's Treasure
+340 354 69 23 | centro | Small | margen 0 6 0
+418 354 69 23 | centro | Medium | margen 0 6 0
+496 354 69 23 | centro | Large | margen 0 6 0
+574 354 69 23 | centro | Very Large | margen 0 6 0
+154 386 178 24 | izquierda | Computer's Treasure
+340 386 69 23 | centro | Small | margen 0 6 0
+418 386 69 23 | centro | Medium | margen 0 6 0
+496 386 69 23 | centro | Large | margen 0 6 0
+574 386 69 23 | centro | Very Large | margen 0 6 0
+154 418 178 24 | izquierda | Computer's Aggressiveness
+340 418 69 23 | centro | Low | margen 0 6 0
+418 418 69 23 | centro | Medium | margen 0 6 0
+496 418 69 23 | centro | High | margen 0 6 0
+574 418 69 23 | centro | Very High | margen 0 6 0
+154 450 178 24 | izquierda | Fryhtans
+340 450 69 23 | centro | None | margen 0 6 0
+418 450 69 23 | centro | Defensive | margen 0 6 0
+496 450 69 23 | centro | Offensive | margen 0 6 0
+154 482 178 24 | izquierda | Random Kingdoms
+340 482 69 23 | centro | Yes | margen 0 6 0
+418 482 69 23 | centro | No | margen 0 6 0
+
+== RESOURCE/I_MENU.RES MPG-O2
+letra: oscura
+relleno: margeny=2 margenx=60 parche=7 mota=75
+donante: RESOURCE/I_MENU.RES MPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES MPG-BSC @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES SPG-BSC @ 0 0
+98 221 120 44 | centro | Basic / Options | margen 0 4 8
+234 221 128 44 | centro | Advanced / Options I | margen 0 4 8
+376 221 130 44 | centro | Advanced / Options II | margen 0 4 8
+520 221 128 44 | centro | Goals | margen 0 4 8
+716 272 66 24 | centro | Difficulty | margen 0 4 8
+96 112 120 24 | izquierda | Messages:
+126 287 193 24 | izquierda | Natural Resources at Start
+126 319 193 24 | izquierda | Natural Resources Nearby?
+327 319 69 23 | centro | Yes | margen 0 6 0
+405 319 69 23 | centro | No | margen 0 6 0
+126 351 193 24 | izquierda | Independent Villages
+327 351 69 23 | centro | Few | margen 0 6 0
+405 351 69 23 | centro | More | margen 0 6 0
+483 351 69 23 | centro | Many | margen 0 6 0
+126 383 193 24 | izquierda | Independent Village Resistance
+327 383 69 23 | centro | Low | margen 0 6 0
+405 383 69 23 | centro | Medium | margen 0 6 0
+483 383 69 23 | centro | High | margen 0 6 0
+126 415 193 24 | izquierda | New Villages Emerge?
+327 415 69 23 | centro | Yes | margen 0 6 0
+405 415 69 23 | centro | No | margen 0 6 0
+126 447 193 24 | izquierda | New Kingdoms Emerge?
+327 447 69 23 | centro | Yes | margen 0 6 0
+405 447 69 23 | centro | No | margen 0 6 0
+126 479 193 24 | izquierda | Random Events
+327 479 69 23 | centro | Never | margen 0 6 0
+405 479 69 23 | centro | Seldom | margen 0 6 0
+483 479 69 23 | centro | Occasional | margen 0 6 0
+561 479 69 23 | centro | Frequent | margen 0 6 0
+
+== RESOURCE/I_MENU.RES MPG-GOAL
+letra: oscura
+relleno: margeny=2 margenx=60 parche=7 mota=75
+donante: RESOURCE/I_MENU.RES MPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O2 @ 0 0
+donante: RESOURCE/I_MENU2.RES MPG-BSC @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES SPG-BSC @ 0 0
+98 221 120 44 | centro | Basic / Options | margen 0 4 8
+234 221 128 44 | centro | Advanced / Options I | margen 0 4 8
+376 221 130 44 | centro | Advanced / Options II | margen 0 4 8
+520 221 128 44 | centro | Goals | margen 0 4 8
+716 272 66 24 | centro | Difficulty | margen 0 4 8
+96 112 120 24 | izquierda | Messages:
+205 281 490 30 | izquierda | A Kingdom will achieve Victory when:
+235 319 460 24 | izquierda | It Defeats all other Kingdoms
+235 346 460 36 | izquierda | All Fryhtans have been Destroyed and it achieves the highest / Fryhtan Battling Score | busca 235 347 380 21 235 364 190 23 | margen 20 0
+235 387 208 23 | izquierda | It achieves a Population of
+235 420 208 23 | izquierda | It reaches an Economic Score of
+235 453 208 23 | izquierda | It reaches a Total Score of
+235 485 208 23 | izquierda | The Goal must be achieved within
+477 482 38 23 | derecha | Years | margen 0 6 2 | fuente 446 386 69 23
+
+== RESOURCE/I_MENU2.RES MPG-BSC
+letra: oscura
+relleno: margeny=2 margenx=60 parche=7 mota=75
+donante: RESOURCE/I_MENU.RES MPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES MPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-O2 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-GOAL @ 0 0
+donante: RESOURCE/I_MENU2.RES SPG-BSC @ 0 0
+98 221 120 44 | centro | Basic / Options | margen 0 4 8
+234 221 128 44 | centro | Advanced / Options I | margen 0 4 8
+376 221 130 44 | centro | Advanced / Options II | margen 0 4 8
+520 221 128 44 | centro | Goals | margen 0 4 8
+716 272 66 24 | centro | Difficulty | margen 0 4 8
+96 112 120 24 | izquierda | Messages:
+96 303 122 24 | centro | Your Nationality
+225 286 69 23 | centro | Chinese | margen 0 6 0
+303 286 69 23 | centro | Egyptian | margen 0 6 0
+381 286 69 23 | centro | Greek | margen 0 6 0
+459 286 69 23 | centro | Japanese | margen 0 6 0
+537 286 69 23 | centro | Maya | margen 0 6 0
+225 318 69 23 | centro | Mughul | margen 0 6 0
+303 318 69 23 | centro | Norman | margen 0 6 0
+381 318 69 23 | centro | Persian | margen 0 6 0
+459 318 69 23 | centro | Viking | margen 0 6 0
+537 318 69 23 | centro | Zulu | margen 0 6 0
+98 368 94 24 | derecha | Your Color
+444 357 110 48 | derecha | Computer / Controlled / Kingdoms
+96 416 104 24 | centro | Difficulty
+208 416 69 23 | centro | Level I | margen 0 6 0
+286 416 69 23 | centro | Level II | margen 0 6 0
+364 416 69 23 | centro | Level III | margen 0 6 0
+442 416 69 23 | centro | Level IV | margen 0 6 0
+520 416 69 23 | centro | Level V | margen 0 6 0
+598 416 69 23 | centro | Custom | margen 0 6 0
+166 451 234 24 | centro | Terrain
+437 451 234 24 | centro | Land Mass
+171 480 69 23 | centro | Standard | margen 0 6 0
+249 480 69 23 | centro | Snow | margen 0 6 0
+327 480 69 23 | centro | Badlands | margen 0 6 0
+442 480 69 23 | centro | Small | margen 0 6 0
+520 480 69 23 | centro | Medium | margen 0 6 0
+598 480 69 23 | centro | Large | margen 0 6 0
+
+== RESOURCE/I_MENU2.RES MPG-PG1
+letra: oscura
+relleno: margeny=4
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 0 0
+232 418 340 22 | izquierda | Your Name:
+232 441 340 22 | izquierda | Saved Game File Name:
+
+== RESOURCE/I_MENU2.RES MPG-PG2
+letra: oscura
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 0 0
+donante: RESOURCE/I_MENU.RES SPG-GOAL @ 0 0
+60 110 680 36 | izquierda | Available Games
+
+== RESOURCE/I_MENU.RES TOP-NSPG
+letra: dorada umbral=60 flojo=40 dilata=2 sombra=2
+relleno: parecido=40 margenx=0 margeny=0 parche=5
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 234 15
+2 0 323 24 | centro | NEW SINGLE PLAYER GAME
+
+== RESOURCE/I_MENU.RES TOP-NMPG
+letra: dorada umbral=60 flojo=40 dilata=2 sombra=2
+relleno: parecido=40 margenx=0 margeny=0 parche=5
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 234 15
+2 0 323 24 | centro | NEW MULTI-PLAYER GAME
+
+== RESOURCE/I_MENU.RES TOP-LMPG
+letra: dorada umbral=60 flojo=40 dilata=2 sombra=2
+relleno: parecido=40 margenx=0 margeny=0 parche=5
+donante: RESOURCE/I_MENU.RES SPG-O1 @ 234 15
+2 0 323 24 | centro | LOAD MULTI-PLAYER GAME
+
+== RESOURCE/I_MENU.RES NEWWORLD
+letra: oscura dilata=3
+relleno: margeny=20
+14 18 238 114 | centro | A New World / is being Created ...
+
+# ---- d. carteles
+
+== RESOURCE/TUT_PICT.RES 10CAPTUR
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 8 8
+evita: 284 80 40 62
+112 26 186 110 | izquierda | Capturing / Villages
+
+== RESOURCE/TUT_PICT.RES 1BAS_MIL
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 4 27
+362 40 286 86 | centro | Military
+
+== RESOURCE/TUT_PICT.RES 2BAS_ECO
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 25 30
+508 28 190 90 | izquierda | Basic / Economics
+
+== RESOURCE/TUT_PICT.RES 2B_TRADE
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 22 27
+274 54 136 54 | centro | Trade
+
+== RESOURCE/TUT_PICT.RES 3RESEARC
+letra: cartel
+relleno: margenx=0 margeny=0
+72 40 232 74 | centro | Research
+
+== RESOURCE/TUT_PICT.RES 4WEAPONS
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 0 1
+40 64 250 54 | centro | Weapons
+
+== RESOURCE/TUT_PICT.RES 5BAS_NAV
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 8 4
+40 58 146 56 | centro | Ships
+
+== RESOURCE/TUT_PICT.RES 6SEATRAD
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 7 2
+420 24 266 46 | centro | Seaborne Trade
+
+== RESOURCE/TUT_PICT.RES 7MERCENA
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 30 5
+20 44 322 58 | centro | Mercenaries
+
+== RESOURCE/TUT_PICT.RES 8FRYHTAN
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 27 22
+58 58 194 62 | centro | Fryhtans
+
+== RESOURCE/TUT_PICT.RES 9SEATPOW
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 16 0
+440 20 250 116 | centro | Seats of Power / & / Greater Beings
+
+== RESOURCE/TUT_PICT.RES LOYALTY
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 26 6
+70 20 250 116 | centro | Loyalty / & / Reputation
+
+== RESOURCE/TUT_PICT.RES SPYING
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 6 11
+376 38 318 86 | centro | Espionage
+
+== SCENARIO/7FOR7.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 14 17
+412 18 266 118 | centro | Seven Forts / for / Seven Generals
+
+== SCENARIO/C&D.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 28 18
+446 54 292 58 | centro | Cloak & Dagger
+# "(Spy)" en la letra del mapa, sobre el fuerte: NORMAN tiene el mismo. El juego lo vuelve a escribir (ArtLabel.cpp)
+copia: SCENARIO/NORMAN.SCP @ 71 8 371 90 39 17
+
+== SCENARIO/DESBOW.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 23 18
+112 38 218 90 | izquierda | Desperate / Bowmen
+
+== SCENARIO/DESPERDO.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+420 50 300 60 | centro | Desperados
+
+== SCENARIO/ERADICAT.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 1 18
+60 48 240 60 | centro | Eradication
+
+== SCENARIO/FTFRAUTN.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+evita: 292 18 26 30
+evita: 380 14 90 28
+252 30 220 92 | izquierda | Fight for / Autonomy
+
+== SCENARIO/H&M.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 19 0
+16 60 444 60 | centro | Winning Hearts & Minds
+
+== SCENARIO/INSULPOS.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 11 19
+40 52 376 56 | centro | An Insular Possession
+
+== SCENARIO/IRONFIST.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 8 17
+214 38 264 88 | izquierda | Iron Fist & / Velvet Glove
+
+== SCENARIO/KUKULCNS.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 14 14
+126 34 222 94 | izquierda | Kukulcan's / People
+
+== SCENARIO/MAKEBREK.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 14 3
+evita: 550 16 160 14
+evita: 580 112 50 20
+554 28 144 88 | izquierda | Make / or Break
+
+== SCENARIO/MELTPOT.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 0 19
+436 50 288 62 | centro | Melting Pot
+
+== SCENARIO/MONORWAR.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 14 3
+268 40 218 86 | izquierda | Make Money / or War?
+
+== SCENARIO/NEWWORLD.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 6 22
+512 32 188 88 | izquierda | The / New World
+
+== SCENARIO/NORMAN.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 30 2
+evita: 680 16 78 46
+534 32 192 98 | izquierda | United / Normandy
+
+== SCENARIO/NOTLOST.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 16 9
+60 74 640 54 | centro | Not all those who Wander are Lost
+
+== SCENARIO/PIRATES.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+516 46 178 60 | centro | Pirates
+
+== SCENARIO/PRNCTKAO.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 27 17
+404 48 296 60 | centro | Prince Takao
+
+== SCENARIO/QUESUCCN.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 16 24
+evita: 178 24 34 26
+evita: 272 44 36 28
+64 34 230 90 | izquierda | A Question / of Succession
+
+== SCENARIO/RESDEP.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 23 30
+evita: 205 72 90 24
+20 82 352 56 | centro | Resource Depletion
+
+== SCENARIO/TREADCAR.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 3 24
+evita: 50 90 300 16
+evita: 330 40 20 50
+50 42 296 60 | centro | Tread Carefully
+
+== SCENARIO/VIKBLITZ.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+evita: 440 76 34 66
+evita: 566 20 30 40
+456 34 128 92 | derecha | Viking / Blitz
+
+== SCENARIO/WEAKENED.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 11 20
+440 54 300 56 | centro | A Weakened State | busca 441 60 298 38
+
+== SCENARI2/SCN_01.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 9 20
+112 18 228 118 | centro | The Quick / & / The Dead
+
+== SCENARI2/SCN_02.SCP
+letra: cartel umbral=172 flojo=160 dilata=3
+relleno: margenx=0 margeny=0
+losetas: 1 @ 11 27
+evita: 320 14 100 82
+330 18 328 118 | centro | Go Forth / & / Multiply
+
+== SCENARI2/SCN_03.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 18 16
+62 36 280 86 | centro | The Riches / of Kemet
+
+== SCENARI2/SCN_04.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 27 7
+386 52 336 54 | centro | Shaken to the Core
+
+== SCENARI2/SCN_05.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 19 11
+448 34 178 92 | centro | The Great / Mughul
+
+== SCENARI2/SCN_06.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 2 @ 24 5
+384 52 250 60 | centro | Plague
+
+== SCENARI2/SCN_07.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 2 @ 13 27
+440 56 290 58 | centro | All That is Gold
+
+== SCENARI2/SCN_08.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 18 22
+392 52 274 60 | centro | First Born
+
+== SCENARI2/SCN_09.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 2 @ 20 31
+508 48 196 60 | centro | Fryhtanfest
+
+== SCENARI2/SCN_10.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 1 17
+84 30 224 92 | centro | Impassable / Isthmus
+
+== SCENARI2/SCN_11.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 22 6
+414 48 286 58 | centro | The Great Lakes
+
+== SCENARI2/SCN_12.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 16 5
+evita: 360 20 40 116
+378 34 174 90 | centro | Eye of / the Storm
+
+== SCENARI2/SCN_13.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 3 @ 27 24
+56 36 184 98 | centro | A Warlike / People
+
+== SCENARI2/SCN_14.SCP
+letra: cartel dilata=3 sombra=5
+relleno: margenx=0 margeny=0
+losetas: 2 @ 22 10
+plantas: 2
+sombreada: 7 632 0
+sombreada: 7 626 64
+sombreada: 10 662 57
+484 36 194 96 | centro | Nine Lord's / Quest | fuente 657 86 24 36
+
+== SCENARI2/SCN_15.SCP
+letra: cartel
+relleno: margenx=0 margeny=0
+losetas: 1 @ 4 30
+480 54 196 60 | centro | Lowlands
+
+# ---- e. salón de la fama y créditos
+
+== IMAGE/HALLFAME.ICN
+letra: dorada umbral=60 flojo=30 dilata=3 sombra=5
+relleno: suavex=5 suavey=5 margeny=16
+110 22 580 58 | centro | HALL OF FAME
+
+== IMAGE/CREDITS1.ICN
+letra: dorada umbral=90 flojo=60 dilata=2 sombra=4
+relleno: margeny=8 margenx=30 seguro=1 tono=6 parche=7
+donante: IMAGE/CREDITS2.ICN @ 0 0 lut
+donante: IMAGE/CREDITS3.ICN @ 0 0 lut
+donante: IMAGE/CREDITS4.ICN @ 0 0 lut
+evita: 36 14 212 190
+250 38 300 21 | centro | PROJECT MANAGEMENT | busca 250 37 300 26
+250 59 300 21 | centro | Trevor Chan | busca 250 58 300 26
+250 101 300 21 | centro | DESIGN | busca 250 100 300 26
+250 122 300 21 | centro | Trevor Chan | busca 250 121 300 26
+250 164 300 21 | centro | LEAD PROGRAMMING | busca 250 163 300 26
+250 185 300 21 | centro | Trevor Chan | busca 250 184 300 26
+160 227 480 21 | centro | PROGRAMMING | busca 160 226 480 26
+160 248 480 21 | centro | Leung Kit Fat, Gilbert Luis | busca 160 247 480 26
+160 290 480 21 | centro | GRAPHICS & ANIMATION | busca 160 289 480 26
+160 311 480 21 | centro | Lok Cheung, Dennis Fong, Chris Whitehouse, Lee Kin Yan | busca 160 310 480 26
+160 353 480 21 | centro | MANUAL, TUTORIAL & HISTORICAL RESEARCH | busca 160 352 480 26
+160 374 480 21 | centro | Chris Whitehouse | busca 160 373 480 26
+160 416 480 21 | centro | MUSIC | busca 160 415 480 26
+160 437 480 21 | centro | Bjørn Lynne | busca 160 436 480 26
+160 479 480 21 | centro | SOUND EFFECTS | busca 160 478 480 26
+160 500 480 21 | centro | Chris Whitehouse, Bjørn Lynne | busca 160 499 480 26
+160 542 480 21 | centro | BETA TESTING MANAGEMENT & PUBLIC RELATIONS | busca 160 541 480 26
+160 563 480 21 | centro | Fiona Hau | busca 160 562 480 26
+
+== IMAGE/CREDITS2.ICN
+letra: dorada umbral=90 flojo=60 dilata=2 sombra=4
+relleno: margeny=8 margenx=30 seguro=1 tono=6 parche=7
+donante: IMAGE/CREDITS1.ICN @ 0 0 lut
+donante: IMAGE/CREDITS3.ICN @ 0 0 lut
+donante: IMAGE/CREDITS4.ICN @ 0 0 lut
+evita: 248 36 298 134
+107 198 280 21 | centro | EXECUTIVE PRODUCERS | busca 107 197 280 26
+107 219 280 21 | centro | Ray Rutledge, Joe Rutledge | busca 107 218 280 26
+107 261 280 21 | centro | PROJECT MANAGER | busca 107 260 280 26
+107 282 280 21 | centro | Steve Wartofsky | busca 107 281 280 26
+107 324 280 21 | centro | QUALITY MANAGER | busca 107 323 280 26
+107 345 280 21 | centro | David Green | busca 107 344 280 26
+107 387 280 21 | centro | QUALITY COORDINATOR | busca 107 386 280 26
+107 408 280 21 | centro | Sean McDaniels | busca 107 407 280 26
+107 450 280 21 | centro | MANUAL EDITING & LAYOUT | busca 107 449 280 26
+107 471 280 21 | centro | Sarah O'Keefe & Alan Pringle | busca 107 470 280 26
+107 492 280 21 | centro | of Scriptorium Publishing Services, Inc. | busca 107 491 280 26
+107 513 280 21 | centro | Loraine Elder of MetroGnome, Inc. | busca 107 512 280 26
+404 198 280 21 | centro | DIRECTOR OF MARKETING | busca 404 197 280 26
+404 219 280 21 | centro | Gina Waluk | busca 404 218 280 26
+404 261 280 21 | centro | PRODUCT MARKETING MANAGER | busca 404 260 280 26
+404 282 280 21 | centro | Angela Lipscomb | busca 404 281 280 26
+404 324 280 21 | centro | MARKETING MANAGER | busca 404 323 280 26
+404 345 280 21 | centro | Jenny Dilworth | busca 404 344 280 26
+404 387 280 21 | centro | MARKETING & TECHNICAL SPECIALIST | busca 404 386 280 26
+404 408 280 21 | centro | Brian Tate | busca 404 407 280 26
+404 450 280 21 | centro | PUBLIC RELATIONS | busca 404 449 280 26
+404 471 280 21 | centro | Dave Murray, Lynne Beaman, Leigh Cantrell | busca 404 470 280 26
+404 521 280 21 | centro | INSTALL PROGRAMMER | busca 404 520 280 26
+404 542 280 21 | centro | Steve Bridge | busca 404 541 280 26
+
+== IMAGE/CREDITS3.ICN
+letra: dorada umbral=90 flojo=60 dilata=2 sombra=4
+relleno: margeny=8 margenx=30 seguro=1 tono=6 parche=7
+donante: IMAGE/CREDITS1.ICN @ 0 0 lut
+donante: IMAGE/CREDITS2.ICN @ 0 0 lut
+donante: IMAGE/CREDITS4.ICN @ 0 0 lut
+72 110 280 28 | centro | SPECIAL THANKS | busca 72 109 280 33
+404 110 284 28 | centro | INTERNAL PLAYTESTERS | busca 404 109 284 33
+92 157 240 22 | centro | Faisal Chughtai | busca 92 156 240 27
+92 180 240 22 | centro | Sorin Cristescu | busca 92 179 240 27
+92 203 240 22 | centro | Sylvia Duggan | busca 92 202 240 27
+92 226 240 22 | centro | Tom & Chris Hepner | busca 92 225 240 27
+92 249 240 22 | centro | Kei Iikawa | busca 92 248 240 27
+92 272 240 22 | centro | Sven Johansson | busca 92 271 240 27
+92 295 240 22 | centro | Ramin Mennati | busca 92 294 240 27
+92 318 240 22 | centro | Reza Mirbaha | busca 92 317 240 27
+92 341 240 22 | centro | Gary A. Rendsburg | busca 92 340 240 27
+92 364 240 22 | centro | Meridith Naeff-Snijder | busca 92 363 240 27
+92 387 240 22 | centro | Christoph Schuppius | busca 92 386 240 27
+92 410 240 22 | centro | Kayoko Takata | busca 92 409 240 27
+92 433 240 22 | centro | Dr. J.G.J. ter Haar | busca 92 432 240 27
+92 456 240 22 | centro | Jay Tharp | busca 92 455 240 27
+92 479 240 22 | centro | Björn "SwedBear"Tidal | busca 92 478 240 27
+92 502 240 22 | centro | Jeff Truelsen | busca 92 501 240 27
+426 156 240 22 | centro | Brian Davis VII | busca 426 155 240 27
+426 179 240 22 | centro | Joe Allen | busca 426 178 240 27
+426 202 240 22 | centro | Mike Pearson | busca 426 201 240 27
+426 225 240 22 | centro | James Cowgill | busca 426 224 240 27
+426 248 240 22 | centro | JP Berard | busca 426 247 240 27
+426 271 240 22 | centro | Carlin Gartrell | busca 426 270 240 27
+426 294 240 22 | centro | Chuck Rice | busca 426 293 240 27
+426 317 240 22 | centro | Adam Turner | busca 426 316 240 27
+426 340 240 22 | centro | Chris Gardner | busca 426 339 240 27
+426 363 240 22 | centro | Denham Hardman | busca 426 362 240 27
+426 386 240 22 | centro | Anthony Lazaro | busca 426 385 240 27
+426 409 240 22 | centro | Becky Starling | busca 426 408 240 27
+
+== IMAGE/CREDITS4.ICN
+letra: dorada umbral=90 flojo=60 dilata=2 sombra=4
+relleno: margeny=8 margenx=30 seguro=1 tono=6 parche=7
+donante: IMAGE/CREDITS1.ICN @ 0 0 lut
+donante: IMAGE/CREDITS2.ICN @ 0 0 lut
+donante: IMAGE/CREDITS3.ICN @ 0 0 lut
+200 46 396 30 | centro | EXTERNAL PLAYTESTERS | busca 200 45 396 35
+70 104 660 22 | centro | Bjørn Almaasbakk, Steen Brage-Andersen, Richard Arnesen, JP Bernard, | busca 70 103 660 27
+70 127 660 22 | centro | Chris Butcher, Bryan Caldwell, Gabriel Gils Carbo, Adam Carrera, | busca 70 126 660 27
+70 150 660 22 | centro | Kent Coleman, Sorin Cristescu, Christopher Dagnon, Al Demauro, | busca 70 149 660 27
+70 173 660 22 | centro | Lord Grey Deathstalker, Troy Denkinger, Chris Edwards, Daniel "KingLord" Eichling, | busca 70 172 660 27
+70 196 660 22 | centro | Dennis "Raman" Friedel, Drew Fudenberg, Michael Garrett, Kevin Glowacki, Raymond Graham, | busca 70 195 660 27
+70 219 660 22 | centro | Ed Gruberman, Brian Haines, Tom Harlin, Leonard Hemsen, Chris & Tom Hepner, | busca 70 218 660 27
+70 242 660 22 | centro | Ben Herd, Benjamin van Hoeson, Allen Holland, Bryan Hollis, | busca 70 241 660 27
+70 265 660 22 | centro | Bjørn "Streakk" Jørgensen, Sven Johansson, Christopher E. Johnson, Tim Jordan, | busca 70 264 660 27
+70 288 660 22 | centro | Robert Keating, Brian "Child Prodigy" Lander, Michael "Windy Cloud" Leung, Todd Lewis, | busca 70 287 660 27
+70 311 660 22 | centro | Li Chung Liu, Steve Lieb, Nico "Santirix" Lelièvre, Mark Logsdon, Crist-Jan Mannien, | busca 70 310 660 27
+70 334 660 22 | centro | Chris "Sgt. Shaggy" Massey, Ron Markey, Kevin Meboe, Rob Mooney, | busca 70 333 660 27
+70 357 660 22 | centro | David Newman, Tomi J Nissinen, Rick Lam, Tim "Kodachi Kuno" Nush, | busca 70 356 660 27
+70 380 660 22 | centro | Mike "Acheman" O'Dell, Lawrence "Thunder Axe" Oei, Greg Ottoman, | busca 70 379 660 27
+70 403 660 22 | centro | Dorian "Atrius' Ouer, Reffli "OgReff" Palandeng, Ralf Papen, Jim Pedicord, | busca 70 402 660 27
+70 426 660 22 | centro | Stephen "North" Peers, Gaspar Peixoto, David Poythress, Stefan "Amarok" Renzewitz, | busca 70 425 660 27
+70 449 660 22 | centro | Louis Rhodes, Ashley Richardson, Dean Robb, Roland "Wheat King" Ryan, | busca 70 448 660 27
+70 472 660 22 | centro | Anthony "Rasputin" Sage, Jason "Repo Man" Schellenberg, Kent Schlüter, Christoph Schuppius, | busca 70 471 660 27
+70 495 660 22 | centro | Robbie Simpson, David "the Wild" Smith, Randy Smyth, Todd Strobl, Kate Tamblyn, | busca 70 494 660 27
+70 518 660 22 | centro | Kent "vEGITa" Tan, Jay Tharp, Björn "SwedBear" Tidal, Jeff Truelsen, Ron Williams, | busca 70 517 660 27
+70 541 660 22 | centro | Roger Yates, Christopher Yoder | busca 70 540 660 27
+
+== IMAGE/CREDITS6.ICN
+letra: dorada umbral=60 flojo=30 sombra=2
+relleno: suavex=6 suavey=6 margeny=16
+102 54 600 82 | centro | Seven Kingdoms Fans
+
+# ---- f. marco de la enciclopedia
+
+== RESOURCE/I_ENCYC.RES ENCYC
+letra: oscura umbral=45 flojo=75
+relleno: margenx=0 margeny=6 parche=7 banda=0 seguro=1 mota=75
+donante: RESOURCE/I_BUTTON.RES START-U @ -3 -550 color
+donante: RESOURCE/I_BUTTON.RES CANCEL-U @ -3 -550 color
+donante: RESOURCE/I_BUTTON.RES CREATE-U @ -3 -550 color
+donante: RESOURCE/I_BUTTON.RES JOIN-U @ -3 -550 color
+donante: RESOURCE/I_BUTTON.RES READY-U @ -3 -550 color
+20 17 134 21 | centro | Peoples | busca 20 17 134 21 | fuente 20 239 134 25
+20 47 134 21 | centro | Weapons | busca 20 47 134 21 | fuente 20 239 134 25
+20 77 134 21 | centro | Ships | busca 20 77 134 21 | fuente 20 239 134 25
+20 107 134 21 | centro | Structures | busca 20 107 134 21 | fuente 20 239 134 25
+20 137 134 21 | centro | Seats of Power | busca 20 137 134 21 | fuente 20 239 134 25
+20 167 134 21 | centro | Greater Beings | busca 20 167 134 21 | fuente 20 239 134 25
+20 197 134 21 | centro | Fryhtans | busca 20 197 134 21 | fuente 20 239 134 25
+letra: dorada umbral=95 flojo=85 dilata=2 sombra=3 minimo=20
+17 561 140 24 | centro | RETURN
+
+== RESOURCE/I_ENCYC.RES B_PEOP
+letra: oscura umbral=45 flojo=75
+relleno: margenx=0 margeny=6 parche=7 banda=1 mota=75
+donante: RESOURCE/I_ENCYC.RES ENCYC @ 12 233
+donante: RESOURCE/I_ENCYC.RES B_WEAP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_SHIP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_STRUCT @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_GBEING @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH2 @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH3 @ 0 0
+8 5 134 21 | centro | Chinese | busca 8 5 134 22
+8 36 134 21 | centro | Egyptians | busca 8 36 134 22
+8 67 134 21 | centro | Greeks | busca 8 67 134 22
+8 98 134 21 | centro | Japanese | busca 8 98 134 22
+8 129 134 21 | centro | Maya | busca 8 129 134 22
+8 160 134 21 | centro | Mughuls | busca 8 160 134 22
+8 191 134 21 | centro | Normans | busca 8 191 134 22
+8 222 134 21 | centro | Persians | busca 8 222 134 22
+8 253 134 21 | centro | Vikings | busca 8 253 134 22
+8 284 134 21 | centro | Zulus | busca 8 284 134 22
+
+== RESOURCE/I_ENCYC.RES B_WEAP
+letra: oscura umbral=45 flojo=75
+relleno: margenx=0 margeny=6 parche=7 banda=1 mota=75
+donante: RESOURCE/I_ENCYC.RES ENCYC @ 12 233
+donante: RESOURCE/I_ENCYC.RES B_PEOP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_SHIP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_STRUCT @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_GBEING @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH2 @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH3 @ 0 0
+8 5 134 21 | centro | Catapults | busca 8 5 134 22
+8 36 134 21 | centro | Ballistae | busca 8 36 134 22
+8 67 134 21 | centro | Cannon | busca 8 67 134 22
+8 98 134 21 | centro | Porcupines | busca 8 98 134 22
+8 129 134 21 | centro | Spitfires | busca 8 129 134 22
+8 160 134 21 | centro | Unicorns | busca 8 160 134 22
+
+== RESOURCE/I_ENCYC.RES B_SHIP
+letra: oscura umbral=45 flojo=75
+relleno: margenx=0 margeny=6 parche=7 banda=1 mota=75
+donante: RESOURCE/I_ENCYC.RES ENCYC @ 12 233
+donante: RESOURCE/I_ENCYC.RES B_PEOP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_WEAP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_STRUCT @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_GBEING @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH2 @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH3 @ 0 0
+8 5 134 21 | centro | Traders | busca 8 5 134 22
+8 36 134 21 | centro | Transports | busca 8 36 134 22
+8 67 134 21 | centro | Caravels | busca 8 67 134 22
+8 98 134 21 | centro | Galleons | busca 8 98 134 22
+
+== RESOURCE/I_ENCYC.RES B_STRUCT
+letra: oscura umbral=45 flojo=75
+relleno: margenx=0 margeny=6 parche=7 banda=1 mota=75
+donante: RESOURCE/I_ENCYC.RES ENCYC @ 12 233
+donante: RESOURCE/I_ENCYC.RES B_PEOP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_WEAP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_SHIP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_GBEING @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH2 @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH3 @ 0 0
+8 5 134 21 | centro | Fort | busca 8 5 134 22
+8 36 134 21 | centro | Factory | busca 8 36 134 22
+8 67 134 21 | centro | War Factory | busca 8 67 134 22
+8 98 134 21 | centro | Market | busca 8 98 134 22
+8 129 134 21 | centro | Mine | busca 8 129 134 22
+8 160 134 21 | centro | Inn | busca 8 160 134 22
+8 191 134 21 | centro | Tower of Science | busca 8 191 134 22
+8 222 134 21 | centro | Harbor | busca 8 222 134 22
+
+== RESOURCE/I_ENCYC.RES B_GBEING
+letra: oscura umbral=45 flojo=75
+relleno: margenx=0 margeny=6 parche=7 banda=1 mota=75
+donante: RESOURCE/I_ENCYC.RES ENCYC @ 12 233
+donante: RESOURCE/I_ENCYC.RES B_PEOP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_WEAP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_SHIP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_STRUCT @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH2 @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH3 @ 0 0
+8 5 134 21 | centro | Jing Nung | busca 8 5 134 22
+8 36 134 21 | centro | Phoenix | busca 8 36 134 22
+8 67 134 21 | centro | Lord of Healing | busca 8 67 134 22
+8 98 134 21 | centro | Dragon | busca 8 98 134 22
+8 129 134 21 | centro | Mind Turner | busca 8 129 134 22
+8 160 134 21 | centro | Kukulcan | busca 8 160 134 22
+8 191 134 21 | centro | Thor | busca 8 191 134 22
+8 222 134 21 | centro | Isis | busca 8 222 134 22
+8 253 134 21 | centro | uNkulunkulu | busca 8 253 134 22
+8 284 134 21 | centro | Djinni | busca 8 284 134 22
+
+== RESOURCE/I_ENCYC.RES B_FRYH
+letra: oscura umbral=45 flojo=75
+relleno: margenx=0 margeny=6 parche=7 banda=1 mota=75
+donante: RESOURCE/I_ENCYC.RES ENCYC @ 12 233
+donante: RESOURCE/I_ENCYC.RES B_PEOP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_WEAP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_SHIP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_STRUCT @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_GBEING @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH2 @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH3 @ 0 0
+8 5 134 21 | centro | Broosken | busca 8 5 134 22
+8 36 134 21 | centro | Deezboanz | busca 8 36 134 22
+8 67 134 21 | centro | Doink | busca 8 67 134 22
+8 98 134 21 | centro | Droog | busca 8 98 134 22
+8 129 134 21 | centro | Haubudam | busca 8 129 134 22
+8 160 134 21 | centro | Holgh | busca 8 160 134 22
+8 191 134 21 | centro | Ick | busca 8 191 134 22
+8 253 112 21 | centro | Fryhtans II | busca 8 253 112 22
+8 284 112 21 | centro | Lairs | busca 8 284 112 22
+
+== RESOURCE/I_ENCYC.RES B_FRYH2
+letra: oscura umbral=45 flojo=75
+relleno: margenx=0 margeny=6 parche=7 banda=1 mota=75
+donante: RESOURCE/I_ENCYC.RES ENCYC @ 12 233
+donante: RESOURCE/I_ENCYC.RES B_PEOP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_WEAP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_SHIP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_STRUCT @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_GBEING @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH3 @ 0 0
+8 5 134 21 | centro | Karrotten | busca 8 5 134 22
+8 36 134 21 | centro | Pfith | busca 8 36 134 22
+8 67 134 21 | centro | Rattus | busca 8 67 134 22
+8 98 134 21 | centro | Rokken | busca 8 98 134 22
+8 129 134 21 | centro | Sauroid | busca 8 129 134 22
+8 160 134 21 | centro | Wyrm | busca 8 160 134 22
+8 253 112 21 | centro | Lairs | busca 8 253 112 22
+28 284 112 21 | centro | Fryhtans I | busca 28 284 112 22
+
+== RESOURCE/I_ENCYC.RES B_FRYH3
+letra: oscura umbral=45 flojo=75
+relleno: margenx=0 margeny=6 parche=7 banda=1 mota=75
+donante: RESOURCE/I_ENCYC.RES ENCYC @ 12 233
+donante: RESOURCE/I_ENCYC.RES B_PEOP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_WEAP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_SHIP @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_STRUCT @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_GBEING @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH @ 0 0
+donante: RESOURCE/I_ENCYC.RES B_FRYH2 @ 0 0
+8 5 134 21 | centro | Lairs I | busca 8 5 134 22
+8 36 134 21 | centro | Lairs II | busca 8 36 134 22
+8 67 134 21 | centro | Lairs III | busca 8 67 134 22
+8 98 134 21 | centro | Lairs IV | busca 8 98 134 22
+28 253 112 21 | centro | Fryhtans I | busca 28 253 112 22
+28 284 112 21 | centro | Fryhtans II | busca 28 284 112 22
+
+# ---- iniciales sueltas (I-24): los pergaminos del poder y la selección automática (A) o nula (N) de caravanas y barcos.
+#      El rectángulo es el mismo en los diez: la inicial va arriba a la derecha.
+
+== RESOURCE/I_SPICT.RES SCROLL-C
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | C | busca 15 0 17 14
+
+== RESOURCE/I_SPICT.RES SCROLL-P
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | P | busca 15 0 17 14
+
+== RESOURCE/I_SPICT.RES SCROLL-J
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | J | busca 15 0 17 14
+
+== RESOURCE/I_SPICT.RES SCROLL-N
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | N | busca 15 0 17 14
+
+== RESOURCE/I_SPICT.RES SCROLL-V
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | V | busca 15 0 17 14
+
+== RESOURCE/I_SPICT.RES SCROLL-M
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | My
+
+== RESOURCE/I_SPICT.RES SCROLL-G
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | G | busca 15 0 17 14
+
+== RESOURCE/I_SPICT.RES SCROLL-Z
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | Z | busca 15 0 17 14
+
+== RESOURCE/I_SPICT.RES SCROLL-E
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | E | busca 15 0 17 14
+
+== RESOURCE/I_SPICT.RES SCROLL-I
+letra: dorada umbral=125 flojo=120 dilata=1 sombra=0
+suelta: 218 129 63 @ RESOURCE/I_SPICT.RES SCROLL-C SCROLL-P SCROLL-J SCROLL-N SCROLL-V SCROLL-M SCROLL-G SCROLL-Z SCROLL-E SCROLL-I
+4 0 28 18 | derecha | Mg
+
+== RESOURCE/I_ICON.RES AUTOPICK
+letra: oscura umbral=100 flojo=130 dilata=0
+suelta: todo
+0 0 10 10 | centro | A
+
+== RESOURCE/I_ICON.RES NOPICK
+letra: oscura umbral=100 flojo=130 dilata=0
+suelta: todo
+0 0 10 10 | centro | N

@@ -21,6 +21,8 @@
 //Filename    : AM.CPP
 //Description : Ambition Entry Program
 
+#include <HandOver.h>
+#include <LoadCheck.h>
 #include <ALL.h>
 #include <version.h>
 
@@ -108,27 +110,21 @@
 // ###### end Gilbert 23/10 #######//
 #include <dbglog.h>
 #include <CmdLine.h>
+#include <LabelTest.h>
+#include <LanguageMenu.h>
 #include <LocaleRes.h>
 #include <PlayerStats.h>
+#include <SimView.h>
 #include "gettext.h"
 #include <ConfigAdv.h>
 
-//------- define game version constant --------//
-
-	const char *GAME_VERSION_STR = SKVERSION;
-	const int GAME_VERSION = 213;	// Version 2.00, don't change it unless the format of save game files has been changed
-
 //-------- System class ----------//
+//
+// Only what the screen, the sound, the mouse and the network need. The objects of the
+// game are in GameObjects.cpp.
 
-#ifndef NO_MEM_CLASS
-   Mem   mem;              // constructor only init var and allocate memory
-#endif
-
-Error             err;              // constructor only call set_new_handler()d
 Mouse             mouse;
 MouseCursor       mouse_cursor;
-Misc              misc, misc2;
-DateInfo          date;
 Vga               vga;
 VgaUtil           vga_util;
 VgaBuf            vga_front, vga_back, vga_true_front;
@@ -141,19 +137,10 @@ MultiPlayer       mp_obj;
 #ifdef HAVE_LIBCURL
 WebService        ws;
 #endif
-Sys               sys;
-SeekPath          seek_path;
-SeekPathReuse     seek_path_reuse;
 Flame             flame[FLAME_GROW_STEP];
-Remote            remote;
-ErrorControl      ec_remote;
 AnimLine          anim_line;
 SECtrl            se_ctrl(&audio);
 SERes             se_res;
-Log               msg_log;
-#ifdef DEBUG
-LongLog *			long_log;
-#endif
 //### begin alex 3/10 ###//
 GroupSelect			group_select;
 //#### end alex 3/10 ####//
@@ -161,7 +148,7 @@ GroupSelect			group_select;
 //------- Resource class ----------//
 
 Font              font_san, font_std, font_small, font_mid, font_news;
-Font              font_hitpoint, font_bible, font_bard;
+Font              font_hitpoint, font_bible, font_bard, font_copyright;
 
 #if( defined(GERMAN) || defined(FRENCH) || defined(SPANISH) )
 Font					font_hall;
@@ -175,118 +162,28 @@ ImageRes				image_tpict;
 ImageRes				image_tutorial;
 ImageRes				image_menu_plus;
 ImageRes&			image_menu2 = image_menu_plus;
-SpriteRes         sprite_res;
-SpriteFrameRes    sprite_frame_res;
-UnitRes           unit_res;
-TerrainRes        terrain_res;
-PlantRes          plant_res;
 WallRes           wall_res;
-RawRes            raw_res;
-FirmRes           firm_res;
-FirmDieRes			firm_die_res;
-RaceRes           race_res;
-TownRes           town_res;
-HillRes           hill_res;
-TalkRes           talk_res;
-TechRes           tech_res;
-GodRes            god_res;
-MonsterRes        monster_res;
-SnowRes           snow_res;
-RockRes           rock_res;
 ExploredMask      explored_mask;
-Help              help;
 Tutor             tutor;
-LocaleRes         locale_res;
-
-//-------- Game Data class -----------//
-
-UnitArray         unit_array(100);        // 100-initial array size
-BulletArray       bullet_array(100);
-SiteArray         site_array;
-TownArray         town_array;
-TownNetworkArray  town_network_array;
-NationArray       nation_array;
-FirmArray         firm_array;
-FirmDieArray	  firm_die_array;
-TornadoArray      tornado_array(10);
-RebelArray        rebel_array;
-SpyArray          spy_array;
-SnowGroundArray   snow_ground_array;
-RockArray         rock_array;
-RockArray         dirt_array;
-SpriteArray       effect_array(50);
-RegionArray       region_array;
-NewsArray         news_array;
-WarPointArray     war_point_array;
-CrcStore				crc_store;
 
 //--------- Game Surface class ------------//
 
-Info              info;
-Weather           weather, weather_forecast[MAX_WEATHER_FORECAST];
-MagicWeather      magic_weather;
-Config            config;
-Game              game;
-GameSet           game_set;         // no constructor
-Battle            battle;
 Power             power;
-World             world;
-char              scenario_file_name[FilePath::MAX_FILE_PATH+1];
-GameFileArray     game_file_array;
-GameFile          game_file;
-nsPlayerStats::PlayerStats playerStats;
-HallOfFame        hall_of_fame;
 // ###### begin Gilbert 23/10 #######//
 OptionMenu			option_menu;
 InGameMenu			in_game_menu;
 // ###### end Gilbert 23/10 #######//
-CmdLine           cmd_line;
-ConfigAdv         config_adv;
 
 //----------- Global Variables -----------//
 
-char game_design_mode=0;
-char game_demo_mode=0;
-char debug2_enable_flag=0;
-File seedCompareFile;
-char debug_seed_status_flag=0;
-int  debug_sim_game_type = 0;
-int  unit_search_node_used=0;
-short nation_hand_over_flag=0;
-int     unit_search_tries = 0;        // the number of tries used in the current searching
-char    unit_search_tries_flag = 0;   // indicate num of tries is set, reset after searching
-
 char 	new_config_dat_flag=0;
-
-#ifdef DEBUG
-int check_unit_dir1, check_unit_dir2;
-unsigned long	last_unit_ai_profile_time = 0L;
-unsigned long	unit_ai_profile_time = 0L;
-unsigned long	last_unit_profile_time = 0L;
-unsigned long	unit_profile_time = 0L;
-unsigned long seek_path_profile_time = 0L;
-unsigned long last_seek_path_profile_time = 0L;
-unsigned long last_sprite_array_profile_time = 0L;
-unsigned long sprite_array_profile_time = 0L;
-unsigned long last_sprite_idle_profile_time = 0L;
-unsigned long sprite_idle_profile_time = 0L;
-unsigned long last_sprite_move_profile_time = 0L;
-unsigned long sprite_move_profile_time = 0L;
-unsigned long last_sprite_wait_profile_time = 0L;
-unsigned long sprite_wait_profile_time = 0L;
-unsigned long last_sprite_attack_profile_time = 0L;
-unsigned long sprite_attack_profile_time = 0L;
-unsigned long last_unit_attack_profile_time = 0L;
-unsigned long unit_attack_profile_time = 0L;
-unsigned long last_unit_assign_profile_time = 0L;
-unsigned long unit_assign_profile_time = 0L;
-#endif
 
 DBGLOG_DEFAULT_CHANNEL(am);
 
 //------- Define static functions --------//
 
 static void extra_error_handler();
+static void report_error(const char* errMsg);
 
 //---------- Begin of function main ----------//
 //
@@ -299,6 +196,14 @@ static void extra_error_handler();
 //
 int main(int argc, char **argv)
 {
+#ifdef USE_WINDOWS
+	// the 387 as Linux leaves it, with all its bits: Windows can start with 53, and the rules would round in another way
+	__asm__ volatile ("fninit");
+#endif
+
+	err.set_report_handler( report_error );
+	sim_front = &sim_view;
+
 	if (!sys.set_game_dir())
 		return 1;
 	locale_res.init();
@@ -312,8 +217,8 @@ int main(int argc, char **argv)
 		config.init();
 	}
 	config_adv.init();
-	if( config_adv.locale[0] )
-		locale_res.load(config_adv.locale);
+	if( !language_menu.load_choice() && config_adv.locale[0] )
+		locale_res.set_language(config_adv.locale);
 
 	//----- read command line arguments -----//
 
@@ -388,6 +293,63 @@ int main(int argc, char **argv)
 		battle.run(0);
 		game.deinit();
 		break;
+	case STARTUP_NEW_GAME:
+		mouse_cursor.set_icon(CURSOR_NORMAL);
+		game.game_mode = GAME_SINGLE_PLAYER;
+		game.init();
+		info.init_random_seed(cmd_line.rnd);
+		battle.run(0);
+		game.deinit();
+		break;
+	case STARTUP_TEST_LOAD:
+		mouse_cursor.set_icon(CURSOR_NORMAL);
+		if( game_file.load_game(sys.dir_config, cmd_line.test_load) != 1 )
+		{
+			sys.deinit();
+			return 1;
+		}
+		sys.set_speed(cmd_line.game_speed >= 0 ? cmd_line.game_speed : config_adv.game_load_default_frame_speed, COMMAND_AUTO);
+		battle.run_loaded();
+		game.deinit();
+		break;
+	case STARTUP_HAND_OVER:
+		mouse_cursor.set_icon(CURSOR_NORMAL);
+		if( hand_over.has_game() )
+		{
+			if( !hand_over.load_game() )
+			{
+				sys.deinit();
+				return 1;
+			}
+			hand_over.set_opened();
+			battle.run_loaded();
+			game.deinit();
+			if( sys.signal_exit_flag != 1 )
+				config.restore_player_config();
+		}
+		else
+			hand_over.set_opened();
+		if( sys.signal_exit_flag != 1 && cmd_line.enable_if )		// the player has left the game, not the program
+			game.main_menu();
+		hand_over.end_program();
+		break;
+	case STARTUP_CHECK_LOAD:
+		run_load_check(cmd_line.check_load);
+		break;
+	case STARTUP_TEST_REPLAY:
+		mouse_cursor.set_icon(CURSOR_NORMAL);
+		battle.run_replay();
+		break;
+	case STARTUP_TEST_LABELS:
+		if( !run_label_test(cmd_line.test_labels, cmd_line.test_report) )
+		{
+			sys.deinit();
+			return 1;
+		}
+		break;
+	case STARTUP_TEST_HELPS:
+		run_help_test();
+		break;
 	default:
 		game.main_menu();
 		break;
@@ -409,6 +371,22 @@ static void extra_error_handler()
 
 	game_file_array.save_new_game("ERROR.SAV");  // save a new game immediately without prompting menu
 
-	box.msg( "Error encountered. The game has been saved to ERROR.SAV" );
+	box.msg( _("Error encountered. The game has been saved to ERROR.SAV") );
 }
 //----------- End of function extra_error_handler -------------//
+
+
+//------- Begin of function report_error -----------//
+//
+// Show an error, and close the screen and the sound.
+//
+static void report_error(const char* errMsg)
+{
+	if( sys.init_flag && cmd_line.enable_if )
+		box.msg( errMsg, 0 );
+	else
+		sys.show_error_dialog( "%s\n", errMsg );
+
+	sys.deinit_directx();
+}
+//----------- End of function report_error -------------//

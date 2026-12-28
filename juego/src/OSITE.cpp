@@ -31,6 +31,7 @@
 #include <ONATION.h>
 #include <OSITE.h>
 #include <OPOWER.h>
+#include <SimEvent.h>
 
 //-------------- Define constant -----------//
 
@@ -153,8 +154,7 @@ void SiteArray::del_site(int siteRecno)
 
 	linkout(siteRecno);
 
-	if( siteRecno == site_array.selected_recno )
-		site_array.selected_recno = 0;
+	sim_events.object(SIM_SITE, siteRecno, SIM_DELETED);
 }
 //--------- End of function SiteArray::del_site ----------//
 

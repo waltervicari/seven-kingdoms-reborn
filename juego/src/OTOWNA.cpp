@@ -909,7 +909,7 @@ void TownArray::update_town_links()
 	{
 		Town* townPtr = (Town*) get_ptr(i);
 
-		if( !townPtr )
+		if( !townPtr || !townPtr->town_recno )		// 0 if its people had just left when it was saved: TownArray::process() will delete it
 			continue;
 
 		townPtr->setup_link(1);

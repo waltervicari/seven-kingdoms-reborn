@@ -34,6 +34,7 @@
 #include <OREMOTE.h>
 #include <OLOG.h>
 #include <ConfigAdv.h>
+#include <TextCheck.h>
 
 //### begin alex 22/9 ###//
 #ifdef DEBUG
@@ -289,7 +290,7 @@ void NationArray::del_nation(int recNo)
 		player_recno = 0;
 
 		if( !sys.signal_exit_flag )
-			sys.set_view_mode(MODE_NORMAL);		// set the view mode to normal mode to prevent possible problems
+			info.end_viewing_spy();		// his report is going to be closed, see NationBase::deinit()
 	}
 
 	//---------- update statistic ----------//
@@ -908,7 +909,7 @@ void NationArray::update_total_human_count()
 // [int] firstWordOnly - whether only return the first word of the name or not.
 //								 (default: 0)
 //
-char* NationArray::get_human_name(int nationNameId, int firstWordOnly)
+const char* NationArray::get_human_name(int nationNameId, int firstWordOnly)
 {
 	int nationRecno = -nationNameId;
 
@@ -916,7 +917,7 @@ char* NationArray::get_human_name(int nationNameId, int firstWordOnly)
 
 	static char humanNameOneWord[HUMAN_NAME_LEN+1];
 
-	char* humanName = human_name_array[nationRecno-1];
+	const char* humanName = config.disp_player_name(human_name_array[nationRecno-1]);
 
 	if( firstWordOnly )
 	{
@@ -956,6 +957,9 @@ void NationArray::disp_nation_color(int x, int y, int nationColor)
 {
 	vga.active_buf->bar( x, y-2, x+12, y+10, nationColor );
 	vga.active_buf->rect( x, y-2, x+12, y+10, 1, nationColor+2 );
+
+	if( text_check.is_on )
+		text_check.add_mark( vga.active_buf==&vga_front, x, y-2, x+12, y+10 );
 }
 //------- End of function NationArray::disp_nation_color -------//
 

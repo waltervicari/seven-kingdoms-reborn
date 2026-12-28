@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://arte/unidades/dominamentes_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/unidades/dominamentes_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/unidades/dominamentes_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/unidades/dominamentes_orm.webp" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/propio = ExtResource("2")
+shader_parameter/suyo_normal = ExtResource("3")
+shader_parameter/suyo_orm = ExtResource("4")
+shader_parameter/luz_propia = Color(0.62, 0.2, 1, 1)
+shader_parameter/debajo = Color(0.72, 0.30, 0.52, 1)
+shader_parameter/sube = 0.7
+metadata/sombra = "res://arte/unidades/sabios_sombra.gdshader"
+metadata/paso = 1.8
+metadata/lugares = {"palma": ["mano_i", Vector3(0.712, 1.298, 0.596)], "pie_i": ["pie_i", Vector3(0.374, -1.028, 0.386)], "pie_d": ["pie_d", Vector3(-0.359, -1.043, -0.782)], "pecho": ["pecho", Vector3(-0.007, 0.520, 0.139)], "cabeza": ["cabeza", Vector3(-0.018, 1.154, 0.186)]}

@@ -22,10 +22,13 @@
 //Filename    : OVGA.cpp
 //Description : VGA management class (SDL version)
 
+#include <CmdLine.h>
+#include <HandOver.h>
 #include <OVGA.h>
 #include <OMOUSE.h>
 #include <OCOLTBL.h>
 #include <OSYS.h>
+#include <TextCheck.h>
 #include <dbglog.h>
 #include <version.h>
 #include <FilePath.h>
@@ -96,21 +99,24 @@ int Vga::init()
    int mouse_x, mouse_y;
    SDL_GetGlobalMouseState(&mouse_x, &mouse_y);
 
+   // It stays hidden until there is a renderer, because SDL can create the window again for it.
    window = SDL_CreateWindow(WIN_TITLE,
-                             SDL_WINDOWPOS_UNDEFINED,
-                             SDL_WINDOWPOS_UNDEFINED,
+                             hand_over.window_pos(0, config_adv.vga_window_width),
+                             hand_over.window_pos(1, config_adv.vga_window_height),
                              config_adv.vga_window_width,
                              config_adv.vga_window_height,
-                             init_window_flags());
+                             init_window_flags() | SDL_WINDOW_HIDDEN);
    if( !window )
       return 0;
-
-   if( config_adv.vga_full_screen )
-      set_window_grab(WINGRAB_ON);
 
    renderer = SDL_CreateRenderer(window, -1, 0);
    if( !renderer )
       return 0;
+
+   SDL_ShowWindow(window);
+
+   if( config_adv.vga_full_screen )
+      set_window_grab(WINGRAB_ON);
 
    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
    SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_MODE_WARP, "1");
@@ -356,6 +362,7 @@ void Vga::adjust_brightness(int changeValue)
 //-------- Begin of function Vga::handle_messages --------//
 void Vga::handle_messages()
 {
+   static int ignore_text = 0;
    SDL_Event event;
 
    while( SDL_PollEvent(&event) )
@@ -494,6 +501,10 @@ void Vga::handle_messages()
          break;
       case SDL_KEYDOWN:
       {
+         // a key that has just closed a box, or opened a field, does not write in the field if it is held
+         if( !event.key.repeat )
+            ignore_text = !SDL_IsTextInputActive();
+
          int bypass = 0;
          int mod = event.key.keysym.mod &
             (KMOD_CTRL|KMOD_SHIFT|KMOD_ALT);
@@ -534,8 +545,19 @@ void Vga::handle_messages()
                else if( mouse_mode != MOUSE_INPUT_ABS )
                   set_mouse_mode( MOUSE_INPUT_ABS );
             }
+            else if( event.key.keysym.sym == SDLK_v && SDL_IsTextInputActive() )
+            {
+               bypass = 1;
+               char *text = SDL_GetClipboardText();
+               if( text )
+               {
+                  text[strcspn(text, "\r\n\t")] = '\0';     // only one line, and no tabs
+                  mouse.add_typing_event(text, misc.get_time());     // as if it had been typed
+                  SDL_free(text);
+               }
+            }
          }
-         if( SDL_IsTextInputActive() && event.key.keysym.sym >= SDLK_SPACE && event.key.keysym.sym <= SDLK_z )
+         if( SDL_IsTextInputActive() && mouse.is_text_key(event.key.keysym.sym) )
 		bypass = 1;
          if( !bypass )
          {
@@ -545,10 +567,12 @@ void Vga::handle_messages()
          break;
       }
       case SDL_KEYUP:
+         ignore_text = 0;
          mouse.update_skey_state();
          break;
       case SDL_TEXTINPUT:
-         mouse.add_typing_event(event.text.text, misc.get_time());
+         if( !ignore_text )
+            mouse.add_typing_event(event.text.text, misc.get_time());
          break;
       case SDL_RENDER_TARGETS_RESET:
          sys.need_redraw_flag = 1;
@@ -800,6 +824,9 @@ void Vga::flip()
    if( !is_inited() )
       return;
 
+   if( text_check.is_on )
+      text_check.check();
+
    cur_ticks = SDL_GetTicks();
    if (cur_ticks > ticks + 17 || cur_ticks < ticks) {
       ticks = cur_ticks;
@@ -823,7 +850,7 @@ void Vga::save_status_report()
    SDL_version ver;
 
    path += "sdl.txt";
-   if( path.error_flag )
+   if( path.error_flag || cmd_line.startup_mode == STARTUP_CHECK_LOAD )		// that process writes nothing
       return;
 
    file = fopen(path, "w");
@@ -1051,7 +1078,7 @@ static void init_window_size()
 
 #if SDL_VERSION_ATLEAST(2, 0, 5)
    int display_idx;
-   SDL_Window *size_win = SDL_CreateWindow(WIN_TITLE, 0, 0, 1, 1, 0);
+   SDL_Window *size_win = SDL_CreateWindow(WIN_TITLE, 0, 0, 1, 1, SDL_WINDOW_HIDDEN);
    if( !size_win )
       goto unknown_display;
 

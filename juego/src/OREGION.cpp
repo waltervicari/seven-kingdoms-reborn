@@ -217,7 +217,10 @@ void RegionArray::sort_region()
 //
 static int sort_region_function( const void *a, const void *b )
 {
-	return region_array[*((uint8_t*)b)]->region_size - region_array[*((uint8_t*)a)]->region_size;
+	int rc = region_array[*((uint8_t*)b)]->region_size - region_array[*((uint8_t*)a)]->region_size;
+	if( rc )
+		return rc;
+	return *((uint8_t*)a) - *((uint8_t*)b);		// the order of qsort() in Linux: in Windows equal ones could end in any
 }
 //------- End of function sort_region_function ------//
 

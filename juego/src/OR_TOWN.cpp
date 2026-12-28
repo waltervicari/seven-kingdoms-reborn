@@ -33,6 +33,7 @@
 #include <ONATION.h>
 #include <OUNIT.h>
 #include <OINFO.h>
+#include <TextFit.h>
 #include "gettext.h"
 
 //------------- Define coordinations -----------//
@@ -58,6 +59,7 @@ enum { FIRM_BROWSE_X1 = ZOOM_X1+6,
 //----------- Define static variables ----------//
 
 static VBrowseIF browse_town, browse_firm;
+static ReportTable town_table, firm_table;
 static int		  total_population, total_peasant;
 static int  	  firm_income_array[MAX_FIRM_TYPE];
 static int  	  total_firm_cost, total_firm_income, total_firm_count;
@@ -81,11 +83,21 @@ void Info::disp_town(int refreshFlag)
 
 	vga_back.d3_panel_up(TOWN_BROWSE_X1, TOWN_BROWSE_Y1, TOWN_BROWSE_X2, TOWN_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Village") );
-	font_san.put( x+150, y, _("Villagers") );
-	font_san.put( x+225, y, _("Peasants") );
-	font_san.put( x+295, y, _("Loyalty") );
-	font_san.put( x+355, y, _("Races") );
+	int i, nameWidth=0;
+
+	for( i=town_filter() ; i>0 ; i-- )
+		nameWidth = MAX( nameWidth, font_san.text_width(town_array[town_filter(i)]->town_name()) );
+
+	town_table.init( 1 );
+	town_table.add( 0  , 150, Font::LEFT_JUSTIFY, _("Village"), 0, nameWidth );
+	town_table.add( 150, 225, Font::LEFT_JUSTIFY, _("Villagers"), 175, 30 );
+	// TRANSLATORS: Column title, 70 pixels
+	town_table.add( 225, 295, Font::LEFT_JUSTIFY, pgettext("Column","Peasants"), 241, 30 );
+	// TRANSLATORS: Column title, 60 pixels
+	town_table.add( 295, 355, Font::LEFT_JUSTIFY, pgettext("Column","Loyalty"), 309, 22 );
+	town_table.add( 355, 548, Font::LEFT_JUSTIFY, _("Races"), 350, 100 );
+	town_table.fit();
+	town_table.put_titles( x, y, 0 );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -109,15 +121,19 @@ void Info::disp_town(int refreshFlag)
 
 	vga_back.d3_panel_up(FIRM_BROWSE_X1, FIRM_BROWSE_Y1, FIRM_BROWSE_X2, FIRM_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Structure") );
-	font_san.put( x+140, y, _("Unit Cost") );
-#if(defined(FRENCH))
-	font_san.put( x+237, y, "No. of Structures" );
-#else
-	font_san.put( x+217, y, _("No. of Structures") );
-#endif
-	font_san.put( x+340, y, _("Yearly Expense") );
-	font_san.put( x+450, y, _("Yearly Income") );
+	nameWidth = 0;
+	for( i=firm_filter() ; i>0 ; i-- )
+		nameWidth = MAX( nameWidth, font_san.text_width(_(firm_res[firm_filter(i)]->name)) );
+
+	firm_table.init( 1 );
+	firm_table.add( 0  , 140, Font::LEFT_JUSTIFY, _("Structure"), 0, nameWidth );
+	firm_table.add( 140, 217, Font::LEFT_JUSTIFY, _("Unit Cost"), 155, 36 );
+	firm_table.add( 217, 340, Font::LEFT_JUSTIFY, _("No. of Structures"), 265, 22 );
+	firm_table.add( 340, 450, Font::LEFT_JUSTIFY, _("Yearly Expense"), 370, 50 );
+	// TRANSLATORS: Column title, 98 pixels
+	firm_table.add( 450, 548, Font::LEFT_JUSTIFY, pgettext("Column","Yearly Income"), 470, 55 );
+	firm_table.fit();
+	firm_table.put_titles( x, y, 0 );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -197,23 +213,13 @@ static void disp_total()
 
 	vga_back.d3_panel_up(TOWN_BROWSE_X1, TOWN_BROWSE_Y2-18, TOWN_BROWSE_X2, TOWN_BROWSE_Y2 );
 
-	String str;
+	String str, str2, str3;
 
 	snprintf( str, MAX_STR_LEN+1, _("Total Villages: %s"), misc.format(browse_town.total_rec()) );
+	snprintf( str2, MAX_STR_LEN+1, _("Total Villagers: %s"), misc.format(total_population) );
+	snprintf( str3, MAX_STR_LEN+1, _("Total Peasants: %s"), misc.format(total_peasant) );
 
-	font_san.put( x, y, str );
-
-   //-------------------------------//
-
-	snprintf( str, MAX_STR_LEN+1, _("Total Villagers: %s"), misc.format(total_population) );
-
-	font_san.put( x+180, y, str );
-
-	//-------------------------------//
-
-	snprintf( str, MAX_STR_LEN+1, _("Total Peasants: %s"), misc.format(total_peasant) );
-
-	font_san.put( x+360, y, str );
+	put_totals( x, y, {0, 180, 360}, {str, str2, str3} );
 
 	//------- display other totals --------//
 
@@ -226,11 +232,9 @@ static void disp_total()
 
 	snprintf( str, MAX_STR_LEN+1, _("Total Other Human Units: %s"), misc.format(viewNation->total_human_count) );
 
-	font_san.put( x, y, str );
+	snprintf( str2, MAX_STR_LEN+1, _("Total Population: %s"), misc.format(viewNation->total_population + viewNation->total_human_count) );
 
-	snprintf( str, MAX_STR_LEN+1, _("Total Population: %s"), misc.format(viewNation->total_population + viewNation->total_human_count) );
-
-	font_san.put( x+360, y, str );
+	put_totals( x, y, {0, 360}, {str, str2} );
 
 	//-------- display firm total ---------//
 
@@ -239,10 +243,12 @@ static void disp_total()
 
 	vga_back.d3_panel_up(FIRM_BROWSE_X1, FIRM_BROWSE_Y2-18, FIRM_BROWSE_X2, FIRM_BROWSE_Y2 );
 
-	font_san.put( x	 , y, _("Total") );
-	font_san.put( x+265, y, total_firm_count );
-	font_san.put( x+370, y, misc.format(total_firm_cost,2) );
-	font_san.put( x+470, y, misc.format(total_firm_income,2) );
+	// TRANSLATORS: At the foot of a list of kinds of buildings: the sum of each column. Also in the panel of a
+	// village, where there are 60 pixels
+	font_san.put( x	 , y, pgettext("Column","Total") );
+	font_san.put( x+265+firm_table.shift(2), y, total_firm_count );
+	font_san.put( x+370+firm_table.shift(3), y, misc.format(total_firm_cost,2) );
+	font_san.put( x+470+firm_table.shift(4), y, misc.format(total_firm_income,2) );
 }
 //----------- End of static function disp_total -----------//
 
@@ -350,13 +356,13 @@ static void put_town_rec(int recNo, int x, int y, int refreshFlag)
 	y+=3;
 
 	font_san.put( x    , y, townPtr->town_name() );
-	font_san.put( x+175, y, townPtr->population );
-	font_san.put( x+241, y, townPtr->jobless_population );
-	font_san.put( x+309, y, townPtr->average_loyalty() );
+	font_san.put( x+175+town_table.shift(1), y, townPtr->population );
+	font_san.put( x+241+town_table.shift(2), y, townPtr->jobless_population );
+	font_san.put( x+309+town_table.shift(3), y, townPtr->average_loyalty() );
 
 	//------- display race icons -------//
 
-	x += 350;
+	x += 350+town_table.shift(4);
 
 	int i;
 	int iconSpacing = RACE_ICON_WIDTH+2;
@@ -369,9 +375,9 @@ static void put_town_rec(int recNo, int x, int y, int refreshFlag)
 			++raceCount;
 		}
 	}
-	if( raceCount > 7 )
+	if( raceCount * iconSpacing > 7 * iconSpacing - town_table.shift(4) )
 	{
-		iconSpacing = 7 * iconSpacing / raceCount;
+		iconSpacing = (7 * iconSpacing - town_table.shift(4)) / raceCount;
 	}
 #endif
 	for( i=0 ; i<MAX_RACE ; i++ )
@@ -432,10 +438,10 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 	int firmCount = firmInfo->nation_firm_count_array[info.viewing_nation_recno-1];
 
 	font_san.put( x    , y, _(firmInfo->name) );
-	font_san.put( x+155, y, misc.format(firmInfo->year_cost,2) );
-	font_san.put( x+265, y, firmCount );
-	font_san.put( x+370, y, misc.format(firmInfo->year_cost*firmCount,2) );
-	font_san.put( x+470, y, misc.format(firm_income_array[firmId-1], 2) );
+	font_san.put( x+155+firm_table.shift(1), y, misc.format(firmInfo->year_cost,2) );
+	font_san.put( x+265+firm_table.shift(2), y, firmCount );
+	font_san.put( x+370+firm_table.shift(3), y, misc.format(firmInfo->year_cost*firmCount,2) );
+	font_san.put( x+470+firm_table.shift(4), y, misc.format(firm_income_array[firmId-1], 2) );
 }
 //----------- End of static function put_firm_rec -----------//
 

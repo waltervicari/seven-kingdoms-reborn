@@ -112,6 +112,7 @@ public:
 	int		  should_disp();
 	void       disp();
 	void 		  disp_help(int centerX, int centerY, const char* helpTitle, const char* helpDetail);
+	void 		  draw_help(int centerX, int centerY, const char* helpTitle, const char* helpDetail);
 
 	void       save_scr(int,int,int,int);   // save the screen to the save screen buffer in Help
 	void       rest_scr();
@@ -120,5 +121,7 @@ public:
 //-----------------------------------------------//
 
 extern Help help;
+
+extern const char *unit_help_general[], *unit_help_king[];	// by unit id. minus one
 
 #endif

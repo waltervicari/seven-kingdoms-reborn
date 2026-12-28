@@ -27,7 +27,7 @@
 #include <OREMOTE.h>
 #include <OUNIT.h>
 #include <OSPRITE.h>
-#include <OSERES.h>
+#include <SimEvent.h>
 
 #ifdef DEBUG
 static int check_dir1, check_dir2;
@@ -424,7 +424,7 @@ int Sprite::process_attack()
 	// ------ sound effect --------//
 	char action[] = "A1";
 	action[1] += cur_attack;
-	se_res.sound(cur_x_loc(), cur_y_loc(), cur_frame, 'S', sprite_id, action);
+	sim_events.sound(cur_x_loc(), cur_y_loc(), cur_frame, 'S', sprite_id, action);
 
 	if( ++cur_frame > spriteAttack->frame_count )
 	{
@@ -458,7 +458,7 @@ int Sprite::process_die()
 
 	if( sys.frame_count%3 == 0 )
 	{
-		se_res.sound(cur_x_loc(), cur_y_loc(), cur_frame, 'S',sprite_id,"DIE");
+		sim_events.sound(cur_x_loc(), cur_y_loc(), cur_frame, 'S',sprite_id,"DIE");
 		if( ++cur_frame > sprite_info->die.frame_count )
 			return 1;
 	}

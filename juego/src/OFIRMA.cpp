@@ -31,9 +31,9 @@
 #include <OINFO.h>
 #include <OFIRMRES.h>
 #include <OFIRMALL.h>
-#include <OSERES.h>
 #include <OLOG.h>
 #include <ConfigAdv.h>
+#include <SimEvent.h>
 
 //### begin alex 22/9 ###//
 #ifdef DEBUG
@@ -343,11 +343,6 @@ int FirmArray::process()
 
 		err_when(firmPtr->firm_recno!=i);
 
-		//-------- system yield ---------//
-
-		if( i%20==1 )
-			sys.yield();
-
 #if defined(DEBUG) && defined(ENABLE_LOG)
 		String logStr;
 		logStr = "begin process firm ";
@@ -398,7 +393,7 @@ int FirmArray::process()
 
 				if( firmPtr->hit_points <=0 )
 				{
-					se_res.sound( firmPtr->center_x, firmPtr->center_y, 1, 'F', firmPtr->firm_id, "DEST" );
+					sim_events.sound( firmPtr->center_x, firmPtr->center_y, 1, 'F', firmPtr->firm_id, "DEST" );
 					del_firm( firmPtr->firm_recno );
 					continue;
 				}

@@ -26,13 +26,13 @@
 #include <stdlib.h>
 
 #include <ALL.h>
-#include <OGAME.h>
-#include <OVGA.h>
+#include <OCONFIG.h>
 #include <OTERRAIN.h>
 #include <OWORLD.h>
 #include <OPLASMA.h>
 #include <OREGION.h>
 #include <OFIRMID.h>
+#include <SimFront.h>
 
 //-------- Begin of function World::generate_map ----------//
 //
@@ -40,14 +40,11 @@ void World::generate_map()
 {
 	const int dispProgress = 1;
 	const int maxGenMapSteps = 14;
-	vga_front.unlock_buf();
 
 	int curGenMapSteps = 0;
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	//--- loc_matrix, first store terrain height, then world map icon id ---//
@@ -88,14 +85,16 @@ void World::generate_map()
 	Plasma heightMap;
 	memset( loc_matrix , 0, sizeof(Location) * MAX_WORLD_X_LOC * MAX_WORLD_Y_LOC );
 	heightMap.init(max_x_loc, max_y_loc);
-	heightMap.generate( misc.random(2), 5, misc.rand() );
+
+	// one after another: C++ doesn't say which argument goes first, and another compiler would make another map
+	int plasmaSeed = misc.rand();
+	int plasmaMethod = misc.random(2);
+	heightMap.generate( plasmaMethod, 5, plasmaSeed );
 
 	curGenMapSteps++;			// 1
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	// ###### begin Gilbert 27/8 ########//
@@ -170,9 +169,7 @@ void World::generate_map()
 	curGenMapSteps++;			// 2
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 	// ###### end Gilbert 27/8 ########//
 
@@ -187,9 +184,7 @@ void World::generate_map()
 	curGenMapSteps++;			// 3
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	// ------------ shuffle sub-terrain level ---------//
@@ -203,61 +198,51 @@ void World::generate_map()
 	heightMap.shuffle_level(TerrainRes::min_height(TERRAIN_DARK_DIRT), 
 		TerrainRes::max_height(TERRAIN_DARK_DIRT), 3 );
 
+	sim_front->map_heights(heightMap);		// it doesn't change any more
+
 	curGenMapSteps++;			// 4
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	set_tera_id(heightMap);
 	curGenMapSteps++;			// 5
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	substitute_pattern();
 	curGenMapSteps++;			// 6
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	set_loc_flags();
 
 	//--------- assign the map --------//
 
-	assign_map();
+	sim_front->map_ready();
 	curGenMapSteps++;			// 7
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	gen_hills(TERRAIN_DARK_DIRT);
 	curGenMapSteps++;			// 8
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	set_region_id();
 	curGenMapSteps++;			// 9
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 
@@ -265,45 +250,35 @@ void World::generate_map()
 	curGenMapSteps++;			// 10
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	gen_rocks(5,10,30);
 	curGenMapSteps++;		// 11
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	set_harbor_bit();
 	curGenMapSteps++;		// 12
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	plant_init();
 	curGenMapSteps++;		// 13
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 	init_fire();
 	curGenMapSteps++;		// 14
 	if( dispProgress )
 	{
-		vga_front.lock_buf();
-		game.disp_gen_map_status( curGenMapSteps, maxGenMapSteps, 0 );
-		vga_front.unlock_buf();
+		sim_front->create_progress( curGenMapSteps, maxGenMapSteps, 0 );
 	}
 
 /*
@@ -320,8 +295,6 @@ void World::generate_map()
 		}
 	} while(1);
 */
-
-	vga_front.lock_buf();
 
 	//----- debug code: validate terrain_id -----//
 

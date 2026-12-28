@@ -30,10 +30,10 @@
 #include <OU_MARI.h>
 #include <OSPATH.h>
 #include <OSPREUSE.h>
-#include <OSERES.h>
 #include <OLOG.h>
 #include <OEFFECT.h>
 #include <ConfigAdv.h>
+#include <SimEvent.h>
 
 #ifdef NO_DEBUG_UNIT
 #undef err_when
@@ -1601,7 +1601,7 @@ int Unit::process_die()
 	//-*********** simulate aat ************-//
 
 	//--------- voice ------------//
-	se_res.sound(cur_x_loc(), cur_y_loc(), cur_frame, 'S',sprite_id,"DIE");
+	sim_events.sound(cur_x_loc(), cur_y_loc(), cur_frame, 'S',sprite_id,"DIE");
 
 	// ####### begin Gilbert 14/7 ###########//
 	//------------- add die effect on first frame --------- //

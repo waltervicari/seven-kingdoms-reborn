@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+; Edificio de ejemplo hecho con cajas (G-45): hace de NOMBRE_lejos.glb: los mismos nodos, con el mismo nombre. En uno de verdad, con menos triángulos.
+; GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Material" path="res://escenas/ejemplo_edificio/hueco.tres" id="hueco"]
+[ext_resource type="Material" path="res://escenas/ejemplo_edificio/madera.tres" id="madera"]
+[ext_resource type="Material" path="res://escenas/ejemplo_edificio/pared.tres" id="pared"]
+[ext_resource type="Material" path="res://escenas/ejemplo_edificio/reino.tres" id="reino"]
+
+[sub_resource type="BoxMesh" id="cuerpo"]
+material = ExtResource("pared")
+size = Vector3(2.6, 1.0, 2.6)
+
+[sub_resource type="BoxMesh" id="puerta"]
+material = ExtResource("hueco")
+size = Vector3(0.6, 0.64, 0.08)
+
+[sub_resource type="BoxMesh" id="chimenea"]
+material = ExtResource("pared")
+size = Vector3(0.22, 0.8, 0.22)
+
+[sub_resource type="BoxMesh" id="techo_este"]
+material = ExtResource("reino")
+size = Vector3(1.3, 0.3, 2.7)
+
+[sub_resource type="BoxMesh" id="sano_techo"]
+material = ExtResource("reino")
+size = Vector3(1.3, 0.3, 2.7)
+
+[sub_resource type="BoxMesh" id="dano1_agujero"]
+material = ExtResource("hueco")
+size = Vector3(1.2, 0.06, 2.5)
+
+[sub_resource type="BoxMesh" id="dano2_vigas"]
+material = ExtResource("madera")
+size = Vector3(1.3, 0.12, 0.16)
+
+[sub_resource type="BoxMesh" id="gira_z_rueda"]
+material = ExtResource("madera")
+size = Vector3(0.9, 0.14, 0.08)
+
+[sub_resource type="BoxMesh" id="gira_z_rueda2"]
+material = ExtResource("madera")
+size = Vector3(0.14, 0.9, 0.08)
+
+[node name="TerminadoLejos" type="Node3D"]
+
+[node name="cuerpo" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("cuerpo")
+
+[node name="puerta" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.32, 1.31)
+mesh = SubResource("puerta")
+
+[node name="chimenea" type="MeshInstance3D" parent="."]
+position = Vector3(1.0, 1.35, -0.9)
+mesh = SubResource("chimenea")
+
+[node name="techo_este" type="MeshInstance3D" parent="."]
+position = Vector3(0.66, 1.15, 0)
+mesh = SubResource("techo_este")
+
+[node name="sano_techo" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 1.15, 0)
+mesh = SubResource("sano_techo")
+
+[node name="dano1_agujero" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 1.02, 0)
+mesh = SubResource("dano1_agujero")
+
+[node name="dano2_vigas" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 1.1, 0.3)
+mesh = SubResource("dano2_vigas")
+
+[node name="gira_z_rueda" type="MeshInstance3D" parent="."]
+position = Vector3(0.85, 0.62, 1.36)
+mesh = SubResource("gira_z_rueda")
+
+[node name="gira_z_rueda2" type="MeshInstance3D" parent="."]
+position = Vector3(0.85, 0.62, 1.36)
+mesh = SubResource("gira_z_rueda2")

@@ -47,6 +47,8 @@
 #include <OREBEL.h>
 #include <OREMOTE.h>
 #include <ConfigAdv.h>
+#include <SimEvent.h>
+#include <TextCheck.h>
 #include "gettext.h"
 
 //-------- Define static variables --------//
@@ -272,22 +274,12 @@ void NationBase::deinit()
 
 	if( !sys.signal_exit_flag )
 	{
-		if( info.default_viewing_nation_recno == nation_recno )
-		{
-			info.default_viewing_nation_recno = nation_array.player_recno;
-			sys.set_view_mode(MODE_NORMAL);
-		}
+		if( info.default_viewing_nation_recno == nation_recno || info.viewing_nation_recno == nation_recno )
+			info.end_viewing_spy();		// the report is going to be closed
 
-		else if( info.viewing_nation_recno == nation_recno )
-			sys.set_view_mode(MODE_NORMAL); 		// it will set viewing_nation_recno to default_viewing_nation_recno
+		// if deleting own nation, the view mode buttons are going to be darkened
 
-		// ##### begin Gilbert 22/10 #######//
-		// if deleting own nation, darken view mode buttons
-		if( nation_recno == nation_array.player_recno )
-		{
-			sys.disp_view_mode(1);
-		}
-		// ##### end Gilbert 22/10 #######//
+		sim_events.object(SIM_NATION, nation_recno, SIM_DELETED, nation_recno == nation_array.player_recno);
 	}
 
 	nation_recno = 0;
@@ -1448,6 +1440,9 @@ void NationBase::disp_nation_color(int x, int y)
 {
 	vga.active_buf->bar( x, y-2, x+12, y+10, nation_color );
 	vga.active_buf->rect( x, y-2, x+12, y+10, 1, nation_color+2 );
+
+	if( text_check.is_on )
+		text_check.add_mark( vga.active_buf==&vga_front, x, y-2, x+12, y+10 );
 }
 //------- End of function NationBase::disp_nation_color -------//
 
@@ -2104,15 +2099,15 @@ char* NationBase::peace_duration_str()
 
 	static String str;
 
-	str = "";
+	snprintf(str, MAX_STR_LEN+1, ngettext("%d month", "%d months", peaceMonth), peaceMonth);
 
 	if( peaceYear )
 	{
-		str.catf(ngettext("%d year and", "%d years and", peaceYear), peaceYear);
-		str += " ";
-	}
+		String yearStr;
 
-	str.catf(ngettext("%d month", "%d months", peaceMonth), peaceMonth);
+		snprintf(yearStr, MAX_STR_LEN+1, ngettext("%d year", "%d years", peaceYear), peaceYear);
+		str = date.duration_str(yearStr, str);
+	}
 
 	return str;
 }
@@ -2395,16 +2390,15 @@ char* NationRelation::status_duration_str()
 
 	static String str;
 
-	str = "";
+	snprintf(str, MAX_STR_LEN+1, ngettext("%d month", "%d months", statusMonth), statusMonth);
 
-	if( statusYear > 1 )
+	if( statusYear )
 	{
-		// TRANSLATORS: Part of "%d year(s) and %d month(s)"
-		str.catf(ngettext("%d year and", "%d years and", statusYear), statusYear);
-		str += " ";
-	}
+		String yearStr;
 
-	str.catf(ngettext("%d month", "%d months", statusMonth), statusMonth);
+		snprintf(yearStr, MAX_STR_LEN+1, ngettext("%d year", "%d years", statusYear), statusYear);
+		str = date.duration_str(yearStr, str);
+	}
 
 	return str;
 }

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+; El pueblo de la etnia japonesa. La escribe arte/etnias/japonesa/viviendas.py: no se toca a mano. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/pueblo3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/japonesa/japonesa_pueblo.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/japonesa/japonesa_pueblo_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://arte/etnias/japonesa/japonesa_bandera.glb" id="4"]
+
+[node name="Pueblo" type="Node3D"]
+script = ExtResource("1")
+piezas = ExtResource("2")
+piezas_lejos = ExtResource("3")
+casas = Dictionary[int, String]({
+11: "chica_tienda,chica_granero,chica_tienda,chica_galeria,chica_paja",
+12: "chica_galeria,chica_tienda,chica_tienda,chica_granero,chica_paja",
+13: "chica_paja,chica_granero,chica_galeria,chica_tienda,chica_tienda",
+14: "chica_paja,chica_tienda,chica_tienda,chica_granero,chica_galeria",
+21: "media_escalinata,media_escalinata,media_ala,media_dos_pisos",
+22: "media_dos_pisos,media_escalinata,media_ala,media_escalinata",
+23: "media_ala,media_dos_pisos,media_escalinata,media_escalinata",
+24: "media_dos_pisos,media_escalinata,media_ala,media_escalinata",
+31: "alta_solar,alta_torre",
+32: "alta_torre,alta_solar",
+33: "alta_torre,alta_solar",
+34: "alta_solar,alta_torre"
+})
+cultivo = "huerta"
+mastil = "mastil"
+bandera = ExtResource("4")
+alto_bandera = 1.92
+adornos = PackedStringArray("santuario", "farol", "secadero")
+plantas = PackedStringArray("pino", "bambu_mata")
+humos = Dictionary[String, Vector3]({
+"chica_paja": Vector3(0.234, 0.885, -0.000),
+"media_ala": Vector3(0.324, 1.020, -0.180)
+})

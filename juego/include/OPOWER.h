@@ -102,11 +102,6 @@ public:
 
 	char*			get_link_icon(char linkStatus, int sameNation);
 
-	int 			write_file(File* filePtr);
-	int			read_file(File* filePtr);
-	void			write_record(PowerGF *r);
-	void			read_record(PowerGF *r);
-
 	//------- cursor related functions ------//
 
 	int			choose_cursor(int scrnX, int scrnY,

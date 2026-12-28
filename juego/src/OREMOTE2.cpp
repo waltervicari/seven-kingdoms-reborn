@@ -23,9 +23,7 @@
 
 #define DEBUG_LOG_LOCAL 1
 #include <ALL.h>
-#include <OVGA.h>
 #include <OSTR.h>
-#include <OFONT.h>
 #include <OSYS.h>
 #include <OWORLD.h>
 #include <OPOWER.h>
@@ -33,6 +31,7 @@
 #include <OREMOTE.h>
 #include <OERRCTRL.h>
 #include <OLOG.h>
+#include <SimEvent.h>
 
 //---------- Define static functions ----------//
 
@@ -119,9 +118,6 @@ void Remote::free_msg(RemoteMsg* remoteMsgPtr)
 //
 void Remote::send_msg(RemoteMsg* remoteMsgPtr, uint32_t receiverId)
 {
-	if( handle_vga_lock )
-		vga_front.temp_unlock();
-
 	// structure : <short>, <RemoteMsg>
    char* memPtr = (char*)remoteMsgPtr - sizeof(short);   // the preceeding <short> is the size of RemoteMsg
    int msgSize = *(short *)memPtr + sizeof(short);
@@ -130,9 +126,6 @@ void Remote::send_msg(RemoteMsg* remoteMsgPtr, uint32_t receiverId)
 	ec_remote.send( ec_remote.get_ec_player_id(receiverId), memPtr, msgSize);
 
    packet_send_count++;
-
-   if( handle_vga_lock )
-      vga_front.temp_restore_lock();
 }
 //--------- End of function Remote::send_msg ---------//
 
@@ -149,9 +142,6 @@ void Remote::send_msg(RemoteMsg* remoteMsgPtr, uint32_t receiverId)
 //
 void Remote::send_free_msg(RemoteMsg* remoteMsgPtr, uint32_t receiverId)
 {
-   if( handle_vga_lock )
-		vga_front.temp_unlock();
-
    char* memPtr = (char*)remoteMsgPtr - sizeof(short);   // the preceeding <short> is the size of RemoteMsg
    int msgSize = *(short *)memPtr + sizeof(short);
 
@@ -162,9 +152,6 @@ void Remote::send_free_msg(RemoteMsg* remoteMsgPtr, uint32_t receiverId)
 
    if( memPtr != common_msg_buf )      // the real allocation block start 2 bytes before remoteMsgPtr
       mem_del( memPtr );
-
-   if( handle_vga_lock )
-      vga_front.temp_restore_lock();
 }
 //--------- End of function Remote::send_free_msg ---------//
 
@@ -218,9 +205,6 @@ int Remote::send_queue_now(uint32_t receiverId)
 	if( !send_queue[0].validate_queue() )
 		err.run( "Queue Corrupted, Remote::send_queue_now()" );
 
-	if( handle_vga_lock )
-		vga_front.temp_unlock();
-
 	//----------------------------------------------//
 	int sendFlag = 1;
 	//if(!mp_ptr->send( receiverId, send_queue[0].queue_buf, send_queue[0].length()))
@@ -229,9 +213,6 @@ int Remote::send_queue_now(uint32_t receiverId)
 	packet_send_count++;
 
 	//---------------------------------------------//
-
-	if( handle_vga_lock )
-		vga_front.temp_restore_lock();
 
 	return sendFlag;
 }
@@ -277,9 +258,6 @@ int Remote::poll_msg()
    int        receivedFlag=0;
    uint32_t   msgListSize;
    int        loopCount=0;
-
-   if( handle_vga_lock )
-      vga_front.temp_unlock();
 
 	ec_remote.yield();
 
@@ -373,9 +351,6 @@ int Remote::poll_msg()
 
 		packet_receive_count++;
 	}
-
-	if( handle_vga_lock )
-		vga_front.temp_restore_lock();
 
 	return receivedFlag;
 }
@@ -622,7 +597,7 @@ int Remote::send_backup_now(uint32_t receiverId, uint32_t requestFrameCount)
 {
    //------ determine which backup buffer to send -----//
 
-	font_san.disp( ZOOM_X2-100, 4, "", ZOOM_X2);
+	sim_events.packet_resent();
 
 	for( int n = 1; n < SEND_QUEUE_BACKUP; ++n)
 	{
@@ -633,13 +608,9 @@ int Remote::send_backup_now(uint32_t receiverId, uint32_t requestFrameCount)
 			int retFlag = 1;
 			if( send_queue[n].length() > 0 )
 			{
-				if( handle_vga_lock )
-					vga_front.temp_unlock();
 				// retFlag = mp_ptr->send(receiverId, send_queue[n].queue_buf, send_queue[n].length());
 				retFlag = ec_remote.send(ec_remote.get_ec_player_id(receiverId), send_queue[n].queue_buf, send_queue[n].length()) > 0;
 				packet_send_count++;
-				if( handle_vga_lock )
-					vga_front.temp_restore_lock();
 			}
 			return retFlag;
 		}

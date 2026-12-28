@@ -123,6 +123,7 @@ public:
 
 	int	is_player_valid(char ecPlayerId);
 	void	set_player_lost(char ecPlayerId);
+	int	is_all_sent() { return is_send_empty(); }		// every message has reached everybody
 	void	yield();
 	void	re_transmit(int promptFactor=1);
 };

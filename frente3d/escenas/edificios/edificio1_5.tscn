@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://guiones/edificio3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/persa/persa_sede.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/persa/persa_sede_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://escenas/antorcha.tscn" id="4"]
+
+[node name="SedePersa" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("3")
+alto = 2.5
+alto_obra = 1.2
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Trabajando" type="Node3D" parent="."]
+
+[node name="Fuego1" parent="Trabajando" instance=ExtResource("4")]
+position = Vector3(-1.732, 1.110, 0.357)
+scale = Vector3(3.8, 3.8, 3.8)
+
+[node name="Fuego2" parent="Trabajando" instance=ExtResource("4")]
+position = Vector3(0.485, 1.110, 1.583)
+scale = Vector3(3.8, 3.8, 3.8)
+
+[node name="fuego_1" type="Marker3D" parent="."]
+position = Vector3(0.500, 2.250, -0.440)
+
+[node name="fuego_2" type="Marker3D" parent="."]
+position = Vector3(1.010, 2.000, 0.160)
+
+[node name="fuego_3" type="Marker3D" parent="."]
+position = Vector3(-0.410, 2.250, -0.220)

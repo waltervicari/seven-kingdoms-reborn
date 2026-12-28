@@ -27,6 +27,7 @@
 #include <OFILETXT.h>
 #include <OMISC.h>
 #include <OMOUSE.h>
+#include <SimFront.h>
 #include <OSYS.h>
 #include <posix_string_compat.h>
 #include <version.h>
@@ -34,6 +35,8 @@
 #include "gettext.h"
 
 #define CHECK_BOUND(n,x,y) n<x || n>y
+
+#define MAX_ERROR_LINE	5		// shown in the message, it has space for 200 characters
 
 union KeyEventMap
 {
@@ -133,7 +136,6 @@ static const char *default_service_addr = "battle.7kfans.com";
 static int read_int(char *in, int *out);
 static int read_bool(char *in, char *out);
 static int read_key(char *in, char **out, KeyEventMap *event);
-static int read_string(const char *in, char **out);
 
 //--------- Begin of function ConfigAdv::ConfigAdv -----------//
 
@@ -153,21 +155,6 @@ ConfigAdv::ConfigAdv()
 
 	// this is set on program load for LocaleRes
 	locale[0] = 0;
-
-	mp_service_addr = NULL;
-}
-//--------- End of function ConfigAdv::ConfigAdv --------//
-
-
-//--------- Begin of function ConfigAdv::~ConfigAdv -----------//
-
-ConfigAdv::~ConfigAdv()
-{
-	if( mp_service_addr )
-	{
-		mem_del(mp_service_addr);
-		mp_service_addr = NULL;
-	}
 }
 //--------- End of function ConfigAdv::ConfigAdv --------//
 
@@ -188,6 +175,10 @@ int ConfigAdv::init()
 
 //--------- Begin of function ConfigAdv::load -------------//
 //
+// The lines that cannot be understood are reported and skipped, the others are applied.
+//
+// Return : 0 if there is no file
+//
 int ConfigAdv::load(char *filename)
 {
 	FilePath full_path(sys.dir_config);
@@ -203,12 +194,15 @@ int ConfigAdv::load(char *filename)
 
 	FileTxt fileTxt(full_path);
 	int line = 0;
+	int error_count = 0;
+	String error_msg;
 
 	while( !fileTxt.is_eof() )
 	{
 		char *name;
 		char *value;
 		char save;
+		int is_valid = 0;
 
 		line++;
 
@@ -226,36 +220,43 @@ int ConfigAdv::load(char *filename)
 		}
 		fileTxt.match_chars(" \t");
 
-		if( *fileTxt.data_ptr != '=' )
-			goto err_out;
-		*fileTxt.data_ptr = 0;
-		fileTxt.data_ptr++;
+		if( *fileTxt.data_ptr == '=' )
+		{
+			*fileTxt.data_ptr = 0;
+			fileTxt.data_ptr++;
 
-		fileTxt.match_chars(" \t");
-		value = fileTxt.data_ptr;
-		if( !fileTxt.match_chars_ex("\r\n\x1a") )
-			goto err_out;
+			fileTxt.match_chars(" \t");
+			value = fileTxt.data_ptr;
+			if( fileTxt.match_chars_ex("\r\n\x1a") )
+			{
+				// Preserve any newline/return so next_line() can know how to correctly position.
+				save = *fileTxt.data_ptr;
+				*fileTxt.data_ptr = 0;
 
-		// Preserve any newline/return so next_line() can know how to correctly position.
-		save = *fileTxt.data_ptr;
-		*fileTxt.data_ptr = 0;
+				misc.rtrim(name);
+				misc.rtrim(value);
+				is_valid = set(name, value);
 
-		misc.rtrim(name);
-		misc.rtrim(value);
-		if( !set(name, value) )
-			goto err_out;
+				*fileTxt.data_ptr = save;
+			}
+		}
 
-		*fileTxt.data_ptr = save;
+		if( !is_valid && ++error_count <= MAX_ERROR_LINE )
+		{
+			if( error_count > 1 )
+				error_msg += "\n";
+			error_msg.catf(_("Error in %s at line %d"), filename, line);
+		}
+
 		fileTxt.next_line();
 	}
 
-	return 1;
+	if( error_count > MAX_ERROR_LINE )
+		error_msg += "\n...";
+	if( error_count )
+		sys.show_error_dialog("%s", (char*)error_msg);
 
-err_out:
-	String error_msg;
-	error_msg.catf(_("Error in %s at line %d"), filename, line);
-	sys.show_error_dialog(error_msg);
-	return 0;
+	return 1;
 }
 //--------- End of function ConfigAdv::load -------------//
 
@@ -287,7 +288,7 @@ void ConfigAdv::reset()
 	monster_alternate_attack_curve = 0;
 	monster_attack_divisor = 4;
 
-	read_string(default_service_addr, &mp_service_addr);
+	strcpy(mp_service_addr, default_service_addr);
 
 	nation_ai_defeat_when_no_towns = 0;
 	nation_ai_no_treaty_with_biggest = 1;
@@ -348,7 +349,7 @@ int ConfigAdv::set(char *name, char *value)
 	{
 		KeyEventMap event;
 		char *key;
-		if( !read_key(value, &key, &event) || !mouse.bind_key(event.type, key) )
+		if( !read_key(value, &key, &event) || !sim_front->bind_key(event.type, key) )
 			return 0;
 	}
 	else if( !strcmp(name, "firm_ai_enable_think_spy_capture") )
@@ -447,8 +448,9 @@ int ConfigAdv::set(char *name, char *value)
 	}
 	else if( !strcmp(name, "mp_service_addr") )
 	{
-		if( !read_string(value, &mp_service_addr) )
+		if( strlen(value) > SERVICE_ADDR_LEN )
 			return 0;
+		strcpy(mp_service_addr, value);
 	}
 	else if( !strcmp(name, "nation_ai_defeat_when_no_towns") )
 	{
@@ -691,14 +693,5 @@ static int read_key(char *in, char **out, KeyEventMap *event)
 	if( i>=(int)KEYEVENT_MAX )
 		return 0;
 	event->index = i;
-	return 1;
-}
-
-static int read_string(const char *in, char **out)
-{
-	*out = mem_resize(*out, strlen(in)+1);
-	if( !*out )
-		return 0;
-	strcpy(*out, in);
 	return 1;
 }

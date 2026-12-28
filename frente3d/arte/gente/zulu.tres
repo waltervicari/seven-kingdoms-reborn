@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://arte/gente/gente_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/gente/zulu_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/gente/zulu_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/gente/zulu_orm.webp" id="4"]
+[ext_resource type="Texture2D" path="res://arte/gente/zulu_mascara.webp" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/tex_color = ExtResource("2")
+shader_parameter/tex_normal = ExtResource("3")
+shader_parameter/tex_orm = ExtResource("4")
+shader_parameter/tex_mascara = ExtResource("5")
+shader_parameter/relieve = 1.0
+shader_parameter/tez_clara = Vector3(1.22, 1.18, 1.14)
+shader_parameter/tez_oscura = Vector3(0.78, 0.76, 0.75)
+shader_parameter/pelo_1 = Vector3(0.003501, 0.003096, 0.003096)
+shader_parameter/pelo_2 = Vector3(0.004896, 0.003936, 0.003501)
+shader_parameter/pelo_3 = Vector3(0.003936, 0.003501, 0.003096)
+shader_parameter/pelo_4 = Vector3(0.07324, 0.06372, 0.05925)
+shader_parameter/con_barba = 0.3
+shader_parameter/con_bigote = 0.1
+metadata/maneras = {"soldado": ["escudo_asta", "jabalina"], "general": ["escudo_asta", "jabalina"], "rey": ["asta", "suelto"], "aldeano": ["libre", "suelto"], "constructor": ["carga", "suelto"], "minero": ["hombro", "suelto"], "obrero": ["arma", "suelto"], "cientifico": ["rollo", "suelto"], "espia": ["libre", "suelto"]}

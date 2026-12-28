@@ -75,12 +75,12 @@ public:
 	int	max_sound_effect;
 	int	max_supp_effect;
 	int	total_effect;
-	Audio *audio_ptr;
+	AudioBase *audio_ptr;
 	ResourceIdx	res_wave;
 	ResourceIdx &res_supp;
 
 public:
-	SECtrl(Audio *);
+	SECtrl(AudioBase *);
 	~SECtrl();
 	void	init();
 	void	deinit();

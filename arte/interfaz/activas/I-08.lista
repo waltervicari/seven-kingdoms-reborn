@@ -1,0 +1,30 @@
+# I-08 · Partida nueva y multijugador
+# Sacale el # a una imagen recién cuando el código ya dibuja su texto, y corré:
+#   python3 herramientas/empaquetar.py rearmar
+# Los rectángulos y colores de cada texto están en arte/interfaz/rectangulos.csv
+
+# -- Solapas (OGAMSING.cpp, OGAMEMP.cpp). SPG-BSC, MPG-BSC, MPG-PG1 y MPG-PG2 son las de I_MENU2; las de I_MENU quedan tapadas y no se tocan
+RESOURCE/I_MENU.RES SPG-O1
+RESOURCE/I_MENU.RES SPG-O2
+RESOURCE/I_MENU.RES SPG-GOAL
+RESOURCE/I_MENU.RES MPG-O1
+RESOURCE/I_MENU.RES MPG-O2
+RESOURCE/I_MENU.RES MPG-GOAL
+RESOURCE/I_MENU2.RES SPG-BSC
+RESOURCE/I_MENU2.RES MPG-BSC
+RESOURCE/I_MENU2.RES MPG-PG1
+RESOURCE/I_MENU2.RES MPG-PG2
+
+# -- Títulos y cartel de espera
+RESOURCE/I_MENU.RES TOP-NSPG
+RESOURCE/I_MENU.RES TOP-NMPG
+RESOURCE/I_MENU.RES TOP-LMPG
+RESOURCE/I_MENU.RES NEWWORLD
+
+# -- CREATE, JOIN y READY sólo están acá; START y CANCEL, en comunes.lista
+RESOURCE/I_BUTTON.RES CREATE-U
+RESOURCE/I_BUTTON.RES CREATE-D
+RESOURCE/I_BUTTON.RES JOIN-U
+RESOURCE/I_BUTTON.RES JOIN-D
+RESOURCE/I_BUTTON.RES READY-U
+RESOURCE/I_BUTTON.RES READY-D

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://arte/unidades/criatura_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/unidades/wyrm_propio.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/unidades/wyrm_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/unidades/wyrm_orm.webp" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/propio = ExtResource("2")
+shader_parameter/suyo_normal = ExtResource("3")
+shader_parameter/suyo_orm = ExtResource("4")
+metadata/paso = 0.99

@@ -26,10 +26,10 @@
 #include <OUNIT.h>
 #include <OBULLET.h>
 #include <OWORLD.h>
-#include <OSERES.h>
 #include <OU_CART.h>
 #include <OTOWN.h>
 #include <ONATIONA.h>
+#include <SimEvent.h>
 
 // -------- Define constant ---------//
 
@@ -180,7 +180,7 @@ int Bullet::process_die()
 {
 
 	// ------- sound effect --------//
-	se_res.sound(cur_x_loc(), cur_y_loc(), cur_frame, 'S',sprite_id,"DIE");
+	sim_events.sound(cur_x_loc(), cur_y_loc(), cur_frame, 'S',sprite_id,"DIE");
 
 	//--------- next frame ---------//
 	if( ++cur_frame > sprite_info->die.frame_count )
@@ -314,7 +314,7 @@ void Bullet::hit_target(short x, short y)
 			// ####### end Gilbert 9/9 #######//
 			{
 				attackDamage = attackDamage > (float)10/ATTACK_SLOW_DOWN ? attackDamage - (float)10/ATTACK_SLOW_DOWN : 0;
-				se_res.sound( targetUnit->cur_x_loc(), targetUnit->cur_y_loc(), 1,
+				sim_events.sound( targetUnit->cur_x_loc(), targetUnit->cur_y_loc(), 1,
 				'S', targetUnit->sprite_id, "DEF", 'S', sprite_id );
 			}
 			break;
@@ -596,17 +596,6 @@ int Bullet::warn_target()
 //--------- End of function Bullet::warn_target -------//
 
 
-//--------- Begin of function Bullet::display_layer -------//
-char Bullet::display_layer()
-{
-	if( mobile_type == UNIT_AIR || target_mobile_type == UNIT_AIR )
-		return 8;
-	else
-		return 1;
-}
-//--------- End of function Bullet::display_layer -------//
-
-
 //------- Begin of function Bullet::attenuated_damage -----//
 float	Bullet::attenuated_damage(short curX, short curY)
 {
@@ -638,5 +627,3 @@ Bullet* BulletArray::operator[](int recNo)
 //--------- End of function BulletArray::operator[] ----//
 
 #endif
-
-

@@ -38,7 +38,9 @@
 #include <OBUTTCUS.h>
 #include <OCOLTBL.h>
 #include <OGETA.h>
+#include <GameOptionLabels.h>
 #include <stdlib.h>
+#include "gettext.h"
 
 //---------- Define option modes --------//
 
@@ -109,6 +111,8 @@ void Game::single_player_game(int noAI)
 	init();
 	battle.run(0);			// 0-not multiplayer game
 	deinit();
+
+	config.restore_player_config();		// if the player has loaded another game
 }
 //--------- End of function Game::single_player_game ---------//
 
@@ -270,17 +274,20 @@ static int select_option()
 		#undef Y_SHIFT
 	}
 
+	char playerName[HUMAN_NAME_LEN+1];
+	strcpy( playerName, config.disp_player_name(tempConfig.player_name) );
+
 	GetA playerNameField;
 	// ####### begin Gilbert 3/11 #######//
 //	playerNameField.init( 318, offsetY+327, 690, tempConfig.player_name,
 //		HUMAN_NAME_LEN, &font_san, 0, 1);
-	playerNameField.init( 318, offsetY+322, 690, tempConfig.player_name,
+	playerNameField.init( 318, offsetY+322, 690, playerName,
 		HUMAN_NAME_LEN, &font_bard, 0, 1);
 	// ####### end Gilbert 3/11 #######//
 
 	// --------- initialize info.random_seed field ----------//
 
-	const int mapIdSize = 11;		// enough to hold a dword in decimal
+	const int mapIdSize = 20;		// enough to hold a dword in decimal, with separators
 	char mapIdStr[mapIdSize+1];
 	info.init_random_seed(0);
 	sprintf( mapIdStr,"%d",info.random_seed);
@@ -490,6 +497,7 @@ static int select_option()
 	// returnButton.create(440, 553, "BB-RETURN", "BB-RETURN", 1, 0);
 	startButton.create(194, 538, "START-U", "START-D", 1, 0);
 	returnButton.create(440, 538, "CANCEL-U", "CANCEL-D", 1, 0);
+	set_gold_label( &startButton, _("Start"), &returnButton, _("Cancel") );
 
 	vga_front.unlock_buf();
 
@@ -528,6 +536,7 @@ static int select_option()
 					image_menu2.put_to_buf( &vga_back, "SPG-BSC");
 #endif
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_BASIC, GAME_MODE_SINGLE );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_RACE )
@@ -564,6 +573,7 @@ static int select_option()
 				{
 					image_menu.put_to_buf( &vga_back, "SPG-O1");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_ADVANCED, GAME_MODE_SINGLE );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_MAP_ID )
@@ -591,6 +601,7 @@ static int select_option()
 				{
 					image_menu.put_to_buf( &vga_back, "SPG-O2");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_ADVANCE2, GAME_MODE_SINGLE );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_RAW )
@@ -625,6 +636,7 @@ static int select_option()
 				{
 					image_menu.put_to_buf( &vga_back, "SPG-GOAL");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					put_game_label( GAME_PAGE_GOAL, GAME_MODE_SINGLE, tempConfig.goal_year_limit );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_CLEAR_ENEMY )
@@ -658,6 +670,7 @@ static int select_option()
 				if( refreshFlag & SGOPTION_TIME_LIMIT )
 				{
 					timeLimitButton.paint(tempConfig.goal_year_limit_flag);
+					put_year_limit_label( GAME_MODE_SINGLE, tempConfig.goal_year_limit );
 					font_san.center_put( 456, offsetY+307, 456+33, offsetY+307+21,
 						misc.format(tempConfig.goal_year_limit), 1);
 					yearInc.paint();
@@ -744,6 +757,7 @@ static int select_option()
 			}
 			else if( playerNameField.detect() )
 			{
+				config.store_player_name( tempConfig.player_name, playerName );
 				refreshFlag |= SGOPTION_NAME_FIELD;
 			}
 		}
@@ -1036,7 +1050,7 @@ static int select_option()
 
 	if( retFlag )
 	{
-		info.init_random_seed( atol(mapIdStr) );
+		info.init_random_seed( info.read_map_id(mapIdStr) );
 		tempConfig.difficulty_rating = tempConfig.single_player_difficulty();
 
 		config = tempConfig;

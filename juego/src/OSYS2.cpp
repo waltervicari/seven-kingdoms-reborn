@@ -62,14 +62,17 @@
 #include <OFIRMDIE.h>
 #include <OOPTMENU.h>
 #include <OINGMENU.h>
-#include <CmdLine.h>
+#include <LabelText.h>
 #include <gettext.h>
+#include <SimView.h>
 
 
 //---------- define static variables ----------//
 
 static int		  report_disp_frame_no;
 static Button3D  button_menu;
+
+static void		 paint_button_menu();
 
 //-------- Begin of function Sys::detect --------//
 //
@@ -104,6 +107,7 @@ void Sys::detect()
 	if( mouse.is_key_event() )
 	{
 		process_key(mouse.scan_code, mouse.event_skey_state);
+		sim_view.process();
 	}
 
 	detect_button();		// detect main buttons on the screen
@@ -113,277 +117,33 @@ void Sys::detect()
 //--------- End of function Sys::detect ---------//
 
 
-//-------- Begin of function Sys::process --------//
-//
-void Sys::process()
-{
-	//------- update frame count and is_sync_frame --------//
-
-	frame_count++;
-	is_sync_frame = frame_count%3==0;	// check if sychronization should take place at this frame (for handling one sync per n frames)
-
-	//--------- process objects -----------//
-
-	LOG_MSG(misc.get_random_seed());
-	LOG_MSG("begin unit_array.process()");
-	unit_array.process();
-	seek_path.reset_total_node_avail();	// reset node for seek_path
-	LOG_MSG("end unit_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin firm_array.process()");
-	firm_array.process();
-	LOG_MSG("end firm_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin town_array.process()");
-	town_array.process();
-	LOG_MSG("end town_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin nation_array.process()");
-	nation_array.process();
-	LOG_MSG("end nation_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin bullet_array.process()");
-	bullet_array.process();
-	LOG_MSG("end bullet_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin world.process()");
-	world.process();
-	LOG_MSG("end world.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin tornado_array.process()");
-	tornado_array.process();
-	LOG_MSG("begin tornado_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin snow_ground_array.process()");
-	snow_ground_array.process();
-	LOG_MSG("end snow_ground_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin rock_array.process()");
-	rock_array.process();
-	LOG_MSG("end rock_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin dirt_array.process()");
-	dirt_array.process();
-	LOG_MSG("end dirt_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin effect_array.process()");
-	effect_array.process();
-	LOG_MSG("end effect_array.process()");
-	LOG_MSG(misc.get_random_seed());
-
-	LOG_MSG("begin war_point_array.process()");
-	war_point_array.process();
-	LOG_MSG("end war_point_array.process()");
-
-	LOG_MSG("begin firm_die.process()");
-	firm_die_array.process();
-	LOG_MSG("end firm_die.process()");
-
-	//------ check if it's time for the next day ------//
-
-	if( ++day_frame_count >= FRAMES_PER_DAY )
-	{
-		LOG_MSG("begin info.next_day()");
-		info.next_day();
-		LOG_MSG("end info.next_day()");
-		LOG_MSG(misc.get_random_seed());
-
-		LOG_MSG("begin world.next_day()");
-		world.next_day();
-		LOG_MSG("end world.next_day()");
-		LOG_MSG(misc.get_random_seed());
-
-		LOG_MSG("begin site_array.next_day()");
-		site_array.next_day();
-		LOG_MSG("end site_array.next_day()");
-		LOG_MSG(misc.get_random_seed());
-
-		LOG_MSG("begin rebel_array.next_day()");
-		rebel_array.next_day();
-		LOG_MSG("end rebel_array.next_day()");
-		LOG_MSG(misc.get_random_seed());
-
-		LOG_MSG("begin spy_array.next_day()");
-		spy_array.next_day();
-		LOG_MSG("end spy_array.next_day()");
-		LOG_MSG(misc.get_random_seed());
-
-		LOG_MSG("begin sprite_res.update_speed()");
-		if( config.weather_effect)
-			sprite_res.update_speed();
-		LOG_MSG("end sprite_res.update_speed()");
-		LOG_MSG(misc.get_random_seed());
-
-		LOG_MSG("begin raw_res.next_day()");
-		raw_res.next_day();
-		LOG_MSG("end raw_res.next_day()");
-		LOG_MSG(misc.get_random_seed());
-
-		LOG_MSG("begin talk_res.next_day()");
-		talk_res.next_day();
-		LOG_MSG("end talk_res.next_day()");
-		LOG_MSG(misc.get_random_seed());
-
-		LOG_MSG("begin region_array.next_day()");
-		region_array.next_day();
-		LOG_MSG("end region_array.next_day()");
-		LOG_MSG(misc.get_random_seed());
-
-		day_frame_count = 0;
-	}
-
-	//------ display the current frame ------//
-
-	LOG_MSG("begin sys.disp_frame");
-	misc.lock_seed();
-	if( cmd_line.enable_if )
-		disp_frame();
-	misc.unlock_seed();
-	LOG_MSG("end sys.disp_frame");
-	LOG_MSG(misc.get_random_seed() );
-
-	//-----------------------------------------//
-
-	/*
-	#ifdef DEBUG
-		//------- debug codes used to count town's defender number -------//
-		Unit *unitPtr;
-		Town *townPtr;
-		for(int i=unit_array.size(); i>0; i--)
-		{
-			if(unit_array.SpriteArray::is_deleted(i))
-				continue;
-
-			unitPtr = unit_array[i];
-			
-			if(unitPtr->unit_mode==UNIT_MODE_DEFEND_TOWN)
-			{
-				if(town_array.is_deleted(unitPtr->unit_mode_para))
-					continue;
-
-				townPtr = town_array[unitPtr->unit_mode_para];
-				if(townPtr->nation_recno==unitPtr->nation_recno)
-					townPtr->debug_defender_count++;
-			}
-		}
-
-		for(i=town_array.size(); i>0; i--)
-		{
-			if(town_array.is_deleted(i))
-				continue;
-
-			townPtr = town_array[i];
-			err_when(townPtr->debug_defender_count != townPtr->town_defender_count);
-			townPtr->debug_defender_count = 0;
-		}
-	#endif
-	*/
-	//-*********** simulate aat ************-//
-	#ifdef DEBUG
-		if(debug_sim_game_type==2)
-		{
-			//if(misc.random(20)==0)
-			if(misc.random(50)==0)
-			{
-				#define MAX_ATTACKER	30
-				int arraySize = unit_array.size();
-				int i, j, i2, j2;
-				short nationRecno;
-				Unit *unitPtr, *targetPtr;
-
-				short attackerArray[MAX_ATTACKER];
-				short attackerCount = 0;
-				
-				//----------- select attackers -----------//
-				//for(i=misc.random(arraySize)+1, j=1; j<=arraySize; j++, i++)
-				for(i=int(misc.get_random_seed()%arraySize)+1, j=1; j<=arraySize; j++, i++)
-				{
-					if(i>arraySize)
-						i = 1;
-
-					if(unit_array.is_deleted(i))
-						continue;
-
-					unitPtr = (Unit*) unit_array[i];
-					if(!unitPtr->is_visible())
-						continue;
-
-					if(attackerCount)
-					{
-						if(unitPtr->nation_recno!=nationRecno)
-							continue;
-					}
-					else
-						nationRecno = unitPtr->nation_recno;
-
-					err_when(i!=unitPtr->sprite_recno);
-					err_when(i>arraySize);
-
-					if(misc.random(4)==0)
-						attackerArray[attackerCount++] = i;
-
-					if(attackerCount>=MAX_ATTACKER/2)
-						break; // array full
-				}
-
-				//--------- selecet victim ----------//
-				//if(day_frame_count==9 && frame_count==6082)
-				//	int debug  =0;
-				if(misc.random(10))
-				{
-					//for(i2=misc.random(arraySize)+1, j2=1; j2<=arraySize; j2++, i2++)
-					for(i2=int(misc.get_random_seed()%arraySize)+1, j2=1; j2<=arraySize; j2++, i2++)
-					{
-						if(i2>arraySize)
-							i2 = 1;
-
-						if(unit_array.is_deleted(i2))
-							continue;
-
-						targetPtr = (Unit*) unit_array[i2];
-						if(!targetPtr->is_visible())
-							continue;
-
-						if(targetPtr->nation_recno==unitPtr->nation_recno)
-							continue;
-
-						err_when(i2>arraySize);
-						unit_array.attack(targetPtr->next_x_loc(), targetPtr->next_y_loc(), 0, attackerArray, attackerCount, 0, 0);
-						break;
-					}
-				}
-				else
-					unit_array.move_to(misc.random(MAX_WORLD_X_LOC), misc.random(MAX_WORLD_Y_LOC), 0, attackerArray, attackerCount, 1);
-			}
-		}
-	#endif
-	//-*********** simulate aat ************-//
-}
-//--------- End of function Sys::process ---------//
-
-
 //-------- Begin of function Sys::disp_button --------//
 //
 void Sys::disp_button()
 {
 	vga.use_back();
 
-	button_menu.paint( 720, 6, "MENU-U", "MENU-D" );
+	button_menu.create( 720, 6, "MENU-U", "MENU-D", 1, 0 );
 	button_menu.set_help_code( "GAMEMENU" );
+	paint_button_menu();
 
 	vga.use_front();
 }
 //--------- End of function Sys::disp_button ---------//
+
+
+//-------- Begin of static function paint_button_menu --------//
+//
+// Paint the menu button, up or down as it is, and write its text.
+//
+static void paint_button_menu()
+{
+	button_menu.paint();
+
+	// TRANSLATORS: Button of the top bar that opens the game menu. 57 pixels in capital letters
+	label_text.put( button_menu.x1+7, button_menu.y1+7, button_menu.x1+63, button_menu.y1+34, _("Menu"), LABEL_MENU );
+}
+//--------- End of static function paint_button_menu ---------//
 
 
 //-------- Begin of function Sys::detect_button --------//
@@ -392,7 +152,13 @@ void Sys::detect_button()
 {
 	//--------- detect menu button -------//
 
-	if( button_menu.detect() )
+	char buttonWait = button_menu.button_wait;
+	int  menuPressed = button_menu.detect();
+
+	if( button_menu.button_wait != buttonWait )		// detect() has painted the button up or down, without its text
+		paint_button_menu();
+
+	if( menuPressed )
 	{
 		// ##### begin Gilbert 5/11 #######//
 		in_game_menu.enter(!remote.is_enable());
@@ -467,28 +233,7 @@ void Sys::set_view_mode(int viewMode, int viewingNationRecno, int viewingSpyRecn
 
 	//---- a spy is exposed when he has finished viewing the secrets ----//
 
-	if( info.viewing_spy_recno )
-	{
-		if( !spy_array.is_deleted(info.viewing_spy_recno) )
-		{
-			Spy* spyPtr = spy_array[info.viewing_spy_recno];
-
-			int needViewSecretSkill = spy_array.needed_view_secret_skill(info.viewing_spy_recno);
-			int escapeChance = spyPtr->spy_skill - needViewSecretSkill;
-			int killFlag = 0;
-
-			if( escapeChance > 0 )
-			{
-				if( misc2.random( escapeChance/15 )==0  )		// use m2 instead of m to maintain mulitplayer sync
-					killFlag = 1;
-			}
-
-			if( killFlag )
-				spyPtr->set_exposed(COMMAND_PLAYER);
-		}
-
-		info.viewing_spy_recno = 0;
-	}
+	info.end_viewing_spy();
 
 	//----------------------------------------------------//
 
@@ -505,10 +250,9 @@ void Sys::set_view_mode(int viewMode, int viewingNationRecno, int viewingSpyRecn
 
 		info.viewing_spy_recno = viewingSpyRecno;
 	}
-	if( viewMode == MODE_NATION && info.nation_report_mode == NATION_REPORT_CHAT )
-		SDL_StartTextInput();
-	else
-		SDL_StopTextInput();
+
+	if( viewMode == MODE_NATION )
+		info.reset_nation_talk();
 
 	view_mode = viewMode;
 	disp_view_mode();
@@ -556,7 +300,7 @@ void Sys::disp_frame()
 			disp_view_mode();
 			// ###### end Gilbert 4/11 ######//
 
-			info.disp();
+			info.disp(1);
 		}
 		else
 		{
@@ -803,9 +547,14 @@ void Sys::detect_view()
 	enableAction = config.frame_speed > 0 || !remote.is_enable();	// allow action when paused in single player
 
 	if( enableAction )
+	{
 		info.detect();
+		sim_view.process();		// an order may have deleted what is selected, and it is needed below
+	}
 
 	vga.use_back();
+
+	int reportMode = view_mode;
 
 	switch( view_mode )
 	{
@@ -851,6 +600,13 @@ void Sys::detect_view()
 	}
 
 	vga.use_front();
+
+	sim_view.process();
+
+	//--- the click which has closed a report, as when replying a diplomatic message, is not for the map below it ---//
+
+	if( view_mode != reportMode )
+		return;
 
 	//------ detect tutorial controls -------//
 
@@ -903,6 +659,8 @@ void Sys::detect_view()
 
 	if( enableAction && power.detect_action() )
 	{
+		sim_view.process();
+
 		if(unit_array.selected_recno && se_res.mark_command_time() )
 		{
 			Unit *unitPtr = unit_array[unit_array.selected_recno];
@@ -1146,6 +904,13 @@ void Sys::disp_view_mode(int observeMode)
 			highLightY[view_mode-MIN_MODE_TO_DISPLAY], scrollName);
 	}
 
+	// the image of the highlight also covers a part of the scrolls around it, so write all the names after it
+	char useBackBuf = vga.use_back_buf;
+	vga.use_front();
+	disp_view_mode_name();
+	if( useBackBuf )
+		vga.use_back();
+
 	// darken buttons of view mode 1-7 if nation_array.player_recno == 0
 	if( observeMode || !nation_array.player_recno )
 	{
@@ -1171,3 +936,38 @@ void Sys::disp_view_mode(int observeMode)
 	}
 }
 //--------- End of funtion Sys::disp_view_mode ---------//
+
+
+//--------- Begin of function Sys::disp_view_mode_name ---------//
+//
+// Write the names of the reports on the scrolls of the top bar, which must have been
+// painted before, in the active buffer.
+//
+void Sys::disp_view_mode_name()
+{
+	enum { SCROLL_COUNT=8, NAME_WIDTH=43, NAME_HEIGHT=16 };
+
+	static const short nameX[SCROLL_COUNT] = { 14, 76, 139, 202, 20, 82, 145, 208 };
+	static const short nameY[SCROLL_COUNT] = {  8,  8,   8,   8, 29, 29,  29,  29 };
+
+	static const char* nameArray[SCROLL_COUNT] =
+	{
+		N_("Kingdoms"), N_("Villages"), N_("Economy"), N_("Trade"),
+		N_("Military"), N_("Technology"), N_("Espionage"),
+		// TRANSLATORS: Name of a report, in a scroll of the top bar. 43 pixels, about 10 letters
+		N_("Ranking"),
+	};
+
+	int i;
+	LabelFormat format(LABEL_SCROLL);		// the same letter for all of them
+
+	for( i=0 ; i<SCROLL_COUNT ; i++ )
+		label_text.fit( NAME_WIDTH, NAME_HEIGHT, _(nameArray[i]), &format );
+
+	for( i=0 ; i<SCROLL_COUNT ; i++ )
+	{
+		label_text.put( nameX[i], nameY[i], nameX[i]+NAME_WIDTH-1, nameY[i]+NAME_HEIGHT-1,
+			_(nameArray[i]), format );
+	}
+}
+//--------- End of function Sys::disp_view_mode_name ---------//

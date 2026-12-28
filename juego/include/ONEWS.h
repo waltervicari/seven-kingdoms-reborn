@@ -38,6 +38,7 @@ enum { MAX_NEWS=2000 };
 
 #define DISP_NEWS_DAYS	60       // how long a news should stay on the screen before it disappears
 #define DISP_NEWS_COUNT 5			// maximum no. of news message displayed on the screen at a time
+#define NEWS_REPORT_HEIGHT 86			// pixels that the reports with news leave for them at the bottom of the zoom area
 
 //-------- Define news type ---------//
 
@@ -224,6 +225,7 @@ public:
 	int view_first_diplomatic();
 	void	disp();
 	int   put(int detectAction);
+	int	fit_report(int newsCount);
 
 	void	clear_news_disp();
 

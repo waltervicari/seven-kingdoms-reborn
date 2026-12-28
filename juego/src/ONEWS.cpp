@@ -38,6 +38,7 @@
 //------- define screen coordinations -------//
 
 enum { NEWS_HEIGHT = 20,
+		 NEWS_TOP_MARGIN = 3,
 		 NEWS_X1 = ZOOM_X1+8,
 		 NEWS_X2 = ZOOM_X2-16,
 		 NEWS_Y2 = ZOOM_Y2-5,
@@ -45,7 +46,7 @@ enum { NEWS_HEIGHT = 20,
 
 //--------- define static vars --------------//
 
-static Font* news_font_ptr = &font_news;
+static Font* news_font_ptr = &font_san;		// use black font
 
 //------ Begin of function NewsArray::NewsArray -----//
 
@@ -60,8 +61,6 @@ NewsArray::NewsArray() : DynArray(sizeof(News), 100)
 void NewsArray::init()
 {
 	reset();
-
-	set_font(&font_san);		// use black font
 }
 //------- End of function NewsArray::init -----//
 
@@ -226,11 +225,16 @@ int NewsArray::put(int detectAction)
 			break;
 	}
 
+	//--- a report leaves less space: only the newest ones that fit whole below it. The others are back when it is closed ---//
+
+	int newsRecno, newsHeight, reportNewsCount=newsCount;
+
+	if( sys.view_mode != MODE_NORMAL && detectAction != 2 )		// 2-the hotkey replies to the oldest one, shown or not
+		reportNewsCount = fit_report(newsCount);
+
 	//----- display news messages from the bottom up ------//
 
 	y = NEWS_Y2 - NEWS_HEIGHT;
-
-	int newsRecno, newsHeight;
 
 	for( i=newsCount ; i>0 ; i-- )
 	{
@@ -266,6 +270,9 @@ int NewsArray::put(int detectAction)
 		}
 
 		//----- display the new message now -----//
+
+		if( i > reportNewsCount )
+			continue;
 
 		if( newsPtr->put( y, detectAction, newsHeight ) )		// return 1 if reply diplomatic message
 			return 1;
@@ -320,6 +327,49 @@ int NewsArray::put(int detectAction)
 //------- End of function NewsArray::put -----//
 
 
+//------ Begin of function NewsArray::fit_report -----//
+//
+// How many of the recent news, from the newest one, can be displayed below a report.
+//
+// <int> newsCount - number of recent news, including the ones that put() doesn't display
+//
+// return: <int> the same count, up to the last one that fits whole
+//
+int NewsArray::fit_report(int newsCount)
+{
+	int i, newsHeight, y = NEWS_Y2 - NEWS_HEIGHT;
+
+	for( i=1 ; i<=newsCount ; i++ )
+	{
+		News* newsPtr = (News*) get(size()-i+1);
+
+		if( (config.disp_news_flag == OPTION_DISPLAY_MAJOR_NEWS || game.game_mode == GAME_TUTORIAL) &&
+			 !newsPtr->is_major() )
+		{
+			continue;
+		}
+
+		if( newsPtr->id == NEWS_DIPLOMACY )		// put() is going to delete it
+		{
+			TalkMsg* talkMsgPtr = talk_res.get_talk_msg(newsPtr->short_para1);
+
+			if( talkMsgPtr->reply_type==REPLY_WAITING && !talkMsgPtr->is_valid_to_reply() )
+				continue;
+		}
+
+		newsPtr->put( y, -1, newsHeight );		// -1 only its height
+
+		if( y+NEWS_HEIGHT-newsHeight-NEWS_TOP_MARGIN <= ZOOM_Y2-NEWS_REPORT_HEIGHT )
+			break;
+
+		y -= newsHeight;
+	}
+
+	return i-1;
+}
+//------- End of function NewsArray::fit_report -----//
+
+
 //------ Begin of function NewsArray::clear_news_disp -----//
 //
 // Clear all news on the screen.
@@ -334,7 +384,7 @@ void NewsArray::clear_news_disp()
 //------ Begin of function News::put -----//
 //
 // <int> y 				 - the y display location of the news message
-// <int> detectAction - whether it's a detect action
+// <int> detectAction - whether it's a detect action, -1 to get only the height
 // <int&> newsHeight	 - for returning the height of the news message displayed
 //
 // return: <int> 1 - if detect pressing on the news
@@ -362,9 +412,12 @@ int News::put(int y, int detectAction, int& newsHeight)
 		newsHeight += NEWS_SECOND_LINE_HEIGHT;
 	}
 
+	if( detectAction < 0 )
+		return 0;
+
 	//---- brighten the area for display in non-standard terrain set ---//
 
-	vga.active_buf->adjust_brightness(ZOOM_X1, y-3, NEWS_X2+1, y+newsHeight-4, 6);
+	vga.active_buf->adjust_brightness(ZOOM_X1, y-NEWS_TOP_MARGIN, NEWS_X2+1, y+newsHeight-4, 6);
 
 	//------ if it's a detect action --------//
 

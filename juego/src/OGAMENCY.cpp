@@ -22,6 +22,7 @@
 // description : view encyclopedia
 
 #include <ALL.h>
+#include <EncyPlate.h>
 #include <OIMGRES.h>
 #include <OVGA.h>
 #include <vga_util.h>
@@ -162,6 +163,12 @@ void Game::view_encyclopedia()
 	//------- display the default picture ----//
 
 	disp_picture(main_class_id, sub_class_id_array[main_class_id-1], 1 );
+
+	//--- the names of the classes, their colors are the same with any plate ---//
+
+	vga.use_back();
+	ency_draw_frame();
+	vga.use_front();
 
 	//------ turn screen dark and blt the buffer ---------//
 
@@ -388,6 +395,7 @@ static void disp_class_buttons()
 		SUBCLASS_BUTTON_Y=236, SUBCLASS_TOP_BORDER=3, BUTTON_Y_SPACING=31 };
 
 	int subClassId = sub_class_id_array[main_class_id-1];
+	int firstButton = 1;
 
 	if( main_class_id != ENCYC_FRYHTANS )
 	{
@@ -407,7 +415,12 @@ static void disp_class_buttons()
 
 		// modify subClassId
 		subClassId -= monster_page_index[monsterSubClass-1];
+		firstButton += monster_page_index[monsterSubClass-1];
 	}
+
+	vga.use_back();
+	ency_draw_list(main_class_id, firstButton);
+	vga.use_front();
 
 	vga_util.blt_buf( BUTTON_X, 14, BUTTON_X+BUTTON_WIDTH-1, VGA_HEIGHT-40, 0 );
 
@@ -595,6 +608,12 @@ static int disp_picture( int selClass, int selSubClass, int firstDisp)
 			VgaFrontLock vgaLock;
 			vga.set_custom_palette(palNamePtr);
 		}
+
+		//--- the text, in the language of the game and with the new palette ---//
+
+		vga.use_back();
+		ency_draw_plate(selClass, selSubClass);
+		vga.use_front();
 
 		if( !firstDisp )
 			vga_util.blt_buf(174,12,787,587, 0);

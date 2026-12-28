@@ -29,6 +29,8 @@
 #include <KEY.h>
 #include <OSYS.h>
 #include <COLCODE.h>
+#include <CharConv.h>
+#include <string>
 
 #define HIDE_CHAR '*'
 
@@ -69,14 +71,14 @@ void GetA::init(int x1, int y1, int x2, char *field, unsigned length,
 	back_ground_bitmap = NULL;
 	disp_field = input_field;
 
+	latin_to_utf8(input_field, field_len);		// a name of an old version
+
 	if( hide )
 	{
-		unsigned len = strlen(input_field);
-		err_when(len >= field_len);
+		err_when(strlen(input_field) >= field_len);
 		hide_flag = 1;
 		hide_field = mem_add(field_len+1);
-		memset(hide_field, HIDE_CHAR, len);
-		hide_field[len] = 0;
+		update_hide_field();
 		disp_field = hide_field;
 	}
 
@@ -109,117 +111,42 @@ unsigned GetA::detect_key()
 	err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
 	err_when( mark_cursor_pos < 0 || mark_cursor_pos > strlen(input_field) );
 
+	mouse.use_text_input();
+
 	if( mouse.typing_char )
 	{
-		if( strlen(input_field)-(mark_end() - mark_begin()) < field_len)
+		char text[5];
+		unsigned len = write_utf8(mouse.typing_char, text);
+
+		// if the font cannot draw it, nobody could read it
+		if( (hide_flag || font_ptr->has_char(mouse.typing_char))
+			&& strlen(input_field)-(mark_end() - mark_begin()) + len <= field_len )
 		{
-			// insert character
-			memmove( input_field+mark_begin()+1, input_field+mark_end(),
-				strlen(input_field)-mark_end()+1);
-			input_field[mark_begin()] = mouse.typing_char;
-			cursor_pos = mark_begin()+1;
-			clear_select();
+			replace_select(text);
 		}
-		err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-		err_when( mark_cursor_pos < 0 || mark_cursor_pos > strlen(input_field) );
-		if( hide_flag && strlen(input_field) )
-		{
-			hide_field[strlen(input_field)-1] = HIDE_CHAR;
-			hide_field[strlen(input_field)] = 0;
-		}
-		return mouse.typing_char;
+		return ' ';		// any character: its code could be the same as that of a key
 	}
 	if( mouse.is_key_event() )
 	{
 		unsigned keyCode = mouse.key_code;
 		unsigned	shiftPressed = mouse.event_skey_state & SHIFT_KEY_MASK;
-		// printable character
-		if( keyCode >= ' ' && keyCode <= 0xff )
+		if( keyCode == KEY_DEL )
 		{
-			if( strlen(input_field)-(mark_end() - mark_begin()) < field_len)
-			{
-				// insert character
-				memmove( input_field+mark_begin()+1, input_field+mark_end(), 
-					strlen(input_field)-mark_end()+1);
-				input_field[mark_begin()] = keyCode;
-				cursor_pos = mark_begin()+1;
-				clear_select();
-			}
-			err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-			err_when( mark_cursor_pos < 0 || mark_cursor_pos > strlen(input_field) );
-			if( hide_flag && strlen(input_field) )
-			{
-				hide_field[strlen(input_field)-1] = HIDE_CHAR;
-				hide_field[strlen(input_field)] = 0;
-			}
-			return keyCode;
-		}
-		else if( keyCode == KEY_DEL )
-		{
-			if( is_select() )
-			{
-				err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-				err_when( mark_cursor_pos < 0 || mark_cursor_pos > strlen(input_field) );
-				// erase selected area
-				memmove( input_field+mark_begin(), input_field+mark_end(),
-					strlen(input_field)-mark_end()+1);
-				cursor_pos = mark_begin();
-				clear_select();
-			}
-			else 
-			{
-				if(strlen(input_field) > cursor_pos)
-				{
-					err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-					memmove( input_field+cursor_pos, input_field+cursor_pos+1, 
-						strlen(input_field)-cursor_pos);
-					err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-				}
-			}
-			err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-			err_when( mark_cursor_pos < 0 || mark_cursor_pos > strlen(input_field) );
-			if( hide_flag )
-			{
-				hide_field[strlen(input_field)] = 0;
-			}
+			if( !is_select() )
+				mark_cursor_pos = next_pos(cursor_pos);
+			replace_select("");
 			return keyCode;
 		}
 		else if( keyCode == KEY_BACK_SPACE )
 		{
-			if( is_select() )
-			{
-				err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-				err_when( mark_cursor_pos < 0 || mark_cursor_pos > strlen(input_field) );
-				// erase selected area
-				memmove( input_field+mark_begin(), input_field+mark_end(),
-					strlen(input_field)-mark_end()+1);
-				cursor_pos = mark_begin();
-				clear_select();
-			}
-			else 
-			{
-				if(cursor_pos > 0)
-				{
-					err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-					memmove( input_field+cursor_pos-1, input_field+cursor_pos, 
-						strlen(input_field)-cursor_pos+1);
-					cursor_pos--;
-					err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-					clear_select();
-				}
-			}
-			err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
-			err_when( mark_cursor_pos < 0 || mark_cursor_pos > strlen(input_field) );
-			if( hide_flag )
-			{
-				hide_field[strlen(input_field)] = 0;
-			}
+			if( !is_select() )
+				mark_cursor_pos = prev_pos(cursor_pos);
+			replace_select("");
 			return keyCode;
 		}
 		if( keyCode == KEY_LEFT )
 		{
-			if(cursor_pos > 0)
-				cursor_pos--;
+			cursor_pos = prev_pos(cursor_pos);
 			if( !shiftPressed )
 				clear_select();
 			err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
@@ -228,8 +155,7 @@ unsigned GetA::detect_key()
 		}
 		if( keyCode == KEY_RIGHT )
 		{
-			if(cursor_pos < strlen(input_field))
-				cursor_pos++;
+			cursor_pos = next_pos(cursor_pos);
 			if( !shiftPressed )
 				clear_select();
 			err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
@@ -274,9 +200,9 @@ void GetA::paint(int paintCursor)
 {
 	err_when( cursor_pos < 0 || cursor_pos > strlen(input_field) );
 	err_when( mark_cursor_pos < 0 || mark_cursor_pos > strlen(input_field) );
-	int cursorX = font_ptr->text_width(disp_field, cursor_pos);
-	int leftX = font_ptr->text_width(disp_field, mark_begin());
-	int rightX = font_ptr->text_width(disp_field, mark_end());
+	int cursorX = width_before(cursor_pos);
+	int leftX = width_before(mark_begin());
+	int rightX = width_before(mark_end());
 
 	// create a temp buffer to store character
 	int rightLimit = x_limit - x;
@@ -460,11 +386,11 @@ int GetA::cursor_x(int curPos)
 	switch( align_flag )
 	{
 	case 0:		// left justified
-		return x + font_ptr->text_width(disp_field, curPos);
+		return x + width_before(curPos);
 	case 1:		// center justified
-		return x + ((x_limit-x) - font_ptr->text_width(disp_field))/2 + font_ptr->text_width(disp_field, curPos);
+		return x + ((x_limit-x) - font_ptr->text_width(disp_field))/2 + width_before(curPos);
 	case -1:		// right justified
-		return x_limit - font_ptr->text_width(disp_field) + font_ptr->text_width(disp_field, curPos);
+		return x_limit - font_ptr->text_width(disp_field) + width_before(curPos);
 	default:
 		err_here();
 		return 0;
@@ -488,7 +414,7 @@ int GetA::detect_click()
 			// less than the character x
 			for( cursor_pos = strlen(input_field); 
 				cursor_pos > 0 && mouse.click_x() < cursor_x(cursor_pos);
-				--cursor_pos );
+				cursor_pos = prev_pos(cursor_pos) );
 			err_when( cursor_pos < 0 || cursor_pos > strlen(input_field));
 			clear_select();
 			mouse_drag_flag = 1;
@@ -508,7 +434,7 @@ int GetA::detect_click()
 		}
 		for( cursor_pos = strlen(input_field); 
 			cursor_pos > 0 && mouse.cur_x < cursor_x(cursor_pos);
-			--cursor_pos );
+			cursor_pos = prev_pos(cursor_pos) );
 		err_when( cursor_pos < 0 || cursor_pos > strlen(input_field));
 		return 1;
 	}
@@ -539,6 +465,65 @@ void GetA::select_whole()
 {
 	cursor_pos = strlen(input_field);
 	mark_cursor_pos = 0;
+}
+
+// put a text in the place of the selected area, or at the cursor
+void GetA::replace_select(const char *text)
+{
+	unsigned len = strlen(text);
+	unsigned begin = mark_begin();
+
+	memmove( input_field+begin+len, input_field+mark_end(),
+		strlen(input_field)-mark_end()+1 );
+	memcpy( input_field+begin, text, len );
+	cursor_pos = begin+len;
+	clear_select();
+	update_hide_field();
+}
+
+// one HIDE_CHAR for each character
+void GetA::update_hide_field()
+{
+	if( !hide_flag )
+		return;
+
+	unsigned count = 0;
+	for( unsigned pos = 0; input_field[pos]; pos = next_pos(pos) )
+		hide_field[count++] = HIDE_CHAR;
+	hide_field[count] = 0;
+}
+
+unsigned GetA::prev_pos(unsigned pos)
+{
+	if( pos > 0 )
+		pos--;
+	while( pos > 0 && (input_field[pos] & 0xc0) == 0x80 )
+		pos--;
+	return pos;
+}
+
+unsigned GetA::next_pos(unsigned pos)
+{
+	if( input_field[pos] )
+		pos++;
+	while( (input_field[pos] & 0xc0) == 0x80 )
+		pos++;
+	return pos;
+}
+
+// the width of what is displayed before the character at pos
+int GetA::width_before(unsigned pos)
+{
+	unsigned len = pos;
+
+	if( hide_flag )
+	{
+		len = 0;
+		for( unsigned p = 0; p < pos; p = next_pos(p) )
+			len++;
+	}
+
+	return font_ptr->text_width( std::string(disp_field, len).c_str() );
 }
 
 GetAGroup::GetAGroup(int n)

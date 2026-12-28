@@ -109,6 +109,7 @@ public:
 
 	int    set_custom_palette(char*);
 	void   free_custom_palette();
+	const SDL_Color* active_pal()  { return custom_pal ? custom_pal : game_pal; }
 	void   adjust_brightness(int changeValue);
 
 	void use_front() { use_back_buf=0; active_buf = &vga_front; }

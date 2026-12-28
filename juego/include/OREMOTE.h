@@ -340,7 +340,6 @@ public:
 
 public:
 	char				is_host;
-	char				handle_vga_lock;
 	int				connectivity_mode;
 	int				poll_msg_flag;
 	//	Wsock*			wsock_ptr;

@@ -40,10 +40,10 @@
 #include <OANLINE.h>
 #include <OTORNADO.h>
 #include <OU_VEHI.h>
-#include <OSERES.h>
 #include <OREMOTE.h>
 #include <ONEWS.h>
 #include <ConfigAdv.h>
+#include <SimEvent.h>
 
 
 //------------ Define static class variables ------------//
@@ -63,10 +63,8 @@ World::World()
 	plant_count = 0;
 	plant_limit = 0;
 
-   //------- initialize matrix objects -------//
-
-   map_matrix  = new MapMatrix;
-   zoom_matrix = new ZoomMatrix;
+   map_matrix  = NULL;		// they are for the screen: see Sys::init_objects()
+   zoom_matrix = NULL;
 }
 //------------- End of function World::World -----------//
 
@@ -75,18 +73,6 @@ World::World()
 
 World::~World()
 {
-   if( map_matrix )
-	{
-      delete map_matrix;
-      map_matrix = NULL;
-   }
-
-   if( zoom_matrix )
-   {
-      delete zoom_matrix;
-      zoom_matrix = NULL;
-   }
-
    deinit();
 }
 //------------- End of function World::~World -----------//
@@ -101,9 +87,6 @@ void World::init()
 	scan_fire_x = 0;
 	scan_fire_y = 0;
 	lightning_signal = 0;
-
-	map_matrix->init_para();
-	zoom_matrix->init_para();
 }
 //------------- End of function World::init -----------//
 
@@ -194,7 +177,10 @@ void World::process()
 	}
 	if( lightning_signal == 106 && config.weather_effect)
 	{
-		lightning_strike(misc.random(MAX_MAP_WIDTH), misc.random(MAX_MAP_HEIGHT), 1);
+		// one after another: C++ doesn't say which argument goes first, and another compiler would play another game
+		int strikeY = misc.random(MAX_MAP_HEIGHT);
+		int strikeX = misc.random(MAX_MAP_WIDTH);
+		lightning_strike(strikeX, strikeY, 1);
 	}
 	if(lightning_signal == 100)
 		lightning_signal = 5 + misc.random(10);
@@ -482,95 +468,31 @@ void World::explore(int xLoc1, int yLoc1, int xLoc2, int yLoc2)
 	if( config.explore_whole_map )
 		return;
 
-	int 		 xLoc, yLoc;
+	int 		 xLoc, yLoc, newXLoc;
 	Location* locPtr;
-	char* 	 imageBuf = map_matrix->save_image_buf + sizeof(short)*2;
-	char*     nationColorArray = nation_array.nation_power_color_array;
-	char* 	 writePtr;
-
-	int		shadowMapDist = max_x_loc + 1;
-	int		tileYOffset;
-	Location	*northWestPtr;
-	char		tilePixel;
 
 	for( yLoc=yLoc1 ; yLoc<=yLoc2 ; yLoc++ )
 	{
 		locPtr = get_loc(xLoc1, yLoc);
 
+		newXLoc = -1;			// the first one of the locations in a row that have just been explored
+
 		for( xLoc=xLoc1 ; xLoc<=xLoc2 ; xLoc++, locPtr++ )
 		{
-			if( !locPtr->explored() )
+			if( locPtr->explored() )
+			{
+				if( newXLoc >= 0 )
+				{
+					sim_events.explored(newXLoc, xLoc-1, yLoc);
+					newXLoc = -1;
+				}
+			}
+			else
 			{
 				locPtr->explored_on();
 
-				//-------- draw pixel ----------//
-
-				writePtr = imageBuf+MAP_WIDTH*yLoc+xLoc;
-
-				switch( world.map_matrix->map_mode )
-				{
-					case MAP_MODE_TERRAIN:
-						if( locPtr->fire_str() > 0)
-							*writePtr = (char) FIRE_COLOR;
-
-						else if( locPtr->is_plant() )
-							*writePtr = plant_res.plant_map_color;
-
-						else
-						{
-							tileYOffset = (yLoc & TERRAIN_TILE_Y_MASK) * TERRAIN_TILE_WIDTH;
-
-							tilePixel = terrain_res.get_map_tile(locPtr->terrain_id)[tileYOffset + (xLoc & TERRAIN_TILE_X_MASK)];
-
-							if( xLoc == 0 || yLoc == 0)
-							{
-								*writePtr = tilePixel;
-							}
-							else
-							{
-								northWestPtr = locPtr - shadowMapDist;
-								if( (terrain_res[locPtr->terrain_id]->average_type >=
-									terrain_res[northWestPtr->terrain_id]->average_type) )
-								{
-									*writePtr = tilePixel;
-								}
-								else
-								{
-									*writePtr = (char) VGA_GRAY;
-								}
-							}
-							break;
-						}
-						break;
-
-					case MAP_MODE_SPOT:
-						if( locPtr->sailable() )
-							*writePtr = (char) 0x32;
-
-						else if( locPtr->has_hill() )
-							*writePtr = (char) V_BROWN;
-
-						else if( locPtr->is_plant() )
-							*writePtr = (char) V_DARK_GREEN;
-
-						else
-							*writePtr = (char) VGA_GRAY+10;
-						break;
-
-					case MAP_MODE_POWER:
-						if( locPtr->sailable() )
-							*writePtr = (char) 0x32;
-
-						else if( locPtr->has_hill() )
-							*writePtr = (char) V_BROWN;
-
-						else if( locPtr->is_plant() )
-							*writePtr = (char) V_DARK_GREEN;
-
-						else
-							*writePtr = nationColorArray[locPtr->power_nation_recno];
-						break;
-				}
+				if( newXLoc < 0 )
+					newXLoc = xLoc;
 
 				//---- if the command base of the opponent revealed, establish contact ----//
 
@@ -633,6 +555,9 @@ void World::explore(int xLoc1, int yLoc1, int xLoc2, int yLoc2)
 				}
 			}
 		}
+
+		if( newXLoc >= 0 )
+			sim_events.explored(newXLoc, xLoc2, yLoc);
 	}
 }
 //--------- End of function World::explore ---------//
@@ -1504,7 +1429,7 @@ void World::set_power(int xLoc1, int yLoc1, int xLoc2, int yLoc2, int nationRecn
 
 	int	plateauResult = (get_loc((xLoc1+xLoc2)/2, (yLoc1+yLoc2)/2)->is_plateau()==1);
 
-	int   	 xLoc, yLoc, centerY, t;
+	int   	 xLoc, yLoc, centerY, t, hasChanged=0;
 	Location* locPtr = loc_matrix;
 
 	xLoc1 = MAX( 0, xLoc1 - EFFECTIVE_POWER_DISTANCE+1);
@@ -1534,10 +1459,13 @@ void World::set_power(int xLoc1, int yLoc1, int xLoc2, int yLoc2, int nationRecn
 			if(locPtr->power_nation_recno==0)
 			{
 				locPtr->power_nation_recno = nationRecno;
-				sys.map_need_redraw = 1;						// request redrawing the map next time
+				hasChanged = 1;
 			}
 		}
 	}
+
+	if( hasChanged )
+		sim_events.power_changed();				// the map has to be redrawn next time
 }
 //--------- End of function World::set_power ---------//
 
@@ -1567,7 +1495,7 @@ void World::restore_power(int xLoc1, int yLoc1, int xLoc2, int yLoc2, int townRe
 
 	//------- reset power_nation_recno first ------//
 
-	int   	 xLoc, yLoc, centerY, t;
+	int   	 xLoc, yLoc, centerY, t, hasChanged=0;
 	Location* locPtr = loc_matrix;
 
 	xLoc1 = MAX( 0, xLoc1 - EFFECTIVE_POWER_DISTANCE+1);
@@ -1588,15 +1516,17 @@ void World::restore_power(int xLoc1, int yLoc1, int xLoc2, int yLoc2, int townRe
 			if( locPtr->power_nation_recno==nationRecno )
 			{
 				locPtr->power_nation_recno = 0;
-				sys.map_need_redraw = 1;						// request redrawing the map next time
+				hasChanged = 1;
 			}
 		}
 	}
 
-	//--- if some power areas are freed up, see if neighbor towns/firms should take up these power areas ----//
+	if( hasChanged )
+		sim_events.power_changed();				// the map has to be redrawn next time
 
-	if( sys.map_need_redraw )	// when calls set_all_power(), the nation_recno of the calling firm must be reset
-		set_all_power();
+	//--- as some power areas are freed up, see if neighbor towns/firms should take up these power areas ----//
+
+	set_all_power();		// when calls set_all_power(), the nation_recno of the calling firm must be reset
 
 	//------- restore the nation recno of the calling town/firm -------//
 
@@ -1755,7 +1685,7 @@ void World::earth_quake()
 			firmPtr->hit_points = (float) 0;
 			if( firmPtr->own_firm() )
 				firmDie++;
-			se_res.sound(firmPtr->center_x, firmPtr->center_y, 1,
+			sim_events.sound(firmPtr->center_x, firmPtr->center_y, 1,
 				'F', firmPtr->firm_id, "DIE" );
 			firm_array.del_firm(i);
 		}
@@ -1915,7 +1845,7 @@ void World::lightning_strike(short cx, short cy, short radius)
 			if( firmPtr->hit_points <= 0)
 			{
 				firmPtr->hit_points = (float) 0;
-				se_res.sound(firmPtr->center_x, firmPtr->center_y, 1,
+				sim_events.sound(firmPtr->center_x, firmPtr->center_y, 1,
 					'F', firmPtr->firm_id, "DIE" );
 				firm_array.del_firm(i);
 			}

@@ -1,0 +1,96 @@
+idioma	msgctxt	msgid	traducción
+fr		No one works here, and in the linked villages everyone has a job.	Personne ne travaille ici, et dans les villages reliés tout le monde a du travail.
+fr		No one works here, and its links with the villages are cut.	Personne ne travaille ici, et ses liens avec les villages sont coupés.
+fr		No one works here, and no village is linked to it. Send workers, or found a village nearby.	Personne ne travaille ici, et aucun village n'est relié. Envoyez des ouvriers ou fondez un village à proximité.
+fr		There is no one to hire now. Travelers come and go.	Il n'y a personne à engager pour le moment. Les voyageurs vont et viennent.
+fr		There is nothing to sell. A linked mine or factory, or a caravan, has to bring goods.	Il n'y a rien à vendre. Une mine ou une usine reliée, ou une caravane, doit apporter des marchandises.
+fr		There is nothing to sell. Change its restock source: it takes nothing from what is linked to it.	Il n'y a rien à vendre. Changez la source de réapprovisionnement : il ne prend rien à ce qui lui est relié.
+fr		This fort has no General: it does not rule the villages nearby, and it trains no one.	Ce fort n'a pas de général : il ne gouverne pas les villages voisins et n'entraîne personne.
+fr		It has no leader: only those who leave a fort together with its General or the King follow one. Loyalty drops until it enters a building or a village.	Elle n'a pas de chef : seuls ceux qui quittent un fort avec son général ou avec le roi en suivent un. Sa loyauté baisse jusqu'à ce qu'elle entre dans un bâtiment ou un village.
+fr		Its leader is too far away. Loyalty drops until they are together again, or until it enters a building or a village.	Son chef est trop loin. Sa loyauté baisse jusqu'à ce qu'ils soient de nouveau ensemble, ou qu'elle entre dans un bâtiment ou un village.
+fr		Its leader is of another nationality.	Son chef est d'une autre nationalité.
+fr		The King has too little Leadership.	Le roi a trop peu de commandement.
+fr		The kingdom has no King.	Le royaume n'a pas de roi.
+fr		The King is of another nationality.	Le roi est d'une autre nationalité.
+fr		It has few soldiers and few villagers under its command.	Il a peu de soldats et peu de villageois sous ses ordres.
+fr		Without a job: %d of %d.	Sans travail : %d sur %d.
+fr		They live among many people of other nationalities.	Ils vivent parmi beaucoup de gens d'autres nationalités.
+fr		The General of the nearby fort has too little Leadership.	Le général du fort voisin a trop peu de commandement.
+fr		No fort of yours with a General watches over the village.	Aucun de vos forts dirigé par un général ne veille sur le village.
+fr		They have few goods to buy. A linked market improves that.	Ils ont peu de marchandises à acheter. Un marché relié y remédie.
+pl		No one works here, and in the linked villages everyone has a job.	Nikt tu nie pracuje, a w połączonych wioskach wszyscy mają pracę.
+pl		No one works here, and its links with the villages are cut.	Nikt tu nie pracuje, a połączenia z wioskami są przerwane.
+pl		No one works here, and no village is linked to it. Send workers, or found a village nearby.	Nikt tu nie pracuje i nie ma połączonej wioski. Wyślij robotników albo załóż wioskę w pobliżu.
+pl		There is no one to hire now. Travelers come and go.	Teraz nie ma kogo zatrudnić. Podróżni przychodzą i odchodzą.
+pl		There is nothing to sell. A linked mine or factory, or a caravan, has to bring goods.	Nie ma nic do sprzedania. Towar musi dostarczyć połączona kopalnia, połączona fabryka albo karawana.
+pl		There is nothing to sell. Change its restock source: it takes nothing from what is linked to it.	Nie ma nic do sprzedania. Zmień źródło uzupełniania: targ nie bierze nic z połączonych budynków.
+pl		This fort has no General: it does not rule the villages nearby, and it trains no one.	Ten fort nie ma dowódcy: nie rządzi pobliskimi wioskami i nikogo nie szkoli.
+pl		It has no leader: only those who leave a fort together with its General or the King follow one. Loyalty drops until it enters a building or a village.	Nikt nią nie dowodzi: za dowódcą albo królem idą tylko ci, którzy razem z nim opuszczają fort. Lojalność spada, dopóki jednostka nie wejdzie do budynku albo wioski.
+pl		Its leader is too far away. Loyalty drops until they are together again, or until it enters a building or a village.	Dowódca jest za daleko. Lojalność spada, dopóki znów nie będą razem albo dopóki jednostka nie wejdzie do budynku albo wioski.
+pl		Its leader is of another nationality.	Dowódca jest innej narodowości.
+pl		The King has too little Leadership.	Król ma zbyt małe przywództwo.
+pl		The kingdom has no King.	Królestwo nie ma króla.
+pl		The King is of another nationality.	Król jest innej narodowości.
+pl		It has few soldiers and few villagers under its command.	Ma pod sobą niewielu żołnierzy i niewielu mieszkańców.
+pl		Without a job: %d of %d.	Bez pracy: %d z %d.
+pl		They live among many people of other nationalities.	Żyją wśród wielu ludzi innych narodowości.
+pl		The General of the nearby fort has too little Leadership.	Dowódca pobliskiego fortu ma zbyt małe przywództwo.
+pl		No fort of yours with a General watches over the village.	Żaden twój fort z dowódcą nie czuwa nad wioską.
+pl		They have few goods to buy. A linked market improves that.	Mają mało towarów do kupienia. Połączony targ to poprawi.
+pt_BR		No one works here, and in the linked villages everyone has a job.	Ninguém trabalha aqui, e nas aldeias ligadas todos têm trabalho.
+pt_BR		No one works here, and its links with the villages are cut.	Ninguém trabalha aqui, e as ligações com as aldeias estão cortadas.
+pt_BR		No one works here, and no village is linked to it. Send workers, or found a village nearby.	Ninguém trabalha aqui, e não há nenhuma aldeia ligada. Envie trabalhadores ou funde uma aldeia por perto.
+pt_BR		There is no one to hire now. Travelers come and go.	Agora não há ninguém para contratar. Os viajantes vão e vêm.
+pt_BR		There is nothing to sell. A linked mine or factory, or a caravan, has to bring goods.	Não há nada para vender. Uma mina ou uma fábrica ligada, ou uma caravana, precisa trazer bens.
+pt_BR		There is nothing to sell. Change its restock source: it takes nothing from what is linked to it.	Não há nada para vender. Mude a origem da reposição: ele não pega nada do que está ligado.
+pt_BR		This fort has no General: it does not rule the villages nearby, and it trains no one.	Este forte não tem general: não governa as aldeias próximas nem treina ninguém.
+pt_BR		It has no leader: only those who leave a fort together with its General or the King follow one. Loyalty drops until it enters a building or a village.	Não tem comandante: só segue um quem sai de um forte junto com o general ou com o rei. A lealdade cai até que entre em um edifício ou em uma aldeia.
+pt_BR		Its leader is too far away. Loyalty drops until they are together again, or until it enters a building or a village.	Seu comandante está longe demais. A lealdade cai até que voltem a ficar juntos, ou até que entre em um edifício ou em uma aldeia.
+pt_BR		Its leader is of another nationality.	Seu comandante é de outra nacionalidade.
+pt_BR		The King has too little Leadership.	O rei tem pouca liderança.
+pt_BR		The kingdom has no King.	O reino não tem rei.
+pt_BR		The King is of another nationality.	O rei é de outra nacionalidade.
+pt_BR		It has few soldiers and few villagers under its command.	Tem poucos soldados e poucos aldeões sob seu comando.
+pt_BR		Without a job: %d of %d.	Sem trabalho: %d de %d.
+pt_BR		They live among many people of other nationalities.	Vivem entre muita gente de outras nacionalidades.
+pt_BR		The General of the nearby fort has too little Leadership.	O general do forte próximo tem pouca liderança.
+pt_BR		No fort of yours with a General watches over the village.	Nenhum forte seu com general cuida da aldeia.
+pt_BR		They have few goods to buy. A linked market improves that.	Têm poucos bens para comprar. Um mercado ligado melhora isso.
+ru		No one works here, and in the linked villages everyone has a job.	Здесь никто не работает, а в связанных деревнях у всех есть работа.
+ru		No one works here, and its links with the villages are cut.	Здесь никто не работает, а связи с деревнями разорваны.
+ru		No one works here, and no village is linked to it. Send workers, or found a village nearby.	Здесь никто не работает, и ни одна деревня не связана с этим зданием. Пришлите рабочих или основайте деревню поблизости.
+ru		There is no one to hire now. Travelers come and go.	Сейчас некого нанять. Путники приходят и уходят.
+ru		There is nothing to sell. A linked mine or factory, or a caravan, has to bring goods.	Продавать нечего. Товары должны доставить связанная шахта, связанная фабрика или караван.
+ru		There is nothing to sell. Change its restock source: it takes nothing from what is linked to it.	Продавать нечего. Смените источник пополнения: рынок ничего не берёт из связанных зданий.
+ru		This fort has no General: it does not rule the villages nearby, and it trains no one.	В этом форте нет генерала: он не управляет ближними деревнями и никого не обучает.
+ru		It has no leader: only those who leave a fort together with its General or the King follow one. Loyalty drops until it enters a building or a village.	У него нет командира: за генералом или королём идут только те, кто вышел из форта вместе с ним. Преданность падает, пока он не войдёт в здание или деревню.
+ru		Its leader is too far away. Loyalty drops until they are together again, or until it enters a building or a village.	Командир слишком далеко. Преданность падает, пока они снова не окажутся рядом или пока он не войдёт в здание или деревню.
+ru		Its leader is of another nationality.	Командир другой национальности.
+ru		The King has too little Leadership.	У короля слишком мало лидерства.
+ru		The kingdom has no King.	В королевстве нет короля.
+ru		The King is of another nationality.	Король другой национальности.
+ru		It has few soldiers and few villagers under its command.	Под его началом мало солдат и мало жителей.
+ru		Without a job: %d of %d.	Без работы: %d из %d.
+ru		They live among many people of other nationalities.	Они живут среди множества людей других национальностей.
+ru		The General of the nearby fort has too little Leadership.	У генерала ближнего форта слишком мало лидерства.
+ru		No fort of yours with a General watches over the village.	Ни один ваш форт с генералом не охраняет деревню.
+ru		They have few goods to buy. A linked market improves that.	У них мало товаров для покупки. Связанный рынок это исправит.
+eo		No one works here, and in the linked villages everyone has a job.	Neniu laboras ĉi tie, kaj en la ligitaj vilaĝoj ĉiuj havas laboron.
+eo		No one works here, and its links with the villages are cut.	Neniu laboras ĉi tie, kaj ĝiaj ligoj kun la vilaĝoj estas tranĉitaj.
+eo		No one works here, and no village is linked to it. Send workers, or found a village nearby.	Neniu laboras ĉi tie, kaj neniu vilaĝo estas ligita. Sendu laboristojn aŭ fondu vilaĝon proksime.
+eo		There is no one to hire now. Travelers come and go.	Nun estas neniu dungebla. Vojaĝantoj venas kaj iras.
+eo		There is nothing to sell. A linked mine or factory, or a caravan, has to bring goods.	Estas nenio por vendi. Ligita minejo aŭ fabriko, aŭ karavano, devas alporti varojn.
+eo		There is nothing to sell. Change its restock source: it takes nothing from what is linked to it.	Estas nenio por vendi. Ŝanĝu la fonton de replenigo: ĝi prenas nenion de tio, kio estas ligita.
+eo		This fort has no General: it does not rule the villages nearby, and it trains no one.	Ĉi tiu fortikaĵo ne havas generalon: ĝi ne regas la proksimajn vilaĝojn kaj trejnas neniun.
+eo		It has no leader: only those who leave a fort together with its General or the King follow one. Loyalty drops until it enters a building or a village.	Ĝi ne havas estron: nur tiuj, kiuj eliras fortikaĵon kune kun ĝia generalo aŭ la reĝo, sekvas iun. La fideleco falas, ĝis ĝi eniros konstruaĵon aŭ vilaĝon.
+eo		Its leader is too far away. Loyalty drops until they are together again, or until it enters a building or a village.	Ĝia estro estas tro malproksime. La fideleco falas, ĝis ili denove estos kune, aŭ ĝis ĝi eniros konstruaĵon aŭ vilaĝon.
+eo		Its leader is of another nationality.	Ĝia estro estas de alia nacieco.
+eo		The King has too little Leadership.	La reĝo havas tro malmulte da estreco.
+eo		The kingdom has no King.	La regno ne havas reĝon.
+eo		The King is of another nationality.	La reĝo estas de alia nacieco.
+eo		It has few soldiers and few villagers under its command.	Ĝi havas malmultajn soldatojn kaj malmultajn vilaĝanojn sub sia estrado.
+eo		Without a job: %d of %d.	Sen laboro: %d el %d.
+eo		They live among many people of other nationalities.	Ili vivas inter multaj homoj de aliaj naciecoj.
+eo		The General of the nearby fort has too little Leadership.	La generalo de la proksima fortikaĵo havas tro malmulte da estreco.
+eo		No fort of yours with a General watches over the village.	Neniu via fortikaĵo kun generalo gardas la vilaĝon.
+eo		They have few goods to buy. A linked market improves that.	Ili havas malmultajn varojn por aĉeti. Ligita bazaro plibonigas tion.

@@ -22,6 +22,7 @@
 //Filename    : ONEWS3.CPP
 //Description : Object news msg generating routines
 
+#include <OCONFIG.h>
 #include <OSTR.h>
 #include <OTOWN.h>
 #include <OFIRMRES.h>
@@ -113,6 +114,22 @@ char* News::msg()
 //------- End of function News::msg -----//
 
 
+//------ Begin of static function is_player_color -------//
+//
+// Whether a nation in a news message was the one of the player.
+//
+// The name of a nation is the one of its king: it is different after a
+// succession, and the player has none after a defeat. The color of a nation
+// never changes, no other one has it while the nation is alive, and config,
+// which is saved with the game, has the one of the player after a defeat too.
+//
+static int is_player_color(int colorSchemeId)
+{
+	return colorSchemeId == (nation_array.player_recno ? (~nation_array)->color_scheme_id : config.player_nation_color);
+}
+//------- End of static function is_player_color --------//
+
+
 //------ Begin of function News::is_major -----//
 //
 // Whether this is a major news or not.
@@ -123,8 +140,7 @@ int News::is_major()
 	{
 		//-- only rebellions happening in the player's village are considered as major news --//
 
-		return nation_array.player_recno &&
-				 nation_name_id1 == (~nation_array)->nation_name_id;
+		return is_player_color(nation_color1);
 	}
 	else
 	{
@@ -185,6 +201,161 @@ void News::town_rebel()
 //------- End of function News::town_rebel -----//
 
 
+//------ Begin of static function race_adjective -------//
+//
+// The race of the people in a news message, to be used next to a noun
+// which is always masculine: Peasant, Worker, Miner or Scientist.
+//
+// It is not the name of the race in the database, because a language may
+// need other word, with its own plural, e.g. "minero normando", "mineros normandos".
+//
+static const char* race_adjective(int raceId, int count)
+{
+	switch( raceId )
+	{
+	case RACE_NORMAN:
+		// TRANSLATORS: <Race>, as in "<Number> <Race> Miners have emigrated". The plural follows that number.
+		return npgettext("Race|Adjective","Norman","Norman",count);
+	case RACE_MAYA:
+		return npgettext("Race|Adjective","Maya","Maya",count);
+	case RACE_GREEK:
+		return npgettext("Race|Adjective","Greek","Greek",count);
+	case RACE_VIKING:
+		return npgettext("Race|Adjective","Viking","Viking",count);
+	case RACE_PERSIAN:
+		return npgettext("Race|Adjective","Persian","Persian",count);
+	case RACE_CHINESE:
+		return npgettext("Race|Adjective","Chinese","Chinese",count);
+	case RACE_JAPANESE:
+		return npgettext("Race|Adjective","Japanese","Japanese",count);
+	case RACE_EGYPTIAN:
+		return npgettext("Race|Adjective","Egyptian","Egyptian",count);
+	case RACE_INDIAN:
+		return npgettext("Race|Adjective","Mughul","Mughul",count);
+	case RACE_ZULU:
+		return npgettext("Race|Adjective","Zulu","Zulu",count);
+	}
+
+	err_here();
+	return "";
+}
+//------- End of static function race_adjective --------//
+
+
+// The messages below return the text for the job of the people that migrated.
+//
+// <int> firmId - the type of the firm they work for, 0 if they are peasants.
+//					   Only the workers of these firms live in towns.
+// <int> count  - no. of people migrated
+
+//------ Begin of static function emigrated_to_kingdom_msg -------//
+//
+// People emigrated from the player's village to a village of another nation.
+//
+static const char* emigrated_to_kingdom_msg(int firmId, int count)
+{
+	switch( firmId )
+	{
+	case FIRM_MINE:
+		// TRANSLATORS: <Number> <Race> Miner(s)/Scientist(s)/Worker(s)/Peasant(s) has/have emigrated from your village of <Town> to <Town> in <King>'s Kingdom<Color>.
+		return ngettext("%d %s Miner has emigrated from your village of %s to %s in %s's Kingdom%s.",
+			"%d %s Miners have emigrated from your village of %s to %s in %s's Kingdom%s.", count);
+	case FIRM_RESEARCH:
+		return ngettext("%d %s Scientist has emigrated from your village of %s to %s in %s's Kingdom%s.",
+			"%d %s Scientists have emigrated from your village of %s to %s in %s's Kingdom%s.", count);
+	case FIRM_FACTORY:
+	case FIRM_WAR_FACTORY:
+		return ngettext("%d %s Worker has emigrated from your village of %s to %s in %s's Kingdom%s.",
+			"%d %s Workers have emigrated from your village of %s to %s in %s's Kingdom%s.", count);
+	default:
+		return ngettext("%d %s Peasant has emigrated from your village of %s to %s in %s's Kingdom%s.",
+			"%d %s Peasants have emigrated from your village of %s to %s in %s's Kingdom%s.", count);
+	}
+}
+//------- End of static function emigrated_to_kingdom_msg --------//
+
+
+//------ Begin of static function emigrated_msg -------//
+//
+// People emigrated from the player's village to an independent village.
+//
+static const char* emigrated_msg(int firmId, int count)
+{
+	switch( firmId )
+	{
+	case FIRM_MINE:
+		// TRANSLATORS: <Number> <Race> Miner(s)/Scientist(s)/Worker(s)/Peasant(s) has/have emigrated from your village of <Town> to <Town>.
+		return ngettext("%d %s Miner has emigrated from your village of %s to %s.",
+			"%d %s Miners have emigrated from your village of %s to %s.", count);
+	case FIRM_RESEARCH:
+		return ngettext("%d %s Scientist has emigrated from your village of %s to %s.",
+			"%d %s Scientists have emigrated from your village of %s to %s.", count);
+	case FIRM_FACTORY:
+	case FIRM_WAR_FACTORY:
+		return ngettext("%d %s Worker has emigrated from your village of %s to %s.",
+			"%d %s Workers have emigrated from your village of %s to %s.", count);
+	default:
+		return ngettext("%d %s Peasant has emigrated from your village of %s to %s.",
+			"%d %s Peasants have emigrated from your village of %s to %s.", count);
+	}
+}
+//------- End of static function emigrated_msg --------//
+
+
+//------ Begin of static function immigrated_from_kingdom_msg -------//
+//
+// People immigrated from a village of another nation.
+//
+static const char* immigrated_from_kingdom_msg(int firmId, int count)
+{
+	switch( firmId )
+	{
+	case FIRM_MINE:
+		// TRANSLATORS: <Number> <Race> Miner(s)/Scientist(s)/Worker(s)/Peasant(s) has/have immigrated from <Town> in <King>'s Kingdom<Color> to your village of <Town>.
+		return ngettext("%d %s Miner has immigrated from %s in %s's Kingdom%s to your village of %s.",
+			"%d %s Miners have immigrated from %s in %s's Kingdom%s to your village of %s.", count);
+	case FIRM_RESEARCH:
+		return ngettext("%d %s Scientist has immigrated from %s in %s's Kingdom%s to your village of %s.",
+			"%d %s Scientists have immigrated from %s in %s's Kingdom%s to your village of %s.", count);
+	case FIRM_FACTORY:
+	case FIRM_WAR_FACTORY:
+		return ngettext("%d %s Worker has immigrated from %s in %s's Kingdom%s to your village of %s.",
+			"%d %s Workers have immigrated from %s in %s's Kingdom%s to your village of %s.", count);
+	default:
+		return ngettext("%d %s Peasant has immigrated from %s in %s's Kingdom%s to your village of %s.",
+			"%d %s Peasants have immigrated from %s in %s's Kingdom%s to your village of %s.", count);
+	}
+}
+//------- End of static function immigrated_from_kingdom_msg --------//
+
+
+//------ Begin of static function immigrated_msg -------//
+//
+// People immigrated from an independent village.
+//
+static const char* immigrated_msg(int firmId, int count)
+{
+	switch( firmId )
+	{
+	case FIRM_MINE:
+		// TRANSLATORS: <Number> <Race> Miner(s)/Scientist(s)/Worker(s)/Peasant(s) has/have immigrated from <Town> to your village of <Town>.
+		return ngettext("%d %s Miner has immigrated from %s to your village of %s.",
+			"%d %s Miners have immigrated from %s to your village of %s.", count);
+	case FIRM_RESEARCH:
+		return ngettext("%d %s Scientist has immigrated from %s to your village of %s.",
+			"%d %s Scientists have immigrated from %s to your village of %s.", count);
+	case FIRM_FACTORY:
+	case FIRM_WAR_FACTORY:
+		return ngettext("%d %s Worker has immigrated from %s to your village of %s.",
+			"%d %s Workers have immigrated from %s to your village of %s.", count);
+	default:
+		return ngettext("%d %s Peasant has immigrated from %s to your village of %s.",
+			"%d %s Peasants have immigrated from %s to your village of %s.", count);
+	}
+}
+//------- End of static function immigrated_msg --------//
+
+
 //------ Begin of function News::migrate -------//
 //
 // nation_name1() - from nation
@@ -208,142 +379,42 @@ void News::migrate()
 	//
 	//----------------------------------------------//
 
-	if( nation_array.player_recno && nation_name_id1 == (~nation_array)->nation_name_id )		// from player nation to another nation
+	const char* raceStr = race_adjective(short_para3, short_para4);
+
+	if( is_player_color(nation_color1) )		// from player nation to another nation
 	{
 		if( nation_name_id2 )		// only if it is not an independent town
 		{
-			if( short_para5 )
-			{
-				snprintf(str,
-					 MAX_STR_LEN+1,
-					 // TRANSLATORS: A <Race> <Worker> has emigrated from your village of <Town> to <Town> in <King>'s Kingdom<Color>.
-					 // <Number> <Race> <Worker>s have emigrated from your village of <Town> to <Town> in <King>'s Kingdom<Color>.
-					 ngettext("%d %s %s has emigrated from your village of %s to %s in %s's Kingdom%s.",
-						  "%d %s %ss have emigrated from your village of %s to %s in %s's Kingdom%s.",
-						  short_para4),
-					 short_para4,
-					 _(race_res[short_para3]->name),
-					 _(firm_res[short_para5]->worker_title),
-					 town_res.get_name(short_para1),
-					 town_res.get_name(short_para2),
-					 king_name2(), nation_color_str2());
-			}
-			else
-			{
-				snprintf(str,
-					 MAX_STR_LEN+1,
-					 // TRANSLATORS: A <Race> Peasant has emigrated from your village of <Town> to <Town> in <King>'s Kingdom<Color>.
-					 // <Number> <Race> Peasants have emigrated from your village of <Town> to <Town> in <King>'s Kingdom<Color>.
-					 ngettext("%d %s Peasant has emigrated from your village of %s to %s in %s's Kingdom%s.",
-						  "%d %s Peasants have emigrated from your village of %s to %s in %s's Kingdom%s.",
-						  short_para4),
-					 short_para4,
-					 _(race_res[short_para3]->name),
-					 town_res.get_name(short_para1),
-					 town_res.get_name(short_para2),
-					 king_name2(), nation_color_str2());
-			}
+			snprintf(str, MAX_STR_LEN+1, emigrated_to_kingdom_msg(short_para5, short_para4),
+				 short_para4, raceStr,
+				 town_res.get_name(short_para1),
+				 town_res.get_name(short_para2),
+				 king_name2(), nation_color_str2());
 		}
 		else
 		{
-			if( short_para5 )
-			{
-				snprintf(str,
-					 MAX_STR_LEN+1,
-					 // TRANSLATORS: A <Race> <Worker> has emigrated from your village of <Town> to <Town>.
-					 // <Number> <Race> <Worker>s have emigrated from your village of <Town> to <Town>.
-					 ngettext("%d %s %s has emigrated from your village of %s to %s.",
-						  "%d %s %ss have emigrated from your village of %s to %s.",
-						  short_para4),
-					 short_para4,
-					 _(race_res[short_para3]->name),
-					 _(firm_res[short_para5]->worker_title),
-					 town_res.get_name(short_para1),
-					 town_res.get_name(short_para2));
-			}
-			else
-			{
-				snprintf(str,
-					 MAX_STR_LEN+1,
-					 // TRANSLATORS: A <Race> Peasant has emigrated from your village of <Town> to <Town>.
-					 // <Number> <Race> Peasants have emigrated from your village of <Town> to <Town>.
-					 ngettext("%d %s Peasant has emigrated from your village of %s to %s.",
-						  "%d %s Peasants have emigrated from your village of %s to %s.",
-						  short_para4),
-					 short_para4,
-					 _(race_res[short_para3]->name),
-					 town_res.get_name(short_para1),
-					 town_res.get_name(short_para2));
-			}
+			snprintf(str, MAX_STR_LEN+1, emigrated_msg(short_para5, short_para4),
+				 short_para4, raceStr,
+				 town_res.get_name(short_para1),
+				 town_res.get_name(short_para2));
 		}
 	}
 	else
 	{
 		if( nation_name_id1 )		// only if it is not an independent town
 		{
-			if( short_para5 )
-			{
-				snprintf(str,
-					 MAX_STR_LEN+1,
-					 // TRANSLATORS: A <Race> <Worker> has immigrated from <Town> in <King>'s Kingdom<Color> to your village of <Town>.
-					 // <Number> <Race> <Worker>s have immigrated from <Town> in <King>'s Kingdom<Color> to your village of <Town>.
-					 ngettext("%d %s %s has immigrated from %s in %s's Kingdom%s to your village of %s.",
-						  "%d %s %ss have immigrated from %s in %s's Kingdom%s to your village of %s.",
-						  short_para4),
-					 short_para4,
-					 _(race_res[short_para3]->name),
-					 _(firm_res[short_para5]->worker_title),
-					 town_res.get_name(short_para1),
-					 king_name1(), nation_color_str1(),
-					 town_res.get_name(short_para2));
-			}
-			else
-			{
-				snprintf(str,
-					 MAX_STR_LEN+1,
-					 // TRANSLATORS: A <Race> Peasant has immigrated from <Town> in <King>'s Kingdom<Color> to your village of <Town>.
-					 // <Number> <Race> Peasants have immigrated from <Town> in <King>'s Kingdom<Color> to your village of <Town>.
-					 ngettext("%d %s Peasant has immigrated from %s in %s's Kingdom%s to your village of %s.",
-						  "%d %s Peasants have immigrated from %s in %s's Kingdom%s to your village of %s.",
-						  short_para4),
-					 short_para4,
-					 _(race_res[short_para3]->name),
-					 town_res.get_name(short_para1),
-					 king_name1(), nation_color_str1(),
-					 town_res.get_name(short_para2));
-			}
+			snprintf(str, MAX_STR_LEN+1, immigrated_from_kingdom_msg(short_para5, short_para4),
+				 short_para4, raceStr,
+				 town_res.get_name(short_para1),
+				 king_name1(), nation_color_str1(),
+				 town_res.get_name(short_para2));
 		}
 		else
 		{
-			if( short_para5 )
-			{
-				snprintf(str,
-					 MAX_STR_LEN+1,
-					 // TRANSLATORS: A <Race> <Worker> has immigrated from <Town> to your village of <Town>.
-					 // <Number> <Race> <Worker>s have immigrated from <Town> to your village of <Town>.
-					 ngettext("%d %s %s has immigrated from %s to your village of %s.",
-						  "%d %s %ss have immigrated from %s to your village of %s.",
-						  short_para4),
-					 short_para4,
-					 _(race_res[short_para3]->name),
-					 _(firm_res[short_para5]->worker_title),
-					 town_res.get_name(short_para1),
-					 town_res.get_name(short_para2));
-			}
-			else
-			{
-				snprintf(str,
-					 MAX_STR_LEN+1,
-					 // TRANSLATORS: A <Race> Peasant has immigrated from <Town> to your village of <Town>.
-					 // <Number> <Race> Peasants have immigrated from <Town> to your village of <Town>.
-					 ngettext("%d %s Peasant has immigrated from %s to your village of %s.",
-						  "%d %s Peasants have immigrated from %s to your village of %s.",
-						  short_para4),
-					 short_para4,
-					 _(race_res[short_para3]->name),
-					 town_res.get_name(short_para1),
-					 town_res.get_name(short_para2));
-			}
+			snprintf(str, MAX_STR_LEN+1, immigrated_msg(short_para5, short_para4),
+				 short_para4, raceStr,
+				 town_res.get_name(short_para1),
+				 town_res.get_name(short_para2));
 		}
 	}
 }
@@ -401,7 +472,7 @@ void News::nation_surrender()
 	//
 	//----------------------------------------------//
 
-	if( nation_array.player_recno && nation_name_id2 == (~nation_array)->nation_name_id )
+	if( is_player_color(nation_color2) )
 	{
 		// TRANSLATORS: <King>'s Kingdom<Color> has surrendered to you.
 		snprintf(str, MAX_STR_LEN+1, _("%s's Kingdom%s has surrendered to you."), king_name1(), nation_color_str1());
@@ -431,7 +502,7 @@ void News::king_die()
 	//
 	//----------------------------------------------//
 
-	if( nation_array.player_recno && nation_name_id1 == (~nation_array)->nation_name_id )
+	if( is_player_color(nation_color1) )
 	{
 		// TRANSLATORS: Your King, <Name>, has been slain.
 		snprintf(str, MAX_STR_LEN+1, _("Your King, %s, has been slain."), king_name1());
@@ -465,7 +536,7 @@ void News::new_king()
 	//
 	//----------------------------------------------//
 
-	if( nation_array.player_recno && nation_name_id1 == (~nation_array)->nation_name_id )
+	if( is_player_color(nation_color1) )
 	{
 		// TRANSLATORS: <Name> has ascended the throne as your new King.
 		snprintf(str, MAX_STR_LEN+1, _("%s has ascended the throne as your new King."), race_res[short_para1]->get_name(short_para2));
@@ -719,7 +790,7 @@ void News::town_surrendered()
 	//
 	//----------------------------------------------//
 
-	if( nation_array.player_recno && nation_name_id2 == (~nation_array)->nation_name_id )
+	if( is_player_color(nation_color2) )
 	{
 		// TRANSLATORS: Your village of <Town> has surrendered to <King>'s Kingdom<Color>.
 		snprintf(str, MAX_STR_LEN+1, _("Your village of %s has surrendered to %s's Kingdom%s."), town_res.get_name(short_para1), king_name1(), nation_color_str1());
@@ -849,7 +920,7 @@ void News::scroll_acquired()
 	//
 	//----------------------------------------------//
 
-	if( nation_array.player_recno && nation_name_id1 == (~nation_array)->nation_name_id )
+	if( is_player_color(nation_color1) )
 	{
 		str = _(you_scroll_acquired_msg[short_para1-1]);
 	}
@@ -1091,7 +1162,10 @@ void News::unit_betray()
 	}
 	else
 	{
-		if( nation_array.player_recno && nation_name_id1 == (~nation_array)->nation_name_id )
+		//--- the name of the player's kingdom is the one of its king: it is different after a succession, and there is none after a defeat. ---//
+		//--- NewsArray::unit_betray() knew which side the player was, and only uses NEWS_LOC_ANY for those who leave him. ---//
+
+		if( loc_type == NEWS_LOC_ANY )
 		{
 			if( short_para3==RANK_GENERAL )
 			{
@@ -1463,13 +1537,10 @@ void News::earthquake_damage()
 	{
 		if( short_para3 > 0)
 		{
-			// TRANSLATORS: Part of "<Number> of your units has/have been injured and <Number referring to units> killed in an earthquake."
-			str.catf(ngettext("%d of your units has been injured",
-				"%d of your units have been injured", short_para2), short_para2);
-			str += " ";
-			// TRANSLATORS: Part of "<Number> of your units has/have been injured and <Number referring to units> killed in an earthquake."
-			str.catf(ngettext("and %d killed in an earthquake.",
-				"and %d killed in an earthquake.", short_para3), short_para3);
+			// TRANSLATORS: <Number> of your units has/have been injured and <Number referring to units> killed in an earthquake.
+			// The plural follows the first number. The second one may be 1 or more: use a sentence that is right for both, like "An earthquake injured %d of your units and killed %d."
+			str.catf(ngettext("%d of your units has been injured and %d killed in an earthquake.",
+				"%d of your units have been injured and %d killed in an earthquake.", short_para2), short_para2, short_para3);
 		}
 		else
 		{
@@ -1488,13 +1559,10 @@ void News::earthquake_damage()
 	{
 		if( short_para3 > 0)
 		{
-			 // TRANSLATORS: Part of "<Number> of your buildings has/have been damaged and <Number referring to buildings> destroyed in an earthquake."
-			str.catf(ngettext("%d of your buildings has been damaged",
-				"%d of your buildings have been damaged", short_para2), short_para2);
-			str += " ";
-			 // TRANSLATORS: Part of "<Number> of your buildings has/have been damaged and <Number referring to buildings> destroyed in an earthquake."
-			str.catf(ngettext("and %d destroyed in an earthquake.",
-				"and %d destroyed in an earthquake.", short_para3), short_para3);
+			// TRANSLATORS: <Number> of your buildings has/have been damaged and <Number referring to buildings> destroyed in an earthquake.
+			// The plural follows the first number. The second one may be 1 or more: use a sentence that is right for both, like "An earthquake damaged %d of your buildings and destroyed %d."
+			str.catf(ngettext("%d of your buildings has been damaged and %d destroyed in an earthquake.",
+				"%d of your buildings have been damaged and %d destroyed in an earthquake.", short_para2), short_para2, short_para3);
 		}
 		else
 		{
@@ -1551,15 +1619,13 @@ void News::goal_deadline()
 		return;
 	}
 
-	// TRANSLATORS: Part of "You have only %d year(s) and and %d month(s) left to achieve your goal."
-	str.catf(ngettext("You have only %d year",
-		"You have only %d years",
-		short_para1), short_para1);
-	str += " ";
-	// TRANSLATORS: Part of "You have only %d year(s) and and %d month(s) left to achieve your goal."
-	str.catf(ngettext("and %d month left to achieve your goal.",
-		"and %d months left to achieve your goal.",
-		short_para2), short_para2);
+	String yearStr, monthStr;
+
+	snprintf(yearStr, MAX_STR_LEN+1, ngettext("%d year", "%d years", short_para1), short_para1);
+	snprintf(monthStr, MAX_STR_LEN+1, ngettext("%d month", "%d months", short_para2), short_para2);
+
+	// TRANSLATORS: You have only <Number of Years> and <Number of Months> left to achieve your goal.
+	str.catf(_("You have only %s and %s left to achieve your goal."), (char*)yearStr, (char*)monthStr);
 }
 //------- End of function News::goal_deadline -----//
 

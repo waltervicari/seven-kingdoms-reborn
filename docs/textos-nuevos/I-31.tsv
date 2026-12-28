@@ -1,0 +1,41 @@
+msgctxt	msgid	español	alemán	dónde se ve
+Keyboard	Group the selected units	Agrupar las unidades seleccionadas	Ausgewählte Einheiten gruppieren	lectura: español y alemán
+Keyboard	Select a group	Seleccionar un grupo	—	lectura: español
+Keyboard	March without fighting back	Marchar sin responder a los ataques	—	lectura: español
+Keyboard	Recruit, hire, send out or go back to the fort	—	Rekrutieren, anwerben, ausrücken oder zum Fort zurückkehren	lectura: alemán
+Keyboard	Reply to the oldest diplomatic message	Responder al mensaje diplomático más antiguo	—	lectura: español
+	Do you really want to disband the selected units?	¿Seguro que quieres licenciar a las unidades seleccionadas?	Willst du die ausgewählten Einheiten wirklich entlassen?	lectura: español y alemán
+	Select who will inherit the crown and click "Succeed to the Crown". If he is inside a building or a ship, send him out first.	Elige a quien heredará la corona y haz clic en "Heredar la corona". Si está dentro de un edificio o un barco, hazlo salir primero.	Wähle aus, wer die Krone erben soll, und klicke auf "Zum König krönen". Ist er in einem Gebäude oder auf einem Schiff, schicke ihn zuerst hinaus.	lectura: español y alemán
+	It is inside now. It will take orders again when it comes out.	Ahora está dentro. Volverá a recibir órdenes cuando salga.	Die Einheit ist gerade drinnen. Kommt sie heraus, nimmt sie wieder Befehle an.	lectura: español y alemán
+	There is no one inside.	No hay nadie dentro.	—	lectura: español
+	This stop has a single product: choose it, or leave it.	Esta parada tiene un solo tipo de bienes: elígelo o déjalo.	—	lectura: español
+	Right-click to send a peasant to work there.	Clic derecho para enviar a un campesino a trabajar ahí.	—	lectura: español
+	Right-click to move the selected worker to that village.	Clic derecho para que el trabajador seleccionado se mude a ese pueblo.	Rechtsklick, damit der ausgewählte Arbeiter in dieses Dorf zieht.	lectura: español y alemán
+	Days left to reply: %d	Días para responder: %d	Tage zum Antworten: %d	lectura: español y alemán
+	There is none.	—	Davon gibt es keine.	lectura: alemán
+	To add a stop, click "%s" in the panel and then the building.	Para agregar una parada, haz clic en "%s" en el panel y después en el edificio.	Um eine Station hinzuzufügen, klicke im rechten Fenster auf "%s" und dann auf das Gebäude.	lectura: español y alemán
+	Make this notice smaller	Reducir este aviso	—	lectura: español
+	Left-click or drag to select. Right-click to give an order.	Clic izquierdo o arrastrar: seleccionar. Clic derecho: dar una orden.	—	lectura: español
+	There is no room for more.	No cabe nadie más.	—	lectura: español
+	This kingdom has not replied to your previous messages.	Este reino todavía no ha respondido a tus mensajes anteriores.	—	lectura: español
+	A recorded game is being played back.	—	Eine Aufzeichnung wird wiedergegeben.	lectura: alemán
+	The selected units stop what they are doing.	Las unidades seleccionadas dejan lo que están haciendo.	—	lectura: español
+	The selected person leaves the building.	La persona seleccionada sale del edificio.	—	lectura: español
+	The ship sails between its stops by itself.	—	Das Schiff fährt von selbst zwischen seinen Stationen hin und her.	lectura: alemán
+	There is nothing to sell. Change its restock source: it takes nothing from what is linked to it.	No hay nada que vender. Cambia el origen de la reposición: no toma nada de lo que tiene enlazado.	Es gibt nichts zu verkaufen. Ändere die Nachschubquelle: Aus den verbundenen Gebäuden holt der Markt nichts.	lectura: español y alemán
+	There is nothing to sell. A linked mine or factory, or a caravan, has to bring goods.	No hay nada que vender. Tiene que traer bienes una mina o una fábrica enlazada, o una caravana.	—	lectura: español
+	Choose what to build.	—	Wähle, was hergestellt werden soll.	lectura: alemán
+	There is no one to hire now. Travelers come and go.	—	Gerade ist niemand zum Anwerben da. Reisende kommen und gehen.	lectura: alemán
+	Its leader has too little Leadership for someone so skilled.	Su líder tiene muy poco liderazgo para alguien tan hábil.	Für jemanden mit so viel Können ist die Führung des Anführers zu niedrig.	lectura: español y alemán
+	Its leader is of another nationality.	Su líder es de otra nacionalidad.	—	lectura: español
+	Its leader is too far away. Loyalty drops until they are together again, or until it enters a building or a village.	Su líder está demasiado lejos. Su lealtad baja hasta que vuelvan a estar juntos, o hasta que entre en un edificio o en un pueblo.	—	lectura: español
+	It has no leader: only those who leave a fort together with its General or the King follow one. Loyalty drops until it enters a building or a village.	No tiene líder: solo siguen a uno los que salen de un fuerte junto con su general o con el rey. Su lealtad baja hasta que entre en un edificio o en un pueblo.	—	lectura: español
+	It has done a lot for the kingdom and has received few honors.	—	Hat viel für das Königreich getan, aber nur wenige Auszeichnungen erhalten.	lectura: alemán
+	The King has too little Leadership.	—	Die Führung des Königs ist zu niedrig.	lectura: alemán
+	It has few soldiers and few villagers under its command.	Tiene pocos soldados y pocos aldeanos a su mando.	Hat nur wenige Soldaten und Dorfbewohner unter seinem Befehl.	lectura: español y alemán
+	The General of the nearby fort has too little Leadership.	—	Die Führung des Generals im nahen Fort ist zu niedrig.	lectura: alemán
+	No fort of yours with a General watches over the village.	—	Keines deiner Forts mit einem General wacht über das Dorf.	lectura: alemán
+	They have few goods to buy. A linked market improves that.	—	Sie können nur wenige Waren kaufen. Ein verbundener Markt hilft.	lectura: alemán
+	Another thing you can do is to close the Link between the Village and the Factory. Select the Factory and Click on the chain icon on the line between them. If you close the Link, the chain will be shown broken. This will prevent any Peasants from volunteering for work in the Factory.	También puedes cortar el enlace entre el pueblo y la fábrica: selecciona la fábrica y haz clic en el icono de cadena de la línea que los une. Al cortarlo, la cadena se verá rota y ningún campesino se ofrecerá para trabajar en la fábrica.	Du kannst auch die Verbindung zwischen Dorf und Fabrik trennen: Wähle die Fabrik aus und klicke auf die Kette auf der Linie zwischen beiden. Die Kette ist dann zerrissen, und kein Bauer meldet sich mehr zur Arbeit in der Fabrik.	lectura: español y alemán
+	With the leader in the Fort, you will see the resistance of the Village decrease. To see this, you must select the Village by Left-Clicking on it. 	Con el líder en el fuerte, la resistencia del pueblo irá bajando. Para verlo, selecciona el pueblo con el botón izquierdo del mouse. 	—	lectura: español
+	Group Select the Peasants outside your Village by drawing a selection box around them. Do this by holding down your Left mouse button and then pulling the box around them. Release your mouse button when all eight Peasants are inside the box. 	Selecciona en grupo a los campesinos que están fuera del pueblo dibujando un cuadro de selección alrededor de ellos. Mantén presionado el botón izquierdo del mouse y arrastra el cuadro a su alrededor. Suelta el botón cuando los ocho campesinos estén dentro. 	—	lectura: español

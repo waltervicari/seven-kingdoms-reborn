@@ -37,6 +37,10 @@
 #include <OMUSIC.h>
 #include <OSYS.h>
 #include <OOPTMENU.h>
+#include <LanguageMenu.h>
+#include <LabelText.h>
+#include <locale.h>
+#include "gettext.h"
 
 
 enum { BASIC_OPTION_X_SPACE = 78,
@@ -51,6 +55,9 @@ enum { SERVICE_OPTION_X_SPACE = 180,
 enum { SLIDE_BUTTON_WIDTH = 23,
 		 SLIDE_BUTTON_HEIGHT = 24 };
 
+enum { LANGUAGE_OPTION_X_SPACE = LanguageMenu::OPTION_BUTTON_X2-LanguageMenu::OPTION_BUTTON_X1+1,
+		 LANGUAGE_OPTION_HEIGHT = LanguageMenu::OPTION_BUTTON_Y2-LanguageMenu::OPTION_BUTTON_Y1+1 };
+
 static char race_table[MAX_RACE_TABLE] =		// race translation table
 {
 	RACE_CHINESE, RACE_GREEK, RACE_JAPANESE, RACE_MAYA,
@@ -64,6 +71,7 @@ static char reverse_race_table[MAX_RACE_TABLE] =		// race translation table
 
 static void disp_virtual_button(ButtonCustom *button, int);
 static void disp_slide_bar(SlideBar *slideBar, int);
+static void disp_label();
 
 // return 1 if ok, config is changed
 #define IGOPTION_SE_VOL          0x00000001
@@ -77,6 +85,7 @@ static void disp_slide_bar(SlideBar *slideBar, int);
 #define IGOPTION_SHOW_ICON       0x00000100
 #define IGOPTION_DRAW_PATH       0x00000200
 #define IGOPTION_MAP_ID          0x00000400
+#define IGOPTION_LANGUAGE        0x00000800
 #define IGOPTION_PAGE            0x40000000
 #define IGOPTION_ALL             0x7FFFFFFF
 
@@ -104,6 +113,8 @@ void OptionMenu::enter(char untilExitFlag)
 
 	Config& tempConfig = config;
 	old_config = config;
+	strcpy(old_language, locale_res.language);
+	language_menu.close();
 
 	// -------- initialize sound effect volume --------//
 	se_vol_slide.init_slide(264, 123, 420, 123+SLIDE_BUTTON_HEIGHT-1, 
@@ -180,6 +191,12 @@ void OptionMenu::enter(char untilExitFlag)
 			disp_virtual_button, ButtonCustomPara(&show_path_group, i), 0, 0);
 	}
 
+	// --------- initialize language button ---------- //
+
+	language_button.create(LanguageMenu::OPTION_BUTTON_X1, LanguageMenu::OPTION_BUTTON_Y1,
+		LanguageMenu::OPTION_BUTTON_X2, LanguageMenu::OPTION_BUTTON_Y2,
+		disp_virtual_button, ButtonCustomPara(NULL, 0), 1, 0);
+
 	// --------- other buttons --------//
 	start_button.create(200, 520, "RETURN-U", "RETURN-D", 1, 0);
 	cancel_button.create(416, 520, "CANCEL-U", "CANCEL-D", 1, 0);
@@ -221,7 +238,19 @@ void OptionMenu::disp(int needRepaint)
 		if( refresh_flag & IGOPTION_PAGE )
 		{
 			image_interface.put_to_buf( &vga_back, "OPTIONS");
+			language_menu.disp_option();		// before the texts: it copies a part of a panel
+			disp_label();
 			vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
+
+			// TRANSLATORS: Button that closes the options and goes back to the game, keeping the changes
+			const char* returnStr = _("Return");
+			const char* cancelStr = _("Cancel");
+			LabelFormat format(LABEL_GOLD);
+
+			Button3D::fit_label(returnStr, &format);
+			Button3D::fit_label(cancelStr, &format);
+			start_button.set_label(returnStr, format);
+			cancel_button.set_label(cancelStr, format);
 
 			start_button.paint();
 			cancel_button.paint();
@@ -276,7 +305,10 @@ void OptionMenu::disp(int needRepaint)
 		}
 
 		refresh_flag = 0;
+		needRepaint = 1;
 	}
+
+	language_menu.disp(needRepaint);
 }
 
 
@@ -285,6 +317,16 @@ int OptionMenu::detect()
 {
 	if( !active_flag )
 		return 0;
+
+	if( language_menu.is_active() )
+	{
+		if( language_menu.detect() )
+			update_flag |= IGOPTION_LANGUAGE;
+
+		if( !language_menu.is_active() )
+			refresh_flag = IGOPTION_ALL;
+		return 1;
+	}
 
 	Config &tempConfig = config;
 
@@ -376,6 +418,10 @@ int OptionMenu::detect()
 		//refresh_flag |= IGOPTION_DRAW_PATH;
 		update_flag |= IGOPTION_DRAW_PATH;
 	}
+	else if( language_button.detect() )
+	{
+		language_menu.enter();
+	}
 	else if( start_button.detect(KEY_RETURN) )
 	{
 		if( &config != &tempConfig)
@@ -393,10 +439,16 @@ int OptionMenu::detect()
 			fileConfig.save("CONFIG.DAT");
 		}
 
+		if( update_flag & IGOPTION_LANGUAGE )
+			language_menu.save_choice();
+
 	}
 	else if( cancel_button.detect(KEY_ESC) )
 	{
 		config = old_config;
+
+		if( strcmp(old_language, locale_res.language) )
+			locale_res.set_language(old_language);
 
 		exit(0);
 	}
@@ -427,8 +479,12 @@ void OptionMenu::exit(int action)
 
 	// temporary disable active_flag for info.rest_game_scr to call info.disp
 	active_flag = 0;
-	info.rest_game_scr();
+	info.rest_game_scr(1);		// 1-keep the sub-menu opened
 	active_flag = 1;
+
+	// what has just been restored may be in another language
+	if( update_flag & IGOPTION_LANGUAGE )
+		sys.need_redraw_flag = 1;
 
    power.win_opened = 0;
 	active_flag = 0;
@@ -443,6 +499,127 @@ void OptionMenu::abort()
    power.win_opened = 0;
 	active_flag = 0;
 }
+
+// ---------- begin of static function disp_label -----//
+//
+// Write the texts of the menu on its image, which is in the back buffer.
+//
+static void disp_label()
+{
+	enum { HEADING, SLIDE, MUSIC_BUTTON, HELP_BUTTON, REPORT_BUTTON, NEWS_BUTTON, ICON_BUTTON, PATH_BUTTON, GROUP_COUNT };
+
+	const struct
+	{
+		short			x1, y1, x2, y2;
+		const char*	text;
+		char			group;		// the ones of a group have the same size
+	}
+	labelArray[] =
+	{
+		//------ headings ------//
+
+		{  63, 116, 255, 149, _("Sound Effects Volume"), HEADING },
+		{ 429, 116, 557, 149, _("Music Volume"), HEADING },
+		// TRANSLATORS: Before the buttons with the peoples: Chinese, Greek...
+		{  63, 162, 173, 195, _("Play Music"), HEADING },
+		{  63, 244, 113, 277, _("Help"), HEADING },
+		{ 389, 244, 563, 277, _("Reports Background"), HEADING },
+		{  63, 320, 189, 353, _("Display News"), HEADING },
+		// TRANSLATORS: The small emblem on top of the units
+		{ 389, 320, 563, 353, _("Show Unit Identities"), HEADING },
+		{  63, 402, 188, 435, _("Game Speed"), HEADING },
+		{  63, 448, 188, 481, _("Scrolling Speed"), HEADING },
+		{ 389, 422, 563, 455, _("Show Unit Paths"), HEADING },
+
+		//------ slide bars ------//
+
+		{ 264, 104, 314, 120, pgettext("Options|Volume", "Silent"), SLIDE },
+		{ 316, 104, 356, 120, pgettext("Options|Volume", "Low"), SLIDE },
+		{ 372, 104, 420, 120, pgettext("Options|Volume", "High"), SLIDE },
+		{ 566, 104, 616, 120, pgettext("Options|Volume", "Silent"), SLIDE },
+		{ 618, 104, 658, 120, pgettext("Options|Volume", "Low"), SLIDE },
+		{ 674, 104, 722, 120, pgettext("Options|Volume", "High"), SLIDE },
+		{ 194, 391, 234, 407, pgettext("Options|Speed", "Paused"), SLIDE },
+		{ 236, 391, 292, 407, pgettext("Options|Speed", "Low"), SLIDE },
+		{ 304, 391, 352, 407, pgettext("Options|Speed", "High"), SLIDE },
+		{ 198, 434, 252, 450, pgettext("Options|Speed", "Low"), SLIDE },
+		{ 304, 434, 352, 450, pgettext("Options|Speed", "High"), SLIDE },
+
+		//------ buttons, in the order of race_table: the space inside of the frame of BAS_DOWN ------//
+
+		{ 187, 166, 251, 189, _("Chinese"), MUSIC_BUTTON },
+		{ 265, 166, 329, 189, _("Greek"), MUSIC_BUTTON },
+		{ 343, 166, 407, 189, _("Japanese"), MUSIC_BUTTON },
+		{ 421, 166, 485, 189, _("Maya"), MUSIC_BUTTON },
+		{ 499, 166, 563, 189, _("Persian"), MUSIC_BUTTON },
+		{ 577, 166, 641, 189, _("Norman"), MUSIC_BUTTON },
+		{ 655, 166, 719, 189, _("Viking"), MUSIC_BUTTON },
+
+		{ 126, 248, 190, 271, pgettext("Options|Help", "None"), HELP_BUTTON },
+		{ 204, 248, 268, 271, pgettext("Options|Help", "Brief"), HELP_BUTTON },
+		{ 282, 248, 346, 271, pgettext("Options|Help", "Detailed"), HELP_BUTTON },
+
+		{ 578, 248, 642, 271, pgettext("Options|Reports", "Opaque"), REPORT_BUTTON },
+		{ 656, 248, 720, 271, pgettext("Options|Reports", "Transparent"), REPORT_BUTTON },
+
+		{ 204, 324, 268, 347, pgettext("Options|News", "All"), NEWS_BUTTON },
+		{ 282, 324, 346, 347, pgettext("Options|News", "Major"), NEWS_BUTTON },
+
+		{ 578, 324, 642, 347, pgettext("Options|Identities", "Always"), ICON_BUTTON },
+		{ 656, 324, 720, 347, pgettext("Options|Identities", "Under Cursor"), ICON_BUTTON },
+
+		{ 578, 412, 642, 435, _("No"), PATH_BUTTON },
+		{ 656, 412, 720, 435, pgettext("Options|Paths", "World Map"), PATH_BUTTON },
+		{ 578, 444, 642, 467, pgettext("Options|Paths", "Main Map"), PATH_BUTTON },
+		{ 656, 444, 720, 467, pgettext("Options|Paths", "Both"), PATH_BUTTON },
+	};
+
+	enum { LABEL_COUNT = sizeof(labelArray)/sizeof(labelArray[0]) };
+
+	char useBackBuf = vga.use_back_buf;
+	vga.use_back();
+
+	for( int group=0 ; group<GROUP_COUNT ; group++ )
+	{
+		LabelFormat format = group==HEADING ? LabelFormat(LABEL_BUTTON, 2, 20, LABEL_LEFT) :
+			group==SLIDE ? LabelFormat(LABEL_BUTTON, 1, 13) : LabelFormat(LABEL_BUTTON, 2, 15);
+
+		for( int put=0 ; put<=1 ; put++ )		// find the size first
+		{
+			for( int i=0 ; i<LABEL_COUNT ; i++ )
+			{
+				if( labelArray[i].group != group )
+					continue;
+
+				int x1 = labelArray[i].x1, y1 = labelArray[i].y1, x2 = labelArray[i].x2, y2 = labelArray[i].y2;
+
+				//--- a button with two lines needs a smaller letter: the ones beside it don't ---//
+
+				if( group > SLIDE )
+				{
+					LabelFormat ownFormat(LABEL_BUTTON, 2, 15);
+
+					if( label_text.fit(x2-x1+1, y2-y1+1, labelArray[i].text, &ownFormat) > 1 )
+					{
+						if( put )
+							label_text.put(x1, y1, x2, y2, labelArray[i].text, ownFormat);
+						continue;
+					}
+				}
+
+				if( put )
+					label_text.put(x1, y1, x2, y2, labelArray[i].text, format);
+				else
+					label_text.fit(x2-x1+1, y2-y1+1, labelArray[i].text, &format);
+			}
+		}
+	}
+
+	if( !useBackBuf )
+		vga.use_front();
+}
+// ---------- end of static function disp_label -----//
+
 
 // ---------- begin of static function disp_virtual_button -----//
 static void disp_virtual_button(ButtonCustom *button, int)
@@ -479,6 +656,11 @@ static void disp_virtual_button(ButtonCustom *button, int)
 			button->y2-button->y1+1 == SERVICE_OPTION_HEIGHT )
 		{
 			image_interface.put_front(button->x1, button->y1, "NMPG-1BD");
+		}
+		else if( button->x2-button->x1+1 == LANGUAGE_OPTION_X_SPACE &&
+			button->y2-button->y1+1 == LANGUAGE_OPTION_HEIGHT )
+		{
+			image_interface.put_front(button->x1, button->y1, "MENU-DWN");
 		}
 	}
 	mouse.show_area();

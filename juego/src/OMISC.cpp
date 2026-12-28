@@ -31,8 +31,6 @@
 #include <errno.h>
 #endif 
 
-#include <SDL.h>
-
 #include <string.h>
 #include <stdlib.h>
 #include <c99_printf.h>
@@ -43,6 +41,7 @@
 #include <ALL.h>
 #include <OSTR.h>
 #include <OMISC.h>
+#include <LocaleRes.h>
 
 #define	MOVE_AROUND_TABLE_SIZE	900
 
@@ -50,13 +49,7 @@ static char		move_around_table_x[MOVE_AROUND_TABLE_SIZE] = {0};
 static char		move_around_table_y[MOVE_AROUND_TABLE_SIZE] = {0};
 static short	move_around_table_size = 0;
 
-#if(defined(SPANISH))
-	#define THOUSAND_SEPARATOR '.'
-	#define DECIMAL_SEPARATOR ','
-#else
-	#define THOUSAND_SEPARATOR ','
-	#define DECIMAL_SEPARATOR '.'
-#endif
+#define DECIMAL_SEPARATOR '.'			// only format(double) uses it, and no text of the game does
 //-------- Start of function Misc::delay -------------//
 //
 // Misc::delay for specified seconds
@@ -660,7 +653,7 @@ int Misc::check_sum(char* str, int len)
 //
 // int   inNum    = the number to be formated
 //
-// [int] formatType = 1 - 1,000,000  add thousand seperator
+// [int] formatType = 1 - 1,000,000  add thousand seperator, the one of the current language
 //                    2 - $1,000,000 add thousand seperator and dollar sign
 //                    3 - 56% add percentage sign % at the end of the number
 //                    4 - 1000000, no thousand seperator
@@ -672,8 +665,9 @@ int Misc::check_sum(char* str, int len)
 //
 char* Misc::format( int inNum, int formatType )
 {
-   static char outBuf[35];
+   static char outBuf[60];
    static char longBuf[25];
+   const char* thousandSeparator = locale_res.thousand_separator();
    char   *outPtr=outBuf;
    char   *longStr;
    int    i, intDigit, sign;
@@ -707,7 +701,10 @@ char* Misc::format( int inNum, int formatType )
 		if( formatType != 4 )		// no thousand separators for format 4
 		{
 			if( i%3 == 0 && i < intDigit )
-				*outPtr++ = THOUSAND_SEPARATOR;
+			{
+				strcpy( outPtr, thousandSeparator );
+				outPtr += strlen(outPtr);
+			}
 		}
 
 		*outPtr++ = *longStr++;
@@ -747,7 +744,8 @@ char* Misc::format( int inNum, int formatType )
 //
 char* Misc::format(double inNum, int formatType)
 {
-   static char outBuf[35];
+   static char outBuf[120];
+   const char* thousandSeparator = locale_res.thousand_separator();
    char   *outPtr=outBuf;
    char   floatBuf[35];
    char   *floatStr;
@@ -777,7 +775,10 @@ char* Misc::format(double inNum, int formatType)
    for( i=intDigit ; i>0 ; i-- )
    {
       if( i%3 == 0 && i < intDigit )
-         *outPtr++ = THOUSAND_SEPARATOR;
+      {
+         strcpy( outPtr, thousandSeparator );
+         outPtr += strlen(outPtr);
+      }
 
       *outPtr++ = *floatStr++;
    }
@@ -1396,15 +1397,6 @@ char* Misc::num_th(int inNum)
    return str;
 }
 //---------- End of function Misc::num_th ---------//
-
-
-//------- Begin of function Misc::get_time ---------//
-//
-unsigned long Misc::get_time()
-{
-	return SDL_GetTicks();
-}
-//---------- End of function Misc::get_time ---------//
 
 
 //------- Begin of function Misc::del_array_rec ---------//

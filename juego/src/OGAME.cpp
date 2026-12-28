@@ -24,20 +24,13 @@
 #include <ALL.h>
 #include <COLCODE.h>
 #include <OSYS.h>
-#include <OVGA.h>
-#include <OFONT.h>
-#include <OMOUSE.h>
-#include <OMOUSECR.h>
-#include <OBUTTON.h>
 #include <OUNITALL.h>
 #include <OBULLET.h>
 #include <OTERRAIN.h>
 #include <OPLANT.h>
 #include <OWORLD.h>
-#include <OPOWER.h>
 #include <OSITE.h>
 #include <ORACERES.h>
-#include <OWALLRES.h>
 #include <OTECHRES.h>
 #include <OGODRES.h>
 #include <OMONSRES.h>
@@ -45,7 +38,6 @@
 #include <OTownNetwork.h>
 #include <ONATION.h>
 #include <OFIRM.h>
-#include <OIMGRES.h>
 #include <OINFO.h>
 #include <OSPRITE.h>
 #include <OGAMESET.h>
@@ -59,16 +51,13 @@
 #include <OTALKRES.h>
 #include <OSNOWRES.h>
 #include <OSNOWG.h>
-#include <OEXPMASK.h>
-#include <OSE.h>
-#include <OSERES.h>
 #include <OROCKRES.h>
 #include <OROCK.h>
 #include <OEFFECT.h>
-#include <OAUDIO.h>
-#include <OMUSIC.h>
 #include <OTORNADO.h>
 #include <OWARPT.h>
+#include <SimEvent.h>
+#include <SimFront.h>
 // ##### begin Gilbert 2/10 #######//
 #include <OFIRMDIE.h>
 // ##### end Gilbert 2/10 #######//
@@ -115,19 +104,16 @@ int Game::init(int loadGameCall)
 
 	int originalRandomSeed = misc.get_random_seed();
 
-	music.stop();
+	sim_events.clear();			// the last game may have left some, and they are about its objects
 
-	// ----- set waiting cursor -------- //
-	int oldCursor = mouse_cursor.get_icon();
-	mouse_cursor.set_icon(CURSOR_WAITING);
+	saved_view.init();
+
+	sim_front->game_init_begin(loadGameCall);
 
 	//------- init game data class ---------//
 
 	game_set.open_set(1);             // open the default game set
 
-	char tpictFile[] = DIR_RES"I_TPICT?.RES";
-	*(strstr( tpictFile, "?")) = '0' + config.terrain_set;
-	image_tpict.init(tpictFile,1,0);		// config.terrain_set dependent, must load before town_res.init and terrain_res.init
 	terrain_res.init();
 	plant_res.init();
 	tech_res.init();
@@ -148,9 +134,6 @@ int Game::init(int loadGameCall)
 	hill_res.init();
 	snow_res.init();
 	rock_res.init();
-	explored_mask.init(vga.vga_color_table);
-   se_res.init1();
-	se_res.init2(&se_ctrl);
 	talk_res.init();
 
 	//------- init game data class ---------//
@@ -175,13 +158,12 @@ int Game::init(int loadGameCall)
 
    //------ init game surface class ----------//
 
-	power.init();
    world.init();
    battle.init();
    news_array.init();
 
 	if( !loadGameCall )
-		info.init();   // it reads in the panel texture and copy it to vga_back's buffer
+		info.init();
 
    //---------------------------------------------//
 
@@ -216,9 +198,7 @@ int Game::init(int loadGameCall)
 
 	err_when( originalRandomSeed != misc.get_random_seed() );
 
-	// ----- restore from waiting cursor -------- //
-
-	mouse_cursor.restore_icon(oldCursor);
+	sim_front->game_init_end(loadGameCall);
 
 	game_has_ended = 0;
 
@@ -244,15 +224,7 @@ void Game::deinit(int loadGameCall)
 		return;
 	game_mode = GAME_POSTGAME;
 
-	power.disable();     // disable power, which handle mouse inputs
-
-	music.stop();
-	audio.stop_wav();
-
-	//----- set waiting cursor -------- //
-
-	int oldCursor = mouse_cursor.get_icon();
-	mouse_cursor.set_icon(CURSOR_WAITING);
+	sim_front->game_deinit_begin(loadGameCall);
 
 	//------- deinit game data class ---------//
 
@@ -281,12 +253,8 @@ void Game::deinit(int loadGameCall)
 	battle.deinit();
 	news_array.deinit();
 
-	if( !loadGameCall )
-		info.deinit();
-
 	//------- deinit game data class ---------//
 
-	image_tpict.deinit();
 	terrain_res.deinit();
 	plant_res.deinit();
 	tech_res.deinit();
@@ -307,15 +275,11 @@ void Game::deinit(int loadGameCall)
 	hill_res.deinit();
 	snow_res.deinit();
 	rock_res.deinit();
-	explored_mask.deinit();
-	se_res.deinit();
 	talk_res.deinit();
 
 	game_set.close_set();           // close the game set
 
-	//----- restore from waiting cursor -------- //
-
-	mouse_cursor.restore_icon(oldCursor);
+	sim_front->game_deinit_end(loadGameCall);
 
 	init_flag=0;
 }

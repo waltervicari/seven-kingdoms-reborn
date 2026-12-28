@@ -27,6 +27,7 @@
 #include <OUNITRES.h>
 #include <OFIRMRES.h>
 #include <OCONFIG.h>
+#include <CharConv.h>
 #include <dbglog.h>
 #include "gettext.h"
 #include <FilePath.h>
@@ -53,6 +54,12 @@ static char  table_monster_type[5] = { OPTION_MONSTER_DEFENSIVE, OPTION_MONSTER_
 static char  table_start_up_has_mine_nearby[5] = { 1, 1, 0, 0, 0 };
 static char  table_random_start_up[5] = { 0, 0, 0, 1, 1 };
 
+//------ the config of the player while a loaded game is being played, see keep_player_config() -------//
+
+static char   player_config_kept = 0;
+static Config player_config;
+static Config loaded_config;			// the one with which the loaded game started
+
 //--------- Begin of function Config::init -----------//
 
 void Config::init()
@@ -69,6 +76,8 @@ void Config::init()
 
 void Config::deinit()
 {
+	restore_player_config();		// if the game quits without going back to the main menu
+
 	config.save("CONFIG.DAT");		// save the config when the game quits
 
 	default_game_setting();
@@ -150,11 +159,58 @@ void Config::default_cheat_setting()
 void Config::default_local_game_setting()
 {
 	race_id = 1;
-	strcpy(player_name, "New Player");
+	strcpy(player_name, DEFAULT_PLAYER_NAME);
 	player_nation_color = 1;
 	expired_flag = 0;
 }
 //--------- End of function Config::default_local_game_setting ---------//
+
+
+//--------- Begin of function Config::disp_player_name ---------//
+//
+// The default player name is always stored in English: in CONFIG.DAT, in
+// saved games and in network messages. It is only translated when displayed,
+// so it follows the language of the game.
+//
+// The names are in UTF-8. Those of 2.15.7 and before are in ISO-8859-1, and they
+// are returned as they are: Font draws both, and GetA converts them to edit them.
+//
+// <const char*> name - a player name, as stored
+//
+// return: the name to display, no longer than HUMAN_NAME_LEN bytes
+//
+const char* Config::disp_player_name(const char* name)
+{
+	static char dispName[HUMAN_NAME_LEN+1];
+
+	if( strcmp(name, DEFAULT_PLAYER_NAME) )
+		return name;
+
+	// TRANSLATORS: Default name of the player, 20 bytes in UTF-8 at most. The first word alone names the kingdom: "New's Kingdom", so put first a word that works there.
+	const char* transName = _("New Player");
+
+	copy_utf8(dispName, transName, HUMAN_NAME_LEN);
+
+	return dispName;
+}
+//--------- End of function Config::disp_player_name ---------//
+
+
+//--------- Begin of function Config::store_player_name ---------//
+//
+// The opposite of disp_player_name().
+//
+// <char*>       dest     - where to store it, HUMAN_NAME_LEN+1 bytes
+// <const char*> dispName - the name as displayed or entered by the player
+//
+void Config::store_player_name(char* dest, const char* dispName)
+{
+	if( !strcmp(dispName, disp_player_name(DEFAULT_PLAYER_NAME)) )
+		dispName = DEFAULT_PLAYER_NAME;
+
+	copy_utf8(dest, dispName, HUMAN_NAME_LEN);
+}
+//--------- End of function Config::store_player_name ---------//
 
 
 //--------- Begin of function Config::default_preference ---------//
@@ -340,6 +396,79 @@ void Config::change_preference( Config &c )
 }
 
 
+//--------- Begin of function Config::keep_player_config --------//
+//
+// A loaded game (a saved game, a tutorial or a scenario) is played with the
+// config saved in it. Call this before loading it, set_loaded_config() after
+// loading it and restore_player_config() when it ends.
+//
+// If the game being played was loaded too, the config to go back to is still the
+// one before it.
+//
+void Config::keep_player_config()
+{
+	if( player_config_kept )
+	{
+		Config gameConfig = *this;
+
+		restore_player_config();
+		player_config = *this;
+		*this = gameConfig;
+	}
+	else
+		player_config = *this;
+
+	player_config_kept = 1;
+	loaded_config = *this;
+}
+//--------- End of function Config::keep_player_config --------//
+
+
+//--------- Begin of function Config::set_loaded_config --------//
+//
+// The config of the loaded game is ready: what changes from now on is changed by
+// the player. See keep_player_config().
+//
+void Config::set_loaded_config()
+{
+	loaded_config = *this;
+}
+//--------- End of function Config::set_loaded_config --------//
+
+
+//--------- Begin of function Config::restore_player_config --------//
+//
+// Go back to the config of the player: the name, the options of a new game and
+// the preferences. The preferences which the player has changed in the option
+// menu during the loaded game are kept. It does nothing if no game has been loaded.
+//
+void Config::restore_player_config()
+{
+	if( !player_config_kept )
+		return;
+
+	player_config_kept = 0;
+
+	Config endConfig = *this;
+
+	*this = player_config;
+
+	#define KEEP_IF_CHANGED(var)	if( endConfig.var != loaded_config.var ) var = endConfig.var
+
+	KEEP_IF_CHANGED(opaque_report);
+	KEEP_IF_CHANGED(disp_news_flag);
+	KEEP_IF_CHANGED(scroll_speed);
+	KEEP_IF_CHANGED(help_mode);
+	KEEP_IF_CHANGED(show_all_unit_icon);
+	KEEP_IF_CHANGED(show_unit_path);
+	KEEP_IF_CHANGED(music_flag);
+	KEEP_IF_CHANGED(wav_music_volume);
+	KEEP_IF_CHANGED(sound_effect_flag);
+	KEEP_IF_CHANGED(sound_effect_volume);
+}
+//--------- End of function Config::restore_player_config --------//
+
+
 //--------- Begin of function Config::enable_weather_visual --------//
 void Config::enable_weather_visual()
 {
@@ -400,7 +529,7 @@ int Config::save(const char *filename)
 	if( full_path.error_flag )
 		return 0;
 
-	if( !configFile.file_create(full_path) )
+	if( !configFile.file_create(full_path, 0) )		// 0-the game can go on without it
 		return 0;
 
 	int retFlag = write_file(&configFile);

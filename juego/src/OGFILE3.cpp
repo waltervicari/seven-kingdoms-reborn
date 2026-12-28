@@ -938,8 +938,6 @@ int Firm::read_file(File* filePtr)
 			workerPtr->read_record(worker_record_array+i);
 		}
 		mem_del(worker_record_array);
-
-		sort_worker(); // if this one selected, refresh interface
 	}
 
 	return 1;
@@ -1119,7 +1117,26 @@ int FirmMarket::write_derived_file(File *filePtr)
 //--------- Begin of function FirmMarket::read_derived_file ---------//
 int FirmMarket::read_derived_file(File* filePtr)
 {
-	if( !filePtr->file_read(&gf_rec, sizeof(FirmMarketGF)) )
+	// The 64-bit versions before 2.15.7 saved the pointers with 8 bytes instead of 4,
+	// so what comes after them is further on. The size of the record tells.
+
+	enum { POINTER_EXTRA_SIZE = (MAX_RAW+MAX_PRODUCT)*4 };
+	char oldRecord[sizeof(FirmMarketGF)+POINTER_EXTRA_SIZE];
+
+	long recordPos = filePtr->file_pos();
+	int recordSize = filePtr->file_get_unsigned_short();
+	filePtr->file_seek(recordPos);
+
+	if( recordSize == sizeof(oldRecord) )
+	{
+		const int pointerPos = offsetof(FirmMarketGF, market_raw_array);
+
+		if( !filePtr->file_read(oldRecord, sizeof(oldRecord)) )
+			return 0;
+		memcpy( &gf_rec, oldRecord, pointerPos );
+		memcpy( (char*)&gf_rec + pointerPos, oldRecord + pointerPos + POINTER_EXTRA_SIZE, sizeof(FirmMarketGF)-pointerPos );
+	}
+	else if( !filePtr->file_read(&gf_rec, sizeof(FirmMarketGF)) )
 		return 0;
 	read_derived_record(&gf_rec.firm_market);
 

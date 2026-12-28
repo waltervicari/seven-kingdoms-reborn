@@ -143,22 +143,6 @@ void Town::draw_farm(int absBaseX, int absBaseY, int farmId)
 //-------- End of function Town::draw_farm -----------//
 
 
-//------- Begin of function Town::is_in_zoom_win -----------//
-//
-// Whether the town section is in the current zoom window.
-//
-int Town::is_in_zoom_win()
-{
-	int x1=world.zoom_matrix->top_x_loc;
-	int y1=world.zoom_matrix->top_y_loc;
-	int x2=x1+world.zoom_matrix->disp_x_loc-1;
-	int y2=y1+world.zoom_matrix->disp_y_loc-1;
-
-	return misc.is_touch( x1, y1, x2, y2, loc_x1, loc_y1, loc_x2, loc_y2 );
-}
-//--------- End of function Town::is_in_zoom_win -----------//
-
-
 //------- Begin of function Town::draw_selected -----------//
 //
 // Draw a square around the town section on the map.
@@ -327,7 +311,7 @@ int Town::draw_detect_link_line(int actionDetect)
 			// Only perform checks on migration (draw/detect) when the 'active' part of the town is within
 			// the zoom matrix
 			if ( world.zoom_matrix->is_bitmap_clip( townX-11, townY-11, bitmapPtr ) &&
-				 can_migrate(townRecno) )
+				 can_migrate(townRecno, false, browse_selected_race_id()) )
 			{
 				if( actionDetect )
 				{
@@ -358,46 +342,3 @@ int Town::draw_detect_link_line(int actionDetect)
 	return 0;
 }
 //------- End of function Town::draw_detect_link_line ---------//
-
-
-//------- Begin of function Town::can_toggle_firm_link ---------//
-//
-// Return whether this town can toggle the link to the given
-// firm.
-// 
-int Town::can_toggle_firm_link(int firmRecno)
-{
-	if( !nation_recno )		// cannot toggle for independent town
-		return 0;
-
-	//------------------------------------//
-
-	Firm* firmPtr;
-
-	for( int i=0 ; i<linked_firm_count ; i++ )
-	{
-		if( linked_firm_array[i] != firmRecno )
-			continue;
-
-		firmPtr = firm_array[linked_firm_array[i]];
-
-		switch( firmPtr->firm_id )
-		{
-			//-- you can only toggle a link to a camp if the camp is yours --//
-
-			case FIRM_CAMP:
-				return firmPtr->nation_recno == nation_recno;
-
-			//--- town to market link is governed by trade treaty and cannot be toggled ---//
-
-			case FIRM_MARKET:		
-				return 0;			// !nation_array[nation_recno]->get_relation(firmPtr->nation_recno)->trade_treaty;
-
-			default:
-				return firm_res[firmPtr->firm_id]->is_linkable_to_town;
-		}
-	}
-
-	return 0;
-}
-//------- Begin of function Town::can_toggle_firm_link ---------//

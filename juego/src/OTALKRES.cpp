@@ -32,9 +32,8 @@
 #include <ONATION.h>
 #include <OTALKRES.h>
 #include <OREMOTE.h>
-// #### begin Gilbert 9/10 ######//
-#include <OSE.h>
-// #### end Gilbert 9/10 ######//
+#include <SimEvent.h>
+#include <SimView.h>
 #include "gettext.h"
 
 //---------- the subtitle area ----------//
@@ -42,14 +41,10 @@
 enum { TALK_X1 = ZOOM_X1+16,
 		 TALK_Y1 = ZOOM_Y1+252,
 		 TALK_X2 = ZOOM_X2-16,
-		 TALK_Y2 = ZOOM_Y2-86,
+		 TALK_Y2 = ZOOM_Y2-NEWS_REPORT_HEIGHT,
 	  };
 
 enum { TALK_LINE_HEIGHT = 18 };
-
-//------- define constant --------//
-
-#define MESSAGE_SENT_STR		_("The message has been sent.")
 
 //------- define static vars -------//
 
@@ -121,6 +116,7 @@ int TalkRes::set_talk_choices()
 	talk_choice_count = 0;
 	choice_question = NULL;
 	choice_question_second_line = NULL;
+	message_sent_flag = 0;
 	cur_choice_id = 0;
 
 	//------------------------------------//
@@ -334,6 +330,28 @@ int TalkRes::add_declare_war_choices()
 //----- End of function TalkRes::add_declare_war_choices -------//
 
 
+//---- Begin of static function amount_str ------//
+//
+// An amount as one of the answers of a question. The text is kept until the next question.
+//
+// <int> amount     - the amount
+// <int> formatType - see Misc::format()
+//
+static const char* amount_str(int amount, int formatType)
+{
+	enum { MAX_AMOUNT_CHOICE=8 };		// no question has more
+
+	static char strArray[MAX_AMOUNT_CHOICE][30];
+	static int  lastId;
+
+	lastId = (lastId+1) % MAX_AMOUNT_CHOICE;
+	snprintf( strArray[lastId], sizeof(strArray[0]), "%s.", misc.format(amount, formatType) );
+
+	return strArray[lastId];
+}
+//----- End of static function amount_str -------//
+
+
 //---- Begin of function TalkRes::add_buy_food_choices ------//
 //
 int TalkRes::add_buy_food_choices()
@@ -344,13 +362,12 @@ int TalkRes::add_buy_food_choices()
 	{
 		choice_question = _("How much food do you want to purchase?");
 
-		static const char* qtyStrArray[] = { "500.", "1000.", "2000.", "4000." };
 		static short qtyArray[] = { 500, 1000, 2000, 4000 };
 
 		for( int i=0 ; i<4 ; i++ )
 		{
 			if( (~nation_array)->cash >= qtyArray[i] * MIN_FOOD_PURCHASE_PRICE / 10 )
-				add_talk_choice( qtyStrArray[i], qtyArray[i] );
+				add_talk_choice( amount_str(qtyArray[i], 1), qtyArray[i] );
 		}
 
 		return 1;
@@ -359,13 +376,12 @@ int TalkRes::add_buy_food_choices()
 	{
 		choice_question = _("How much do you offer for 10 units of food?");
 
-		static const char* priceStrArray[] = { "$5.", "$10.", "$15.", "$20." };
 		static short priceArray[] = { 5, 10, 15, 20 };
 
 		for( int i=0 ; i<4 ; i++ )
 		{
 			if( i==0 || (~nation_array)->cash >= cur_talk_msg.talk_para1 * priceArray[i] / 10 )		// i==0 to at least add one option
-				add_talk_choice( priceStrArray[i], priceArray[i] );
+				add_talk_choice( amount_str(priceArray[i], 2), priceArray[i] );
 		}
 
 		return 1;
@@ -383,7 +399,6 @@ int TalkRes::add_tribute_choices()
 	if( cur_talk_msg.talk_para1 )
 		return 0;
 
-	static const char* tributeStrArray[] = { "$500.", "$1000.", "$2000.", "$3000.", "$4000." };
 	static short tributeAmtArray[] = { 500, 1000, 2000, 3000, 4000 };
 
 	for( int i=0 ; i<5 ; i++ )
@@ -392,7 +407,7 @@ int TalkRes::add_tribute_choices()
 			 cur_talk_msg.talk_id == TALK_DEMAND_AID ||
 			 (~nation_array)->cash >= tributeAmtArray[i] )
 		{
-			add_talk_choice( tributeStrArray[i], tributeAmtArray[i] );
+			add_talk_choice( amount_str(tributeAmtArray[i], 2), tributeAmtArray[i] );
 		}
 	}
 
@@ -439,10 +454,11 @@ int TalkRes::add_give_tech_choices()
 
 		err_when( nationLevel<1 || nationLevel>3 );
 
-		static const char* verStrArray[] = { "Mark I", "Mark II", "Mark III" };
+		// TRANSLATORS: Version of a weapon technology, an answer to "Which version?"
+		static const char* verStrArray[] = { N_("Mark I"), N_("Mark II"), N_("Mark III") };
 
 		for( i=1 ; i<=MIN(3, nationLevel) ; i++ )
-			add_talk_choice( verStrArray[i-1], i );
+			add_talk_choice( _(verStrArray[i-1]), i );
 
 		return 1;
 	}
@@ -461,16 +477,13 @@ int TalkRes::add_request_surrender_choices()
 
 	choice_question = _("How much do you offer?");
 
-	static const char* strArray[] = { "$5000.", "$7500.", "$10000.",
-		"$15000.", "$20000.", "$30000.", "$40000.", "$50000." };
-
 	static int amtArray[] = { 5000, 7500, 10000, 15000, 20000, 30000, 40000, 50000 };
 
 	for( int i=0 ; i<8 ; i++ )
 	{
 		if( (~nation_array)->cash >= amtArray[i] )
 		{
-			add_talk_choice( strArray[i], amtArray[i]/10 );		// divided by 10 to cope with the limit of <short>
+			add_talk_choice( amount_str(amtArray[i], 2), amtArray[i]/10 );		// divided by 10 to cope with the limit of <short>
 		}
 	}
 
@@ -796,7 +809,7 @@ void TalkRes::send_talk_msg_now(TalkMsg* talkMsgPtr)
 			// ###### begin Gilbert 9/10 ########//
 			// sound effect
 			if( toNation->get_relation(talkMsgPtr->from_nation_recno)->has_contact )
-				se_ctrl.immediate_sound(talkMsgPtr->talk_id==TALK_DECLARE_WAR ? (char*)"DECL_WAR":(char*)"GONG");
+				sim_events.notice_sound(talkMsgPtr->talk_id==TALK_DECLARE_WAR ? "DECL_WAR" : "GONG");
 			// ###### end Gilbert 9/10 ########//
 			break;
 
@@ -866,7 +879,7 @@ void TalkRes::reply_talk_msg(int talkMsgRecno, char replyType, char remoteAction
 			news_array.diplomacy( talkMsgRecno );
 			// ###### begin Gilbert 9/10 ########//
 			// sound effect
-			se_ctrl.immediate_sound("GONG");
+			sim_events.notice_sound("GONG");
 			// ###### end Gilbert 9/10 ########//
 			break;
 
@@ -904,12 +917,14 @@ void TalkRes::reply_talk_msg(int talkMsgRecno, char replyType, char remoteAction
 
 void TalkRes::disp_talk()
 {
+	update_language();
+
 	//----- if the player can send no more message to the nation ---//
 
 	if( !info.player_reply_mode &&
 		 !can_send_any_msg(cur_talk_msg.to_nation_recno, nation_array.player_recno) )
 	{
-		if( !( choice_question && strcmp(choice_question, MESSAGE_SENT_STR)==0 ) )		// if it's currently displaying the has sent notification, display that message
+		if( !message_sent_flag )		// if it's currently displaying the has sent notification, display that message
 		{
 			const char* msgStr = _("You've sent too many messages to this kingdom. You cannot send any new messages until the existing ones are processed.");
 
@@ -1016,10 +1031,9 @@ int TalkRes::detect_talk_choices()
 //
 int TalkRes::detect_talk()
 {
-	//----- if the message which player is reply is deleted (this can only happen when the player stays on the reply message screen for almost 1 year without doing anything and then the message is automatically deleted after having being kept for 1 year ---//
+	//--- close the conversation if the message which the player is replying can no longer be replied, as when its news disappears: the time to reply it is over, or it makes no sense any more ---//
 
-	if( reply_talk_msg_recno &&
-		 is_talk_msg_deleted(reply_talk_msg_recno) )		// the message may become invalid during the replying period
+	if( reply_talk_msg_recno && !can_reply_talk_msg(reply_talk_msg_recno) )
 	{
 		sys.set_view_mode(save_view_mode);
 
@@ -1051,6 +1065,8 @@ int TalkRes::detect_talk()
 				reply_talk_msg(reply_talk_msg_recno, REPLY_ACCEPT, COMMAND_PLAYER);
 			else
 				reply_talk_msg(reply_talk_msg_recno, REPLY_REJECT, COMMAND_PLAYER);
+
+			sim_view.process();		// the answer may have ended a kingdom, whose report can no longer be displayed
 		}
 
 		sys.set_view_mode(save_view_mode);
@@ -1066,8 +1082,7 @@ int TalkRes::detect_talk()
 
 	//---------------------------------------//
 
-	if( strcmp( talk_choice_array[choiceId-1].str, _("Cancel.") ) == 0 ||
-		 (choice_question && strcmp( choice_question, MESSAGE_SENT_STR )==0) )
+	if( !choicePara )		// "Cancel." or, if the message has been sent, "Continue."
 	{
 		cur_talk_msg.talk_id = 0;
 		init_conversion(cur_talk_msg.to_nation_recno);
@@ -1096,16 +1111,55 @@ int TalkRes::detect_talk()
 
 		//--- the message has been sent, display notification message ---//
 
-		choice_question = MESSAGE_SENT_STR;
-		choice_question_second_line = NULL;
-
-		talk_choice_count = 0;
-		add_talk_choice( _("Continue."), 0 );
+		set_message_sent();
 	}
 
 	return 1;
 }
 //-------- End of function TalkRes::detect_talk ---------//
+
+
+//------- Begin of function TalkRes::set_message_sent --------//
+
+void TalkRes::set_message_sent()
+{
+	choice_question = _("The message has been sent.");
+	choice_question_second_line = NULL;
+	message_sent_flag = 1;
+
+	talk_choice_count = 0;
+	add_talk_choice( _("Continue."), 0 );
+}
+//-------- End of function TalkRes::set_message_sent ---------//
+
+
+//------- Begin of function TalkRes::update_language --------//
+//
+// The question and its choices are kept already translated. If the language has
+// changed since they were displayed, make the same ones again.
+//
+void TalkRes::update_language()
+{
+	if( !strcmp(talk_language, locale_res.language) )
+		return;
+
+	strcpy(talk_language, locale_res.language);
+
+	if( message_sent_flag )
+		set_message_sent();
+
+	else if( !reply_talk_msg_recno )
+		set_talk_choices();
+
+	else if( !is_talk_msg_deleted(reply_talk_msg_recno) )		// if it is, detect_talk() closes the conversation
+	{
+		if( get_talk_msg(reply_talk_msg_recno)->reply_type == REPLY_WAITING )
+			set_reply_choices();
+		else		// already replied, it must not be replied twice
+			init_conversion(cur_talk_msg.to_nation_recno);
+	}
+}
+//-------- End of function TalkRes::update_language ---------//
 
 
 //------- Begin of function TalkRes::get_talk_msg --------//
@@ -1122,6 +1176,23 @@ TalkMsg* TalkRes::get_talk_msg(int recNo)
 	return talkMsg;
 }
 //-------- End of function TalkRes::get_talk_msg ---------//
+
+
+//------- Begin of function TalkRes::can_reply_talk_msg --------//
+//
+// Whether the player can still reply this message. It is the condition of
+// NewsArray::put() to display the news with which it is replied.
+//
+int TalkRes::can_reply_talk_msg(int recNo)
+{
+	if( is_talk_msg_deleted(recNo) )
+		return 0;
+
+	TalkMsg* talkMsg = get_talk_msg(recNo);
+
+	return talkMsg->reply_type==REPLY_WAITING && talkMsg->is_valid_to_reply();
+}
+//-------- End of function TalkRes::can_reply_talk_msg ---------//
 
 
 //------- Begin of function TalkRes::is_talk_msg_deleted --------//
@@ -1327,9 +1398,31 @@ void TalkRes::player_reply(int talkMsgRecno)
 
 	init_conversion(talkMsg->from_nation_recno);
 
+	reply_talk_msg_recno = talkMsgRecno;
+
+	set_reply_choices();
+
+	//--- switch to the nation report mode and go to the diplomacy mode ---//
+
+	info.init_player_reply( talkMsg->from_nation_recno );
+
+	save_view_mode = sys.view_mode;
+
+	sys.set_view_mode(MODE_NATION);
+}
+//-------- End of function TalkRes::player_reply ---------//
+
+
+//------- Begin of function TalkRes::set_reply_choices --------//
+//
+// Set the question and the choices to reply to the message reply_talk_msg_recno.
+//
+void TalkRes::set_reply_choices()
+{
+	TalkMsg* talkMsg = get_talk_msg(reply_talk_msg_recno);
+
 	talk_choice_count    = 0;
 	cur_choice_id 		   = 0;
-	reply_talk_msg_recno = talkMsgRecno;
 
 	//--------- add talk choices ---------//
 
@@ -1353,16 +1446,8 @@ void TalkRes::player_reply(int talkMsgRecno)
 		add_talk_choice( _("Accept."), 1 );
 
 	add_talk_choice( _("Reject."), 0 );
-
-	//--- switch to the nation report mode and go to the diplomacy mode ---//
-
-	info.init_player_reply( talkMsg->from_nation_recno );
-
-	save_view_mode = sys.view_mode;
-
-	sys.set_view_mode(MODE_NATION);
 }
-//-------- End of function TalkRes::player_reply ---------//
+//-------- End of function TalkRes::set_reply_choices ---------//
 
 
 //------- Begin of function TalkRes::del_all_nation_msg --------//

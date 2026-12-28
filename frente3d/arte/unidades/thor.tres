@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://arte/unidades/thor_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/unidades/thor_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/unidades/thor_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/unidades/thor_orm.webp" id="4"]
+[ext_resource type="Texture2D" path="res://arte/unidades/thor_propio.webp" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/suyo_color = ExtResource("2")
+shader_parameter/suyo_normal = ExtResource("3")
+shader_parameter/suyo_orm = ExtResource("4")
+shader_parameter/propio = ExtResource("5")
+shader_parameter/polvo = Color(0.45, 0.70, 1, 1)
+shader_parameter/trasluz = Color(1, 0.6, 0.35, 1)
+metadata/ejes = [Vector3(-0.4305, -0.4784, 0.7654), Vector3(0.5092, 0.5714, 0.6436)]
+metadata/sombra = "res://arte/unidades/dios_sombra.gdshader"
+metadata/paso = 2.4

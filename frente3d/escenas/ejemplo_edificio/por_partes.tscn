@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+; El mismo edificio de cajas, pero que se arma y se cae solo: la raíz lleva un guion propio que extiende edificio3d.gd. No necesita Obra, ni fuego_, ni
+; piezas dano_. Lo usan las pruebas; en una partida no aparece. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/ejemplo_por_partes.gd" id="1"]
+[ext_resource type="PackedScene" path="res://escenas/ejemplo_edificio/terminado.tscn" id="cerca"]
+[ext_resource type="PackedScene" path="res://escenas/ejemplo_edificio/terminado_lejos.tscn" id="lejos"]
+[ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="humo"]
+
+[node name="Ejemplo" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("lejos")
+alto = 1.3
+alto_obra = 0.8
+
+[node name="Modelo" parent="." instance=ExtResource("cerca")]
+
+[node name="Trabajando" type="Node3D" parent="."]
+
+[node name="Humo" parent="Trabajando" instance=ExtResource("humo")]
+position = Vector3(1, 1.8, -0.9)

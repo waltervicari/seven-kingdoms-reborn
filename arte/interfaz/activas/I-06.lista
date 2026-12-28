@@ -1,0 +1,29 @@
+# I-06 · Barra superior y menús de espadas
+# Sacale el # a una imagen recién cuando el código ya dibuja su texto, y corré:
+#   python3 herramientas/empaquetar.py rearmar
+# Los rectángulos y colores de cada texto están en arte/interfaz/rectangulos.csv
+
+# -- Barra superior: se dibujan una encima de otra, activar todas juntas (OINFO.cpp, OSYS2.cpp)
+RESOURCE/I_IF.RES MAINSCR
+RESOURCE/I_BUTTON.RES SCROLL-B
+RESOURCE/I_BUTTON.RES SCROLL-1
+RESOURCE/I_BUTTON.RES SCROLL-2
+RESOURCE/I_BUTTON.RES SCROLL-3
+RESOURCE/I_BUTTON.RES SCROLL-4
+RESOURCE/I_BUTTON.RES SCROLL-5
+RESOURCE/I_BUTTON.RES SCROLL-6
+RESOURCE/I_BUTTON.RES SCROLL-7
+RESOURCE/I_BUTTON.RES SCROLL-8
+RESOURCE/I_BUTTON.RES MENU-U
+RESOURCE/I_BUTTON.RES MENU-D
+
+# -- Espadas: -B es la iluminada y -C la apagada de la misma espada (OGAMMAIN.cpp)
+RESOURCE/I_IF.RES SWRD-1
+RESOURCE/I_IF.RES SWRD-1B
+RESOURCE/I_IF.RES SWRD-1C
+RESOURCE/I_IF.RES SWRD-2
+RESOURCE/I_IF.RES SWRD-2B
+RESOURCE/I_IF.RES SWRD-2C
+# SWRD-4 y SWRD-4B sólo se usan en la versión de demostración (DEMO), que no se compila
+#RESOURCE/I_IF.RES SWRD-4
+#RESOURCE/I_IF.RES SWRD-4B

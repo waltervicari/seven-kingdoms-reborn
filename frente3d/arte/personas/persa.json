@@ -1,0 +1,191 @@
+{
+ "aspectos": {
+  "aldeano": {
+   "maneras": [
+    "libre",
+    "suelto",
+    "arco"
+   ],
+   "persona": 1
+  },
+  "cientifico": {
+   "maneras": [
+    "rollo",
+    "suelto",
+    "arco_oficio"
+   ],
+   "persona": 1
+  },
+  "constructor": {
+   "maneras": [
+    "tablon",
+    "martillo",
+    "suelto",
+    "arco_oficio"
+   ],
+   "persona": 1
+  },
+  "general": {
+   "maneras": [
+    "asta",
+    "dos",
+    "arco"
+   ],
+   "persona": 1
+  },
+  "minero": {
+   "maneras": [
+    "hombro",
+    "pico",
+    "suelto",
+    "arco_oficio"
+   ],
+   "persona": 1
+  },
+  "obrero": {
+   "maneras": [
+    "tenazas",
+    "martillo",
+    "suelto",
+    "arco_oficio"
+   ],
+   "persona": 1
+  },
+  "rey": {
+   "maneras": [
+    "asta",
+    "dos",
+    "arco"
+   ],
+   "persona": 1
+  },
+  "soldado": {
+   "maneras": [
+    "asta",
+    "dos",
+    "arco"
+   ],
+   "persona": 1
+  }
+ },
+ "caras": 3,
+ "personas": {
+  "0": {
+   "con_barba": 1.0,
+   "nombre": "persa_joven",
+   "pelos": [
+    [
+     0.0052,
+     0.0037,
+     0.003
+    ],
+    [
+     0.0037,
+     0.0026,
+     0.0022
+    ],
+    [
+     0.0067,
+     0.0048,
+     0.0039
+    ],
+    [
+     0.0026,
+     0.0018,
+     0.0015
+    ]
+   ],
+   "talla": 1.0,
+   "tez": [
+    [
+     1.07,
+     1.06,
+     1.05
+    ],
+    [
+     0.92,
+     0.9,
+     0.89
+    ]
+   ]
+  },
+  "1": {
+   "con_barba": 1.0,
+   "nombre": "persa_adulto",
+   "pelos": [
+    [
+     0.0052,
+     0.0037,
+     0.003
+    ],
+    [
+     0.0037,
+     0.0026,
+     0.0022
+    ],
+    [
+     0.0067,
+     0.0048,
+     0.0039
+    ],
+    [
+     0.0026,
+     0.0018,
+     0.0015
+    ]
+   ],
+   "talla": 1.0,
+   "tez": [
+    [
+     1.07,
+     1.06,
+     1.05
+    ],
+    [
+     0.92,
+     0.9,
+     0.89
+    ]
+   ]
+  },
+  "2": {
+   "con_barba": 1.0,
+   "nombre": "persa_mayor",
+   "pelos": [
+    [
+     0.0116,
+     0.0075,
+     0.006
+    ],
+    [
+     0.0084,
+     0.0054,
+     0.0044
+    ],
+    [
+     0.0151,
+     0.0097,
+     0.0079
+    ],
+    [
+     0.0058,
+     0.0037,
+     0.003
+    ]
+   ],
+   "talla": 1.0,
+   "tez": [
+    [
+     1.07,
+     1.06,
+     1.05
+    ],
+    [
+     0.92,
+     0.9,
+     0.89
+    ]
+   ]
+  }
+ }
+}

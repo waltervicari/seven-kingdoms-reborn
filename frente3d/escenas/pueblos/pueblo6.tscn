@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+; El pueblo de la etnia china. La escribe arte/etnias/china/viviendas.py: no se toca a mano. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/pueblo3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/china/china_pueblo.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/china/china_pueblo_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://arte/etnias/china/china_bandera.glb" id="4"]
+
+[node name="Pueblo" type="Node3D"]
+script = ExtResource("1")
+piezas = ExtResource("2")
+piezas_lejos = ExtResource("3")
+casas = Dictionary[int, String]({
+11: "chica_ala,chica_dibujo,chica_tienda,chica_quiosco,chica_tienda",
+12: "chica_dibujo,chica_tienda,chica_tienda,chica_ala,chica_quiosco",
+13: "chica_dibujo,chica_tienda,chica_ala,chica_quiosco,chica_tienda",
+14: "chica_dibujo,chica_tienda,chica_tienda,chica_quiosco,chica_ala",
+21: "media_leones,media_escalon,media_porche,media_leones",
+22: "media_escalon,media_leones,media_porche,media_leones",
+23: "media_escalon,media_porche,media_leones,media_leones",
+24: "media_escalon,media_leones,media_porche,media_leones",
+31: "alta_balcon,alta_torre",
+32: "alta_torre,alta_balcon",
+33: "alta_balcon,alta_torre",
+34: "alta_balcon,alta_torre"
+})
+cultivo = "huerta"
+mastil = "mastil"
+bandera = ExtResource("4")
+alto_bandera = 1.92
+adornos = PackedStringArray("portal", "carretilla", "vasijas")
+plantas = PackedStringArray("sauce_lloron", "duraznero")
+humos = Dictionary[String, Vector3]({
+
+})

@@ -587,3 +587,53 @@ void TownNetworkArray::recreate_after_load()
 		}
 	}
 }
+
+
+// ---- Function write_file ----
+// Writes the networks with their numbers and the order of their towns, and which numbers are free
+//
+int TownNetworkArray::write_file(File *filePtr)
+{
+	filePtr->file_put_long(size());
+
+	for (int i = 1; i <= size(); ++i)
+	{
+		TownNetwork *pNetwork = network(i);
+		filePtr->file_put_long(pNetwork ? pNetwork->size() : 0);
+		if (pNetwork == NULL) continue;
+
+		filePtr->file_put_long(pNetwork->nation_recno());
+		for (int j = 0; j < pNetwork->size(); ++j)
+			filePtr->file_put_long((*pNetwork)[j]);
+	}
+
+	return write_empty_room(filePtr);
+}
+
+
+// ---- Function read_file ----
+// Replaces the networks with the ones that write_file() wrote
+//
+int TownNetworkArray::read_file(File *filePtr)
+{
+	deinit();
+	for (int i = 1; i <= town_array.size(); ++i)
+		if ( ! town_array.is_deleted(i)) town_array[i]->town_network_recno = 0;
+
+	int networkCount = filePtr->file_get_long();
+	for (int i = 1; i <= networkCount; ++i)
+	{
+		TownNetwork *pNetwork = NULL;
+		int townCount = filePtr->file_get_long();
+		if (townCount > 0)
+		{
+			pNetwork = new TownNetwork(filePtr->file_get_long());
+			pNetwork->set_recno(i);
+			for (int j = 0; j < townCount; ++j)
+				pNetwork->add_town(filePtr->file_get_long());
+		}
+		DynArray::linkin(&pNetwork); // always at the end: DynArrayB::linkin() would look for a free number
+	}
+
+	return read_empty_room(filePtr);
+}

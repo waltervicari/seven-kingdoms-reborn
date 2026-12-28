@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://arte/gente/gente_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/gente/vikinga_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/gente/vikinga_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/gente/vikinga_orm.webp" id="4"]
+[ext_resource type="Texture2D" path="res://arte/gente/vikinga_mascara.webp" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/tex_color = ExtResource("2")
+shader_parameter/tex_normal = ExtResource("3")
+shader_parameter/tex_orm = ExtResource("4")
+shader_parameter/tex_mascara = ExtResource("5")
+shader_parameter/relieve = 1.0
+shader_parameter/tez_clara = Vector3(1.1, 1.03, 1)
+shader_parameter/tez_oscura = Vector3(0.84, 0.76, 0.72)
+shader_parameter/pelo_1 = Vector3(0.3931, 0.1789, 0.04696)
+shader_parameter/pelo_2 = Vector3(0.2957, 0.06372, 0.01341)
+shader_parameter/pelo_3 = Vector3(0.5705, 0.3424, 0.1193)
+shader_parameter/pelo_4 = Vector3(0.09463, 0.03968, 0.01533)
+shader_parameter/con_barba = 0.78
+shader_parameter/con_bigote = 0.12
+metadata/maneras = {"soldado": ["arma", "suelto"], "general": ["arma", "suelto"], "rey": ["arma", "suelto"], "aldeano": ["libre", "suelto"], "constructor": ["carga", "suelto"], "minero": ["hombro", "suelto"], "obrero": ["arma", "suelto"], "cientifico": ["rollo", "suelto"], "espia": ["libre", "suelto"]}

@@ -27,6 +27,7 @@
 #include <unistd.h>
 #include <time.h>
 #endif
+#include <LoadCheck.h>
 #include <OGFILE.h>
 #include <KEY.h>
 #include <ODIR.h>
@@ -89,6 +90,9 @@ enum { BROWSE_X1 = 34,
 		 BROWSE_REC_WIDTH  = 538,
 		 BROWSE_REC_HEIGHT = 62,
 		 BROWSE_X2 = BROWSE_X1 + BROWSE_REC_WIDTH - 1 };
+
+enum { ENTRY_MARGIN = 8,
+		 ENTRY_MIN_FILE_X = 260 };		// see GameFileArray::disp_entry_info()
 
 enum { SCROLL_X1 = 595,
 		 SCROLL_Y1 = 47,
@@ -274,6 +278,9 @@ int GameFileArray::menu(int actionMode, int *recno)
 
 	//------ set current record no. -------//
 
+	if( browse_recno > size() )		// it is the one of the last time, and there can be fewer files now
+		browse_recno = 0;
+
 	for( int i=1 ; i<=size() ; i++ )
 	{
 		if( strcmp(last_file_name, (*this)[i]->file_name)==0 )
@@ -342,17 +349,47 @@ int GameFileArray::menu(int actionMode, int *recno)
 
 				scrollUp.paint(menu_x1+SCROLL_X1+1,menu_y1+SCROLL_Y1-17, "SV-UP-U", "SV-UP-D");
 				scrollDown.paint(menu_x1+SCROLL_X1+1,menu_y1+SCROLL_Y2+1, "SV-DW-U", "SV-DW-D");
+
+				LabelFormat format(LABEL_BUTTON);
+				const char* cancelStr = _("Cancel");
+				Button3D::fit_label(cancelStr, &format);
+
 				if( action_mode == 1)
 				{
-					saveButton.paint(menu_x1+34, menu_y1+354, "SAVE", "CANCEL1D");
-					saveNewButton.paint(menu_x1+147, menu_y1+354, "SAVE-NEW", "CANCEL1D");
-					delButton.paint(menu_x1+260, menu_y1+354, "DELETE", "CANCEL1D");
+					const char* saveStr = _("Save");
+					// TRANSLATORS: Button to save the game in a new file, not in the selected one
+					const char* saveNewStr = _("Save New");
+					const char* deleteStr = _("Delete");
+
+					Button3D::fit_label(saveStr, &format);
+					Button3D::fit_label(saveNewStr, &format);
+					Button3D::fit_label(deleteStr, &format);
+
+					saveButton.create(menu_x1+34, menu_y1+354, "SAVE", "CANCEL1D", 1, 0);
+					saveNewButton.create(menu_x1+147, menu_y1+354, "SAVE-NEW", "CANCEL1D", 1, 0);
+					delButton.create(menu_x1+260, menu_y1+354, "DELETE", "CANCEL1D", 1, 0);
+
+					saveButton.set_label(saveStr, format);
+					saveNewButton.set_label(saveNewStr, format);
+					delButton.set_label(deleteStr, format);
+
+					saveButton.paint();
+					saveNewButton.paint();
+					delButton.paint();
 				}
 				else if( action_mode == 2)
 				{
-					saveButton.paint(menu_x1+34, menu_y1+354, "LOAD", "CANCEL1D");
+					const char* loadStr = _("Load");
+					Button3D::fit_label(loadStr, &format);
+
+					saveButton.create(menu_x1+34, menu_y1+354, "LOAD", "CANCEL1D", 1, 0);
+					saveButton.set_label(loadStr, format);
+					saveButton.paint();
 				}
-				cancelButton.paint(menu_x1+473, menu_y1+354, "CANCEL1", "CANCEL1D");
+
+				cancelButton.create(menu_x1+473, menu_y1+354, "CANCEL1", "CANCEL1D", 1, 0);
+				cancelButton.set_label(cancelStr, format);
+				cancelButton.paint();
 
 				// capture browseArea, scrollArea
 				for( int j = 0; j < MAX_BROWSE_DISP_REC; ++j)
@@ -599,7 +636,7 @@ void GameFileArray::disp_browse()
 		if( i==0 )
 		{
 			err_when( action_mode!=1 );
-			font_bible.center_put( x, y, x+BROWSE_REC_WIDTH-1, y+BROWSE_REC_HEIGHT-1, "Empty Game Slot" );
+			font_bible.center_put( x, y, x+BROWSE_REC_WIDTH-1, y+BROWSE_REC_HEIGHT-1, _("Empty Game Slot") );
 		}
 		else
 		{
@@ -639,7 +676,46 @@ void GameFileArray::disp_entry_info(const GameFile* entry, int x, int y)
 {
 	vga_front.put_bitmap(x+10, y+10,	unit_res[ race_res[entry->race_id]->basic_unit_id ]->king_icon_ptr);
 
+	int slotX2 = x+BROWSE_REC_WIDTH-1-ENTRY_MARGIN;
+
 	x+=60;
+
+	String str;
+
+	//---- get the file name and its date first, the space left is for the name of the king and the game date ----//
+
+	String fileNameStr, fileDateStr;
+
+	fileNameStr  = _("File Name");
+	fileNameStr += ": ";
+	fileNameStr += entry->file_name;
+
+	fileDateStr  = _("File Date");
+	fileDateStr += ": ";
+#ifdef USE_WINDOWS
+	SYSTEMTIME sysTime;
+	FILETIME localFileTime;
+	FileTimeToLocalFileTime( (FILETIME*)&entry->file_date, &localFileTime );
+	FileTimeToSystemTime( &localFileTime, &sysTime );
+
+	fileDateStr += date.date_str(date.julian(sysTime.wYear, sysTime.wMonth, sysTime.wDay), 1);
+	fileDateStr += " ";
+	fileDateStr += date.time_str(sysTime.wHour*100 + sysTime.wMinute);
+#elif defined USE_POSIX
+	time_t gameFileDate = filetime_to_posix(&entry->file_date);
+	struct tm* lt = localtime(&gameFileDate);
+	fileDateStr += date.date_str(date.julian(lt->tm_year+1900, lt->tm_mon+1, lt->tm_mday), 1);
+	fileDateStr += " ";
+	fileDateStr += date.time_str(lt->tm_hour*100 + lt->tm_min);
+#endif
+
+	//---- move them to the left if they are too long, but not beyond the middle of the slot ----//
+
+	int fileWidth = MAX( font_small.text_width(fileNameStr), font_small.text_width(fileDateStr) );
+	int fileX = MAX( x+ENTRY_MIN_FILE_X, MIN(x+335, slotX2-fileWidth) );
+
+	font_small.put( fileX, y+16, fileNameStr, 0, slotX2 );
+	font_small.put( fileX, y+34, fileDateStr, 0, slotX2 );
 
 	//------ display player color -----//
 
@@ -647,62 +723,25 @@ void GameFileArray::disp_entry_info(const GameFile* entry, int x, int y)
 
 	//-------- display king name ------//
 
-	String str;
-
 	str  = _("King");
 	str += " ";
-	str += entry->player_name;
+	str += config.disp_player_name(entry->player_name);
 
-	font_bible.put( x+18, y+8, str );
+	font_bible.put( x+18, y+8, str, 0, fileX-ENTRY_MARGIN );
 
 	//------- display game date --------//
 
 	str  = _("Game Date");
 	str += ": ";
-	str += date.date_str(entry->game_date);
 
-	font_bible.put( x, y+30, str );
+	String longStr(str);
+	longStr += date.date_str(entry->game_date);
+	str += date.date_str(entry->game_date, 1);		// 1-short month
 
-	//---------------------------------//
+	if( x+font_bible.text_width(longStr) <= fileX-ENTRY_MARGIN )
+		str = longStr;
 
-	str  = _("File Name");
-	str += ": ";
-	str += entry->file_name;
-
-	#if(defined(FRENCH))
-		font_small.put( x+320, y+16, str );
-	#elif(defined(GERMAN))
-		font_small.put( x+320, y+16, str );
-	#else
-		font_small.put( x+335, y+16, str );
-	#endif
-
-	str  = _("File Date");
-	str += ": ";
-#ifdef USE_WINDOWS
-	SYSTEMTIME sysTime;
-	FILETIME localFileTime;
-	FileTimeToLocalFileTime( (FILETIME*)&entry->file_date, &localFileTime );
-	FileTimeToSystemTime( &localFileTime, &sysTime );
-
-	str += date.date_str(date.julian(sysTime.wYear, sysTime.wMonth, sysTime.wDay), 1);
-	str += " ";
-	str += date.time_str(sysTime.wHour*100 + sysTime.wMinute);
-#elif defined USE_POSIX
-	time_t gameFileDate = filetime_to_posix(&entry->file_date);
-	struct tm* lt = localtime(&gameFileDate);
-	str += date.date_str(date.julian(lt->tm_year+1900, lt->tm_mon+1, lt->tm_mday), 1);
-	str += " ";
-	str += date.time_str(lt->tm_hour*100 + lt->tm_min);
-#endif
-
-	#if(defined(FRENCH))
-		font_small.put( x+318, y+34, str );
-	#elif(defined(GERMAN))
-		font_small.put( x+320, y+34, str );
-	#else
-		font_small.put( x+335, y+34, str );
-	#endif
+	font_bible.put( x, y+30, str, 0, fileX-ENTRY_MARGIN );
 }
 //--------- End of function GameFileArray::disp_entry_info --------//
 
@@ -750,6 +789,23 @@ int GameFileArray::process_action(int saveNew)
 	else
 	{
 		GameFile* gameFile = (*this)[browse_recno];
+
+		//--- load_game() removes the current game: a file that cannot be loaded is found before ---//
+
+		FilePath filePath(sys.dir_config);
+		filePath += gameFile->file_name;
+
+		if( filePath.error_flag || !misc.is_file_exist(filePath) )
+		{
+			box.msg( _("Cannot open save game file") );
+			return 0;
+		}
+
+		if( !load_check(filePath) )
+		{
+			box.msg( _("This saved game cannot be loaded: the file is damaged or it is from another version.") );
+			return 0;
+		}
 
 		int rc = gameFile->load_game((const char*)sys.dir_config, NULL);
 		if( rc > 0 )
@@ -848,92 +904,6 @@ int GameFileArray::save_new_game(const char* fileName)
 	}
 }
 //-------- End of function GameFileArray::save_new_game -------//
-
-
-
-//------- Begin of function GameFileArray::set_file_name -------//
-//
-// Set the game file name of the given save game
-//
-// e.g. ENLI_001.SAV - the first saved game of the group "Enlight Enterprise"
-//
-void GameFileArray::set_file_name(char* /*out*/ fileName, int size)
-{
-	enum { NAME_PREFIX_LEN = 4,    // Maximum 4 characters in name prefix, e.g. "ENLI" for "Enlight Enterprise"
-		NAME_NUMBER_LEN = 3  };
-
-	String str, str2;
-	int    i;
-	char   nameChar;
-	const char*  baseName;             // the long name which the file name is based on
-	char   addStr[] = "0";       // as a small string for adding to the large string
-
-	baseName = (~nation_array)->king_name();
-
-	//--------- add the group name prfix ----------//
-
-	for( i=0 ; i<(int) strlen(baseName) && (int) str.len() < NAME_PREFIX_LEN ; i++ )
-	{
-		nameChar = misc.upper(baseName[i]);
-
-		if( ( nameChar >= 'A' && nameChar <= 'Z' ) ||
-			( nameChar >= '0' && nameChar <= '9' ) )
-		{
-			addStr[0] = nameChar;
-
-			str += addStr;
-		}
-	}
-
-	//----- add tailing characters if prefix len < NAME_PREFIX_LEN+1 ---//
-
-	while( str.len() < NAME_PREFIX_LEN+1 )       // +1 is the "_" between the name and the number
-		str += "_";
-
-	//---- find the saved game number for this saved game ----//
-
-	int       curNumber, lastNumber=0;
-
-	for( i=1 ; i<=this->size() ; i++ )
-	{
-		GameFile* findSaveGame = (*this)[i];
-
-		// ##### begin Gilbert 3/10 ########//
-		if( strnicmp(findSaveGame->file_name, str, NAME_PREFIX_LEN)==0 )
-			// ##### end Gilbert 3/10 ########//
-		{
-			//------------------------------------------------//
-			//
-			// if there is a free number in the middle of the list
-			// (left by being deleted game), use this number.
-			//
-			//------------------------------------------------//
-
-			curNumber = atoi( findSaveGame->file_name+NAME_PREFIX_LEN+1 );      // +1 is to pass the "_" between the name and the number
-
-			if( curNumber > lastNumber+1 )   // normally, curNumber should be lastNumber+1
-				break;
-
-			lastNumber = curNumber;
-		}
-	}
-
-	//------- add saved game number after the prefix --------//
-
-	str2 = lastNumber+1;    // use the next number after the last number
-
-	for( i=NAME_NUMBER_LEN-str2.len() ; i>0 ; i-- )   // add "0" before the number if the len of the number < NAME_NUMBER_LEN
-		str += "0";
-
-	str += str2;
-	str += ".SAV";
-
-	//----- copy the string to fileName ------//
-
-	strncpy( fileName, str, size-1 );
-	fileName[size-1] = '\0';
-}
-//--------- End of function GameFileArray::set_file_name -------//
 
 
 //------- Begin of function GameFileArray::del_game ------//

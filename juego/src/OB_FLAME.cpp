@@ -58,21 +58,3 @@ void BulletFlame::process_idle()
 		cur_frame = 1;
 	}
 }
-
-
-//--------- Begin of function BulletFlame::display_layer -------//
-char BulletFlame::display_layer()
-{
-	switch(mobile_type)
-	{
-	case UNIT_LAND:
-	case UNIT_SEA:
-		return 2;
-	case UNIT_AIR:
-		return 8;
-	default:
-		err_here();
-		return 1;
-	}
-}
-//--------- End of function BulletFlame::display_layer -------//

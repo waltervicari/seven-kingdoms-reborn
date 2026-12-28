@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+; La sede del poder maya. El juego la busca por su modelo, que en las sedes es el número de su raza. Las llamas y el humo los acomoda arte/etnias/maya/sede.py. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/edificio3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/maya/maya_sede.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/maya/maya_sede_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://escenas/antorcha.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="5"]
+
+[node name="SedeMaya" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("3")
+alto = 2.0
+alto_obra = 0.9
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Antorcha1" parent="Modelo" instance=ExtResource("4")]
+position = Vector3(-1.036, 0.735, 0.908)
+
+[node name="Antorcha2" parent="Modelo" instance=ExtResource("4")]
+position = Vector3(-0.108, 0.735, 1.283)
+
+[node name="Trabajando" type="Node3D" parent="."]
+
+[node name="Copal" parent="Trabajando" instance=ExtResource("5")]
+position = Vector3(-0.141, 2.375, 0.029)
+
+[node name="CopalEste" parent="Trabajando" instance=ExtResource("5")]
+position = Vector3(1.097, 1.080, 0.756)
+
+[node name="fuego_1" type="Marker3D" parent="."]
+position = Vector3(-0.029, 2.910, -0.249)
+
+[node name="fuego_2" type="Marker3D" parent="."]
+position = Vector3(1.209, 1.368, 0.532)
+
+[node name="fuego_3" type="Marker3D" parent="."]
+position = Vector3(-1.299, 1.468, -0.654)

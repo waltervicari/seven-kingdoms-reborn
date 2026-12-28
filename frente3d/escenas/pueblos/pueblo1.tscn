@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+; El pueblo normando (G-11): qué pieza de pueblo.glb va por cada código de TOWNBULD. Los nodos los pone guiones/pueblo3d.gd.
+; GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/pueblo3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/normandos/pueblo.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/normandos/pueblo_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://arte/normandos/bandera.glb" id="4"]
+
+[node name="PuebloNormando" type="Node3D"]
+script = ExtResource("1")
+piezas = ExtResource("2")
+piezas_lejos = ExtResource("3")
+casas = Dictionary[int, String]({
+11: "chica_arco,chica_taller,chica_porche,chica_colmenas,chica_cobertizo,chica_puesto,chica_piedra,chica_puesto,chica_tablas,chica_larga",
+12: "chica_larga,chica_piedra,chica_puesto,chica_tablas,chica_taller,chica_arco,chica_cobertizo,chica_colmenas,chica_porche,chica_puesto",
+13: "chica_puesto,chica_porche,chica_arco,chica_larga,chica_puesto,chica_tablas,chica_colmenas,chica_piedra,chica_taller,chica_cobertizo",
+14: "chica_taller,chica_tablas,chica_larga,chica_arco,chica_porche,chica_puesto,chica_piedra,chica_cobertizo,chica_puesto,chica_colmenas",
+21: "media_galeria,media_escalera,media_buhardilla,media_piedra,media_galeria,media_granero",
+22: "media_escalera,media_galeria,media_buhardilla,media_granero,media_piedra,media_galeria",
+23: "media_galeria,media_buhardilla,media_escalera,media_piedra,media_granero,media_galeria",
+24: "media_escalera,media_buhardilla,media_galeria,media_galeria,media_granero,media_piedra",
+31: "alta_tres,alta_torre,alta_balcon,alta_salon",
+32: "alta_tres,alta_torre,alta_salon,alta_balcon",
+33: "alta_balcon,alta_salon,alta_tres,alta_torre",
+34: "alta_salon,alta_balcon,alta_torre,alta_tres"
+})
+cultivo = "huerta"
+mastil = "mastil"
+obra = "res://arte/normandos/pueblo_piezas"
+bandera = ExtResource("4")
+alto_bandera = 1.92
+adornos = PackedStringArray("pozo", "carro", "parva", "horno", "lenera")
+humos = Dictionary[String, Vector3]({
+"alta_balcon": Vector3(-0.108, 1.739, -0.090),
+"alta_salon": Vector3(0.045, 1.738, -0.135),
+"alta_torre": Vector3(-0.018, 1.740, -0.144),
+"alta_tres": Vector3(0.045, 1.822, -0.119),
+"chica_arco": Vector3(0.045, 1.155, -0.090),
+"chica_cobertizo": Vector3(-0.135, 1.092, -0.144),
+"chica_colmenas": Vector3(-0.045, 1.130, -0.090),
+"chica_larga": Vector3(0.027, 1.044, 0.090),
+"chica_piedra": Vector3(0.036, 0.997, -0.072),
+"chica_porche": Vector3(-0.099, 1.133, -0.090),
+"chica_puesto": Vector3(-0.045, 1.167, -0.108),
+"chica_tablas": Vector3(0.090, 1.061, -0.144),
+"chica_taller": Vector3(0.126, 1.112, -0.198),
+"media_buhardilla": Vector3(-0.036, 1.415, -0.090),
+"media_escalera": Vector3(-0.144, 1.377, -0.162),
+"media_galeria": Vector3(-0.054, 1.433, -0.117),
+"media_granero": Vector3(0.054, 1.438, -0.158),
+"media_piedra": Vector3(0.045, 1.357, -0.090)
+})

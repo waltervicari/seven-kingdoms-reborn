@@ -30,6 +30,7 @@
 #include <OMUSIC.h>
 #include <OIMGRES.h>
 #include <OGAME.h>
+#include <CreditText.h>
 
 //------ Declare static functions --------//
 
@@ -49,6 +50,7 @@ void Game::view_credits()
 	//----- display the first page ------//
 
 	vga_util.disp_image_file("CREDITS1");
+	disp_credit_text(1);
 
 	if( mouse.wait_press(60)==2 )		// return 2 if pressed ESC or right mouse click
 	{
@@ -59,6 +61,7 @@ void Game::view_credits()
 	//------ display the 2nd page -----//
 
 	vga_util.disp_image_file("CREDITS2");
+	disp_credit_text(2);
 
 	if( mouse.wait_press(60)==2 )		// return 2 if pressed ESC or right mouse click
 	{
@@ -69,6 +72,7 @@ void Game::view_credits()
 	//------ display the 3rd page -----//
 
 	vga_util.disp_image_file("CREDITS3");
+	disp_credit_text(3);
 
 	if( mouse.wait_press(60)==2 )		// return 2 if pressed ESC or right mouse click
 	{
@@ -79,6 +83,7 @@ void Game::view_credits()
 	//------ display the 4th page -----//
 
 	vga_util.disp_image_file("CREDITS4");
+	disp_credit_text(4);
 
 	if( mouse.wait_press(60)==2 )		// return 2 if pressed ESC or right mouse click
 	{
@@ -101,6 +106,7 @@ void Game::view_credits()
 	//------ display the 6th page -----//
 
 	vga_util.disp_image_file("CREDITS6");
+	disp_credit_text(6);
 	disp_credits_6();
 
 	if( mouse.wait_press(60)==2 )		// return 2 if pressed ESC or right mouse click

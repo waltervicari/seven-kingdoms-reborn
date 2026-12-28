@@ -462,7 +462,7 @@ int MultiPlayer::create_session(char *sessionName, char *password, int maxPlayer
 	else
 		name = "?Anonymous?";
 	strcpy(joined_session.session_name, name);
-	strcpy(joined_session.password, password);
+	strncpy(joined_session.password, password, MP_FRIENDLY_NAME_LEN);	// auth_player() compares it whole: clear what is left of a longer one
 	joined_session.max_players = maxPlayers;
 	joined_session.player_count = 1;
 	joined_session.flags |= SessionFlags::Hosting | SessionFlags::Pregame;
@@ -1352,6 +1352,9 @@ char *MultiPlayer::receive(uint32_t *from, uint32_t *size, int *sysMsgCount)
 		if (sysMsgCount)
 			*sysMsgCount = 1;
 		MSG("ENET_EVENT_TYPE_CONNECT connectedPeers=%d\n", host->connectedPeers);
+
+		// Preparing a map can take longer than the 5 seconds that enet waits for an answer.
+		enet_peer_timeout(event.peer, 0, 20000, 30000);
 
 		if (!player) {
 			// The player may actually exist in the pending_pool.

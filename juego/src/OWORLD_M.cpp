@@ -287,6 +287,98 @@ void MapMatrix::draw_map()
 //------------ End of function MapMatrix::draw_map ------------//
 
 
+//---------- Begin of function MapMatrix::draw_explored ------------//
+//
+// Add to the image of the map some locations that have just been explored. It is the
+// same as drawing all the map again, see draw_map().
+//
+// <int> xLoc1, xLoc2, yLoc - the locations, all in a row
+//
+void MapMatrix::draw_explored(int xLoc1, int xLoc2, int yLoc)
+{
+	if( !save_image_buf )
+		return;
+
+	char*     writePtr = save_image_buf + sizeof(short)*2 + MAP_WIDTH*yLoc + xLoc1;
+	Location* locPtr   = world.get_loc(xLoc1, yLoc);
+	char*     nationColorArray = nation_array.nation_power_color_array;
+
+	int		 shadowMapDist = max_x_loc + 1;
+	int		 tileYOffset;
+	Location* northWestPtr;
+	char		 tilePixel;
+
+	for( int xLoc=xLoc1 ; xLoc<=xLoc2 ; xLoc++, locPtr++, writePtr++ )
+	{
+		switch( map_mode )
+		{
+			case MAP_MODE_TERRAIN:
+				if( locPtr->fire_str() > 0)
+					*writePtr = (char) FIRE_COLOR;
+
+				else if( locPtr->is_plant() )
+					*writePtr = plant_res.plant_map_color;
+
+				else
+				{
+					tileYOffset = (yLoc & TERRAIN_TILE_Y_MASK) * TERRAIN_TILE_WIDTH;
+
+					tilePixel = terrain_res.get_map_tile(locPtr->terrain_id)[tileYOffset + (xLoc & TERRAIN_TILE_X_MASK)];
+
+					if( xLoc == 0 || yLoc == 0)
+					{
+						*writePtr = tilePixel;
+					}
+					else
+					{
+						northWestPtr = locPtr - shadowMapDist;
+						if( (terrain_res[locPtr->terrain_id]->average_type >=
+							terrain_res[northWestPtr->terrain_id]->average_type) )
+						{
+							*writePtr = tilePixel;
+						}
+						else
+						{
+							*writePtr = (char) VGA_GRAY;
+						}
+					}
+					break;
+				}
+				break;
+
+			case MAP_MODE_SPOT:
+				if( locPtr->sailable() )
+					*writePtr = (char) 0x32;
+
+				else if( locPtr->has_hill() )
+					*writePtr = (char) V_BROWN;
+
+				else if( locPtr->is_plant() )
+					*writePtr = (char) V_DARK_GREEN;
+
+				else
+					*writePtr = (char) VGA_GRAY+10;
+				break;
+
+			case MAP_MODE_POWER:
+				if( locPtr->sailable() )
+					*writePtr = (char) 0x32;
+
+				else if( locPtr->has_hill() )
+					*writePtr = (char) V_BROWN;
+
+				else if( locPtr->is_plant() )
+					*writePtr = (char) V_DARK_GREEN;
+
+				else
+					*writePtr = nationColorArray[locPtr->power_nation_recno];
+				break;
+		}
+	}
+}
+//------------ End of function MapMatrix::draw_explored ------------//
+
+
 //----------- Begin of function MapMatrix::disp ------------//
 //
 // Display the drawn world map on screen, update the location

@@ -151,11 +151,15 @@ public:
 	~Sys();
 
 	int		init();
+	void		init_data();
 	void		deinit();
 	void		deinit_directx();
 	void		deinit_objects();
+	void		init_fonts();
 
 	void		run(int=0);
+	void		begin_loop(int isLoadedGame);
+	void		process();
 	void		yield();
 	void		yield_wsock_msg();
 
@@ -163,6 +167,7 @@ public:
 	void 		set_view_mode(int viewMode, int viewingNationRecno=0, int viewingSpyRecno=0);
 	// ##### begin Gilbert 22/10 #######//
 	void		disp_view_mode(int observeMode=0);
+	void		disp_view_mode_name();
 	// ##### end Gilbert 22/10 #######//
 	void		capture_screen();
 
@@ -191,6 +196,7 @@ public:
 	//---- for setting game directories ----//
 
 	int 		set_config_dir();
+	void		set_pref_dir();
 	int		chdir_to_game_dir();
 	int		set_game_dir();
 	int		set_one_dir(const char* checkFileName, const char* defaultDir, char* trueDir);
@@ -202,13 +208,17 @@ public:
 	void		save_game();
 	void		load_game();
 
+	//-------- for the frames of a multiplayer game --------//
+
+	int		is_mp_sync( int *unreadyPlayerFlag );
+	int		can_queue_orders();
+
 private:
 	int		init_directx();
 	int 		init_objects();
 
 	void		main_loop(int);
 	void		detect();
-	void		process();
 
 	void		disp_button();
 	void 		detect_button();
@@ -221,7 +231,6 @@ private:
 	void 		disp_zoom();
 
 	int		should_next_frame();
-	int		is_mp_sync( int *unreadyPlayerFlag );
 	void		auto_save();
 
 	void		disp_frames_per_second();

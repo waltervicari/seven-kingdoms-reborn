@@ -33,6 +33,7 @@
 #include <ONATION.h>
 #include <OU_GOD.h>
 #include <OINFO.h>
+#include <TextFit.h>
 #include "gettext.h"
 
 //------------- Define coordinations -----------//
@@ -58,6 +59,7 @@ enum { GOD_BROWSE_X1 = ZOOM_X1+6,
 //----------- Define static variables ----------//
 
 static VBrowseIF browse_tech, browse_god;
+static ReportTable tech_table;
 
 //----------- Define static functions ----------//
 
@@ -67,7 +69,6 @@ static void put_tech_rec(int recNo, int x, int y, int refreshFlag);
 static void put_god_rec(int recNo, int x, int y, int refreshFlag);
 static void disp_owned_scroll();
 static void disp_scroll(int x, int y, int raceId);
-static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr);
 
 #define J_L Font::LEFT_JUSTIFY
 #define J_C Font::CENTER_JUSTIFY
@@ -84,38 +85,20 @@ void Info::disp_tech(int refreshFlag)
 
 	vga_back.d3_panel_up(TECH_BROWSE_X1, TECH_BROWSE_Y1, TECH_BROWSE_X2, TECH_BROWSE_Y1+32 );
 
-	put_heading( J_L, x, y, x+160, y+29, _("Technology") );
+	int i, nameWidth=0;
 
-#if(defined(SPANISH))
-	font_san.put( x+160, y   , "Version" );
-	font_san.put( x+160, y+13, "Present");
+	for( i=tech_filter() ; i>0 ; i-- )
+		nameWidth = MAX( nameWidth, font_san.text_width(tech_res[tech_filter(i)]->tech_des()) );
 
-	font_san.put( x+245, y   , "Version" );
-	font_san.put( x+230, y+13, "Researching");
-
-	font_san.put( x+320, y+7, "Research Progress" );
-
-	font_san.put( x+460, y   , "Tower of" );
-	font_san.put( x+468, y+13, "Science" );
-#elif(defined(FRENCH))
-	font_san.put( x+160, y   , "Catégorie" );
-	font_san.put( x+160, y+13, "Actuelle" );
-
-	font_san.put( x+230, y   , "Catégorie" );
-	font_san.put( x+230, y+13, "Recherchée" );
-
-	font_san.put( x+320, y,    "Etat de la" );
-	font_san.put( x+320, y+13, "Recherche");
-
-	font_san.put( x+460, y   , "Tour du" );
-	font_san.put( x+462, y+13, "Savoir" );
-#else
-	// German and US
-	put_heading( J_L, x+160, y, x+230, y+29, _("Present Version") );
-	put_heading( J_L, x+230, y, x+320, y+29, _("Researching Version") );
-	put_heading( J_L, x+320, y, x+460, y+29, _("Research Progress") );
-	put_heading( J_L, x+460, y, TECH_BROWSE_X2-20, y+29, _("Tower of Science") );
-#endif
+	tech_table.init( 2 );
+	tech_table.add( 0  , 160, J_L, _("Technology"), 28, nameWidth );
+	tech_table.add( 160, 230, J_L, _("Present Version"), 180, 12 );
+	tech_table.add( 230, 320, J_L, _("Researching Version"), 260, 12 );
+	tech_table.add( 320, 460, J_L, _("Research Progress"), 320, 121 );
+	// TRANSLATORS: Column title, 2 lines of 74 pixels
+	tech_table.add( 460, TECH_BROWSE_X2-20-x, J_L, pgettext("Column","Tower of Science"), 480, 14 );
+	tech_table.fit();
+	tech_table.put_titles( x, y, -1 );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -280,7 +263,7 @@ static void put_tech_rec(int recNo, int x, int y, int refreshFlag)
 	font_san.put( x+28 , y, techInfo->tech_des() );
 
 	if( curLevel > 0 )
-		font_san.put( x+180, y, misc.roman_number(curLevel) );
+		font_san.put( x+180+tech_table.shift(1), y, misc.roman_number(curLevel) );
 
 	//----- if the nation is researching this technology -----//
 
@@ -290,11 +273,12 @@ static void put_tech_rec(int recNo, int x, int y, int refreshFlag)
 	{
 		err_when( curLevel >= techInfo->max_tech_level );
 
-		font_san.put( x+260, y, misc.roman_number(curLevel+1) );
-		font_san.put( x+480, y, isResearching );		//isResearching tells the no. of towers of science researching this technology
+		font_san.put( x+260+tech_table.shift(2), y, misc.roman_number(curLevel+1) );
+		font_san.put( x+480+tech_table.shift(4), y, isResearching );		//isResearching tells the no. of towers of science researching this technology
 
 		//----- display the research progress bar -----//
 
+		x += tech_table.shift(3);
 		vga_util.d3_panel_down( x+320, y-2, x+440, y+14 );
 		vga_back.indicator( x+321, y-1, x+439, y+13, techInfo->get_progress(info.viewing_nation_recno), (float)100, VGA_GRAY );
 	}
@@ -380,7 +364,7 @@ static void disp_owned_scroll()
 
 		font_san.put( x+36, y+6, _(race_res[i+1]->name) );
 
-		x+=105;
+		x+=110;
 
 		if( x+95 > SCROLL_X2 )
 		{
@@ -390,18 +374,3 @@ static void disp_owned_scroll()
 	}
 }
 //----------- End of static function disp_owned_scroll -----------//
-
-
-//-------- Begin of static function put_heading --------//
-//
-static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr)
-{
-	int dispLines=0;
-	int totalLines=0;
-	font_san.count_line(x1,y1,x2,y2,textPtr,0,dispLines,totalLines);
-	if( dispLines > 1 )
-		font_san.put_paragraph(x1,y1,x2,y2,textPtr,-1,1,1,justify);
-	else if( y1+7<y2 )
-		font_san.put_paragraph(x1,y1+7,x2,y2,textPtr,-1,1,1,justify);
-}
-//----------- End of static function put_heading -----------//

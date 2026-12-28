@@ -123,11 +123,6 @@ void TownRes::load_town_layout()
 		townLayout->first_slot_recno = misc.atoi(townLayoutRec->first_slot, TownLayoutRec::FIRST_SLOT_LEN);
 		townLayout->slot_count = misc.atoi(townLayoutRec->slot_count, TownLayoutRec::SLOT_COUNT_LEN);
 
-		// ###### begin Gilbert 9/9 ########//
-		// townLayout->ground_bitmap_ptr = image_spict.get_ptr( misc.nullify(townLayoutRec->ground_name, TownLayoutRec::GROUND_NAME_LEN) );
-		townLayout->ground_bitmap_ptr = image_tpict.get_ptr( misc.nullify(townLayoutRec->ground_name, TownLayoutRec::GROUND_NAME_LEN) );
-		// ###### end Gilbert 9/9 ########//
-
 		err_if( townLayout->slot_count > MAX_TOWN_LAYOUT_SLOT )
 			err_now( "Error: MAX_TOWN_LAYOUT_SLOT limit exceeded." );
 
@@ -143,6 +138,28 @@ void TownRes::load_town_layout()
 	}
 }
 //--------- End of function TownRes::load_town_layout ---------//
+
+
+//------- Begin of function TownRes::init_ground_bitmap -------//
+//
+// Get the ground of each layout, after image_tpict has been loaded.
+//
+void TownRes::init_ground_bitmap()
+{
+	Database *dbTownLayout = game_set.open_db(TOWN_LAYOUT_DB);
+
+	for( int i=0 ; i<town_layout_count ; i++ )
+	{
+		TownLayoutRec *townLayoutRec = (TownLayoutRec*) dbTownLayout->read(i+1);
+		TownLayout    *townLayout    = town_layout_array+i;
+
+		// ###### begin Gilbert 9/9 ########//
+		// townLayout->ground_bitmap_ptr = image_spict.get_ptr( misc.nullify(townLayoutRec->ground_name, TownLayoutRec::GROUND_NAME_LEN) );
+		townLayout->ground_bitmap_ptr = image_tpict.get_ptr( misc.nullify(townLayoutRec->ground_name, TownLayoutRec::GROUND_NAME_LEN) );
+		// ###### end Gilbert 9/9 ########//
+	}
+}
+//--------- End of function TownRes::init_ground_bitmap ---------//
 
 
 //------- Begin of function TownRes::load_town_slot -------//

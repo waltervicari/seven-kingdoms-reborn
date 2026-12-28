@@ -1,0 +1,3 @@
+# I-29 · Menú principal: el copyright lo escribe put_main_screen (OGAMMAIN.cpp) con FNT_COPY.RES
+#   (herramientas/letras_copyright.py). El título es la marca y sigue pintado.
+RESOURCE/I_IF.RES M_MAIN

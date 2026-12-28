@@ -34,6 +34,7 @@
 #include <OF_MONS.h>
 #include <OU_GOD.h>
 #include <OF_HARB.h>
+#include <SimEvent.h>
 
 #ifdef NO_DEBUG_UNIT
 #undef err_when
@@ -811,6 +812,59 @@ int Unit::firm_can_assign(short firmRecno)
 //----------- End of function Unit::firm_can_assign -----------//
 
 
+// ---------- Begin of function UnitArray::can_assign_firm --------//
+//
+// Whether the player can send a unit to a firm, and as what: see Unit::firm_can_assign().
+//
+int UnitArray::can_assign_firm(int unitRecno, int firmRecno, int ownNationRecno)
+{
+	if(!ownNationRecno || !unitRecno || !firmRecno )
+		return 0;
+
+	if( unit_array.is_deleted(unitRecno) )
+		return 0;
+	Unit *unitPtr = unit_array[unitRecno];
+
+	if( firm_array.is_deleted(firmRecno) )
+		return 0;
+
+	Firm *firmPtr = firm_array[firmRecno];
+
+	int rc = unitPtr->firm_can_assign(firmRecno);
+
+	if( !rc )
+		return 0;
+
+	//----------------------------------------//
+	// If this is a spy, then he can only be
+	// assigned to an enemy firm when there is
+	// space for the unit.
+	//----------------------------------------//
+
+	if( ownNationRecno != firmPtr->nation_recno )
+	{
+		switch(rc)
+		{
+		case 1:				// assign as worker
+			if( firmPtr->worker_count == MAX_WORKER )
+				return 0;
+			break;
+		case 2:				// assign as overseer
+			if( firmPtr->overseer_recno )
+				return 0;
+			break;
+		case 3:				// assign as construction unit
+			if( firmPtr->builder_recno )
+				return 0;
+			break;
+		}
+	}
+
+	return rc;
+}
+// ---------- End of function UnitArray::can_assign_firm --------//
+
+
 //--------- Begin of function Unit::set_move_to_surround ---------//
 // Mode 1:
 //		return 1 if the unit can reach the surrounding of the firm
@@ -1402,13 +1456,9 @@ void Unit::process_assign()
 						firmPtr->set_builder(sprite_recno);
 				}
 
-				//------------ update unit_array's selected parameters ------------//
+				//------------ it is no longer selected ------------//
 				reset_action_para();
-				if(selected_flag)
-				{
-					selected_flag = 0;
-					unit_array.selected_count--;
-				}
+				sim_events.object(SIM_UNIT, sprite_recno, SIM_ARRIVED);
 			}
 			else if( locPtr->is_town() && locPtr->town_recno() == action_para )
 			{
@@ -1426,14 +1476,10 @@ void Unit::process_assign()
 				if(ai_action_id)
 					nation_array[nation_recno]->action_finished(ai_action_id, sprite_recno);
 
-				//------------ update unit_array's selected parameters ------------//
+				//------------ it is no longer selected ------------//
 				reset_action_para2();
 				reset_action_para();
-				if(selected_flag)
-				{
-					selected_flag = 0;
-					unit_array.selected_count--;
-				}
+				sim_events.object(SIM_UNIT, sprite_recno, SIM_ARRIVED);
 
 				//-------------- assign the unit to the town -----------------//
 				town_array[actionPara]->assign_unit(spriteRecno);
@@ -1462,14 +1508,10 @@ void Unit::process_assign()
 
 			else if(locPtr->has_unit(UNIT_SEA) && locPtr->unit_recno(UNIT_SEA) == action_para)
 			{
-				//------------ update unit_array's selected parameters ------------//
+				//------------ it is no longer selected ------------//
 				reset_action_para2();
 				reset_action_para();
-				if(selected_flag)
-				{
-					selected_flag = 0;
-					unit_array.selected_count--;
-				}
+				sim_events.object(SIM_UNIT, sprite_recno, SIM_ARRIVED);
 
 				//----------------- load the unit to the marine -----------------//
 				((UnitMarine*)unit_array[action_para])->load_unit(sprite_recno);

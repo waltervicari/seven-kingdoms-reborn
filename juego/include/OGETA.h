@@ -35,9 +35,9 @@ public:
 	short x;
 	short y;
 	short x_limit;
-	char*	input_field;
-	unsigned	field_len;
-	unsigned	cursor_pos;
+	char*	input_field;			// in UTF-8, see CharConv.h
+	unsigned	field_len;			// in bytes, without the '\0'
+	unsigned	cursor_pos;			// in bytes, always before a character or at the end
 	unsigned mark_cursor_pos;
 	Font*	font_ptr;
 	char	align_flag;
@@ -67,6 +67,13 @@ public:
 	unsigned mark_end();
 	int	is_select()					{ return mark_cursor_pos != cursor_pos; }
 	void	select_whole();
+
+private:
+	void	replace_select(const char *text);
+	void	update_hide_field();
+	unsigned prev_pos(unsigned pos);
+	unsigned next_pos(unsigned pos);
+	int	width_before(unsigned pos);
 };
 
 // ---------- define class GetAGroup ---------- //

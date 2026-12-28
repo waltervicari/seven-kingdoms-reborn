@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://arte/unidades/bruto_tropa.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/unidades/ick_propio.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/unidades/ick_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/unidades/ick_orm.webp" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/propio = ExtResource("2")
+shader_parameter/normal = ExtResource("3")
+shader_parameter/orm = ExtResource("4")
+shader_parameter/mete = Vector3(0.12, 0.15, 0.06)
+shader_parameter/trasluz = Vector3(0.9, 0.55, 0.15)
+metadata/paso = 0.78

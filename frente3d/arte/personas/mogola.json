@@ -1,0 +1,181 @@
+{
+ "aspectos": {
+  "aldeano": {
+   "maneras": [
+    "libre",
+    "suelto"
+   ],
+   "persona": 1
+  },
+  "cientifico": {
+   "maneras": [
+    "rollo",
+    "suelto"
+   ],
+   "persona": 1
+  },
+  "constructor": {
+   "maneras": [
+    "tablon",
+    "martillo",
+    "suelto"
+   ],
+   "persona": 1
+  },
+  "general": {
+   "maneras": [
+    "escudo_arma"
+   ],
+   "persona": 1
+  },
+  "minero": {
+   "maneras": [
+    "hombro",
+    "pico",
+    "suelto"
+   ],
+   "persona": 1
+  },
+  "obrero": {
+   "maneras": [
+    "tenazas",
+    "martillo",
+    "suelto"
+   ],
+   "persona": 1
+  },
+  "rey": {
+   "maneras": [
+    "arma",
+    "suelto"
+   ],
+   "persona": 1
+  },
+  "soldado": {
+   "maneras": [
+    "escudo_arma"
+   ],
+   "persona": 1
+  }
+ },
+ "caras": 3,
+ "personas": {
+  "0": {
+   "con_barba": 1.0,
+   "nombre": "mogol_joven",
+   "pelos": [
+    [
+     0.0048,
+     0.0037,
+     0.0033
+    ],
+    [
+     0.0034,
+     0.0026,
+     0.0024
+    ],
+    [
+     0.0062,
+     0.0048,
+     0.0044
+    ],
+    [
+     0.0024,
+     0.0018,
+     0.0017
+    ]
+   ],
+   "talla": 1.0,
+   "tez": [
+    [
+     1.07,
+     1.06,
+     1.05
+    ],
+    [
+     0.92,
+     0.9,
+     0.89
+    ]
+   ]
+  },
+  "1": {
+   "con_barba": 1.0,
+   "nombre": "mogol_adulto",
+   "pelos": [
+    [
+     0.0048,
+     0.0037,
+     0.0033
+    ],
+    [
+     0.0034,
+     0.0026,
+     0.0024
+    ],
+    [
+     0.0062,
+     0.0048,
+     0.0044
+    ],
+    [
+     0.0024,
+     0.0018,
+     0.0017
+    ]
+   ],
+   "talla": 1.0,
+   "tez": [
+    [
+     1.07,
+     1.06,
+     1.05
+    ],
+    [
+     0.92,
+     0.9,
+     0.89
+    ]
+   ]
+  },
+  "2": {
+   "con_barba": 1.0,
+   "nombre": "mogol_mayor",
+   "pelos": [
+    [
+     0.0103,
+     0.0075,
+     0.0065
+    ],
+    [
+     0.0074,
+     0.0054,
+     0.0047
+    ],
+    [
+     0.0134,
+     0.0097,
+     0.0085
+    ],
+    [
+     0.0052,
+     0.0037,
+     0.0033
+    ]
+   ],
+   "talla": 1.0,
+   "tez": [
+    [
+     1.07,
+     1.06,
+     1.05
+    ],
+    [
+     0.92,
+     0.9,
+     0.89
+    ]
+   ]
+  }
+ }
+}

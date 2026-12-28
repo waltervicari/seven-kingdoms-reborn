@@ -1,0 +1,15 @@
+Seven Kingdoms: Ancient Adversaries Reborn - versión @VERSION@
+
+ES  Abrir: el menú de aplicaciones, en Juegos. F11: pantalla completa. Sacarlo: sh desinstalar.sh
+    Hace falta una placa de video con Vulkan. Las partidas guardadas están en ~/.local/share/7kfans.com/7kaa y no se borran al desinstalar.
+    Música: la original tiene otra licencia. Si no vino, copiá su carpeta MUSIC adentro de la de las partidas, y suena.
+    Jugar en red: todos con esta misma versión. Si la PC tiene el cortafuegos ufw encendido, hay que abrir dos puertos en cada una: sudo ufw allow 19255,19383/udp
+DE  Starten: im Anwendungsmenü unter Spiele. F11: Vollbild. Entfernen: sh desinstalar.sh
+    Benötigt eine Grafikkarte mit Vulkan. Spielstände: ~/.local/share/7kfans.com/7kaa; sie bleiben beim Entfernen erhalten.
+    Netzwerkspiel: alle mit derselben Version. Ist die Firewall ufw aktiv, auf jedem PC zwei Ports öffnen: sudo ufw allow 19255,19383/udp
+EN  Run: the applications menu, under Games. F11: full screen. Remove: sh desinstalar.sh
+    Needs a graphics card with Vulkan. Saved games: ~/.local/share/7kfans.com/7kaa; uninstalling keeps them.
+    Network games: everyone needs this same version. If the ufw firewall is on, open two ports on each PC: sudo ufw allow 19255,19383/udp
+
+Licencias / Licenses: licencias/. Código fuente / Source code: licencias/codigo-fuente.tar.xz
+Seven Kingdoms es marca de Enlight Software. Este programa no es de Enlight ni tiene su respaldo.

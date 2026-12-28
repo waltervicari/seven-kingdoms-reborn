@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+; Edificio de ejemplo hecho con cajas (G-45): lo mínimo que cumple el contrato de guiones/edificio3d.gd. Para uno de verdad: copiarlo como
+; escenas/edificios/edificioTIPO.tscn, cambiar las cuatro escenas de cajas por los cuatro .glb, y acomodar alto, alto_obra y los lugares.
+; No está en escenas/edificios: en una partida no aparece. Lo usan las pruebas. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/edificio3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://escenas/ejemplo_edificio/terminado.tscn" id="cerca"]
+[ext_resource type="PackedScene" path="res://escenas/ejemplo_edificio/terminado_lejos.tscn" id="lejos"]
+[ext_resource type="PackedScene" path="res://escenas/ejemplo_edificio/obra.tscn" id="obra"]
+[ext_resource type="PackedScene" path="res://escenas/ejemplo_edificio/obra_lejos.tscn" id="obra_lejos"]
+[ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="humo"]
+
+[node name="Ejemplo" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("lejos")
+obra_lejos = ExtResource("obra_lejos")
+alto = 1.3
+alto_obra = 0.8
+
+[node name="Modelo" parent="." instance=ExtResource("cerca")]
+
+[node name="Obra" parent="." instance=ExtResource("obra")]
+
+[node name="Trabajando" type="Node3D" parent="."]
+
+[node name="Humo" parent="Trabajando" instance=ExtResource("humo")]
+position = Vector3(1, 1.8, -0.9)
+
+[node name="fuego_1" type="Marker3D" parent="."]
+position = Vector3(-0.7, 1.05, 0.5)
+
+[node name="fuego_2" type="Marker3D" parent="."]
+position = Vector3(0.6, 1.3, 0.8)
+
+[node name="fuego_3" type="Marker3D" parent="."]
+position = Vector3(-0.5, 1.05, -0.8)

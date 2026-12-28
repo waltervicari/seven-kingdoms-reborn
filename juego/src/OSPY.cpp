@@ -36,9 +36,7 @@
 #include <OSYS.h>
 #include <OSPY.h>
 #include <OREMOTE.h>
-// ###### begin Gilbert 10/10 #######//
-#include <OSE.h>
-// ###### end Gilbert 10/10 #######//
+#include <SimEvent.h>
 #include "gettext.h"
 
 
@@ -529,7 +527,7 @@ void Spy::get_killed(int dispNews)
 	{
 		news_array.spy_killed(spy_recno);
 		// ####### begin Gilbert 10/10 #######//
-		se_ctrl.immediate_sound("SPY_DIE");
+		sim_events.notice_sound("SPY_DIE");
 		// ####### end Gilbert 10/10 #######//
 	}
 
@@ -1323,7 +1321,7 @@ void Spy::set_exposed(int remoteAction)
 // <int> remoteAction 	 - remote action type.
 //
 // If this is a player's spy, the result of the assassination
-// will be set to Firm::assassinate_result.
+// will be displayed in the panel of the firm.
 //
 int Spy::assassinate(int targetUnitRecno, int remoteAction)
 {
@@ -1409,13 +1407,8 @@ int Spy::assassinate(int targetUnitRecno, int remoteAction)
 
 	//--- if this firm is the selected firm and the spy is the player's spy ---//
 
-	if( trueNationRecno == nation_array.player_recno &&
-		 firmPtr->firm_recno == firm_array.selected_recno )
-	{
-		firmPtr->assassinate_result = rc;
-		firmPtr->firm_menu_mode = FIRM_MENU_ASSASSINATE_RESULT;
-		info.disp();
-	}
+	if( trueNationRecno == nation_array.player_recno )
+		sim_events.object(SIM_FIRM, firmPtr->firm_recno, SIM_ASSASSINATED, rc);
 
 	return rc;
 }

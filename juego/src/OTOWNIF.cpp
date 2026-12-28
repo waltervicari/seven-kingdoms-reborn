@@ -46,6 +46,7 @@
 #include <OSERES.h>
 #include <OBUTTCUS.h>
 #include <ONEWS.h>
+#include <TextFit.h>
 #include "gettext.h"
 #include <ConfigAdv.h>
 
@@ -103,15 +104,10 @@ static char       town_menu_mode=TOWN_MENU_MAIN;
 static char       disable_refresh=0;
 static short 		action_spy_recno;	// recno of the spy that is doing the bribing or viewing secret reports of other nations
 
-//-------- Define static class member var ------//
-
-short  Town::if_town_recno = 0;
-
 //----------- Define static functions ----------//
 
 static int  race_filter(int recNo=0);
 static int  spy_filter(int recNo=0);
-static int  ceilf_int(float f);
 static void put_race_rec(int recNo, int x, int y, int refreshFlag);
 static void put_spy_rec(int recNo, int x, int y, int refreshFlag);
 // ###### begin Gilbert 12/9 ########//
@@ -127,7 +123,7 @@ void Town::disp_info(int refreshFlag)
 	if_town_recno = town_recno;
 
 	if( town_recno != last_town_recno ||
-		 (refreshFlag==INFO_REPAINT && !disable_refresh) )
+		 (refreshFlag==INFO_REPAINT && !disable_refresh && info.close_menu_flag) )
 	{
 		if( town_recno != last_town_recno )
 			browse_race_recno = 1;
@@ -262,6 +258,20 @@ void Town::detect_info()
 //----------- End of function Town::detect_info -----------//
 
 
+//--------- Begin of static function total_label_x ---------//
+//
+// Where the label of the totals starts: 5 pixels from the border, or up to 2, as the titles
+// of the columns, if it doesn't fit before the population.
+//
+static int total_label_x()
+{
+	int x = RACE_BROWSE_X1+52-5-font_san.text_width(pgettext("Column","Total"));
+
+	return MAX(RACE_BROWSE_X1+2, MIN(RACE_BROWSE_X1+5, x));
+}
+//----------- End of static function total_label_x -----------//
+
+
 //--------- Begin of function Town::disp_main_menu ---------//
 //
 void Town::disp_main_menu(int refreshFlag)
@@ -294,19 +304,10 @@ void Town::disp_main_menu(int refreshFlag)
 
 		vga_util.d3_panel_up( RACE_BROWSE_X1, y, RACE_BROWSE_X2, RACE_BROWSE_Y1-3 );
 
-		font_san.put( x+2  , y+4, _("Population") );
-		font_san.put( x+70 , y+4, _("Peasants") );
+		// only display loyalty if this town is controlled by a nation
 
-		if( nation_recno )      // only display loyalty if this town is controlled by a nation
-			font_san.put( x+132, y+4, _("Loyalty") );
-		else
-		{
-			#ifdef GERMAN
-				font_san.put( x+128, y+4, "Resistance" );
-			#else
-				font_san.put( x+132, y+4, _("Resistance") );
-			#endif
-		}
+		put_panel_titles( y+4, {x-INFO_X1, x+70-INFO_X1, x+132-INFO_X1}, {_("Population"),
+			pgettext("Column","Peasants"), nation_recno ? pgettext("Column","Loyalty") : _("Resistance")} );
 
 		//------------ create browser ------------//
 
@@ -321,8 +322,8 @@ void Town::disp_main_menu(int refreshFlag)
 
 		vga_util.d3_panel_up( RACE_BROWSE_X1, RACE_BROWSE_Y2+3, RACE_BROWSE_X2, RACE_BROWSE_Y2+23 );
 
-		font_san.put( RACE_BROWSE_X1+5, RACE_BROWSE_Y2+7, _("Total") );
-		font_san.put( RACE_BROWSE_X1+128, RACE_BROWSE_Y2+7, _("Avg") );
+		font_san.put( total_label_x(), RACE_BROWSE_Y2+7, pgettext("Column","Total") );
+		font_san.put( RACE_BROWSE_X1+MIN(128, 158-font_san.text_width(_("Avg"))), RACE_BROWSE_Y2+7, _("Avg") );
 	}
 	else
 	{
@@ -341,8 +342,11 @@ void Town::disp_main_menu(int refreshFlag)
 
 	//----------- display total -----------//
 
-	font_mid.put( RACE_BROWSE_X1+52, RACE_BROWSE_Y2+6, population, 1 );
-	font_mid.put( RACE_BROWSE_X1+94, RACE_BROWSE_Y2+6, jobless_population, 1 );
+	// under the population of each race, or a bit to the right if the label needs that room
+	int populationX = MAX(RACE_BROWSE_X1+52, total_label_x()+font_san.text_width(pgettext("Column","Total"))+5);
+
+	font_mid.put( populationX, RACE_BROWSE_Y2+6, population, 1 );
+	font_mid.put( RACE_BROWSE_X1+94, RACE_BROWSE_Y2+6, jobless_population, 1, RACE_BROWSE_X1+121 );
 
 	if( nation_recno )
 		font_mid.put( RACE_BROWSE_X1+165, RACE_BROWSE_Y2+6, average_loyalty(), 1 );
@@ -590,7 +594,7 @@ int Town::detect_main_menu()
 
 	if( button_recruit.detect(GETKEY(KEYEVENT_TOWN_RECRUIT)) )
 	{
-		recruit(-1, 0, COMMAND_PLAYER);
+		recruit(-1, raceId, COMMAND_PLAYER);
 		return 1;
 	}
 
@@ -959,23 +963,11 @@ static void i_disp_skill_button(ButtonCustom *button, int repaintBody)
 
 		vga_front.put_bitmap_trans_decompress(x1, y1+4, bitmapPtr);
 
-		// put name
-		String str2;
+		// put name; the string in skill_str_array[] is "Manufacture"
 
-		str2 = "";
-
-		if( skillId == queue_train_selected )
-			str2 += ">";
-
-		if( skillId == SKILL_MFT )
-			str2 += _("Manufacturing");		// the string in skill_str_array[] is "Manufacture".
-		else
-			str2 += _(Skill::skill_str_array[skillId-1]);
-
-		if( skillId == queue_train_selected )
-			str2 += "<";
-
-		font_bible.put(x1+50, y1+11, str2);
+		put_build_name(x1+50, y1+11, queueButton->x1-2,
+			skillId == SKILL_MFT ? _("Manufacturing") : _(Skill::skill_str_array[skillId-1]),
+			NULL, skillId == queue_train_selected);
 	}
 
 	// display small button
@@ -1142,7 +1134,9 @@ int Town::detect_train_menu()
 		queue_train_selected--;
 		if( queue_train_selected <= 0 )
 			queue_train_selected = MAX_TRAINABLE_SKILL;
-		disp_train_menu(INFO_REPAINT);
+		disable_refresh = 1;		// from a clean background: a panel painted over itself gets lighter
+		info.disp();
+		disable_refresh = 0;
 		return 1;
 	}
 
@@ -1151,7 +1145,9 @@ int Town::detect_train_menu()
 		queue_train_selected++;
 		if( queue_train_selected > MAX_TRAINABLE_SKILL )
 			queue_train_selected = 1;
-		disp_train_menu(INFO_REPAINT);
+		disable_refresh = 1;		// from a clean background: a panel painted over itself gets lighter
+		info.disp();
+		disable_refresh = 0;
 		return 1;
 	}
 
@@ -1412,9 +1408,7 @@ void Town::disp_spy_menu(int refreshFlag)
 
 		vga_util.d3_panel_up( RACE_BROWSE_X1, y, RACE_BROWSE_X2, RACE_BROWSE_Y1-3 );
 
-		font_san.put( x+4  , y+4, _("Spy Skill") );
-		font_san.put( x+70 , y+4, _("Loyalty") );
-		font_san.put( x+130, y+4, _("Action") );
+		put_panel_titles( y+4, {x+4-INFO_X1, x+70-INFO_X1, x+130-INFO_X1}, {_("Spy Skill"), pgettext("Column","Loyalty"), _("Action")} );
 
 		//------------ create browser ------------//
 
@@ -1570,46 +1564,6 @@ int Town::detect_spy_menu()
 //----------- End of function Town::detect_spy_menu -----------//
 
 
-//--------- Begin of function Town::has_player_spy ---------//
-//
-// Whether this town has any player spies.
-//
-int Town::has_player_spy()
-{
-	int i;
-	for( i=0 ; i<MAX_RACE ; i++ )
-	{
-		if( race_spy_count_array[i] > 0 )
-			break;
-	}
-
-	if( i==MAX_RACE )		// no spies in this nation
-		return 0;
-
-	//----- look for player spy in the spy_array -----//
-
-	Spy* spyPtr;
-
-	for( i=spy_array.size() ; i>=1 ; i-- )
-	{
-		if( spy_array.is_deleted(i) )
-			continue;
-
-		spyPtr = spy_array[i];
-
-		if( spyPtr->spy_place==SPY_TOWN &&
-			 spyPtr->spy_place_para==town_recno &&
-			 spyPtr->true_nation_recno==nation_array.player_recno )
-		{
-			return 1;
-		}
-	}
-
-	return 0;
-}
-//----------- End of function Town::has_player_spy -----------//
-
-
 //--------- Begin of function spy_filter ---------//
 //
 static int spy_filter(int recNo)
@@ -1684,499 +1638,7 @@ static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 //----------- End of static function put_spy_rec -----------//
 
 
-//--------- Begin of function Town::recruit ---------//
-//
-// <int> trainSkillId =  -1 - non-trained unit
-//                      >=1 - skill id. of the unit to be trained.
-//
-// [int] raceId       = the race id. of the unit to be recruited
-//                      (default: the currently selected race)
-//
-// return: <int> recno of the recruited unit
-//
-int Town::recruit(int trainSkillId, int raceId, char remoteAction)
-{
-	//---- we can't train a new one when there is one currently under training ---//
-
-	if( trainSkillId >= 1 && train_unit_recno )
-		return 0;
-
-	//--------------------------------------------//
-
-	if( !raceId )
-	{
-		if( browse_race.recno() > race_filter() )
-			return 0;
-
-		raceId = race_filter(browse_race.recno());
-	}
-
-	if( !remoteAction && remote.is_enable() )
-	{
-		// packet structure : <town recno> <skill id> <race id>
-		short *shortPtr = (short *)remote.new_send_queue_msg(MSG_TOWN_RECRUIT, 4*sizeof(short));
-		shortPtr[0] = town_recno;
-		shortPtr[1] = trainSkillId;
-		shortPtr[2] = raceId;
-		shortPtr[3] = 1;
-		return 0;
-	}
-
-	//---- check if there are units of the race ready for training ----//
-
-	int recruitableCount = recruitable_race_pop(raceId, 1);
-
-	if( recruitableCount == 0 )
-		return 0;
-
-	err_when( recruitableCount < 0 );		// 1-allow recruiting spies
-
-	//-------- create an unit ------//
-
-	int townRecno = town_recno;
-	int nationRecno = nation_recno;        // save this town's info that is needed as promote_pop() will delete Town if all population of the town are promoted
-
-	//--- if there are spies in this town, chances are that they will be mobilized ---//
-
-	int shouldTrainSpy = race_spy_count_array[raceId-1] >= misc.random(recruitableCount)+1;		// 1-allow recruiting spies
-
-	//---- if we are trying to train an enemy to our spy, then... -----//
-
-	if( shouldTrainSpy && trainSkillId == SKILL_SPYING )
-	{
-		//-- if there are other non-spy units in the town, then train the other and don't train the spy --//
-
-		if( recruitableCount > race_spy_count_array[raceId-1] )
-		{
-			shouldTrainSpy = 0;
-		}
-		//--- if all remaining units are spies, when you try to train one, all of them will become mobilized ---//
-
-		else
-		{
-			int spyRecno = spy_array.find_town_spy(town_recno, raceId, 1);
-
-			err_when( !spyRecno );
-
-			Spy* spyPtr = spy_array[spyRecno];
-
-			if( !spyPtr->mobilize_town_spy() )
-				return 0;
-
-			spyPtr->change_cloaked_nation( spyPtr->true_nation_recno );
-
-			return 0;
-		}
-	}
-
-	//------- if we should train a spy --------//
-
-	int unitRecno=0;
-
-	if( shouldTrainSpy )
-	{
-		int  spyCount = spy_array.size();
-		int  spyRecno = misc.random(spyCount)+1;
-		Spy* spyPtr;
-
-		//-----------------------------------------------------//
-		// Spies from other nations will first be mobilized,
-		// when all peasants and spies are mobilized and
-		// the only ones left in the town are spies from our
-		// nation, then mobilize them finally.
-		//-----------------------------------------------------//
-
-		for( int mobileNationType=1 ; unitRecno==0 && mobileNationType<=2 ; mobileNationType++ )
-		{
-			if( mobileNationType==2 )	// only mobilize our own spies are there are the only ones in the town
-			{
-				if( recruitable_race_pop(raceId,1) > race_spy_count_array[raceId-1] )		// 1-allow recruiting spies
-					break;
-			}
-
-			for( int i=0 ; i<spyCount ; i++ )
-			{
-				if( ++spyRecno > spyCount )
-					spyRecno = 1;
-
-				if( spy_array.is_deleted(spyRecno) )
-					continue;
-
-				spyPtr = spy_array[spyRecno];
-
-				if( spyPtr->spy_place == SPY_TOWN
-					 && spyPtr->spy_place_para == town_recno 
-					 // ##### patch begin Gilbert 9/4 ######//
-					 && spyPtr->race_id == raceId
-					 // ##### patch end Gilbert 9/4 ######//
-					 )
-				{
-					if( mobileNationType==1 )		// only mobilize spies from other nations, don't mobilize spies of our own nation
-					{
-						if( spyPtr->true_nation_recno == nation_recno )
-								continue;
-					}
-
-					unitRecno = spyPtr->mobilize_town_spy(trainSkillId== -1);	// the parameter is whether decreasing the population immediately, if decrease immediately in recruit mode, not in training mode, 1-mobilize spies
-					break;
-				}
-			}
-		}
-	}
-
-	//-------- mobilize normal peasant units -------//
-
-	if( !unitRecno )
-		unitRecno = mobilize_town_people(raceId, trainSkillId== -1, 0 ); 	// the 2nd parameter is whether decreasing the population immediately, if decrease immediately in recruit mode, not in training mode, 2nd para 0-don't mobilize spies
-
-	if( !unitRecno )
-		return 0;
-
-	err_when(unitRecno<=0 || unit_array.is_deleted(unitRecno));
-
-	if( !unitRecno )
-		return 0;
-
-	Unit* unitPtr = unit_array[unitRecno];
-
-	//-------- training skill -----------//
-
-	if( trainSkillId > 0 )
-	{
-		if( trainSkillId == SKILL_SPYING )
-		{
-			unitPtr->spy_recno = spy_array.add_spy(unitRecno, TRAIN_SKILL_LEVEL);
-		}
-		else
-		{
-			if( trainSkillId == SKILL_LEADING )		// also increase the combat level for leadership skill training
-				unitPtr->set_combat_level(TRAIN_SKILL_LEVEL);
-		
-			unitPtr->skill.skill_id    = trainSkillId;
-			unitPtr->skill.skill_level = TRAIN_SKILL_LEVEL;
-		}
-
-		nation_array[nationRecno]->add_expense( EXPENSE_TRAIN_UNIT, (float) TRAIN_SKILL_COST );
-	}
-	else
-	{
-		//------ recruitment without training decreases loyalty --------//
-
-		recruit_dec_loyalty(raceId);
-
-		if( unitPtr->is_own() )
-		{
-			se_res.far_sound(unitPtr->cur_x_loc(), unitPtr->cur_y_loc(), 1,
-				'S', unitPtr->sprite_id, "RDY" );
-		}
-	}
-
-	//---- training solider or skilled unit takes time ----//
-
-	if( trainSkillId >= 0 )
-	{
-		err_when(unitRecno<=0 || unit_array.is_deleted(unitRecno));
-
-		err_when( train_unit_recno );		// if there is already a unit under training
-
-		train_unit_recno = unitRecno;
-		start_train_frame_no = sys.frame_count;	// as an offset for displaying the progress bar correctly
-
-		unitPtr->deinit_sprite();
-		unitPtr->unit_mode = UNIT_MODE_UNDER_TRAINING;
-      unitPtr->unit_mode_para = town_recno;
-	}
-
-	//--- mobilize_pop() will delete the current Town if population goes down to 0 ---//
-
-	if( town_recno == town_array.selected_recno )
-	{
-		if( town_array.is_deleted(townRecno) )
-			info.disp();
-	}
-
-	return unitRecno;
-}
-//----------- End of function Town::recruit -----------//
-
-
-//--------- Begin of function ceilf_int ---------//
-//
-// Similar to ceilf, but with int return. Does not use the standard library
-// because different platforms may use incompatible internal fp implemenations.
-// MS Visual C++ says they might use sse2. We depend on the compiler flags
-// to locally emit the fp code we expect to use.
-//
-static int ceilf_int(float f)
-{
-	int x = f;
-	float d = f - x;
-	if( d>0 )
-		x++;
-	return x;
-}
-//----------- End of function ceilf_filter -----------//
-
-
-//--------- Begin of function Town::recruit_dec_loyalty ---------//
-//
-// Decrease loyalty when an unit is recruited.
-// This function is called by recruit() and Firm::pull_town_people()
-//
-// <int> raceId - the race to be recruited
-// <int> decNow - decrease now, if it is 0, just return the
-//						loyalty to be decreased without actual decreasing.
-//						(default: 1)
-//
-// return: <int> - the loyalty decreased or to be decreased.
-//
-int Town::recruit_dec_loyalty(int raceId, int decNow)
-{
-	float loyaltyDec = MIN( 5, (float) MAX_TOWN_POPULATION / race_pop_array[raceId-1] );
-
-	if( config_adv.fix_recruit_dec_loyalty )
-	{
-		loyaltyDec += accumulated_recruit_penalty/5;
-		loyaltyDec = MIN(loyaltyDec, 10);
-	}
-
-	//------ recruitment without training decreases loyalty --------//
-
-	if( decNow )
-	{
-		if( !config_adv.fix_recruit_dec_loyalty )
-		{
-			loyaltyDec += accumulated_recruit_penalty/5;
-
-			loyaltyDec = MIN(loyaltyDec, 10);
-		}
-
-		accumulated_recruit_penalty += 5;
-
-		//-------------------------------------//
-
-		race_loyalty_array[raceId-1] -= loyaltyDec;
-
-		if( race_loyalty_array[raceId-1] < 0 )
-			race_loyalty_array[raceId-1] = (float) 0;
-	}
-
-	if( config_adv.fix_recruit_dec_loyalty )
-	{
-		// for ai estimating, round integer conversion up, do not truncate
-		return ceilf_int(loyaltyDec);
-	}
-
-	return (int) loyaltyDec;
-}
-//----------- End of function Town::recruit_dec_loyalty -----------//
-
-
-//--------- Begin of function Town::process_train ---------//
-void Town::process_train()
-{
-	err_when( !train_unit_recno );
-
-	Unit* unitPtr = unit_array[train_unit_recno];
-	int   raceId  = unitPtr->race_id;
-
-	//---- if the unit being trained was killed -----//
-
-	int cancelFlag = 0;
-
-	err_when( jobless_race_pop_array[raceId-1] < 0 );
-
-	if( jobless_race_pop_array[raceId-1]==0 )		// the unit being trained was killed
-	{
-		cancelFlag = 1;
-	}
-
-	//-----------------------------------------------------------------//
-	//
-	// If after start training the unit (non-spy unit), a unit has been
-	// mobilized, resulting that the spy count >= jobless_race,
-	// we must cancel the training, otherwise when training finishes,
-	// and dec_pop is called, spy count will > jobless count and cause error.
-	//
-	//-----------------------------------------------------------------//
-
-	err_when( race_spy_count_array[raceId-1] > jobless_race_pop_array[raceId-1] );
-
-	if( race_spy_count_array[raceId-1] == jobless_race_pop_array[raceId-1] )
-		cancelFlag = 1;
-
-	if( cancelFlag )
-	{
-		unit_array.disappear_in_town(train_unit_recno, town_recno);
-		train_unit_recno = 0;
-		return;
-	}
-
-	//------------- process training ---------------//
-
-	int totalDays;
-
-	if( config.fast_build && nation_recno==nation_array.player_recno )
-		totalDays = TOTAL_TRAIN_DAYS/2;
-	else
-		totalDays = TOTAL_TRAIN_DAYS;
-
-	if( (int)(sys.frame_count-start_train_frame_no) / FRAMES_PER_DAY >= totalDays )
-	{
-		finish_train(unitPtr);
-	}
-}
-//----------- End of function Town::process_train -----------//
-
-
 //--------- Begin of function Town::finish_train ---------//
-
-void Town::finish_train(Unit* unitPtr)
-{
-	err_when(train_unit_recno<=0 || unit_array.is_deleted(train_unit_recno));
-	SpriteInfo*	spriteInfo = unitPtr->sprite_info;
-	int 			xLoc=loc_x1; // xLoc & yLoc are used for returning results
-	int 			yLoc=loc_y1;
-
-	if( !world.locate_space(&xLoc, &yLoc, loc_x2, loc_y2, spriteInfo->loc_width, spriteInfo->loc_height) )
-		return;
-
-	unitPtr->init_sprite(xLoc, yLoc);
-
-	if( unitPtr->is_own() )
-	{
-		if( config_adv.news_notify_complete )
-			news_array.unit_trained(unitPtr->sprite_recno, town_recno);
-		se_res.far_sound( xLoc, yLoc, 1, 'S', unitPtr->sprite_id, "RDY");
-	}
-
-	unitPtr->unit_mode = 0;		// reset it to 0 from UNIT_MODE_UNDER_TRAINING
-	train_unit_recno   = 0;
-
-	int townRecno = town_recno;		// save the recno as it can be deleted in dec_pop()
-
-	dec_pop(unitPtr->race_id, 0);		// decrease the population now as the recruit() does do so
-
-	//---- if this trained unit is tied to an AI action ----//
-
-	if( train_unit_action_id )
-	{
-		nation_array[nation_recno]->process_action_id(train_unit_action_id);
-		train_unit_action_id = 0;
-	}
-
-	//----- refresh if this town is currently selected ------//
-
-	if(townRecno==town_array.selected_recno)
-	{
-		if(town_menu_mode==TOWN_MENU_MAIN)
-		{
-			info.disp();
-		}
-		else
-		{
-			disable_refresh = 1;
-			info.disp();
-			disable_refresh = 0;
-		}
-	}
-}
-//----------- End of function Town::finish_train -----------//
-
-
-//--------- Begin of function Town::process_queue ---------//
-void Town::process_queue()
-{
-	if(train_queue_count==0)
-		return;
-
-	if(jobless_population==0)
-		return;
-
-	err_when(train_queue_count > MAX_TRAIN_QUEUE);
-	
-	char queueCount = train_queue_count;
-	char skillId, raceId;
-	char i;
-	for(i=0; i<queueCount; ++i)
-	{
-		if(can_train(train_queue_race_array[i]))
-		{
-			skillId = train_queue_skill_array[i];
-			raceId = train_queue_race_array[i];
-			err_when(train_queue_count-i-1 < 0 || train_queue_count-i-1 > MAX_TRAIN_QUEUE);
-			memmove(train_queue_skill_array, train_queue_skill_array+i+1,
-						sizeof(train_queue_skill_array[0])*(train_queue_count-i-1));
-			memmove(train_queue_race_array, train_queue_race_array+i+1,
-						sizeof(train_queue_race_array[0])*(train_queue_count-i-1));
-			train_queue_count -= i+1;
-			recruit(skillId, raceId, COMMAND_AUTO);
-			break;
-		}
-	}
-	
-	if(i==queueCount)
-		train_queue_count = 0;
-
-	if(town_menu_mode==TOWN_MENU_MAIN)
-		info.disp();
-}
-//----------- End of function Town::process_queue -----------//
-
-
-//--------- Begin of function Town::add_queue ---------//
-void Town::add_queue(char skillId, char raceId, int amount)
-{
-	err_when(amount < 0);
-	if (amount < 0) return;
-
-	int queueSpace = MAX_TRAIN_QUEUE - train_queue_count - (train_unit_recno>0);
-	int enqueueAmount = MIN(queueSpace, amount);
-
-	for (int i = 0; i < enqueueAmount; ++i)
-	{
-		train_queue_skill_array[train_queue_count] = skillId;
-		train_queue_race_array[train_queue_count++] = raceId;
-	}	
-
-	if( !train_unit_recno )
-		process_queue();
-}
-//----------- End of function Town::add_queue -----------//
-
-
-//--------- Begin of function Town::remove_queue ---------//
-void Town::remove_queue(char skillId, int amount)
-{
-	err_when(amount < 1);
-	if (amount < 1) return;
-
-	for(int i=train_queue_count-1; i>=0; i--)
-	{
-		if(train_queue_skill_array[i] == skillId)
-		{
-			err_when(train_queue_count > MAX_TRAIN_QUEUE);
-
-			misc.del_array_rec(train_queue_skill_array, train_queue_count, sizeof(train_queue_skill_array[0]), i+1);
-			misc.del_array_rec(train_queue_race_array, train_queue_count, sizeof(train_queue_race_array[0]), i+1);
-			train_queue_count--;			
-			amount--;
-
-			if (amount <= 0) return;
-		}
-	}
-
-	// If there were less trained of skillId in the queue than were requested to be removed then
-	// also cancel currently trained unit
-	if(train_unit_recno)
-	{
-		Unit *unitPtr = unit_array[train_unit_recno];
-		if((unitPtr->skill).skill_id==skillId)
-			cancel_train_unit();
-	}
-}
-//----------- End of function Town::remove_queue -----------//
-
 
 //--------- Begin of function Town::disp_debug_resistance ---------//
 //

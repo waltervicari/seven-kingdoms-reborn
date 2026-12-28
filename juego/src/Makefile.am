@@ -5,10 +5,26 @@ endif
 
 bin_PROGRAMS = 7kaa
 7kaa_SOURCES = \
+	GameObjects.cpp \
 	AM.cpp \
+	ArtLabel.cpp \
+	AutoTest.cpp \
+	CharConv.cpp \
 	ConfigAdv.cpp \
 	CmdLine.cpp \
+	CreditText.cpp \
+	EncyPlate.cpp \
+	GameOptionLabels.cpp \
+	HandOver.cpp \
+	HandOverMenu.cpp \
+	HelpRes.cpp \
+	IconInitial.cpp \
+	LabelTest.cpp \
+	LabelText.cpp \
+	LanguageMenu.cpp \
+	LoadCheck.cpp \
 	LocaleRes.cpp \
+	MoCatalog.cpp \
 	OAI_ACT.cpp \
 	OAI_ACT2.cpp \
 	OAI_ATTK.cpp \
@@ -37,6 +53,7 @@ bin_PROGRAMS = 7kaa
 	OBATTLE.cpp \
 	OBLOB.cpp \
 	OBOX.cpp \
+	OBULLDRW.cpp \
 	OBULLET.cpp \
 	OBULLETA.cpp \
 	OBUTT3D.cpp \
@@ -54,6 +71,7 @@ bin_PROGRAMS = 7kaa
 	ODYNARR.cpp \
 	ODYNARRB.cpp \
 	OEFFECT.cpp \
+	OENCYTXT.cpp \
 	OERRCTRL.cpp \
 	OERROR.cpp \
 	OEXPMASK.cpp \
@@ -69,27 +87,38 @@ bin_PROGRAMS = 7kaa
 	OFIRMIF2.cpp \
 	OFIRMIF3.cpp \
 	OFIRMRES.cpp \
+	OFIRMSPY.cpp \
 	OFLAME.cpp \
 	OFONT.cpp \
 	OF_BASE.cpp \
+	OF_BASEIF.cpp \
 	OF_BASE2.cpp \
 	OF_CAMP.cpp \
+	OF_CAMPIF.cpp \
 	OF_CAMP2.cpp \
 	OF_FACT.cpp \
+	OF_FACTIF.cpp \
 	OF_FACT2.cpp \
 	OF_HARB.cpp \
 	OF_HARB2.cpp \
+	OF_HARBIF.cpp \
 	OF_INN.cpp \
 	OF_INN2.cpp \
+	OF_INNIF.cpp \
 	OF_MARK.cpp \
+	OF_MARKIF.cpp \
 	OF_MARK2.cpp \
 	OF_MINE.cpp \
+	OF_MINEIF.cpp \
 	OF_MINE2.cpp \
 	OF_MONS.cpp \
+	OF_MONSIF.cpp \
 	OF_RESE.cpp \
+	OF_RESEIF.cpp \
 	OF_RESE2.cpp \
 	OF_WAR.cpp \
 	OF_WAR2.cpp \
+	OF_WARIF.cpp \
 	OGAMCRED.cpp \
 	OGAME.cpp \
 	OGAMEMP.cpp \
@@ -117,6 +146,7 @@ bin_PROGRAMS = 7kaa
 	OHILLRES.cpp \
 	OIMGRES.cpp \
 	OINFO.cpp \
+	OINFOSIM.cpp \
 	OINGMENU.cpp \
 	OLIGHTN.cpp \
 	OLIGHTN2.cpp \
@@ -185,6 +215,7 @@ bin_PROGRAMS = 7kaa
 	OSPREOFF.cpp \
 	OSPRESMO.cpp \
 	OSPREUSE.cpp \
+	OSPRIDRW.cpp \
 	OSPRITE.cpp \
 	OSPRITE2.cpp \
 	OSPRITEA.cpp \
@@ -192,6 +223,7 @@ bin_PROGRAMS = 7kaa
 	OSPY.cpp \
 	OSPY2.cpp \
 	OSPYA.cpp \
+	OSPYAIF.cpp \
 	OSTR.cpp \
 	OSYS.cpp \
 	OSYS2.cpp \
@@ -217,6 +249,7 @@ bin_PROGRAMS = 7kaa
 	OTUTOR.cpp \
 	OTUTOR2.cpp \
 	OTownNetwork.cpp \
+	OTownRecruit.cpp \
 	OUNIT.cpp \
 	OUNIT2.cpp \
 	OUNITA.cpp \
@@ -239,11 +272,13 @@ bin_PROGRAMS = 7kaa
 	OUNITRES.cpp \
 	OUNITS.cpp \
 	OU_CARA.cpp \
+	OU_CARAIF.cpp \
 	OU_CARA2.cpp \
 	OU_CARAS.cpp \
 	OU_CARAT.cpp \
 	OU_CART.cpp \
 	OU_GOD.cpp \
+	OU_GODIF.cpp \
 	OU_GOD2.cpp \
 	OU_MARI.cpp \
 	OU_MARI2.cpp \
@@ -267,13 +302,24 @@ bin_PROGRAMS = 7kaa
 	OWORLD.cpp \
 	OWORLD_M.cpp \
 	OWORLD_Z.cpp \
+	TextCheck.cpp \
+	TextFit.cpp \
 	OW_FIRE.cpp \
 	OW_PLANT.cpp \
 	OW_ROCK.cpp \
 	OW_SOUND.cpp \
 	OW_WALL.cpp \
+	PanelText.cpp \
 	PlayerStats.cpp \
 	ReplayFile.cpp \
+	SimEvent.cpp \
+	SimFront.cpp \
+	SimView.cpp \
+	SimViewGame.cpp \
+	StateHash.cpp \
+	SysGame.cpp \
+	SysSDL.cpp \
+	SystemLanguage.cpp \
 	dbglog.cpp \
 	file_input_stream.cpp \
 	file_output_stream.cpp \
@@ -328,4 +374,4 @@ SUFFIXES = .rc
 	$(WINDRES) -I "$(top_srcdir)/include" -i $< $@
 ico.o: $(top_srcdir)/include/version.h 7k.ico
 
-EXTRA_DIST = 7k.ico ico.rc
+EXTRA_DIST = 7k.ico ico.rc 7kaa.manifest

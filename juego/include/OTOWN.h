@@ -234,7 +234,7 @@ public:
 
 	int	can_recruit(int raceId);
 	int	can_train(int raceId);
-	bool   can_migrate(int destTownRecno, bool migrateNow=false, int raceId=0);		 // if not called by Town::migrate, don't set migrateNow to TRUE
+	bool   can_migrate(int destTownRecno, bool migrateNow, int raceId);		 // if not called by Town::migrate, don't set migrateNow to TRUE
 	void	move_pop(Town* destTown, int raceId, int hasJob);
 	int 	pick_random_race(int pickNonRecruitableAlso, int pickSpyFlag);
 	int 	camp_influence(int unitRecno);
@@ -255,7 +255,6 @@ public:
 
 	void  draw_selected();
 	int   draw_detect_link_line(int);
-	int   is_in_zoom_win();
 
 	int 	has_linked_camp(int nationRecno, int needOverseer);
 

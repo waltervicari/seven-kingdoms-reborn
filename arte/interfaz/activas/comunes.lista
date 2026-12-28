@@ -1,0 +1,8 @@
+# Imágenes que usan varias pantallas: activas desde que todas dibujan su texto (I-07, I-08 e I-09).
+# Si una pantalla nueva las usa, tiene que escribir el texto.
+#   START-U/D:  partida nueva y multijugador (I-08), escenarios y tutoriales (I-09)
+#   CANCEL-U/D: ídem, y Opciones (I-07)
+RESOURCE/I_BUTTON.RES START-U
+RESOURCE/I_BUTTON.RES START-D
+RESOURCE/I_BUTTON.RES CANCEL-U
+RESOURCE/I_BUTTON.RES CANCEL-D

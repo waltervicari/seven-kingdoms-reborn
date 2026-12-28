@@ -23,6 +23,7 @@
 //Owner       : Jesse Allen
 
 #include <OGF_REC.h>
+#include <SimFront.h>
 
 #define ReadInt8(a) a=r->a
 #define ReadInt16(a) a=SDL_SwapLE16(r->a)
@@ -283,6 +284,8 @@ void TalkRes::read_record(TalkResGF *r)
 	ReadInt16(cur_choice_id);
 	ReadInt8(save_view_mode);
 	ReadInt8(msg_add_nation_color);
+	message_sent_flag = 0;
+	talk_language[0] = 0;
 	// skip talk_msg_array
 	// skip empty_room_bytes
 }
@@ -633,7 +636,7 @@ void Info::read_record(InfoGF *r)
 	ReadCallArray(remote_chat_array, MAX_REMOTE_CHAT_STR);
 }
 
-void Power::write_record(PowerGF *r)
+void SavedView::write_record(PowerGF *r)
 {
 	WriteInt32(command_id);
 	WriteInt32(command_unit_recno);
@@ -643,7 +646,7 @@ void Power::write_record(PowerGF *r)
 	WriteInt32Array(key_str_pos, MAX_KEY_STR);
 }
 
-void Power::read_record(PowerGF *r)
+void SavedView::read_record(PowerGF *r)
 {
 	ReadInt32(command_id);
 	ReadInt32(command_unit_recno);

@@ -26,6 +26,7 @@
 #include <OWEATHER.h>
 #include <ALL.h>
 #include <math.h>
+#include <RuleTrig.h>
 #include <OWORLDMT.h>
 #include <stdlib.h>
 
@@ -67,7 +68,7 @@ void Weather::init_date(short year, short month, short day, short latitude, int 
 	// ----------- determine avg_temp and temp_amp from latitude
 	double angle = latitude * PI / 180.0;
 	avg_temp = (short)( 35.0 - fabs(latitude / 90.0 * 40.0));
-	temp_amp = (short)( 17.0 * sin(angle));	// negative for South Hemisphere
+	temp_amp = (short)( 17.0 * rule_sin(angle));	// negative for South Hemisphere
 
 	// ----------- determine cloud ----------- //
 	cur_cloud_str = rand_seed(4);
@@ -204,7 +205,7 @@ void Weather::next_day()
 //
 short Weather::base_temp()
 {
-	return( (short)(avg_temp + temp_amp * sin(season_phase / 365.0
+	return( (short)(avg_temp + temp_amp * rule_sin(season_phase / 365.0
 		* 2 * PI) ));
 }
 //---------- End of function Weather::base_temp ----------//

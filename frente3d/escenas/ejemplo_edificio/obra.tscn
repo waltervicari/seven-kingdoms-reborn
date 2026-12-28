@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+; Edificio de ejemplo hecho con cajas (G-45): hace de NOMBRE_obra.glb: tres nodos de primer nivel, obra1, obra2 y obra3, y lo demás colgando de ellos.
+; GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Material" path="res://escenas/ejemplo_edificio/madera.tres" id="madera"]
+[ext_resource type="Material" path="res://escenas/ejemplo_edificio/pared.tres" id="pared"]
+
+[sub_resource type="BoxMesh" id="obra1"]
+material = ExtResource("madera")
+size = Vector3(2.6, 0.12, 2.6)
+
+[sub_resource type="BoxMesh" id="poste1"]
+material = ExtResource("madera")
+size = Vector3(0.1, 0.75, 0.1)
+
+[sub_resource type="BoxMesh" id="andamio1"]
+material = ExtResource("madera")
+size = Vector3(0.1, 0.75, 0.1)
+
+[sub_resource type="BoxMesh" id="obra2"]
+material = ExtResource("pared")
+size = Vector3(2.6, 0.45, 2.6)
+
+[sub_resource type="BoxMesh" id="poste2"]
+material = ExtResource("madera")
+size = Vector3(0.1, 1.0, 0.1)
+
+[sub_resource type="BoxMesh" id="andamio2"]
+material = ExtResource("madera")
+size = Vector3(0.1, 1.0, 0.1)
+
+[sub_resource type="BoxMesh" id="obra3"]
+material = ExtResource("pared")
+size = Vector3(2.6, 0.85, 2.6)
+
+[sub_resource type="BoxMesh" id="poste3"]
+material = ExtResource("madera")
+size = Vector3(0.1, 1.25, 0.1)
+
+[sub_resource type="BoxMesh" id="andamio3"]
+material = ExtResource("madera")
+size = Vector3(0.1, 1.25, 0.1)
+
+[node name="Obra" type="Node3D"]
+
+[node name="obra1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("obra1")
+
+[node name="poste1" type="MeshInstance3D" parent="obra1"]
+position = Vector3(-1.2, 0.315, 1.34)
+mesh = SubResource("poste1")
+
+[node name="andamio1" type="MeshInstance3D" parent="obra1"]
+position = Vector3(1.2, 0.315, 1.34)
+mesh = SubResource("andamio1")
+
+[node name="obra2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("obra2")
+
+[node name="poste2" type="MeshInstance3D" parent="obra2"]
+position = Vector3(-1.2, 0.275, 1.34)
+mesh = SubResource("poste2")
+
+[node name="andamio2" type="MeshInstance3D" parent="obra2"]
+position = Vector3(1.2, 0.275, 1.34)
+mesh = SubResource("andamio2")
+
+[node name="obra3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.425, 0)
+mesh = SubResource("obra3")
+
+[node name="poste3" type="MeshInstance3D" parent="obra3"]
+position = Vector3(-1.2, 0.2, 1.34)
+mesh = SubResource("poste3")
+
+[node name="andamio3" type="MeshInstance3D" parent="obra3"]
+position = Vector3(1.2, 0.2, 1.34)
+mesh = SubResource("andamio3")

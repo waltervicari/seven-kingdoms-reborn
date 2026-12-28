@@ -48,14 +48,15 @@
 #include <OTownNetwork.h>
 #include <ONEWS.h>
 #include <OANLINE.h>
-// ##### begin Gilbert 9/10 ######//
-#include <OSE.h>
-// ##### end Gilbert 9/10 ######//
-#include <OSERES.h>
+#include <SimEvent.h>
 #include <OLOG.h>
 #include <ConfigAdv.h>
 
 static char random_race();
+
+//-------- Define static class member var ------//
+
+short  Town::if_town_recno = 0;
 
 
 //--------- Begin of function Town::Town ----------//
@@ -213,13 +214,9 @@ void Town::deinit()
 	if(train_unit_recno)
 		unit_array.disappear_in_town(train_unit_recno, town_recno);
 
-	//------- if the current town is the selected -----//
+	//------- the current town may be the selected one -----//
 
-	if( town_array.selected_recno == town_recno )
-	{
-		town_array.selected_recno = 0;
-		info.disp();
-	}
+	sim_events.object(SIM_TOWN, town_recno, SIM_DELETED);
 
 	//------- reset parameters ---------//
 
@@ -269,10 +266,9 @@ void Town::set_world_matrix()
 		world.visit( loc_x1, loc_y1, loc_x2, loc_y2, EXPLORE_RANGE-1 );
 	}
 
-	//---- if the newly built firm is visual in the zoom window, redraw the zoom buffer ----//
+	//---- if the newly built town is visual in the zoom window, the zoom buffer has to be redrawn ----//
 
-	if( is_in_zoom_win() )
-		sys.zoom_need_redraw = 1;  // set the flag on so it will be redrawn in the next frame
+	sim_events.ground_changed( loc_x1*ZOOM_LOC_WIDTH, loc_y1*ZOOM_LOC_HEIGHT, (loc_x2+1)*ZOOM_LOC_WIDTH-1, (loc_y2+1)*ZOOM_LOC_HEIGHT-1 );
 }
 //-------- End of function Town::set_world_matrix --------//
 
@@ -345,10 +341,9 @@ void Town::restore_world_matrix()
 	if( nation_recno )
 		world.restore_power(loc_x1, loc_y1, loc_x2, loc_y2, town_recno, 0);
 
-	//---- if the newly built firm is visual in the zoom window, redraw the zoom buffer ----//
+	//---- if the town was visual in the zoom window, the zoom buffer has to be redrawn ----//
 
-	if( is_in_zoom_win() )
-		sys.zoom_need_redraw = 1;
+	sim_events.ground_changed( loc_x1*ZOOM_LOC_WIDTH, loc_y1*ZOOM_LOC_HEIGHT, (loc_x2+1)*ZOOM_LOC_WIDTH-1, (loc_y2+1)*ZOOM_LOC_HEIGHT-1 );
 }
 //----------- End of function Town::restore_world_matrix --------//
 
@@ -863,8 +858,7 @@ void Town::set_nation(int newNationRecno)
 
 	//-------- refresh display ----------//
 
-	if( town_array.selected_recno == town_recno )
-		info.disp();
+	sim_events.object(SIM_TOWN, town_recno, SIM_RENEWED);
 }
 //----------- End of function Town::set_nation ---------//
 
@@ -1827,7 +1821,7 @@ void Town::surrender(int toNationRecno)
 		// sound effect
 		if( toNationRecno == nation_array.player_recno )
 		{
-			se_ctrl.immediate_sound("GET_TOWN");
+			sim_events.notice_sound("GET_TOWN");
 		}
 		// ##### end Gilbert 9/10 ######//
 	}
@@ -2444,12 +2438,7 @@ int Town::migrate_to(int destTownRecno, char remoteAction, int raceId, int count
 	}
 
 	if( !raceId )
-	{
-		raceId = browse_selected_race_id();
-
-		if( !raceId )
-			return 0;
-	}
+		return 0;
 
 	if( !remoteAction && remote.is_enable() )
 	{
@@ -2483,11 +2472,9 @@ int Town::migrate_to(int destTownRecno, char remoteAction, int raceId, int count
 // <int> destTownRecno - the recno of the town the people
 //								 will migrate to.
 //
-// [int] migrateNow 	  - migrate now or not if the result is true
-//								 (default: false)
+// <int> migrateNow 	  - migrate now or not if the result is true
 //
-// [int] raceId        - race to check migrate
-//                       (default: 0, to find from the selected_race_id() )
+// <int> raceId        - race to check migrate, 0 if none
 //
 // return: <int> true - migration allowed
 //					  false - migration not allowed
@@ -2495,12 +2482,7 @@ int Town::migrate_to(int destTownRecno, char remoteAction, int raceId, int count
 bool Town::can_migrate(int destTownRecno, bool migrateNow, int raceId)
 {
 	if(!raceId)
-	{
-		raceId = browse_selected_race_id();
-
-		if( !raceId )
-			return false;
-	}
+		return false;
 
 	Town* destTown = town_array[destTownRecno];
 
@@ -3057,7 +3039,7 @@ void Town::kill_town_people(int raceId, int attackerNationRecno)
 
 	// -------- sound effect ---------//
 
-	se_res.sound( center_x, center_y, 1, 'R', raceId, "DIE" );
+	sim_events.sound( center_x, center_y, 1, 'R', raceId, "DIE" );
 
 	//-------- decrease population now --------//
 
@@ -3642,6 +3624,89 @@ void Town::toggle_firm_link(int linkId, int toggleFlag, char remoteAction, int s
 		town_array.distribute_demand();
 }
 //-------- End of function Town::toggle_firm_link ---------//
+
+
+//------- Begin of function Town::can_toggle_firm_link ---------//
+//
+// Return whether this town can toggle the link to the given
+// firm.
+// 
+int Town::can_toggle_firm_link(int firmRecno)
+{
+	if( !nation_recno )		// cannot toggle for independent town
+		return 0;
+
+	//------------------------------------//
+
+	Firm* firmPtr;
+
+	for( int i=0 ; i<linked_firm_count ; i++ )
+	{
+		if( linked_firm_array[i] != firmRecno )
+			continue;
+
+		firmPtr = firm_array[linked_firm_array[i]];
+
+		switch( firmPtr->firm_id )
+		{
+			//-- you can only toggle a link to a camp if the camp is yours --//
+
+			case FIRM_CAMP:
+				return firmPtr->nation_recno == nation_recno;
+
+			//--- town to market link is governed by trade treaty and cannot be toggled ---//
+
+			case FIRM_MARKET:		
+				return 0;			// !nation_array[nation_recno]->get_relation(firmPtr->nation_recno)->trade_treaty;
+
+			default:
+				return firm_res[firmPtr->firm_id]->is_linkable_to_town;
+		}
+	}
+
+	return 0;
+}
+//------- End of function Town::can_toggle_firm_link ---------//
+
+
+//--------- Begin of function Town::has_player_spy ---------//
+//
+// Whether this town has any player spies.
+//
+int Town::has_player_spy()
+{
+	int i;
+	for( i=0 ; i<MAX_RACE ; i++ )
+	{
+		if( race_spy_count_array[i] > 0 )
+			break;
+	}
+
+	if( i==MAX_RACE )		// no spies in this nation
+		return 0;
+
+	//----- look for player spy in the spy_array -----//
+
+	Spy* spyPtr;
+
+	for( i=spy_array.size() ; i>=1 ; i-- )
+	{
+		if( spy_array.is_deleted(i) )
+			continue;
+
+		spyPtr = spy_array[i];
+
+		if( spyPtr->spy_place==SPY_TOWN &&
+			 spyPtr->spy_place_para==town_recno &&
+			 spyPtr->true_nation_recno==nation_array.player_recno )
+		{
+			return 1;
+		}
+	}
+
+	return 0;
+}
+//----------- End of function Town::has_player_spy -----------//
 
 
 //------- Begin of function Town::toggle_town_link ---------//

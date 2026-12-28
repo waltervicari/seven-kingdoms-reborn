@@ -102,6 +102,7 @@ public:
 	void paint();
 	void disp();
 	void draw_square();
+	void draw_explored(int xLoc1, int xLoc2, int yLoc);
 	int  detect();
 	void toggle_map_mode(int modeId);
 	void cycle_map_mode();

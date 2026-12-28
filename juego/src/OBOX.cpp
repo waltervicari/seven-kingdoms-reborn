@@ -34,6 +34,7 @@
 #include <OBUTTON.h>
 #include <OPOWER.h>
 #include <OBOX.h>
+#include <CharConv.h>
 #include "gettext.h"
 
 //----------- Define constant -------------//
@@ -191,6 +192,10 @@ void Box::ok_button(int timeOut)
 //
 // Display two buttons, and wait for player to click one of them
 //
+// The first letter of each button also answers. If it is the same in both, as it
+// can happen in a translation, neither does: the wrong answer could lose a game.
+// "./sk probar atajos" lists the letters of each language.
+//
 // [char*] buttonDes1      = the description of button 1 (default : "Ok")
 // [char*] buttonDes2 	   = the description of button 2 (default : "Cancel")
 // [int]   rightClickClose = whether pressing the right button will close the window
@@ -218,6 +223,12 @@ int Box::ask_button(const char* buttonDes1, const char* buttonDes2, int rightCli
 	if( sys.debug_session )
 		sys.blt_virtual_buf();
 
+	unsigned okLetter = first_letter(buttonOk.str_buf);
+	unsigned cancelLetter = first_letter(buttonCancel.str_buf);
+
+	if( okLetter == cancelLetter )
+		okLetter = cancelLetter = 0;
+
    //..........................................//
 
    while( 1 )
@@ -226,14 +237,22 @@ int Box::ask_button(const char* buttonDes1, const char* buttonDes2, int rightCli
 		vga.flip();
 		mouse.get_event();
 
+		//--- quitting the program answers the question with the second button ---//
+		// only 1 (exit to OS): Game::game_end() asks with the flag already set to 2
+
+		if( sys.signal_exit_flag == 1 )
+			return 0;
+
 		if( sys.debug_session )
 			sys.blt_virtual_buf();
 
-      if( buttonOk.detect(buttonOk.str_buf[0], KEY_RETURN) )
-		
+		// the scan code of a letter is its Unicode code in lower case, also with the shift key
+
+		if( buttonOk.detect(KEY_RETURN) || (okLetter && mouse.scan_code == okLetter) )
 			return 1;
 
-		if( buttonCancel.detect(buttonCancel.str_buf[0], KEY_ESC)
+		if( buttonCancel.detect(KEY_ESC)
+			 || (cancelLetter && mouse.scan_code == cancelLetter)
 			 || (rightClickClose && mouse.any_click(1)) ) 	  // detect right button only when the button is "Cancel"
 		{
 			mouse.get_event();

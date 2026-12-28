@@ -1816,7 +1816,7 @@ int Power::choose_cursor(int scrnX, int scrnY,
 							int centerX = (pTown->loc_x1 + pTown->loc_x2 +1)*ZOOM_LOC_WIDTH/2 - World::view_top_x;
 							int centerY = (pTown->loc_y1 + pTown->loc_y2 +1)*ZOOM_LOC_HEIGHT/2 - World::view_top_y;
 							if(misc.points_distance( mouse.cur_x, mouse.cur_y, centerX+ZOOM_X1, centerY+ZOOM_Y1) <= 11
-								&& townPtr->can_migrate(pointingObjectRecno) )
+								&& townPtr->can_migrate(pointingObjectRecno, false, townPtr->browse_selected_race_id()) )
 							{
 								return CURSOR_ON_LINK;
 							}
@@ -2240,49 +2240,7 @@ ScreenObjectType Power::find_pointing_type( Location *locPtr, short *pointingRec
 // ---------- Begin of function Power::unit_can_assign_firm --------//
 int Power::unit_can_assign_firm(int unitRecno, int firmRecno, int ownNationRecno)
 {
-	if(!ownNationRecno || !unitRecno || !firmRecno )
-		return 0;
-
-	if( unit_array.is_deleted(unitRecno) )
-		return 0;
-	Unit *unitPtr = unit_array[unitRecno];
-
-	if( firm_array.is_deleted(firmRecno) )
-		return 0;
-
-	Firm *firmPtr = firm_array[firmRecno];
-
-	int rc = unitPtr->firm_can_assign(firmRecno);
-
-	if( !rc )
-		return 0;
-
-	//----------------------------------------//
-	// If this is a spy, then he can only be
-	// assigned to an enemy firm when there is
-	// space for the unit.
-	//----------------------------------------//
-
-	if( ownNationRecno != firmPtr->nation_recno )
-	{
-		switch(rc)
-		{
-		case 1:				// assign as worker
-			if( firmPtr->worker_count == MAX_WORKER )
-				return 0;
-			break;
-		case 2:				// assign as overseer
-			if( firmPtr->overseer_recno )
-				return 0;
-			break;
-		case 3:				// assign as construction unit
-			if( firmPtr->builder_recno )
-				return 0;
-			break;
-		}
-	}
-
-	return rc;
+	return unit_array.can_assign_firm(unitRecno, firmRecno, ownNationRecno);
 }
 // ---------- End of function Power::unit_can_assign_firm --------//
 // ###### end Gilbert 22/10 #######//

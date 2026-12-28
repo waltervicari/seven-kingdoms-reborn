@@ -1,0 +1,451 @@
+# Pedidos que el puente tiene que rechazar, y con qué motivo (frente3d/puente/sim/sim.h). Lo corre "./sk probar puente".
+#
+#   motivo   orden   datos : unidades
+#
+# {posada} es el recno que le puso pruebas/eventos/todas.cpp al armar la partida; {lugar} son dos números. Con un motivo, lo
+# contestan puedo() y ordenar(), y la partida sigue como si nadie hubiera pedido nada. "se_puede" es el mismo pedido bien
+# hecho, al lado: muestra que lo rechazado era por eso. El motivo se escribe a mano, pensando la regla: no se copia de lo
+# que salga.
+#
+# Cada orden necesita un renglón, y cada motivo también. "falta_dinero" en [pobre] tiene que ser "se_puede" en [rica]: lo
+# comprueba el probador solo, con el mismo pedido en las dos.
+
+[demo]					# mira una partida de la máquina: no manda nadie
+sin_jugador				mover 50 50 : 1
+sin_jugador				reclutar 1 1
+
+[sin_rey]
+no_sabe					coronar {caravana}
+se_puede				coronar {general}
+
+[rica]
+# ---------------------------------------------------------------- unidades
+mal_pedida				mover 40000 5 : {soldado}
+mal_pedida				mover -1 5 : {soldado}
+mal_pedida				mover 200 5 : {soldado}
+ajeno					mover 50 50 : {soldado_ajeno}
+no_esta					mover 50 50 : {soldado_a_bordo}
+no_esta					mover 50 50 : 30000
+no_esta					mover 50 50 :
+se_puede				mover 50 50 : {soldado}
+mal_pedida				marchar 50 200 : {soldado}
+ajeno					marchar 50 50 : {soldado_ajeno}
+mal_pedida				punto_de_paso 50 -1 : {soldado}
+ajeno					punto_de_paso 50 50 : {soldado_ajeno}
+ajeno					parar : {soldado_ajeno}
+
+mal_pedida				mandar 200 5 0 0 : {soldado}
+mal_pedida				mandar 5 5 120 1 : {soldado}
+no_esta					mandar 5 5 101 9999 : {soldado}
+ajeno					mandar 50 50 0 0 : {soldado_ajeno}
+es_propio				mandar 50 50 117 {constructor} : {soldado}
+se_puede				mandar 50 50 0 0 : {soldado}
+
+no_esta					atacar_unidad 30000 : {soldado}
+no_sabe					atacar_unidad {soldado_ajeno} : {caravana}
+es_propio				atacar_unidad {constructor} : {soldado}
+en_paz					atacar_unidad {soldado_en_paz} : {soldado}
+ajeno					atacar_unidad {soldado_ajeno} : {soldado_en_paz}
+se_puede				atacar_unidad {soldado_ajeno} : {soldado}
+se_puede				atacar_unidad {carreta} : {soldado}
+no_esta					atacar_edificio 9999 : {soldado}
+no_sabe					atacar_edificio {fuerte_ajeno} : {caravana}
+es_propio				atacar_edificio {mina} : {soldado}
+en_paz					atacar_edificio {edificio_en_paz} : {soldado}
+se_puede				atacar_edificio {fuerte_ajeno} : {soldado}
+no_esta					atacar_pueblo 9999 : {soldado}
+no_sabe					atacar_pueblo {pueblo_ajeno} : {caravana}
+es_propio				atacar_pueblo {pueblo} : {soldado}
+en_paz					atacar_pueblo {pueblo_en_paz} : {soldado}
+se_puede				atacar_pueblo {pueblo_ajeno} : {soldado}
+
+no_esta					entrar_a_edificio 9999 : {soldado}
+ajeno					entrar_a_edificio {fuerte_ajeno} : {soldado}
+no_sabe					entrar_a_edificio {mina} : {caravana}
+se_puede				entrar_a_edificio {fuerte_vacio} : {soldado}
+no_esta					entrar_a_pueblo 9999 : {soldado}
+ajeno					entrar_a_pueblo {pueblo_ajeno} : {soldado}
+no_sabe					entrar_a_pueblo {pueblo} : {caravana}
+se_puede				entrar_a_pueblo {pueblo} : {soldado}
+no_esta					subir_a_barco 30000 : {soldado}
+no_esta					subir_a_barco {barco_en_puerto} : {soldado}
+ajeno					subir_a_barco {barco_ajeno} : {soldado}
+no_corresponde			subir_a_barco {constructor} : {soldado}
+no_corresponde			subir_a_barco {barco_de_carga} : {soldado}
+se_puede				subir_a_barco {barco} : {soldado}
+
+no_sabe					asentar {lugar} : {caravana}
+ocupado					asentar {tapado} : {soldado}
+ocupado					asentar 198 198 : {soldado}
+ocupado					asentar {lugar_tomado} : {soldado}
+no_llega				asentar {lugar} : {constructor_perdido}
+se_puede				asentar {lugar} : {soldado}
+no_esta					construir 30000 3 {lugar}
+no_esta					construir {soldado_a_bordo} 3 {lugar}
+ajeno					construir {soldado_ajeno} 3 {lugar}
+ajeno					construir {espia_suelto} 3 {lugar}
+mal_pedida				construir {constructor} 0 {lugar}
+mal_pedida				construir {constructor} 99 {lugar}
+no_sabe					construir {soldado} 3 {lugar}
+no_sabe					construir {caravana} 3 {lugar}
+no_sabe					construir {constructor} 1 {lugar}
+falta_tecnologia		construir {constructor} 7 {lugar}
+ocupado					construir {constructor} 3 {tapado}
+ocupado					construir {constructor} 3 198 198
+ocupado					construir {constructor} 3 {lugar_tomado}
+no_llega				construir {constructor_perdido} 3 {lugar}
+se_puede				construir {constructor} 3 {lugar}
+
+no_corresponde			volver_al_fuerte : {caravana}
+no_corresponde			volver_al_fuerte : {soldado}
+mal_pedida				agresivas 2 : {soldado}
+ajeno					agresivas 1 : {soldado_ajeno}
+no_corresponde			premiar : {caravana}
+ajeno					premiar : {soldado_ajeno}
+ajeno					desbandar : {espia_suelto}
+ajeno					desbandar : {soldado_ajeno}
+se_puede				desbandar : {soldado}
+no_esta					ascender {soldado_a_bordo}
+ajeno					ascender {soldado_ajeno}
+no_sabe					ascender {caravana}
+no_sabe					ascender {soldado}
+no_corresponde			ascender {general}
+ajeno					degradar {soldado_ajeno}
+no_sabe					degradar {caravana}
+no_corresponde			degradar {soldado}
+no_esta					coronar 30000
+ajeno					coronar {soldado_ajeno}
+no_corresponde			coronar {general}
+no_esta					poder_divino 30000 1 50 50
+ajeno					poder_divino {soldado_ajeno} 1 50 50
+no_sabe					poder_divino {soldado} 1 50 50
+no_sabe					poder_divino {dios_sin_poderes} 1 50 50
+mal_pedida				poder_divino {dios} 3 50 50
+mal_pedida				poder_divino {dios} 1 200 50
+faltan_oraciones		poder_divino {dios_cansado} 1 50 50
+se_puede				poder_divino {dios} 2 50 50
+
+# ---------------------------------------------------------------- espías sueltos
+no_sabe					disfrazar {reino_en_guerra} : {soldado}
+no_esta					disfrazar 9 : {espia_suelto}
+sin_contacto			disfrazar {reino_desconocido} : {espia_suelto}
+no_corresponde			disfrazar {color_del_espia} : {espia_suelto}
+enemigos_cerca			disfrazar {reino_en_guerra} : {espia_rodeado}
+se_puede				disfrazar {reino_en_guerra} : {espia_suelto}
+mal_pedida				avisar_desercion 2 : {espia_suelto}
+no_sabe					avisar_desercion 1 : {soldado}
+no_sabe					dejar_de_espiar : {soldado}
+
+# ---------------------------------------------------------------- caravanas y barcos
+no_esta					parada 30000 1 {mercado}
+ajeno					parada {soldado_ajeno} 1 {mercado}
+no_sabe					parada {soldado} 1 {mercado}
+no_sabe					parada {barco_de_gente} 1 {puerto}
+mal_pedida				parada {caravana} 0 {mercado}
+mal_pedida				parada {caravana} 4 {mercado}
+no_esta					parada {caravana} 1 9999
+no_corresponde			parada {caravana} 1 {cueva}
+no_corresponde			parada {caravana} 1 {fuerte}
+en_obra					parada {caravana} 1 {obra}
+no_llega				parada {caravana_perdida} 1 {mercado}
+no_corresponde			parada {barco_de_carga} 1 {mercado}
+en_obra					parada {barco_de_carga} 1 {puerto_en_obra}
+se_puede				parada {barco_de_carga} 1 {puerto}
+se_puede				parada {caravana_nueva} 1 {mercado}
+ajeno					quitar_parada {soldado_ajeno} 1
+no_corresponde			quitar_parada {caravana_nueva} 1
+no_corresponde			quitar_parada {caravana} 3
+se_puede				quitar_parada {caravana} 2
+ajeno					cargar_en_parada {soldado_ajeno} 1 2
+no_corresponde			cargar_en_parada {caravana_nueva} 1 2
+mal_pedida				cargar_en_parada {caravana} 1 8
+se_puede				cargar_en_parada {caravana} 1 7
+no_esta					cargar_en_parada {caravana_sin_mercado} 2 4		# la primera parada sigue, la segunda se vendió
+se_puede				cargar_en_parada {caravana_sin_mercado} 1 4
+se_puede				quitar_parada {caravana_sin_mercado} 2
+ajeno					copiar_ruta {soldado_ajeno} {caravana}
+ajeno					copiar_ruta {caravana} {soldado_ajeno}
+no_esta					copiar_ruta {caravana} 30000
+no_corresponde			copiar_ruta {caravana} {caravana}
+no_corresponde			copiar_ruta {caravana} {barco_de_carga}
+se_puede				copiar_ruta {caravana_nueva} {caravana}
+no_esta					comercio_automatico 30000 1
+ajeno					comercio_automatico {barco_ajeno} 1
+no_sabe					comercio_automatico {soldado} 1
+no_sabe					comercio_automatico {barco_de_gente} 1
+no_sabe					comercio_automatico {barco_de_carga} 1
+mal_pedida				comercio_automatico {barco} 2
+se_puede				comercio_automatico {barco} 0
+ajeno					desembarcar {barco_ajeno}
+no_sabe					desembarcar {barco_de_carga}
+no_corresponde			desembarcar {barco_de_gente}
+se_puede				desembarcar {barco}
+ajeno					desembarcar_a_uno {barco_ajeno} 1
+no_esta					desembarcar_a_uno {barco} 0
+no_esta					desembarcar_a_uno {barco} 9
+se_puede				desembarcar_a_uno {barco} 1
+
+# ---------------------------------------------------------------- cualquier edificio
+no_esta					vender 9999
+ajeno					vender {fuerte_ajeno}
+en_obra					vender {obra}
+no_corresponde			vender {roto}
+se_puede				vender {mercado}
+ajeno					demoler {fuerte_ajeno}
+no_corresponde			demoler {mercado}
+se_puede				demoler {roto}
+ajeno					cancelar_obra {fuerte_ajeno}
+no_corresponde			cancelar_obra {mercado}
+se_puede				cancelar_obra {obra}
+ajeno					pedir_reparacion {fuerte_ajeno}
+no_corresponde			pedir_reparacion {con_constructor}
+se_puede				pedir_reparacion {mercado}
+no_esta					sacar_constructor 9999
+ajeno					sacar_constructor {fuerte_ajeno}
+ajeno					sacar_constructor {obra_ajena}
+ajeno					sacar_constructor {posada_ajena}
+en_obra					sacar_constructor {obra}
+no_corresponde			sacar_constructor {mercado}
+se_puede				sacar_constructor {con_constructor}
+ajeno					sacar_trabajador {fuerte_ajeno} 1
+no_esta					sacar_trabajador {fuerte} 0
+no_esta					sacar_trabajador {fuerte_vacio} 1
+ajeno					sacar_trabajador {con_empleado_ajeno} 1
+se_puede				sacar_trabajador {fuerte} 1
+ajeno					sacar_trabajadores {fuerte_ajeno}
+no_corresponde			sacar_trabajadores {mercado}
+no_corresponde			sacar_trabajadores {fuerte}
+falta_gente				sacar_trabajadores {fabrica_vacia}
+se_puede				sacar_trabajadores {fabrica}
+ajeno					sacar_jefe {fuerte_ajeno}
+no_corresponde			sacar_jefe {mercado}
+no_esta					sacar_jefe {fuerte_vacio}
+se_puede				sacar_jefe {fuerte}
+ajeno					premiar_en_edificio {fuerte_ajeno} 0
+no_corresponde			premiar_en_edificio {fabrica} 1
+no_esta					premiar_en_edificio {fuerte} 9
+no_esta					premiar_en_edificio {fuerte_vacio} 0
+no_corresponde			premiar_en_edificio {fuerte_del_rey} 0
+ajeno					mudar_trabajador {fuerte_ajeno} 1 {pueblo}
+no_esta					mudar_trabajador {fabrica} 9 {pueblo}
+viven_ahi				mudar_trabajador {fuerte} 1 {pueblo}
+no_esta					mudar_trabajador {fabrica} 1 9999
+sin_enlace				mudar_trabajador {fabrica} 1 {pueblo_en_paz}
+ajeno					mudar_trabajador {fabrica} 1 {vecino_ajeno}
+lleno					mudar_trabajador {uno_de_otro_pueblo} {pueblo_lleno}
+se_puede				mudar_trabajador {fabrica} 1 {pueblo_lleno}
+ajeno					traer_gente {fuerte_ajeno} {pueblo} {raza}
+ajeno					traer_gente {fuerte} {pueblo_ajeno} {raza}
+no_esta					traer_gente {fuerte} 9999 {raza}
+mal_pedida				traer_gente {fuerte} {pueblo} 0
+nadie_trabaja			traer_gente {mercado} {pueblo} {raza}
+sin_enlace				traer_gente {fuerte} {aislado} {raza}
+lleno					traer_gente {fuerte_lleno} {pueblo_lleno} {raza}
+falta_gente				traer_gente {fuerte_del_descontento} {descontento} {otra_raza}
+falta_lealtad			traer_gente {fuerte_del_descontento} {descontento} {raza}
+se_puede				traer_gente {fuerte} {pueblo_lleno} {raza}
+ajeno					enlazar_edificios {fuerte_ajeno} {socio} 0
+no_esta					enlazar_edificios {fabrica} 9999 0
+sin_enlace				enlazar_edificios {fabrica} {fuerte_ajeno} 0
+sin_enlace				enlazar_edificios {posada} {fabrica} 0
+no_corresponde			enlazar_edificios {fabrica} {socio} {asi_esta}
+se_puede				enlazar_edificios {fabrica} {socio} {al_reves}
+ajeno					enlazar_edificio {fuerte_ajeno} {pueblo} 0
+no_esta					enlazar_edificio {fabrica} 9999 0
+sin_enlace				enlazar_edificio {fabrica} {pueblo_en_paz} 0
+sin_enlace				enlazar_edificio {posada} {pueblo} 0
+sin_enlace				enlazar_edificio {mercado} {pueblo_lleno} 0
+no_corresponde			enlazar_edificio {fabrica} {pueblo_lleno} 1
+se_puede				enlazar_edificio {fabrica} {pueblo_lleno} 0
+ajeno					enlazar_pueblo {pueblo_ajeno} {fabrica} 0
+no_esta					enlazar_pueblo {pueblo_lleno} 9999 0
+sin_enlace				enlazar_pueblo {pueblo_lleno} {fuerte_ajeno} 0
+no_corresponde			enlazar_pueblo {pueblo_lleno} {fabrica} 1
+se_puede				enlazar_pueblo {pueblo_lleno} {fabrica} 0
+
+# ---------------------------------------------------------------- cada edificio lo suyo
+ajeno					patrullar {fuerte_ajeno}
+no_corresponde			patrullar {mercado}
+falta_gente				patrullar {fuerte_vacio}
+se_puede				patrullar {fuerte}
+ajeno					defender {fuerte_ajeno} 1
+no_corresponde			defender {mercado} 1
+mal_pedida				defender {fuerte} 2
+ajeno					contratar {fuerte_ajeno} 1
+no_corresponde			contratar {mercado} 1
+no_esta					contratar {posada} 0
+no_esta					contratar {posada} 99
+ajeno					tirar_mercaderia {fuerte_ajeno} 1
+no_corresponde			tirar_mercaderia {fuerte} 1
+mal_pedida				tirar_mercaderia {mercado} 4
+no_corresponde			tirar_mercaderia {mercado_vacio} 1
+ajeno					cambiar_reposicion {fuerte_ajeno}
+en_obra					cambiar_reposicion {obra}
+no_corresponde			cambiar_reposicion {fuerte}
+ajeno					contratar_caravana {fuerte_ajeno}
+no_corresponde			contratar_caravana {fuerte}
+ajeno					investigar {fuerte_ajeno} {tecnologia}
+no_corresponde			investigar {mercado} {tecnologia}
+mal_pedida				investigar {torre} 0
+mal_pedida				investigar {torre} 99
+falta_tecnologia		investigar {torre} {tecnologia_lejana}
+no_corresponde			investigar {torre} {tecnologia_sabida}
+se_puede				investigar {torre} {tecnologia}
+mal_pedida				investigar_en_todas 0
+falta_tecnologia		investigar_en_todas {tecnologia_lejana}
+se_puede				investigar_en_todas {tecnologia}
+ajeno					fabricar {fuerte_ajeno} {arma} 1
+no_corresponde			fabricar {mercado} {arma} 1
+mal_pedida				fabricar {taller} 0 1
+mal_pedida				fabricar {taller} {arma} 0
+mal_pedida				fabricar {taller} {arma} 99
+no_corresponde			fabricar {taller} 1 1
+no_corresponde			fabricar {puerto} {arma} 1
+falta_tecnologia		fabricar {taller} {arma_lejana} 1
+lleno					fabricar {taller_lleno} {arma} 1
+se_puede				fabricar {taller} {arma} 1
+ajeno					quitar_de_la_cola {fuerte_ajeno} {arma} 1
+no_corresponde			quitar_de_la_cola {taller} {arma} 1
+se_puede				quitar_de_la_cola {taller_lleno} {arma} 1
+ajeno					cancelar_fabricacion {fuerte_ajeno}
+no_corresponde			cancelar_fabricacion {taller}
+ajeno					zarpar {fuerte_ajeno} {barco_en_puerto}
+no_corresponde			zarpar {mercado} {barco_en_puerto}
+no_esta					zarpar {puerto} {barco}
+se_puede				zarpar {puerto} {barco_en_puerto}
+ajeno					producir {fuerte_ajeno} 1
+no_corresponde			producir {mercado} 1
+mal_pedida				producir {fabrica} 4
+no_corresponde			producir {fabrica} {su_producto}
+ajeno					invocar_dios {fuerte_ajeno}
+no_corresponde			invocar_dios {mercado}
+se_puede				invocar_dios {sede}
+falta_jefe				invocar_dios {sede_vacia}
+ya_hay_uno				invocar_dios {sede_con_dios}
+
+# ---------------------------------------------------------------- pueblos
+no_esta					reclutar 9999 {raza}
+ajeno					reclutar {pueblo_ajeno} {raza}
+mal_pedida				reclutar {pueblo} 0
+falta_fuerte			reclutar {aislado} {raza}
+falta_gente				reclutar {pueblo_lleno} {otra_raza}
+falta_lealtad			reclutar {descontento} {raza}
+se_puede				reclutar {pueblo_lleno} {raza}
+ajeno					entrenar {pueblo_ajeno} 1 {raza} 1
+mal_pedida				entrenar {pueblo_lleno} 0 {raza} 1
+mal_pedida				entrenar {pueblo_lleno} 1 0 1
+mal_pedida				entrenar {pueblo_lleno} 1 {raza} 99
+falta_fuerte			entrenar {aislado} 1 {raza} 1
+falta_gente				entrenar {pueblo_lleno} 1 {otra_raza} 1
+lleno					entrenar {pueblo_con_cola} 1 {raza} 1
+ajeno					quitar_entrenamiento {pueblo_ajeno} 1 1
+mal_pedida				quitar_entrenamiento {pueblo_lleno} 0 1
+no_corresponde			quitar_entrenamiento {pueblo_lleno} 1 1
+se_puede				quitar_entrenamiento {pueblo_con_cola} 1 1
+ajeno					cancelar_entrenamiento {pueblo_ajeno}
+no_corresponde			cancelar_entrenamiento {pueblo_lleno}
+ajeno					migrar {pueblo_ajeno} {pueblo} {raza} 1
+ajeno					migrar {pueblo} {pueblo_ajeno} {raza} 1
+mal_pedida				migrar {pueblo} {pueblo} {raza} 1
+mal_pedida				migrar {pueblo} {pueblo_lleno} {raza} 0
+mal_pedida				migrar {pueblo} {pueblo_lleno} 0 1
+sin_enlace				migrar {aislado} {pueblo} {raza} 1
+lleno					migrar {pueblo} {pueblo_lleno} {raza} 1
+falta_gente				migrar {pueblo_lleno} {pueblo} {otra_raza} 1
+se_puede				migrar {pueblo_lleno} {pueblo} {raza} 1
+ajeno					cobrar_impuesto {pueblo_ajeno}
+falta_fuerte			cobrar_impuesto {aislado}
+falta_lealtad			cobrar_impuesto {descontento}
+se_puede				cobrar_impuesto {pueblo_lleno}
+no_esta					subvencionar 9999
+falta_fuerte			subvencionar {aislado}
+falta_fuerte			subvencionar {pueblo_ajeno}
+mal_pedida				impuesto_automatico {pueblo_lleno} 25
+mal_pedida				impuesto_automatico {pueblo_lleno} 110
+ajeno					impuesto_automatico {pueblo_ajeno} 50
+falta_fuerte			impuesto_automatico {aislado} 50
+mal_pedida				subvencion_automatica {pueblo_lleno} 35
+ajeno					subvencion_automatica {pueblo_ajeno} 50
+falta_fuerte			subvencion_automatica {aislado} 50
+
+# ---------------------------------------------------------------- espías adentro de algo
+no_esta					cambiar_mision 9999
+no_esta					cambiar_mision {espia_ajeno}
+no_corresponde			cambiar_mision {espia_en_casa}
+se_puede				cambiar_mision {espia_en_fuerte}
+se_puede				cambiar_mision {espia_en_pueblo_ajeno}
+no_esta					sacar_espia {espia_ajeno}
+no_esta					premiar_espia {espia_ajeno}
+no_esta					asesinar {espia_ajeno}
+no_corresponde			asesinar {espia_en_casa}
+no_corresponde			asesinar {espia_en_pueblo_ajeno}
+no_corresponde			asesinar {espia_en_fabrica}
+no_corresponde			asesinar {espia_que_es_jefe}
+no_esta					asesinar {espia_sin_jefe}
+se_puede				asesinar {espia_en_fuerte}
+no_esta					delatar 9999
+no_esta					delatar {espia_ajeno}
+se_puede				delatar {espia_en_casa}
+se_puede				delatar {espia_en_fuerte}
+se_puede				delatar {espia_en_pueblo_ajeno}
+no_esta					tomar_con_espia {espia_ajeno}
+no_corresponde			tomar_con_espia {espia_en_fuerte}
+se_puede				tomar_con_espia {espia_en_fabrica}
+se_puede				tomar_con_espia {espia_que_es_jefe}
+no_esta					tomar_edificio 9999
+no_corresponde			tomar_edificio {fuerte_ajeno}
+no_corresponde			tomar_edificio {mercado}
+se_puede				tomar_edificio {fuerte_con_jefe_espia}
+no_esta					sobornar {fuerte_ajeno} {espia_en_casa} 1 500
+no_esta					sobornar {fuerte_ajeno} {espia_en_fuerte} 9 500
+mal_pedida				sobornar {fuerte_ajeno} {espia_en_fuerte} 0 501
+no_se_soborna			sobornar {fuerte_ajeno} {espia_en_fuerte} {el_espia_mismo} 500
+se_puede				sobornar {fuerte_ajeno} {espia_en_fuerte} 0 500
+
+# ---------------------------------------------------------------- reinos
+no_esta					proponer 9 13 500 0
+no_esta					proponer {reino} 13 500 0
+sin_contacto			proponer {reino_desconocido} 13 500 0
+muchos_mensajes			proponer {reino_harto} 13 500 0
+mal_pedida				proponer {reino_en_guerra} 0 0 0
+mal_pedida				proponer {reino_en_guerra} 21 1 0
+mal_pedida				proponer {reino_en_guerra} 20 1 0		# para eso está rendirse
+no_corresponde			proponer {reino_en_guerra} {tema_que_no_va} 0 0
+mal_pedida				proponer {reino_en_guerra} 13 0 0
+mal_pedida				proponer {reino_en_guerra} 13 501 0
+mal_pedida				proponer {reino_en_guerra} 13 -32768 0
+mal_pedida				proponer {reino_en_guerra} 13 500 1
+se_puede				proponer {reino_en_guerra} 13 500 0
+no_esta					rendirse {reino}
+sin_contacto			rendirse {reino_desconocido}
+se_puede				rendirse {reino_en_guerra}
+no_esta					contestar 9999 1
+no_esta					contestar {mensaje_mandado} 1
+no_corresponde			contestar {mensaje_contestado} 1
+se_puede				contestar {mensaje_que_pide} 1
+no_esta					atacable {reino} 1
+no_esta					atacable 9 1
+mal_pedida				atacable {reino_en_guerra} 2
+sin_contacto			atacable {reino_desconocido} 1
+
+[pobre]					# sin plata, sin rezos, sin torres, sin un constructor libre y con el rey en el mapa
+no_esta					investigar_en_todas {tecnologia}
+falta_dinero			construir {constructor} 3 {lugar}
+falta_dinero			premiar : {soldado}
+falta_dinero			premiar_en_edificio {fuerte} 0
+falta_dinero			premiar_en_edificio {fuerte} 1
+falta_dinero			contratar {posada} 1
+falta_dinero			contratar_caravana {mercado}
+falta_dinero			entrenar {pueblo_lleno} 1 {raza} 1
+falta_dinero			subvencionar {pueblo_lleno}
+falta_dinero			contestar {mensaje_que_pide} 1
+falta_tecnologia		contestar {mensaje_que_pide_una_tecnica} 1
+falta_comida			contestar {mensaje_que_pide_comida} 1
+se_puede				contestar {mensaje_que_pide} 0
+faltan_oraciones		invocar_dios {sede}
+falta_constructor		pedir_reparacion {mercado}
+no_corresponde			premiar : {rey}
+no_corresponde			desbandar : {rey}
+no_corresponde			degradar {rey}
+no_sabe					asentar {lugar} : {rey}
+no_sabe					entrar_a_pueblo {pueblo} : {rey}

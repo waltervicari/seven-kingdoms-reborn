@@ -672,12 +672,12 @@ void TalkMsg::give_tribute(const char* tributeStr)
 				if( isAid )
 				{
 					// TRANSLATORS: You accept the <Amount> in aid from <King>'s Kingdom<Color>.
-					snprintf(str, MAX_STR_LEN+1, _("You accept the %s's Kingdom%s in aid from %s."), misc.format(talk_para1, 2), FROM_NATION, FROM_COLOR);
+					snprintf(str, MAX_STR_LEN+1, _("You accept %s in aid from %s's Kingdom%s."), misc.format(talk_para1, 2), FROM_NATION, FROM_COLOR);
 				}
 				else
 				{
 					// TRANSLATORS: You accept the <Amount> in tribute from <King>'s Kingdom<Color>.
-					snprintf(str, MAX_STR_LEN+1, _("You accept the %s's Kingdom%s in tribute from %s."), misc.format(talk_para1, 2), FROM_NATION, FROM_COLOR);
+					snprintf(str, MAX_STR_LEN+1, _("You accept %s in tribute from %s's Kingdom%s."), misc.format(talk_para1, 2), FROM_NATION, FROM_COLOR);
 				}
 			}
 			else
@@ -685,12 +685,12 @@ void TalkMsg::give_tribute(const char* tributeStr)
 				if( isAid )
 				{
 					// TRANSLATORS: You reject the <Amount> in aid from <King>'s Kingdom<Color>.
-					snprintf(str, MAX_STR_LEN+1, _("You reject the %s's Kingdom%s in aid from %s."), misc.format(talk_para1, 2), FROM_NATION, FROM_COLOR);
+					snprintf(str, MAX_STR_LEN+1, _("You reject %s in aid from %s's Kingdom%s."), misc.format(talk_para1, 2), FROM_NATION, FROM_COLOR);
 				}
 				else
 				{
 					// TRANSLATORS: You reject the <Amount> in tribute from <King>'s Kingdom<Color>.
-					snprintf(str, MAX_STR_LEN+1, _("You reject the %s's Kingdom%s in tribute from %s."), misc.format(talk_para1, 2), FROM_NATION, FROM_COLOR);
+					snprintf(str, MAX_STR_LEN+1, _("You reject %s in tribute from %s's Kingdom%s."), misc.format(talk_para1, 2), FROM_NATION, FROM_COLOR);
 				}
 			}
 		}
@@ -1266,12 +1266,12 @@ void TalkMsg::request_surrender()
 		if( viewing_nation_recno == from_nation_recno )
 		{
 			// TRANSLATORS: You offer <Amount> for the throne of <King>'s Kingdom<Color>.
-			snprintf(str, MAX_STR_LEN+1, _("You offer %s for the throne of %s's Kingdom%s."), misc.format(talk_para1*10), TO_NATION, TO_COLOR);
+			snprintf(str, MAX_STR_LEN+1, _("You offer %s for the throne of %s's Kingdom%s."), misc.format(talk_para1*10, 2), TO_NATION, TO_COLOR);
 		}
 		else
 		{
 			// TRANSLATORS: To unite our two Kingdoms under his rule, King <Name> offers <Amount> for your throne.
-			snprintf(str, MAX_STR_LEN+1, _("To unite our two Kingdoms under his rule, King %s offers %s for your throne."), from_king_name(), misc.format(talk_para1*10));
+			snprintf(str, MAX_STR_LEN+1, _("To unite our two Kingdoms under his rule, King %s offers %s for your throne."), from_king_name(), misc.format(talk_para1*10, 2));
 		}
 	}
 	else
