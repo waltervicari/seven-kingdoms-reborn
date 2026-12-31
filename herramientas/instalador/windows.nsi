@@ -37,12 +37,15 @@ VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
 !insertmacro MUI_LANGUAGE "German"
+!insertmacro MUI_LANGUAGE "Italian"
 
 LangString VIEJO ${LANG_SPANISH} "Hace falta Windows 10 u 11 de 64 bits."
 LangString VIEJO ${LANG_GERMAN} "Benötigt wird Windows 10 oder 11 mit 64 Bit."
+LangString VIEJO ${LANG_ITALIAN} "Serve Windows 10 o 11 a 64 bit."
 LangString VIEJO ${LANG_ENGLISH} "This game needs 64-bit Windows 10 or 11."
 LangString ABIERTO ${LANG_SPANISH} "El juego está abierto. Cerralo y tocá Reintentar."
 LangString ABIERTO ${LANG_GERMAN} "Das Spiel läuft noch. Bitte beenden und erneut versuchen."
+LangString ABIERTO ${LANG_ITALIAN} "Il gioco è aperto. Chiudilo e premi Riprova."
 LangString ABIERTO ${LANG_ENGLISH} "The game is running. Close it and press Retry."
 
 Function .onInit

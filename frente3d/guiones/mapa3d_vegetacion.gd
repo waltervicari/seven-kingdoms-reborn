@@ -634,6 +634,18 @@ func una_de_cada() -> Array[Node]:
 	return r
 
 
+var _alto_de := {}               # tipo de árbol -> cuánto mide, a escala 1
+
+## El árbol de ese casillero: su pie, en el mundo, y cuánto mide de alto. ZERO si no hay. Para el fuego, que si no queda escondido abajo de las copas.
+func arbol_en(c: int) -> Vector3:
+	if not _arboles.has(c):
+		return Vector3.ZERO
+	var a: Array = _arboles[c]
+	if not _alto_de.has(a[2]):
+		_alto_de[a[2]] = mallas_de(a[2])[0].get_aabb().end.y
+	return Vector3(a[0] - Mapa3D.MITAD, _alto_de[a[2]] * a[4], a[1] - Mapa3D.MITAD)
+
+
 ## Las mallas que se usan para un tipo de cosa: para las pruebas.
 func mallas_de(tipo: String) -> Array:
 	return range(cosa(tipo)[2]).map(func(i: int) -> Mesh: return _malla("%s_%d" % [cosa(tipo)[1], i], tipo))

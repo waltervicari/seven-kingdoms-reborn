@@ -103,7 +103,8 @@ static void juntar_objeto(const SimEvent &e)
 
 static_assert( int(SIM_ACTUALIZADO) == SIM_UPDATED && int(SIM_BORRADO) == SIM_DELETED && int(SIM_ESCONDIDO) == SIM_HIDDEN && int(SIM_LLEGO) == SIM_ARRIVED
 	&& int(SIM_TRABAJADORES) == SIM_WORKERS && int(SIM_SE_FUE_UNO) == SIM_WORKER_LEFT && int(SIM_SE_FUERON_DE_LA_POSADA) == SIM_HIRE_LEFT
-	&& int(SIM_SOBORNADO) == SIM_BRIBED && int(SIM_ASESINADO) == SIM_ASSASSINATED, "SimChange cambió: ver sim.h" );
+	&& int(SIM_SOBORNADO) == SIM_BRIBED && int(SIM_ASESINADO) == SIM_ASSASSINATED
+	&& int(SIM_LICENCIADO) == SIM_RESIGNED && int(SIM_ASUSTADO) == SIM_FRIGHTENED, "SimChange cambió: ver sim.h" );
 static_assert( BRIBE_SUCCEED == 1 && BRIBE_FAIL == 2 && ASSASSINATE_FAIL == 0 && ASSASSINATE_SUCCEED_AT_LARGE == 1 && ASSASSINATE_SUCCEED_KILLED == 2, "ver SIM_SOBORNADO en sim.h" );
 
 static void juntar_sonido(const SimEvent &e)
@@ -161,7 +162,20 @@ void eventos_juntar()
 		case SIM_OBJECT:
 			if( e.object.type == SIM_FIRM && e.object.change == SIM_DELETED )
 				if( const SimEdificio *antes = foto_edificio(e.object.recno) )
-					foto_baja(e.object.recno, por_que_se_fue(i, antes));
+				{
+					int motivo = por_que_se_fue(i, antes);
+					foto_baja(e.object.recno, motivo);
+					if( motivo == SIM_BAJA_VENDIDO || motivo == SIM_BAJA_CANCELADO )		// en pantalla se derrumba, y las reglas no anotan ese ruido
+						sonido_al_caer('F', antes->tipo, (antes->x1 + antes->x2)/2, (antes->y1 + antes->y2)/2);
+				}
+			if( e.object.type == SIM_UNIT && e.object.change == SIM_RESIGNED )
+				if( const SimUnidad *antes = foto_unidad(e.object.recno) )
+				{
+					foto_licenciada(e.object.recno);
+					sonido_al_caer('S', antes->sprite, antes->ocupa_x/ZOOM_LOC_WIDTH, antes->ocupa_y/ZOOM_LOC_HEIGHT);
+				}
+			if( e.object.type == SIM_UNIT && e.object.change == SIM_FRIGHTENED )
+				foto_asustada(e.object.recno, e.object.para);
 			juntar_objeto(e);
 			break;
 		case SIM_SOUND:

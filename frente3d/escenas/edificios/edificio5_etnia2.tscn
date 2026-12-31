@@ -2,11 +2,13 @@
 
 ; El fuerte maya: lo llevan los reinos cuyo rey es de esa gente. Las llamas y el humo los acomoda arte/etnias/maya/fuerte.py. GPL-3.0-or-later. Parte de 7k-moderno.
 
-[ext_resource type="Script" path="res://guiones/edificio3d.gd" id="1"]
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
 [ext_resource type="PackedScene" path="res://arte/etnias/maya/maya_fuerte.glb" id="2"]
 [ext_resource type="PackedScene" path="res://arte/etnias/maya/maya_fuerte_lejos.glb" id="3"]
 [ext_resource type="PackedScene" path="res://escenas/antorcha.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="5"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="6"]
+[ext_resource type="Material" path="res://arte/etnias/maya/maya_fuerte_piezas.tres" id="7"]
 
 [node name="Fuerte" type="Node3D"]
 script = ExtResource("1")
@@ -25,11 +27,7 @@ position = Vector3(0.424, 1.392, 1.302)
 [node name="Fogon" parent="Modelo" instance=ExtResource("5")]
 position = Vector3(-0.566, 1.170, 0.452)
 
-[node name="fuego_1" type="Marker3D" parent="."]
-position = Vector3(-0.73, 0.88, 0.45)
-
-[node name="fuego_2" type="Marker3D" parent="."]
-position = Vector3(0.76, 1.42, 0.02)
-
-[node name="fuego_3" type="Marker3D" parent="."]
-position = Vector3(-0.68, 0.98, -0.41)
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("6")
+datos = "res://arte/etnias/maya/maya_fuerte_piezas"
+material = ExtResource("7")

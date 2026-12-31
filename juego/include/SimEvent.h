@@ -81,6 +81,8 @@ enum SimChange
 	SIM_HIRE_LEFT,			// SIM_FIRM: some people have left the inn. <para> bit 0 is the first record of the list, before any of them left
 	SIM_BRIBED,				// SIM_FIRM: a spy has tried to bribe somebody there. <para> BRIBE_SUCCEED or BRIBE_FAIL
 	SIM_ASSASSINATED,		// SIM_FIRM: a spy of the player has tried to kill the overseer. <para> ASSASSINATE_???
+	SIM_RESIGNED,			// SIM_UNIT: a player has disbanded it while it was on the map. SIM_DELETED comes next
+	SIM_FRIGHTENED,		// SIM_UNIT: the power of a god has just lowered its loyalty. <para> recno of the god
 };
 
 //--------- Define types of sound ----------//

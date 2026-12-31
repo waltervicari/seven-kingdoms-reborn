@@ -1,6 +1,7 @@
 # Los suelos del terreno árido (juego de terreno 3), con las mismas capas y el mismo tamaño que los del normal (suelo.py), en el mismo orden: estepa
-# rala, tierra cuarteada, polvo pisado, arena y arenisca. Y la barranca de tierra que comió el agua, para los riscos.
-# En los dibujos de 1998 (I_TERN3.RES, I_HILL3.RES) es una estepa parda y verdosa cerca del agua, cuarteada lejos de ella, con riscos de tierra oscura y rayada.
+# rala, tierra cuarteada, polvo pisado, arena y arenisca. Y la barranca de arenisca, en bancos acostados, para los riscos.
+# En los dibujos de 1998 (I_TERN3.RES, I_HILL3.RES) es una estepa parda y verdosa cerca del agua, cuarteada lejos de ella, con riscos de tierra oscura y rayada:
+# de ésos quedan los bancos de color, acostados y al tono de los peñascos. Las rayas paradas, en 3D, parecían una piel de tigre.
 # Uso: blender --background -t 4 --python suelo_arido.py -- NOMBRE [resolución]     Salida: arido_NOMBRE_{color,normal}.png
 # 7k-moderno, GPL-3.0-or-later
 import os, sys
@@ -89,23 +90,36 @@ def arena(r, res):
     return p, dict(alcance=.10, oscuro=.60, plano=1.)
 
 
+def estratos(cuantos, semilla):
+    """Bancos acostados, de grosor desparejo: para cada altura (0 a N), qué tan salido está el banco, qué color le toca, y cuánto falta para su junta."""
+    r = azar(semilla); g = r.lognormal(0, .55, cuantos); g = np.maximum(g / g.sum(), .018); cortes = np.concatenate([[0], np.cumsum(g / g.sum())]) * N
+    y = np.arange(N) + .5; i = np.searchsorted(cortes, y) - 1
+    return r.random(cuantos)[i], r.random(cuantos)[i], np.minimum(y - cortes[i], cortes[i + 1] - y), (y - cortes[i]) / (cortes[i + 1] - cortes[i])
+
+
 def barranca(res):
-    """La cara del risco: tierra y arenisca que el agua fue comiendo de arriba para abajo. Canaletas paradas, bancos de color acostados y, en lo hondo de cada
-    canaleta, casi negro: es la raya del dibujo original. La v es la vertical."""
-    I, J = np.meshgrid(np.arange(N), np.arange(N)); dx, dy = mapas(5, 491, 5, .6) * 80, mapas(4, 492) * 40; T = lambda v, k=1.: muestrear(v, I + dx * k, J + dy * k)
-    ancha = np.abs(T(mapas((8, 2), 493, 3, .55))); fina = np.abs(T(mapas((22, 6), 494, 3, .6), .7)); bancos = T(mapas((1, 11), 495, 4, .6), .35); grano = mapas(56, 496, 4, .7)
-    canal = .62 * suave(.0, .55, ancha) + .38 * suave(.0, .5, fina)              # 0 en el fondo de la canaleta
-    repisa = suave(.02, .20, T(mapas((2, 8), 497, 3), .5))
-    canal = np.clip(canal + .30 * (repisa - .4) * suave(-.2, .3, mapas(4, 500, 3)), 0, 1)       # un banco más duro corta la canaleta
-    z = normalizar(desenfocar(.48 * canal + .24 * bancos + .22 * repisa + .10 * grano, .8)); medio, chico = z - desenfocar(z, 24), z - desenfocar(z, 4)
-    k = mezclar(color("#7a5630"), color("#c0955a"), normalizar(bancos)[..., None])
-    k = mezclar(k, color("#9c5c2e"), (suave(.05, .55, T(mapas((2, 7), 498, 4), .5)) * .55)[..., None])            # vetas de óxido
-    k = mezclar(k, color("#d9bd87"), (suave(.25, .55, T(mapas((1, 15), 499, 3), .3)) * .45)[..., None])            # bancos claros
-    k = mezclar(k, color("#2e2013"), (suave(.42, .04, canal) * .80)[..., None])
-    ao = np.clip(.42 + .62 * canal + 2.0 * np.minimum(chico, 0), .22, 1)
-    k = k * (np.clip(1 + 1.3 * chico + .6 * medio, .6, 1.35) * mezclar(.45, 1, ao) * (1 + .10 * grano))[..., None]
+    """La cara del risco: arenisca en bancos acostados, gruesos y finos, unos más duros que asoman y otros más blandos que el viento comió, partida en lascas
+    y en juntas cortas. Los tonos son los de los peñascos sueltos de al lado, con poco contraste: el claro y oscuro grande lo ponen el sol y el sombreador.
+    La v es la vertical. Los bancos ondulan apenas, y todo cierra en mosaico."""
+    I, J = np.meshgrid(np.arange(N), np.arange(N)); dx, dy = mapas(4, 491, 4) * 26, mapas((2, 3), 492, 4, .5) * 22; T = lambda v, k=1.: muestrear(v, I + dx * k, J + dy * k)
+    g, jg = lascas(N, 5, 13, 495, dx, dy, 1.5); m, jm = lascas(N, 13, 34, 496, dx * .8, dy, 1.7)
+    salto = (g - .5) * 34 + (m - .5) * 16 + mapas(20, 504, 4, .6) * 9                              # cada lasca corta los bancos a otra altura: el borde queda roto, y no una tabla
+    de_fila = lambda v: muestrear(np.repeat(v[:, None], N, 1), I + dx, J + dy + salto)
+    duro, tono, junta, alto = (de_fila(v) for v in estratos(15, 493)); duro2, tono2, junta2, _ = (de_fila(v) for v in estratos(52, 494))
+    fina = T(mapas((3, 64), 497, 3, .6)); grano = mapas(64, 498, 4, .7)
+    rota = suave(-.15, .40, mapas((5, 6), 499, 3))                                                # no en todos lados se partió
+    raja = (1 - suave(0, 2.6, junta)) * suave(-.30, .25, mapas((6, 9), 500, 3))                     # la junta entre dos bancos se abre y se cierra
+    parada = (1 - suave(0, .045, jg)) * rota                                                         # y las paradas, cortas: no cruzan más de un banco
+    z = .34 * duro + .10 * duro2 + .24 * g * rota + .17 * m * rota + .08 * fina + .10 * grano - .16 * raja - .12 * parada + .07 * np.sin(np.pi * np.clip(alto, 0, 1))
+    z = normalizar(desenfocar(z, .8)); medio, chico = z - desenfocar(z, 24), z - desenfocar(z, 4)
+    k = mezclar(color("#755b3b"), color("#9f8156"), (.42 * tono + .18 * tono2 + .16 * g + .24 * normalizar(mapas(4, 501, 4)))[..., None])
+    k = mezclar(k, color("#8c5930"), (suave(.70, .92, tono) * suave(-.35, .30, mapas((3, 5), 502, 4)) * .42)[..., None])         # algún banco con óxido
+    k = mezclar(k, color("#b79c6d"), (suave(.80, .95, tono2) * .45)[..., None]); k = mezclar(k, color("#553f28"), (suave(.14, .04, tono2) * .40)[..., None])
+    k = mezclar(k, color("#806a49"), (suave(.10, .60, mapas((9, 3), 503, 4)) * .22)[..., None])                                 # polvo que lavó la lluvia
+    ao = np.clip(1 + 1.1 * np.minimum(medio, 0) + 2.2 * np.minimum(chico, 0) - .62 * np.clip(raja + .8 * parada, 0, 1), .24, 1)
+    k = k * (np.clip(1 + 1.1 * chico + .45 * medio, .75, 1.22) * mezclar(.36, 1, ao) * (1 + .07 * grano + .04 * fina))[..., None]
     p = N // res
-    return np.clip(k, 0, 1)[::p, ::p], normal_de(z, 30)[::p, ::p], z[::p, ::p], ao[::p, ::p]
+    return np.clip(k, 0, 1)[::p, ::p], normal_de(z, 26)[::p, ::p], z[::p, ::p], ao[::p, ::p]
 
 
 if __name__ == "__main__":

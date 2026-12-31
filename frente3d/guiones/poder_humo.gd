@@ -32,23 +32,20 @@ func empezar(delta: float) -> void:
 	viejo.empezar(delta)
 
 
-## Un dios usó su poder. donde: x, z del mundo. Mira en la foto a quién le toca.
+## Un dios usó su poder. donde: x, z del mundo. A qué general zulú le toca se mira en la foto; a quiénes asusta el genio llega después, en foto().
 func lanzar(dios: int, id: int, reino: int, donde: Vector2, sim: Simulacion) -> void:
 	var c := Vector2i((donde + Vector2.ONE * Mapa3D.MITAD).floor())
+	if dios == MOGOL:
+		genio.lanzar(id, c)
+		return
 	var a := []
-	var enemigos := _enemigos(sim, reino)
 	var u := sim.unidades()
 	for i in range(0, u.size(), Simulacion.UNIDAD_CAMPOS):
 		if char(u[i + Simulacion.UNIDAD_CLASE]) != "H":
 			continue
 		var d := Vector2i((Vector2(Entidades3D.mundo(u[i + Simulacion.UNIDAD_X]), Entidades3D.mundo(u[i + Simulacion.UNIDAD_Y])) + Vector2.ONE * Mapa3D.MITAD).floor()) - c
-		var de: int = u[i + Simulacion.UNIDAD_REINO]
-		if dios == MOGOL and de in enemigos and PoderGenio.alcanza(d) \
-				or dios == ZULU and de == reino and d == Vector2i.ZERO and u[i + Simulacion.UNIDAD_RAZA] == RAZA_ZULU and u[i + Simulacion.UNIDAD_RANGO] > 0:
+		if u[i + Simulacion.UNIDAD_REINO] == reino and d == Vector2i.ZERO and u[i + Simulacion.UNIDAD_RAZA] == RAZA_ZULU and u[i + Simulacion.UNIDAD_RANGO] > 0:
 			a.append(u[i + Simulacion.UNIDAD_ID])
-	if dios == MOGOL:
-		genio.lanzar(id, c, a)
-		return
 	var fuerte := Rect2i()           # el general puede estar adentro del suyo
 	var e := sim.edificios()
 	for i in range(0, e.size(), Simulacion.EDIFICIO_CAMPOS):
@@ -60,18 +57,11 @@ func lanzar(dios: int, id: int, reino: int, donde: Vector2, sim: Simulacion) -> 
 	viejo.lanzar(id, Vector2(c) + Vector2.ONE * (0.5 - Mapa3D.MITAD), a, fuerte)
 
 
-# A quiénes puede atacar ese reino (NationArray::should_attack), hasta donde lo sabe el jugador: los que están en guerra o neutrales. Entre dos reinos ajenos no se
-# sabe, y no se marca a nadie
-static func _enemigos(sim: Simulacion, reino: int) -> Array:
-	var ellos := []
-	var propio := 0
-	var q := sim.reinos()
-	for i in range(0, q.size(), Simulacion.REINO_CAMPOS):
-		if q[i + Simulacion.REINO_PROPIO]:
-			propio = q[i + Simulacion.REINO_RECNO]
-		elif q[i + Simulacion.REINO_RELACION] in [0, 2]:
-			ellos.append(q[i + Simulacion.REINO_RECNO])
-	return ellos if reino == propio else [propio] if reino in ellos else []
+## A quiénes les sacó lealtad de verdad: lo cuentan las reglas en el momento en que pasa, que es cuando el genio suelta su poder.
+func foto(sim: Simulacion) -> void:
+	var a := sim.asustadas()
+	for i in range(0, a.size(), Simulacion.ASUSTADA_CAMPOS):
+		genio.asusta(a[i + Simulacion.ASUSTADA_DIOS], a[i + Simulacion.ASUSTADA_ID])
 
 
 ## Uno de los dos en este cuadro: cómo se dibujó y qué hace.

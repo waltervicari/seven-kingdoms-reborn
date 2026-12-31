@@ -4,7 +4,7 @@
 # --que=campo       las ochenta juntas, a la distancia de juego (--ancho=24), en cinco momentos: campo-0.jpg...
 # --que=niebla      una hilera de cuerpos de toda edad, que empieza a la vista y termina bajo la niebla de guerra
 # --que=obra        cuerpos donde la computadora está por construir, antes, apenas empieza la obra y después
-# --que=cargar      cuerpos en el suelo, se guarda, se carga, y no tiene que quedar ninguno
+# --que=cargar      cuerpos en el suelo, se guarda, se carga, y tienen que estar todos donde estaban
 # --que=primero     cuánto tarda el cuadro en el que aparece, cae y se empieza a pudrir el primero de cada etnia: lo que se nota si la imagen se frena
 # La ventana es de lo que mida un cuadro (--tamano de ./sk godot). 7k-moderno. GPL-3.0-or-later.
 extends RefCounted
@@ -358,12 +358,12 @@ func _cargar() -> Dictionary:
 	hoja.save_jpg(_salida().path_join("cargar.jpg"), 0.92)
 	var quedan := p.entidades.restos.lista.size() + p.entidades._cuerpos.size() + p.entidades.sangre._manchas.size()
 	var nodos := p.find_children("*", "Restos3D", true, false).size() + p.get_children().filter(func(n: Node) -> bool: return n is Entidades3D).size()
-	if quedan or nodos > 2:
-		falla.call("al cargar quedan %d cuerpos o manchas, y %d nodos" % [quedan, nodos])
+	if quedan < habia or nodos > 2:
+		falla.call("al cargar, de %d cuerpos quedan %d cuerpos o manchas, y %d nodos" % [habia, quedan, nodos])
 	for k in 5:                               # y en la partida cargada se muere y se pudre igual
 		_cae(72, 1 + k * 2, medio + Vector2(-2.0 + k, 0.0), 40.0 * k)
 	await _pasan(4.0)
-	if p.entidades.restos.lista.size() != 5:
+	if p.entidades.restos.lista.size() < 5:
 		falla.call("en la partida cargada, de 5 que caen quedan %d" % p.entidades.restos.lista.size())
 	return {"habia": habia, "quedan": quedan}
 

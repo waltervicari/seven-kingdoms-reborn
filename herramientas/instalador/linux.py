@@ -221,14 +221,15 @@ def licencias(sk, a, ajenas):
 
 
 def codigo_fuente(sk, a):
-    """La GPL pide el código con el programa: el del juego, el 3D, el puente y los guiones que hacen el arte. Los modelos y las imágenes ya van en el programa."""
+    """La GPL pide el código con el programa: el del juego, el 3D, el puente y los guiones que hacen el arte. Los modelos, las imágenes y los videos ya van
+    en el programa y en el repositorio público; de qué se hizo cada uno y con qué guion lo dice LICENCIAS-ARTE.md, que va acá adentro con esos guiones."""
     todos = sk.correr(["git", "-C", str(sk.RAIZ), "ls-files", "-co", "--exclude-standard"]).stdout.splitlines()
-    fuera = re.compile(r"(docs/(?!LICENCIAS)|pruebas/|capturas/|juego/(data|doc)/)|.*\.(webp|png|jpg|glb|exr|ico|bin|gz|SAV|import)$")
+    fuera = re.compile(r"(docs/(?!LICENCIAS)|pruebas/|capturas/|juego/(data|doc)/)|.*\.(webp|png|jpg|glb|exr|ico|bin|gz|SAV|import|ogv)$")
     van = [f for f in todos if not fuera.match(f) and (sk.RAIZ / f).is_file()]
     empacar(sk.RAIZ, van, a, "7k-moderno-fuente/")
 
 
-def empacar(carpeta, archivos, a, prefijo=""):
+def empacar(carpeta, archivos, a, prefijo="", cuanto="-6"):
     """Un .tar.xz que sale igual si lo de adentro es igual."""
     tar = ["tar", "-C", str(carpeta), "--sort=name", "--mtime=2026-01-01 00:00Z", "--owner=0", "--group=0", "--numeric-owner", "--format=gnu", "--mode=u+rw,go+r-w",
            "--no-recursion", "--verbatim-files-from", "--null", "-T", "-", "-cf", "-"]
@@ -236,7 +237,7 @@ def empacar(carpeta, archivos, a, prefijo=""):
         tar.insert(3, f"--transform=flags=r;s,^,{prefijo},")
     with open(a, "wb") as f:
         t = subprocess.Popen(tar, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-        x = subprocess.Popen(["xz", "-6", "-T8", "--block-size=24MiB", "-c"], stdin=t.stdout, stdout=f)
+        x = subprocess.Popen(["xz", cuanto, "-T8", "--block-size=24MiB", "-c"], stdin=t.stdout, stdout=f)
         t.stdout.close()
         t.stdin.write(b"\0".join(os.fsencode(n) for n in sorted(archivos)))
         t.stdin.close()

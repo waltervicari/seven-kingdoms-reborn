@@ -1,14 +1,16 @@
 # La obra, el daño y el derrumbe por piezas (piezas3d.gd) en una partida de verdad, con sus cuadros: lo que probar_edificios.gd no puede ver, porque
-# juega los pasos de corrido. La llama comprobar3d.gd con --prueba=obra, y es tres pruebas:
+# juega los pasos de corrido. La llama comprobar3d.gd con --prueba=obra, y es cuatro pruebas:
 #
 #   una de máquinas (--hasta poco antes de que caiga un fuerte)    el daño, el derrumbe, la niebla, guardar y cargar con daño
 #   otra, con --atacada=x,z (la esquina de una obra)               la atacan y la destruyen: nada de lo que se soltó se borra antes de tiempo
+#   otra, con --etnias                                             al empezar se leen sólo los edificios que hacen falta, y los de otra gente llegan sin frenar
 #   una de una persona                                             construir, pausar, guardar a la mitad, cancelar, construir encima, vender
 #
 # Con --carpeta=RUTA deja además un cuadro de cada diez, en una carpeta por momento, para mirarlos (arte/armado/tira.py las junta). Necesita
 # --fixed-fps 30: sin eso el reloj sale de lo que tarda cada cuadro. GPL-3.0-or-later. Parte de 7k-moderno.
 extends RefCounted
 
+const Aguante := preload("res://guiones/probar_aguante.gd")
 const FUERTE := 5
 const CONSTRUCCION := 1            # SKILL_CONSTRUCTION
 const CPS := 30.0
@@ -18,6 +20,7 @@ var e: Entidades3D
 var falla: Callable
 var r := {}
 var _foto := 0
+var _bloques := {}
 var _momento := ""
 
 
@@ -33,6 +36,9 @@ func correr() -> Dictionary:
 	for k in Entidades3D.ENSAYO + 4:
 		await _cuadro()
 	_comprobar(e._ensayo == null, "lo que se ensaya bajo tierra al empezar sigue ahí")
+	if p.argumentos.has("etnias"):
+		await _las_etnias()
+		return r
 	var otros := _el_fuerte_comun()
 	if p.argumentos.has("atacada"):
 		await _la_atacan()
@@ -47,16 +53,16 @@ func correr() -> Dictionary:
 	return r
 
 
-# Lo que se prueba acá es el fuerte que se arma por piezas. El de una etnia que se arma solo (obra_sola.gd) no las tiene, y quién es el rey de cada
-# esquina lo decide la semilla: si alguno lo tiene, mientras dura la prueba todos llevan el común. Dice si hubo que cambiarlo
+# Lo que se prueba acá es el fuerte que se arma por piezas y con grúa. El de una etnia que se arma solo (obra_sola.gd) no tiene piezas, y los que las
+# tienen se arman sin grúa; quién es el rey de cada esquina lo decide la semilla: si alguno lo tiene, mientras dura la prueba todos llevan el común. Dice si hubo que cambiarlo
 func _el_fuerte_comun() -> bool:
 	var suyas := e.escenas.keys().filter(func(k: String) -> bool:
 		if not k.begins_with("edificio%d_etnia" % FUERTE):
 			return false
 		var n: Node = e.ficha(FUERTE, 0, int(k.get_slice("_etnia", 1))).escena.instantiate()
-		var por_piezas := n is EdificioVivo
+		var con_grua: bool = n is EdificioVivo and (load((n.get_node("Piezas") as Piezas3D).datos + ".json") as JSON).data.grua != null
 		n.free()
-		return not por_piezas)
+		return not con_grua)
 	if not e._obras.values().any(func(o: Dictionary) -> bool: return o.nodo and o.nodo.scene_file_path.get_file().get_basename() in suyas):
 		return false                   # nadie lo tiene: rehacer todo de gusto armaría programas en la placa, y eso también se mide
 	for k: String in suyas:
@@ -78,6 +84,8 @@ func _cuadro() -> void:
 		DirAccess.make_dir_recursive_absolute(donde)
 		p.get_viewport().get_texture().get_image().save_jpg("%s/%05d_%07.2f.jpg" % [donde, _foto, p.pasos / 12.0], 0.9)
 	await p.get_tree().process_frame
+	if e and is_instance_valid(e) and e == p.entidades:
+		Aguante.bloques(e, falla, _bloques)
 
 
 func _comprobar(bien: bool, que: String) -> bool:
@@ -147,7 +155,8 @@ static func _programas() -> int:
 # Terminado y sano: el modelo de siempre, con su material, y nada de más
 func _limpio(n: EdificioVivo) -> bool:
 	return n.piezas._que == Piezas3D.EN_PIE and n.piezas.get_child_count() == 0 and not n.piezas.is_processing() \
-			and n.find_children("*", "GeometryInstance3D", true, false).all(func(m: Node) -> bool: return (m as GeometryInstance3D).material_override == null)
+			and n.find_children("*", "GeometryInstance3D", true, false).all(func(m: Node) -> bool: return (m as GeometryInstance3D).material_override == null \
+			and (not m is MeshInstance3D or range(m.get_surface_override_material_count()).all(func(k: int) -> bool: return m.get_surface_override_material(k) == null)))
 
 
 ## Sigue a uno que se va hasta que ya no está. Devuelve en cuántos segundos.
@@ -175,6 +184,7 @@ func _de_maquinas() -> void:
 	_comprobar(z._que == Piezas3D.DANADO and absf(z._visto - _parte(aca)) < 0.05 and z._reloj - z._bajo > 5.0, "al empezar, el fuerte tiene %.2f de vida, y se ve %.2f" % [_parte(aca), z._visto])
 	_momento = "1-dañado"
 	await _la_niebla(n)
+	await _el_descanso(n, aca)
 	# guardarlo y cargarlo así
 	var ruta := OS.get_user_data_dir().path_join("obra-%d.SAV" % OS.get_process_id())
 	var antes := _parte(aca)
@@ -274,6 +284,7 @@ func _apurados() -> void:
 		e._dejar_caer(o.nodo, o.huella, "destruido")
 		van.append(o.nodo)
 		o.nodo = null
+		e._obras.erase(e._obras.find_key(o))
 	_comprobar(van[0].piezas._variante != van[1].piezas._variante, "dos vecinos que caen a la vez, caen igual")
 	# con algo pegado de un solo lado, cae para otro
 	var z: Piezas3D = van[0].piezas
@@ -386,6 +397,198 @@ func _la_niebla(n: EdificioVivo) -> void:
 	p._todo_a_la_vista = true
 	p.interfaz.visible = true
 	p.velocidad = antes
+
+
+# Lejos no trabaja, y lo que le pase mientras tanto está hecho al volver. A la vista, sólo si hay algo que mover. La vida que se le dice acá no es la de la
+# partida, que se le vuelve a decir al final
+func _el_descanso(n: EdificioVivo, aca: Vector2i) -> void:
+	_momento = "1-descansa"
+	var z := n.piezas
+	p.sigue = false                    # lo están atacando
+	var parte := _parte(aca)
+	await _mirar(5)
+	var reloj := z._reloj
+	await _mirar(5)
+	var llama := z._llamas[0].get_node("Fuego0") as MeshInstance3D
+	_comprobar(z._reloj > reloj and is_equal_approx(llama.get_instance_shader_parameter("reloj"), z._reloj) and z._nubes.ultimo > z._reloj, "arde a la vista, y las llamas o el humo están quietos")
+	var lejos := Vector2i(aca.x + 100 if aca.x < 100 else aca.x - 100, aca.y)
+	for vida: float in [0.33, 0.12, 0.65]:
+		_ir(lejos)
+		await _mirar(3)
+		_comprobar(not z.is_processing(), "dañado y a cien casilleros, trabaja")
+		reloj = z._reloj
+		n.vida(vida)
+		await _mirar(20)
+		_comprobar(not z.is_processing() and z._reloj == reloj, "le cambió la vida a cien casilleros, y trabaja")
+		_ir(aca)
+		await _mirar(2)
+		_comprobar(z.is_processing() and absf(z._visto - vida) < 0.0001 and z._reloj - z._bajo > 5.0, "al volver tiene %.2f de vida, y se ve %.2f" % [vida, z._visto])
+		_comprobar(z._llamas.size() == Piezas3D.FUEGO.filter(func(f: float) -> bool: return vida < f).size() and z._prende.count(1.0) == z._llamas.size() and z._nubes.ultimo > z._reloj,
+				"al volver con %.2f de vida arde en %d lugares" % [vida, z._llamas.size()])
+	_ir(lejos)
+	await _mirar(3)
+	n.vida(0.95)
+	_comprobar(_limpio(n), "se curó a cien casilleros, y no volvió al modelo de siempre")
+	n.vida(0.71)                       # dañado, y sin humo todavía
+	e._hay_piezas = true               # lo que hace la foto cuando le dice algo a uno
+	await _mirar(2)
+	_ir(aca)
+	await _mirar(3)
+	_comprobar(z._que == Piezas3D.DANADO and is_equal_approx(z._visto, 0.71) and not z.is_processing(), "dañado, sin nada que mover y a la vista, trabaja")
+	n.vida(0.45)
+	await _mirar(3)
+	_comprobar(z.is_processing() and z._visto < 0.71 and z._visto > 0.45, "le pegan mientras descansa, y se ve %.2f" % z._visto)
+	await _mirar(int(4.0 * CPS))
+	_comprobar(is_equal_approx(z._visto, 0.45) and z.is_processing(), "le pegaron mientras descansaba, y se ve %.2f" % z._visto)
+	n.a_la_vista(false)
+	await _mirar(int(4.0 * CPS))
+	_comprobar(not z.is_processing(), "dañado y en la niebla, trabaja")
+	n.a_la_vista(true)
+	_comprobar(z.is_processing(), "salió de la niebla, y no humea")
+	n.vida(parte)
+	await _mirar(int(4.0 * CPS))
+	p.sigue = true
+
+
+# Se cierra el juego, o se carga otra partida, con una a medio leer: si el que se va espera al otro hilo, se esperan los dos y el juego queda colgado, y esta
+# prueba no termina
+func _se_va_a_medio_leer() -> void:
+	var veces := 0
+	for clave: String in e.escenas:
+		if not "_" in clave or not clave.begins_with("edificio") or e._fichas.has(clave) or not e.escenas[clave] is String or ResourceLoader.has_cached(e.escenas[clave]):
+			continue
+		e._faltan.assign([clave])
+		e._traer(p.camara, Vector3.ZERO)
+		OS.delay_msec(veces * 7 % 40)
+		for k in veces % 7:              # a medio leer, y también a medio armar
+			await _cuadro()
+		e._exit_tree()
+		_comprobar(e._leida.is_empty(), "se fue a medio leer %s, y quedó algo pendiente" % clave)
+		_comprobar(await _mirar(600, Entidades3D.recoger), "se fue a medio leer %s, y no terminó nunca" % clave)
+		veces += 1
+	e._faltan.clear()
+	_comprobar(veces >= 5, "se probó irse a medio leer %d veces" % veces)
+	r["se_va_a_medio_leer"] = veces
+
+
+# ---------- con una persona: los modelos de cada etnia se leen cuando hacen falta
+
+func _las_etnias() -> void:
+	_momento = "etnias"
+	r["de_entrada"] = _las_justas("al empezar")
+	# jugando de verdad, a toda velocidad: las que van apareciendo
+	var habia := e._fichas.size()
+	var antes := p.velocidad
+	p.velocidad = Partida3D.SIN_LIMITE
+	await _mirar(1500, func() -> bool: return p.pasos > 9000)
+	r["pasos"] = p.pasos
+	p.velocidad = 0
+	await _mirar(600, func() -> bool: return e._faltan.is_empty() and e._leida.is_empty())
+	p.velocidad = antes
+	await _mirar(60)
+	r["llegaron_jugando"] = e._fichas.size() - habia
+	_cada_uno_la_suya("después de jugar")
+
+	# uno capturado al que se ve por primera vez, de una gente que no está en la partida: el común primero, y enseguida el suyo
+	p.sigue = false
+	var de := e._obras.keys().filter(func(id: int) -> bool: return e._obras[id].nodo is EdificioVivo and e._obras[id].edificio[Simulacion.EDIFICIO_TIPO] in [2, 3, 4, 6, 7, 8] and not e._obras[id].firma[1])
+	if not _comprobar(de.size() > 0, "no hay ningún edificio común"):
+		return
+	var id: int = de[0]
+	var tipo: int = e._obras[id].edificio[Simulacion.EDIFICIO_TIPO]
+	var raza := range(1, 11).filter(func(k: int) -> bool: return not e._razas.values().has(k) and not e._fichas.has(e.clave_de(tipo, 0, k)))
+	if not _comprobar(raza.size() > 0, "están las diez etnias"):
+		return
+	var suya := e.clave_de(tipo, 0, raza[0])
+	_comprobar(not e._fichas.has(suya), "%s está leída, y no la usa nadie" % suya)
+	_ir(e._obras[id].huella.position)
+	await _mirar(30)
+	var normal := await _peor_cuadro(120)
+	var los_demas := e._obras.keys().filter(func(k: int) -> bool: return k != id and e._obras[k].nodo).map(func(k: int) -> Array: return [k, e._obras[k].nodo])
+	var programas := _programas()
+	e._etnias[id] = raza[0]
+	e._demoler(id)
+	e._leer_construcciones(p.sim)
+	_comprobar(e._obras[id].nodo.scene_file_path == e.escenas["edificio%d" % tipo] and e._obras[id].espera == suya, "mientras no llega %s, no se ve el de todos" % suya)
+	e._obras[id].nodo.mostrar_vida(0.6)
+	var fue := [0.0, 0]
+	var t := [Time.get_ticks_usec()]
+	await _mirar(400, func() -> bool: return e._obras[id].espera == "", func() -> void:
+		fue[0] = maxf(fue[0], (Time.get_ticks_usec() - t[0]) / 1000.0)
+		fue[1] += 1
+		t[0] = Time.get_ticks_usec()
+		e._leer_construcciones(p.sim))
+	_comprobar(e._obras[id].nodo.scene_file_path == e.escenas[suya], "%s no llegó nunca" % suya)
+	_comprobar(los_demas.all(func(o: Array) -> bool: return e._obras[o[0]].nodo == o[1]), "llegó un modelo y se rehicieron otros edificios")
+	await _mirar(10)
+	_comprobar(_programas() == programas, "llega otra etnia y la placa arma %d programas: la imagen se para" % (_programas() - programas))
+	r["peor_cuadro_ms"] = {"antes": snappedf(normal, 0.1), "mientras_llega": snappedf(fue[0], 0.1), "cuadros": fue[1]}
+
+	# el rey es de otra gente: lo que puede construir desde ahora
+	var jugador: int = p.sim.estado().jugador
+	if _comprobar(jugador > 0, "no hay ningún jugador, a los %d pasos" % p.pasos):
+		e._razas[jugador] = raza[0]
+		e._leer_construcciones(p.sim)
+		var nuevas := e._las_que_puede().filter(func(k: String) -> bool: return k.ends_with("_etnia%d" % raza[0]) or k == "edificio1_%d" % raza[0])
+		_comprobar(nuevas.size() >= 8 and nuevas.all(func(k: String) -> bool: return k in e._faltan or e._fichas.has(k)), "el rey es de otra gente, y no se fue a buscar lo suyo: %s" % [nuevas])
+		normal = await _peor_cuadro(1000, func() -> bool: return e._faltan.is_empty())
+		r.peor_cuadro_ms["todo_lo_de_un_rey"] = snappedf(normal, 0.1)
+		_comprobar(nuevas.all(func(k: String) -> bool: return e._fichas.has(k)), "lo del rey nuevo no llegó")
+
+	await _se_va_a_medio_leer()
+
+	# guardar y cargar, con una a medio llegar: sólo lo de esa partida, y cada uno con el suyo desde el primer cuadro
+	var ruta := OS.get_user_data_dir().path_join("etnias-%d.SAV" % OS.get_process_id())
+	p.sigue = true
+	p.velocidad = 0
+	_comprobar(p.guardar(ruta, true), "no se pudo guardar")
+	e._pedir(e.clave_de(tipo, 0, raza[-1]))
+	await _mirar(2)
+	_comprobar(p.empezar({"partida": ruta}, 0), "no se pudo cargar")
+	DirAccess.remove_absolute(ruta)
+	e = p.entidades
+	r["cargada"] = _las_justas("cargada")
+	_cada_uno_la_suya("cargada")
+	await _mirar(60)
+	_cada_uno_la_suya("cargada, y un rato después")
+
+
+# Qué edificios están leídos: los de todos y los que hacen falta, y ninguno más
+func _las_justas(cuando: String) -> int:
+	var van := {}
+	var f := p.sim.edificios()
+	for i in range(0, f.size(), Simulacion.EDIFICIO_CAMPOS):
+		van[e.clave_de(f[i + Simulacion.EDIFICIO_TIPO], f[i + Simulacion.EDIFICIO_MODELO], e.etnia_de(f[i + Simulacion.EDIFICIO_ID], f[i + Simulacion.EDIFICIO_REINO]))] = true
+	for k in e._las_que_puede():
+		van[k] = true
+	var pedidas := e._las_que_puede()
+	var g := p.sim.guaridas()          # también las que no se descubrieron: ver Entidades3D._mirar_las_guaridas()
+	for i in range(0, g.size(), 3):
+		pedidas.append(e.clave_de(10, g[i]))
+		van[pedidas[-1]] = true
+	var leidas := e._fichas.keys().filter(func(k: String) -> bool: return "_" in k)
+	var de_mas := leidas.filter(func(k: String) -> bool: return not van.has(k))
+	_comprobar(de_mas.is_empty(), "%s: se leyó lo que nadie tiene: %s" % [cuando, de_mas])
+	_comprobar(van.keys().all(func(k: String) -> bool: return e._fichas.has(k) or k in e._faltan and k in pedidas), "%s: falta leer alguno de los que hay" % cuando)
+	_comprobar(Piezas3D._juegos.size() <= e._fichas.size(), "%s: quedan %d juegos de piezas, de %d edificios" % [cuando, Piezas3D._juegos.size(), e._fichas.size()])
+	return leidas.size()
+
+
+func _cada_uno_la_suya(cuando: String) -> void:
+	for id: int in e._obras:
+		var o: Dictionary = e._obras[id]
+		if o.edificio and o.nodo:
+			var suya := e.clave_de(o.edificio[Simulacion.EDIFICIO_TIPO], o.edificio[Simulacion.EDIFICIO_MODELO], e._etnias[id])
+			_comprobar(o.espera == "" and o.nodo.scene_file_path == e.escenas[suya], "%s: el edificio %d lleva %s y es %s" % [cuando, id, o.nodo.scene_file_path.get_file(), suya])
+
+
+func _peor_cuadro(cuantos: int, hasta := func() -> bool: return false) -> float:
+	var peor := [0.0]
+	var t := [Time.get_ticks_usec()]
+	await _mirar(cuantos, hasta, func() -> void:
+		peor[0] = maxf(peor[0], (Time.get_ticks_usec() - t[0]) / 1000.0)
+		t[0] = Time.get_ticks_usec())
+	return peor[0]
 
 
 # ---------- entre máquinas: una obra atacada
@@ -513,7 +716,8 @@ func _construir(donde: Vector2i, hasta: float) -> bool:
 	return _comprobar(_adelantar(4000, func() -> bool: return _parte(donde) >= hasta), "en 4000 pasos no llegó a %.2f la obra de %s" % [hasta, donde])
 
 
-# Los edificios que no traen su obra por piezas (obra_sola.gd): la primera vez que se ve uno en obra, o ardiendo, tampoco se para la imagen
+# Los edificios que no traen su obra por piezas (obra_sola.gd): la primera vez que se ve uno en obra, o ardiendo, tampoco se para la imagen.
+# Desde que las guaridas tienen sus piezas no queda ninguno: está por si se suma uno sin ellas
 func _las_que_se_hacen_solas(aca: Vector2i) -> void:
 	_ir(aca)
 	await _mirar(20)
@@ -533,7 +737,7 @@ func _las_que_se_hacen_solas(aca: Vector2i) -> void:
 			await _mirar(3)
 			r.programas_solas[clave] = _programas() - antes
 		n.free()
-	_comprobar(r.programas_solas.values().max() == 0, "la primera vez que se ven en obra, la placa arma programas y la imagen se para: %s" % r.programas_solas)
+	_comprobar(r.programas_solas.values().all(func(k: int) -> bool: return k == 0), "la primera vez que se ven en obra, la placa arma programas y la imagen se para: %s" % r.programas_solas)
 
 
 func _de_una_persona() -> void:
@@ -621,11 +825,22 @@ func _de_una_persona() -> void:
 	_comprobar(z._que == Piezas3D.OBRA and absf(z._visto - iba) < 0.011 and z._pendientes.is_empty() and z._reloj - z._subio > 5.0, "cargada, la obra iba por %.2f, y se ve %.2f" % [iba, z._visto])
 	await _mirar(60)
 
+	# lejos no trabaja, y al volver está por donde va
+	_ir(Vector2i(aca.x + 100 if aca.x < 100 else aca.x - 100, aca.y))
+	await _mirar(3)
+	iba = z._visto
+	await _mirar(90)
+	_comprobar(not z.is_processing() and z._visto == iba and _parte(aca) > iba + 0.01, "la obra a cien casilleros trabaja")
+	_ir(aca)
+	await _mirar(2)
+	_comprobar(z.is_processing() and absf(z._visto - _parte(aca)) < 0.011 and z._pendientes.is_empty() and z._grua.grua_brazo.is_visible_in_tree(), "de vuelta, la obra va por %.2f y se ve %.2f" % [_parte(aca), z._visto])
+	await _mirar(30)
+
 	# cancelarla: se desarma y se va
 	_momento = "5-cancelada"
 	_pedir(p.sim.cancelar_obra(_fuerte(aca)[Simulacion.EDIFICIO_RECNO]), "cancelar la obra")
 	await _mirar(10, func() -> bool: return n.motivo != "")
-	_comprobar(n.motivo == "cancelado" and z._que == Piezas3D.DESARMANDO, "cancelada, dice «%s» y está en %d" % [n.motivo, z._que])
+	_comprobar(n.motivo == "destruido" and z._que == Piezas3D.CAYENDO, "cancelada, dice «%s» y está en %d" % [n.motivo, z._que])
 	await _se_vuelcan(aca, "cancelada")
 	var ya := z._t
 	r["cancelada"] = snappedf(await _hasta_que_se_va(n) + ya, 0.1)
@@ -663,7 +878,7 @@ func _de_una_persona() -> void:
 	_pedir(p.sim.vender(_fuerte(aca)[Simulacion.EDIFICIO_RECNO]), "vender")
 	n = _nodo(aca)
 	await _mirar(30, func() -> bool: return n.motivo != "")
-	_comprobar(n.motivo == "vendido" and n.piezas._que == Piezas3D.DESARMANDO, "vendido, dice «%s»" % n.motivo)
+	_comprobar(n.motivo == "destruido" and n.piezas._que == Piezas3D.CAYENDO, "vendido, dice «%s»" % n.motivo)
 	vecino = _nodo(pegado)
 	_comprobar(vecino.motivo == "" and _limpio(vecino), "se vendió uno y se movió el de al lado")
 	var id := n.get_instance_id()
@@ -678,3 +893,15 @@ func _de_una_persona() -> void:
 	await _mirar(60)
 	_comprobar(p.sonido.golpes.size() > 3, "construyendo a la vista suenan %d golpes" % p.sonido.golpes.size())
 	r["golpes"] = p.sonido.golpes.size()
+
+	# a toda velocidad entran cuatro fotos en un cuadro, y esto se cae en la primera: también deja su ruina
+	_momento = "9-vendida a toda velocidad"
+	id = vecino.get_instance_id()
+	p.poner_velocidad(Partida3D.SIN_LIMITE)
+	p.pasos_por_cuadro = 4 * Partida3D.FOTO_CADA
+	_pedir(p.sim.vender(_fuerte(pegado)[Simulacion.EDIFICIO_RECNO]), "vender a toda velocidad")
+	await _mirar(10, func() -> bool: return _fuerte(pegado).is_empty())
+	p.poner_velocidad(12)
+	p.pasos_por_cuadro = 0
+	await _mirar(30)
+	_comprobar(is_instance_id_valid(id) and vecino.motivo == "destruido", "lo que se cae a toda velocidad no deja ruina")

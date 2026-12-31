@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import guaridas1_piezas as G  # noqa: E402
+import guarida_lyw_obra  # noqa: E402
 from guaridas1_piezas import Malla, Matrix, V, lugar, mezcla, piedra, pieza, por, ruido, suave  # noqa: E402
 
 GRANDE, CHICO = (-.12, .10), (1.08, .52)                         # dónde está parado cada cono (x, z)
@@ -131,7 +132,7 @@ def armar():
 
 
 if __name__ == "__main__":
-    G.sacar("lyw", armar, 31)
+    G.sacar("lyw", armar, 31, guarida_lyw_obra, sys.modules[__name__])
     (gx, gz), (cx, cz) = GRANDE, CHICO
     G.escena("lyw", 1.7, [lugar(gx, gz, 2.3), lugar(cx, cz, 1.25), lugar(-1.0, 1.05, .35)],
              G.luz("Boca", lugar(gx, gz, 2.30), (1, .34, .07), .9, .62) + G.luz("MediaLuna", lugar(-.86, 1.02, .46), (1, .34, .07), 1.2, .75))

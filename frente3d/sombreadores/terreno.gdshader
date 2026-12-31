@@ -30,7 +30,7 @@ void vertex() {
 	VERTEX.y += a.x;               // la malla es plana, menos las faldas de mapa3d.gd
 	lugar = vec3(p.x, a.x, p.z);
 	masa = masas(p.xz);
-	giro_de_zona = textureLod(mapa_ruido, p.xz * 0.043 + 0.11, 2.0).y * 7.0;
+	giro_de_zona = textureLod(mapa_ruido, p.xz * 0.043 + 0.11, 0.0).w * 7.0;      // el canal parejo: en el segundo, comprimido de a cuadraditos, las zonas eran tiras derechas
 	deja = nieve > 0.0 ? se_junta(uv_mundo(adentro(p.xz))) : 0.0;
 	NORMAL = vec3(a.y, sqrt(max(1.0 - a.y * a.y - a.z * a.z, 0.0)), a.z);
 }
@@ -154,6 +154,7 @@ void fragment() {
 	float tope = max(h1, h2) - mix(0.42, 0.17, corta);
 	float b2 = max(h2 - tope, 0.0);
 	b2 /= b2 + max(h1 - tope, 0.0);
+	b2 = dos ? fundida(b2, a1, a2, c1.a, c2.a) : b2;
 	vec4 es = vec4(float(a1.y < 1.5), float(a2.y < 1.5), float(a1.y == TIERRA), float(a2.y == TIERRA));   // ¿pasto? ¿tierra?
 	vec3 monte = mix(vec3(1.0), mix(vec3(0.47, 0.53, 0.53), vec3(0.76, 0.80, 0.70), smoothstep(0.42, 0.74, fino.z * 0.6 + fino.y * 0.4)), smoothstep(0.1, 0.5, zon.b) * (1.0 - tierra)) * mix(0.90, 1.10, fino.x);      // hojas caídas, claras y oscuras
 #ifdef NEVADO
@@ -162,6 +163,7 @@ void fragment() {
 	monte *= mix(vec3(1.0), TIERRA_ALTA * mix(0.80, 1.25, fino.y), alta);
 	vec3 hierba = prado(clamp(mas.g + mota * 0.16, 0.0, 1.0), masa) * mix(vec3(1.0), PASTO_ALTO, alta);
 	hierba *= mix(1.0, 0.84, smoothstep(0.25, 0.9, alto_pasto)) * mix(1.0, 0.72, smoothstep(0.02, 0.55, tierra) * (1.0 - tierra));      // al pie del pasto largo, y donde ralea, sombra
+	hierba = pisoteada(hierba, tierra);
 #ifdef NEVADO
 	hierba *= mix(vec3(1.0), vec3(0.70, 0.73, 0.77), barrida * smoothstep(0.25, 0.75, fino.x * 0.6 + fino.y * 0.4));
 #endif
@@ -188,10 +190,25 @@ void fragment() {
 	float hay_tierra = mix(es.z, es.w, b2);
 	float barro = zon.a * hay_tierra * (1.0 - smoothstep(0.0, 0.3, mas.a));
 	float nivel_barro = barro + ((0.5 - altura_fina) * 0.44 + mota * 0.16) * smoothstep(0.2, 0.5, barro);
+#ifdef NEVADO
+	const vec3 MOJADO = vec3(0.74, 0.78, 0.84);
+#else
+	const vec3 MOJADO = vec3(0.66, 0.70, 0.68);
+#endif
+	if (lluvia > 0.0) {      // lloviendo, la tierra se empapa y en lo hondo se hacen charcos; el pasto se oscurece y devuelve algo del sol
+		float bajo = fino.x * 0.62 + (1.0 - altura_fina) * 0.38;
+		nivel_barro += lluvia * hay_tierra * llano * (0.20 + smoothstep(0.50, 0.95, bajo) * 0.50);
+		col *= mix(vec3(1.0), MOJADO, lluvia);
+#ifdef NEVADO
+		// la nieve se hace aguanieve: a manchones, gris azulada. Con poca lluvia ya se nota, que lo blanco disimula las gotas
+		col *= mix(vec3(1.0), vec3(0.56, 0.62, 0.69), min(lluvia * 2.4, 1.0) * mix(es.x, es.y, b2) * (0.30 + 0.70 * smoothstep(0.30, 0.86, bajo * 1.12)));
+#endif
+	}
 	float charco = smoothstep(0.48, 0.76, nivel_barro);
 	float empapado = smoothstep(0.18, 0.58, nivel_barro);
 	col *= mix(1.0, 0.70, smoothstep(0.10, 0.35, barro)) * mix(1.0, 0.62, empapado);
 	col *= mix(vec3(1.0), RAMPA, hay_tierra * tierra * (1.0 - smoothstep(0.0, 0.07, zon.a)) * (1.0 - smoothstep(0.0, 0.2, mas.a)));      // el paso de una rampa: tierra seca y clara
+	col *= calles(tierra, zon.a, mas.a);
 	// Agua barrosa, más oscura que la tierra de alrededor; en lo más hondo devuelve el cielo, azul apagado y claro sólo donde hay una nube. Va en el color
 	// y no como luz propia, y con poca luz de relleno (AO): a la sombra queda barro oscuro. De lejos el cielo se va, y queda un tramo mojado del camino
 	if (charco > 0.0) {
@@ -203,7 +220,8 @@ void fragment() {
 	det.xy *= (1.0 - 0.94 * charco) * (1.0 - 0.35 * empapado);
 	float tapada = 0.0;
 	if (nieve > 0.0) {      // la que se juntó. En un camino, donde se pisa, más tarde y nunca toda
-		float capa = capa_de_nieve(deja, donde_nieva(p, nm.z, zon.b) + 0.58 * tierra * hay_tierra) * smoothstep(0.55, 0.85, nm.y);
+		float donde = donde_nieva(p, nm.z, zon.b) + 0.58 * tierra * hay_tierra;
+		float capa = capa_de_nieve(deja, donde) * smoothstep(0.55, 0.85, nm.y);
 		float hueco = altura_fina * 0.62 + fino.x * 0.22;
 		tapada = smoothstep(hueco, hueco + 0.42, capa * 1.12);
 #ifdef NEVADO
@@ -211,22 +229,46 @@ void fragment() {
 		col = mix(col, mix(hierba * 1.04, NIEVE, 0.25), tapada * mix(1.0, 0.7, mix(es.x, es.y, b2)));      // sobre la del terreno, lo que cambia es que tapa el pasto
 		det.xy *= 1.0 - 0.45 * tapada;
 #else
-		// primero, una escarcha pareja que apaga el verde; después la capa, azul en lo hondo y en el borde, que es más fina
-		float frio = nieve * deja * (1.0 - 0.6 * tierra);
-		col = mix(col, mix(vec3(dot(col, vec3(0.3, 0.6, 0.1))) * vec3(0.96, 1.0, 1.06), NIEVE, 0.24), 0.42 * frio);
+		// primero se enfría todo el pasto; después, una escarcha en las puntas; y al final la capa, azul en lo hondo y en el borde, que es más fina
+		float en_seco = smoothstep(0.02, 0.16, lugar.y - nivel_agua);
+		col = invernar(col, min(nieve * 1.7, 1.0) * smoothstep(-0.04, 0.02, lugar.y - nivel_agua) * (1.0 - 0.6 * tierra));
+		col = mix(col, NIEVE * 0.94, escarcha(deja, donde) * en_seco * smoothstep(0.30, 0.80, altura_fina * 0.55 + fino.y * 0.30 + fino.z * 0.25) * (1.0 - 0.7 * tierra * hay_tierra) * 0.46);
+		tapada = smoothstep(hueco, hueco + 0.56, capa * 1.24);
 		vec3 blanca = NIEVE * mix(vec3(0.74, 0.82, 0.95), vec3(1.06), smoothstep(0.1, 0.9, masa.x * 0.45 + fino.x * 0.30 + capa * 0.35));
+		// el borde tiene su grueso: del lado del sol, claro, y del otro, azul. Con el relieve del suelo que ya se leyó: calcular para dónde baja la capa costaba 0,35 ms
+		// en la placa integrada, también en verano
+		blanca *= 1.0 + vec3(0.34, 0.26, 0.12) * clamp(dot(det.xy, AL_SOL) * 2.5, -1.0, 0.5) * (1.0 - tapada);
 		col = mix(col, blanca, tapada);
 		det = mix(det, vec3(det.xy * 0.45 + (fino.zw - 0.5) * 0.34, 0.96), tapada);
 #endif
 		charco *= 1.0 - tapada;
 		empapado *= 1.0 - tapada;
 	}
+#ifndef ARIDO
+	// lo blanco no es una sábana: lomos de viento, con el sol de un lado y azul del otro, y algún cristal que brilla. Los cristales están clavados al suelo y no
+	// dependen de desde dónde se mira: así no titilan al mover la cámara
+	float blanco = tapada;
+#ifdef NEVADO
+	blanco = max(tapada, mix(es.x, es.y, b2)) * llano;
+#endif
+	if (blanco > 0.05 && nivel_grafico > 0) {
+		vec2 onda = ondas(p, masa);
+		float cara = onda.x * 0.5 + 0.5;
+		col *= mix(vec3(1.0), mix(vec3(0.745, 0.835, 0.98), vec3(1.07, 1.055, 1.03), cara) * mix(0.96, 1.03, onda.y), blanco);
+		nm = normalize(nm + vec3(AL_SOL.x, 0.0, AL_SOL.y) * onda.x * 0.13 * blanco);
+		float cristal = nivel_grafico > 1 ? texture(mapa_ruido, p * 0.90 + 0.23).z : fino.z;
+		col += vec3(0.24, 0.25, 0.27) * smoothstep(0.68, 0.84, cristal) * smoothstep(0.35, 0.9, cara) * blanco;
+	}
+#endif
 
 	// orilla: lo que moja el agua es más oscuro, y se seca de a poco para arriba
-	float ola = 0.020 * sin(TIME * 0.7 + fino.x * 6.0) * zon.a;
+	float ola = 0.026 * sin(TIME * 0.7 + fino.x * 6.0) * zon.a;
 	float sobre = lugar.y - nivel_agua;
 	float mojado = smoothstep(mix(0.22, 0.13, zon.a), 0.02, sobre + ola + grano * 0.05 + mota * 0.06) * smoothstep(0.02, 0.3, mas.a);
-	col *= mix(1.0, mix(0.44, 0.60, zon.a), max(mojado, step(0.001, hundido)));
+	// en la playa, más arriba de donde llega la ola ahora, la arena que mojaron las de antes: oscura todavía, y ya sin brillo
+	float humeda = smoothstep(0.28, 0.14, sobre + mota * 0.10) * min(mas.a * 4.0, 1.0) * zon.a * (1.0 - tapada);
+	col *= mix(1.0, 0.58, humeda * (1.0 - mojado));
+	col *= mix(1.0, mix(0.44, 0.54, zon.a), max(mojado, step(0.001, hundido)));
 	if (hundido > 0.0) {
 		vec4 q = texture(agua, p * 0.33 + TIME * vec2(0.017, 0.011));
 		vec4 r = texture(agua, p * 0.29 - TIME * vec2(0.013, 0.019));
@@ -241,6 +283,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = col;
 	ROUGHNESS = mix(mix(0.95, 0.50, max(smoothstep(0.10, 0.35, barro) * 0.5, empapado)), mix(0.45, 0.10, charco), max(mojado * 0.8, charco));
+	ROUGHNESS = min(ROUGHNESS, 1.0 - 0.32 * lluvia);      // lo que ya brillaba, igual: con más, la arena mojada era blanca
 	ROUGHNESS = mix(ROUGHNESS, 1.0, honda);
 	SPECULAR = mix(mix(0.22, 0.5, max(mojado, empapado * 0.8)), 0.15, charco) * (1.0 - honda);      // el charco ya trae su cielo: con más, a la sombra era humo celeste
 	AO = mix(max(det.z * mix(0.5, 1.0, alt.a) * alt.a, 0.36 * mix(0.7, 1.0, det.z)) * mix(1.0, 0.8, charco), 1.0, honda);      // con piso: al pie de la roca, a la sombra, quedaba negro

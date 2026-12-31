@@ -231,6 +231,16 @@ def boca(m, F, w=.23, h=.29, a=SUR, sale=.05, puerta="mimbre", marco=(.74, .56, 
 
 
 # ---------- cañas ----------
+def vuelta(reg, u):
+    """u para lo que da la vuelta entera con una franja que no ocupa todo el ancho del atlas: al llegar al borde vuelve por donde vino, en espejo, y no se pasa
+    a la franja de al lado. Los puntos y los triángulos son los mismos; la que se repite de costado no lo necesita."""
+    if se_repite(reg):
+        return u
+    L = ancho_reg(reg) - .0025
+    u %= 2 * L
+    return min(u, 2 * L - u)
+
+
 @pieza
 def faja(m, F, s0, s1, tono=CAL, n=56, prof=.018, sale=.020, reg="canas", oscuras=.16, sogas=2, vuelo=0.0, tapa=True):
     """Un aro de atados de cañas paradas que abraza la cúpula entre s0 (arriba) y s1 (abajo): el faldón claro de las medianas, la cornisa de las grandes
@@ -250,17 +260,17 @@ def faja(m, F, s0, s1, tono=CAL, n=56, prof=.018, sale=.020, reg="canas", oscura
         g, d = gajo[(i % nu) // col]
         g = g if c > .3 else (g + gajo[(i // col - 1) % n][0]) / 2
         borde = d * .012 * c / F.largo
-        return F.sobre(a, (s0 if j == 0 else s1) + borde, sale + prof * c + (vuelo if j else 0), True), uvr(reg, u0 + 2 * math.pi * rm * i / nu, .012 + alto * j), por(t, g * ((.68 + .36 * c) if malla.BAJO else (.48 + .60 * c)) * (1.05 if j == 0 else .92))
+        return F.sobre(a, (s0 if j == 0 else s1) + borde, sale + prof * c + (vuelo if j else 0), True), uvr(reg, vuelta(reg, u0 + 2 * math.pi * rm * i / nu), .012 + alto * j), por(t, g * ((.68 + .36 * c) if malla.BAJO else (.48 + .60 * c)) * (1.05 if j == 0 else .92))
     m.grilla(f, nu, 1, hacia=F.hacia)
     if tapa:
         def g_(i, j):
             p, uv, c = f(i, 0)
-            return (p, uv, por(c, .92)) if j == 0 else (F.sobre(math.pi / 2 + 2 * math.pi * i / nu, s0 + .004, -.01, True), uvr(reg, u0 + 2 * math.pi * rm * i / nu, .05), por(c, .55))
+            return (p, uv, por(c, .92)) if j == 0 else (F.sobre(math.pi / 2 + 2 * math.pi * i / nu, s0 + .004, -.01, True), uvr(reg, vuelta(reg, u0 + 2 * math.pi * rm * i / nu), .05), por(c, .55))
         m.grilla(g_, nu, 1, hacia=lambda p: ARRIBA + F.hacia(p) * .1)
 
         def h_(i, j):                       # y el borde de abajo, que hace sombra sobre la paja
             p, uv, c = f(i, 1)
-            return (p, uv, por(c, .50)) if j == 0 else (F.sobre(math.pi / 2 + 2 * math.pi * i / nu, min(1, s1 - .004), -.01, True), uvr(reg, u0 + 2 * math.pi * rm * i / nu, .10), por(c, .25))
+            return (p, uv, por(c, .50)) if j == 0 else (F.sobre(math.pi / 2 + 2 * math.pi * i / nu, min(1, s1 - .004), -.01, True), uvr(reg, vuelta(reg, u0 + 2 * math.pi * rm * i / nu), .10), por(c, .25))
         if s1 < .98:
             m.grilla(h_, nu, 1, hacia=lambda p: -ARRIBA + F.hacia(p) * .1)
     if malla.BAJO:
@@ -295,7 +305,7 @@ def biombo(m, pts, alto=.34, tono=(1.04, .90, .68), paso=.042, reg="canas", vara
             k, c = min(n, i // col), 1.0 if malla.BAJO else (0.0 if i % col == 0 else 1.0)
             p, nn = en(L[-1] * i / (n * col))
             h = alto_[k] * (.94 if c < .5 else 1)
-            return p + nn * lado * (.006 + .009 * c) + ARRIBA * h * j, uvr(reg, u0 + L[-1] * i / (n * col), .012 + (alto_reg(reg) - .03) * (1 - j)), por(tono, g[k] * (.66 + .38 * c if not malla.BAJO else .92) * (1.0 if j else .72) * (1 if lado > 0 else .9))
+            return p + nn * lado * (.006 + .009 * c) + ARRIBA * h * j, uvr(reg, vuelta(reg, u0 + L[-1] * i / (n * col)), .012 + (alto_reg(reg) - .03) * (1 - j)), por(tono, g[k] * (.66 + .38 * c if not malla.BAJO else .92) * (1.0 if j else .72) * (1 if lado > 0 else .9))
         m.grilla(f, n * col, 1, hacia=lambda p, s=lado: en_normal(pts, p) * s)
     for k in range(varas_):
         z = alto * (.30, .74)[k]

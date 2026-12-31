@@ -31,6 +31,7 @@ func _ready() -> void:
 	await _cuadros(3)
 	await _con_teclado()
 	await _con_mouse()
+	await _intro()
 	await _creditos()
 	if dibuja and p.argumentos.has("carpeta"):
 		await _capturas()
@@ -40,7 +41,7 @@ func _ready() -> void:
 	for h in hecho:
 		print("  ", h)
 	print("JUGAR ", JSON.stringify({"bien": bien, "clics": clics, "comprobadas": hecho.size(), "segundos": Time.get_ticks_msec() / 1000, "sonido": AudioServer.get_driver_name()}))
-	get_tree().quit(0 if bien else 1)
+	Entidades3D.salir(get_tree(), 0 if bien else 1)
 
 
 func comprobar(condicion: bool, que: String) -> bool:
@@ -95,7 +96,7 @@ func _textos_enteros() -> void:
 						if lugares.get(clave, r).position != r.position:
 							corridos.append("%s en %s, %s" % [clave, codigo, hoja])
 						lugares[clave] = r
-	comprobar(mirados > 3000 and mal.is_empty(), "los %d textos de los menús de piedra entran en su lugar, en los ocho idiomas y en cinco ventanas" % mirados + ("" if mal.is_empty() else ": %d no, como\n      %s" % [mal.size(), "\n      ".join(mal.slice(0, 12))]))
+	comprobar(mirados > 3000 and mal.is_empty(), "los %d textos de los menús de piedra entran en su lugar, en los nueve idiomas y en cinco ventanas" % mirados + ("" if mal.is_empty() else ": %d no, como\n      %s" % [mal.size(), "\n      ".join(mal.slice(0, 12))]))
 	comprobar(corridos.is_empty(), "en las cuatro solapas de una partida nueva nada se corre%s" % ("" if corridos.is_empty() else ": " + ", ".join(corridos.slice(0, 6))))
 
 
@@ -154,6 +155,31 @@ func _con_teclado() -> void:
 	comprobar(m.hoja == "portada", "y otro")
 	await _tecla(KEY_ESCAPE)
 	comprobar(m.visible and m.hoja == "portada", "y en la portada se queda")
+
+
+# ---------- la intro
+
+func _intro() -> void:
+	comprobar(IntroInterfaz.hay() and not IntroInterfaz.toca(p) and p.intro == null, "la intro está, y en una prueba no sale sola")
+	for como: String in ["una tecla", "un clic"]:
+		m.abrir()
+		await _cuadros(2)
+		m.piedra._hay["ver_intro"].pieza.pressed.emit()
+		var it := p.intro
+		if not comprobar(it != null and it.video.stream != null, "«%s» la muestra" % i.sim.texto("ver_intro")):
+			return
+		var hasta := Time.get_ticks_msec() + 15000
+		while it.video.stream_position < 0.5 and Time.get_ticks_msec() < hasta:
+			await get_tree().process_frame
+		comprobar(it.video.is_playing() and it.video.stream_position >= 0.5 and it.video.bus == "Intro" and AudioServer.get_bus_send(AudioServer.get_bus_index("Intro")) == "Musica", "corre, con el volumen de la música")
+		if como == "una tecla":
+			await _tecla(KEY_ENTER)
+		else:
+			await _clic(Vector2(400, 229))
+		comprobar(it.yendose and m.hoja == "portada" and not p.hay_partida, "%s la saltea, y el menú de atrás no lo recibe: %s" % [como, m.hoja])
+		while p.intro and Time.get_ticks_msec() < hasta:
+			await get_tree().process_frame
+		comprobar(p.intro == null and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "y queda el menú, con el mouse a la vista")
 
 
 # ---------- el mouse

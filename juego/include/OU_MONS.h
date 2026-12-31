@@ -47,6 +47,7 @@ public:
 
 public:
 	UnitMonster();
+	~UnitMonster();
 
 	char* unit_name(int withTitle=1);
 

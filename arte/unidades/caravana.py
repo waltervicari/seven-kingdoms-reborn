@@ -1315,22 +1315,35 @@ def quieto(f, t):
     return r
 
 
+# Tendido de costado, con el lomo a la derecha: cuánto gira cada parte para que apoye en el suelo y no quede en el aire
+TENDIDO = dict(alto=.047, cuello=(12, 0, 10.8), nuca=(30, 0, -1.9), cabeza=(16, 14, 16.5), pata_dd=(-28, -2.5, 0), pata_di=(22, 17.1, 0), pata_td=(-14, 0, 0), pata_ti=(24, 14.4, 0),
+               cana_dd=(62, -3, 0), cana_di=(34, -11.5, 0), cana_td=(-16, -6, 0), cana_ti=(-34, -10, 0), cola=(30, 0, -21), carga_i=((0, -65, 0), (-.158, 0, .113)), carga_d=((0, 4, 0), (0, 0, 0)))
+RUEDA = .07                                                   # cuánto se alza mientras rueda sobre las patas dobladas: sin esto se le hundían en el suelo
+
+
 def morir(f, t):
-    """Se le doblan las manos, cae de pecho y se vuelca sobre la carga, como en el original."""
+    """Se le doblan las manos, cae de pecho y se vuelca de costado. La alforja de ese lado se le corre por el lomo y queda atrás, en el suelo: si no, el cuerpo quedaba acostado
+    encima, con la cabeza y dos patas en el aire."""
     cae, vuelca = T.pasa(t, (0, 0), (.36, 1)), T.pasa(t, (.24, 0), (.74, 1), (.84, .965), (.93, 1))
+    corre, afloja = T.pasa(t, (.36, 0), (.76, 1)), T.pasa(t, (.40, 0), (.98, 1))          # la alforja; y el cuello y las patas, que apoyan un poco después que el cuerpo
     cabecea, baja = 17 * cae * (1 - .8 * vuelca), .235 * cae
-    r = {q: g for q, g in parado((cabecea, 0, 0), baja, {"dd": (.10 * cae, .02 * cae, 60 * cae), "di": (.13 * cae, .02 * cae, 60 * cae), "td": (-.05 * cae, 0, 0), "ti": (-.02 * cae, 0, 0)}).items()}
-    suelta = lambda q, *g: tuple(a + (b - a) * vuelca for a, b in zip(r[q], g))
-    r |= {"pata_dd": suelta("pata_dd", -28, 0, 0), "cana_dd": suelta("cana_dd", 62, 0, 0), "pata_di": suelta("pata_di", 22, -12, 0), "cana_di": suelta("cana_di", 34, 0, 0),
-          "pata_td": suelta("pata_td", -14, 0, 0), "cana_td": suelta("cana_td", -16, 0, 0), "pata_ti": suelta("pata_ti", 24, -14, 0), "cana_ti": suelta("cana_ti", -34, 0, 0)}
+    r = parado((cabecea, 0, 0), baja, {"dd": (.10 * cae, .02 * cae, 60 * cae), "di": (.13 * cae, .02 * cae, 60 * cae), "td": (-.05 * cae, 0, 0), "ti": (-.02 * cae, 0, 0)})
+    F = TENDIDO
+    for h in [h for h in F if h[:4] in ("pata", "cana")]:
+        g = r[h]
+        r[h] = (g[0] + (F[h][0] - g[0]) * vuelca, F[h][1] * afloja, F[h][2] * afloja)
     for q in FASES:
-        r[f"pie_{q}"] = suelta(f"pie_{q}", 26, 0, 0)
-    r["raiz"] = ((0, 71 * vuelca, 0), (-.30 * vuelca, 0, .215 * vuelca))
-    r["cuello"] = (T.pasa(t, (0, 0), (.20, -16), (.50, 6), (.90, 12)), 0, 0)
-    r["nuca"] = (T.pasa(t, (0, 0), (.22, -14), (.60, 14), (.95, 30)), 0, -10 * vuelca)
-    r["cabeza"] = (T.pasa(t, (0, 0), (.30, -10), (.95, 16)), 14 * vuelca, 0)
-    r["cola"] = (30 * cae, 0, 20 * vuelca)
-    r["carga_i"], r["carga_d"] = (0, T.pasa(t, (0, 0), (.5, -6), (.8, 10), (1.0, 4)), 0), (0, T.pasa(t, (0, 0), (.5, -4), (.78, 3)), 0)
+        g = r[f"pie_{q}"]
+        r[f"pie_{q}"] = (g[0] + (26 - g[0]) * vuelca, 0, 0)
+    r["raiz"] = ((0, 71 * vuelca, 0), (-.30 * vuelca, 0, F["alto"] * vuelca + RUEDA * 4 * vuelca * (1 - vuelca)))
+    r["cuello"] = (T.pasa(t, (0, 0), (.20, -16), (.50, 6), (.90, F["cuello"][0])), F["cuello"][1] * afloja, F["cuello"][2] * afloja)
+    r["nuca"] = (T.pasa(t, (0, 0), (.22, -14), (.60, 14), (.95, F["nuca"][0])), F["nuca"][1] * afloja, F["nuca"][2] * afloja)
+    r["cabeza"] = (T.pasa(t, (0, 0), (.30, -10), (.95, F["cabeza"][0])), F["cabeza"][1] * afloja, F["cabeza"][2] * afloja)
+    r["cola"] = (30 * cae, 0, F["cola"][2] * afloja)
+    gi, va = F["carga_i"]
+    r["carga_i"] = (tuple(q * corre for q in gi), tuple(q * corre for q in va))
+    gi, va = F["carga_d"]
+    r["carga_d"] = ((gi[0] * corre, T.pasa(t, (0, 0), (.5, -4), (.80, gi[1] + 5), (1.0, gi[1])), gi[2] * corre), tuple(q * corre for q in va))
     return r
 
 
@@ -1430,7 +1443,13 @@ def hacer():
         van = int((~cuerpo.borra(V[F].mean(1), None)).sum())
         cuerpo.tris += toca - van
     print("  al cuerpo le tocan", toca * 2, "triángulos", flush=True)
-    S.sacar("caravana", partes, HUESOS, {"quieto-loop": (5, quieto), "caminar-loop": (1, caminar), "morir": (1.1, morir)}, paso=PASO, sombreador="caravana", cartas=mechones)
+    S.sacar("caravana", partes, HUESOS, MOVIMIENTOS, paso=PASO, sombreador="caravana", cartas=mechones)
 
 
-muestra() if os.environ.get("MUESTRA") else hacer()
+MOVIMIENTOS = {"quieto-loop": (5, quieto), "caminar-loop": (1, caminar), "morir": (1.1, morir)}
+if os.environ.get("SOLO_MUEVE"):                              # mover.py: cambia los movimientos sin volver a esculpir nada
+    S.sacar("caravana", [], HUESOS, MOVIMIENTOS, paso=PASO)
+elif os.environ.get("MUESTRA"):
+    muestra()
+else:
+    hacer()

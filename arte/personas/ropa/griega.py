@@ -53,8 +53,8 @@ def soldado(c):
     grebas = G.canon(k, T.bronce(canto=.008, nervio=.0045), ((.100, .010), (.103, .016), (.125, .011), (.20, .0065), (.32, .0065), (.42, .008), (.465, .012), (.50, .017), (.535, .017), (.560, .012), (.563, .006)), nombre="grebas", importa=1.8)
     sandalias = G.sandalias(k, T.cuero(SUELA), T.cuero(T.rgb(.30, .19, .115)), importa=1.2)
     ceja = T.ceja_de_casco(k.J["ojos"][2] + .046)
-    casco = G.casco_corintio(k, T.bronce(canto=.007, capas=[ceja]), ranura=.029)
-    crin, base = G.cimera(k, T.crin(), T.bronce(canto=0), casco.cima, casco.eje)
+    casco = G.casco_corintio(k, T.bronce(canto=.007, capas=[ceja]))
+    crin, base = G.cimera(k, T.crin(), T.bronce(canto=0), casco.cima, casco.eje, alto=(.045, .068, .064, .050), ancho=.015, pie=.009, cola=.15)
     esc = G.escudo(G.redondo(.36), T.escudo_de_bronce(), T.cuero(T.rgb(.30, .20, .12)), T.bronce(canto=0), curva=(.90, 1 / 1.80), canto=.030, espesor=.014)
     campos = [G.disco(T.campo_de_escudo(q), clase=i, nombre="campo_" + q, niveles=3) for i, q in enumerate(("serpiente", "estrella", "lambda"), 1)]
     esp = G.espada(T.acero(T.rgb(.75, .76, .78), abolla=.15, oxido=.06, rug=.24), T.bronce(canto=0), T.cuero(T.rgb(.16, .10, .07)), .64, .060)
@@ -92,20 +92,19 @@ ORO_REY, BLANCO, GRANATE = T.rgb(.74, .54, .19), T.rgb(.70, .67, .58), T.rgb(.40
 PALIDO = T.rgb(.60, .55, .45)                                                     # el casco de los íconos: acero claro, no bronce
 
 
-def casco_atico(k, pincel, hueco=.017, alto=.150, abajo=(1.474, 1.500, 1.462), frente=.036, nombre="casco", **mas):
+def casco_atico(k, pincel, hueco=.017, abajo=(1.474, 1.500, 1.462), frente=.036, nombre="casco", **mas):
     """El casco abierto de los íconos: la copa, la nuca y las dos carrilleras que se adelantan hasta la comisura; la cara y la barba, a la vista. Es G.casco_corintio con otra abertura, y deja lo
     mismo: cima, eje y borde_, para la cimera; y aro, la vuelta de la visera."""
     o = k.J["ojos"]
     borde = o[2] + .040
     zs = np.linspace(min(abajo) - .004, borde, 26)
     y0, th, d, R = G._contorno_de_cabeza(k, zs, hueco)
+    R = G.sin_orejas(R, zs, th, borde)
     ade = (1 - np.cos(th)) / 2
     u = ((zs - zs[0]) / (zs[-1] - zs[0]))[:, None]
     R = R + .018 * (1 - u) ** 3 * (1 - ade) ** 1.5
     abajo_ = np.array([A(0, y0, z) + d * r[:, None] for z, r in zip(zs, R)])
-    f = np.array(((1.040, .008), (1.060, .026), (1.050, .050), (1.000, .080), (.89, .108), (.71, .130), (.47, .144), (.22, .1495), (0, .150)))
-    aro = abajo_[-1]
-    copa = np.array([A(0, y0, 0) + (aro - A(0, y0, 0)) * [x, x, 0] + A(0, .012 * h / .15, borde + h * alto / .150) for x, h in f])
+    copa = G.copa_de_casco(k, y0, borde, abajo_[-1], th, hueco)
     P = np.concatenate([abajo_, copa])
     p = G._malla(nombre, P, pincel, [A(0, y0, q[:, 2].mean() - .02 * (i > 25)) for i, q in enumerate(P)], libre=(True, False), **{"pesa": "cabeza", "grueso": .0035, "dobladillo": .008, "importa": 2.2} | mas)
     x, y, z = p.P.T
@@ -134,6 +133,7 @@ def surcos_de_casco(p, volutas=False):
     """Capa: los surcos que barren la copa de la frente a la nuca, como en los íconos; y en las carrilleras, dos filetes o la voluta del rey."""
     def capa(L, luz):
         x, y, z = L.p[..., 0], L.p[..., 1] - p.eje[1], L.p[..., 2] - p.borde_
+        z = np.where(z > 0, z * .150 / (p.cima[8][2] - p.borde_), z)                # se dibujaron sobre una copa de 15 cm
         v = z - .42 * (y + .09) - .035
         s = np.zeros_like(z)
         for q in (0, .017, .034):
@@ -373,7 +373,7 @@ def cientifico(c):
 
 CON_CASCO = dict(persona=1, muestra=("muslo",), pelo_hasta=(1.560, -.8), piel_hasta=(1.50, -6), adornos=False)
 OFICIO = dict(persona=1, muestra=("muslo",), adornos=False, pelo_hasta=(1.676, .16))
-ASPECTOS = {"soldado": dict(persona=1, maneras=("escudo_arma",), muestra=("muslo",), pelo_hasta=(1.525, -.8), piel_hasta=(1.26, -6), adornos=False, prendas=soldado),
+ASPECTOS = {"soldado": dict(persona=1, maneras=("escudo_arma",), muestra=("muslo",), pelo_hasta="casco", piel_hasta=(1.26, -6), adornos=False, prendas=soldado),
             "aldeano": dict(persona=1, maneras=("libre", "suelto"), muestra=("muslo",), prendas=aldeano),
             "general": CON_CASCO | dict(maneras=("escudo_arma",), prendas=general),
             "rey": CON_CASCO | dict(maneras=("asta", "dos"), prendas=rey),

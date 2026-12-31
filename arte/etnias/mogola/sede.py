@@ -430,12 +430,17 @@ def farol(m, c, r, h, n, tono, base_=.030, gajos=10):
     aguja(m, c + ARRIBA * (z + .058 + r * 1.14 * 1.30), max(.12, r * 1.1))
 
 
+def base_de_farol(m, *a, **k):
+    """Aparte, para que la obra sepa qué es en cualquiera de las dos mallas."""
+    m.bloque(*a, **k)
+
+
 def techo(m, alto):
     """Las cuatro cupulitas. alto = la malla de lo que se cae: la del sur."""
     a = B - .215
     for i, (x, y) in enumerate(((-a, -a), (a, -a), (a, a), (-a, a))):
         q = alto if i == 1 else m
-        q.bloque((x, y, ZT + .045), (.33, .33, .09), "arenisca", .012, tono=CREMA, sin=("z-",))
+        base_de_farol(q, (x, y, ZT + .045), (.33, .33, .09), "arenisca", .012, tono=CREMA, sin=("z-",))
         farol(q, (x, y, ZT + .088), .135, .200, 6, CUPULITA)
 
 
@@ -671,5 +676,6 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("mogola_sede", armar, (1024, 1024), 9, salida=etnia.carpeta(D), huella=(4, 4))
+    import sede_obra
+    taller.sacar("mogola_sede", armar, (1024, 1024), 9, salida=etnia.carpeta(D), huella=(4, 4), obras=taller.con_obra({"sede": sede_obra}, sys.modules[__name__], T, O, ob))
     taller.anotar("edificios/edificio1_9.tscn", LUGARES)

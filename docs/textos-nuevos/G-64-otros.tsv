@@ -15,7 +15,7 @@ fr		No one is praying here. Send people of its nationality.	Personne ne prie ici
 fr		There is no one to hire yet. Travelers come and go.	Il n'y a encore personne à engager. Les voyageurs vont et viennent.
 fr		There is no money left to pay wages.	Il n'y a plus d'argent pour payer les salaires.
 fr		No General or King leads it from close by. Loyalty drops until it enters a building or a village.	Aucun général ni roi ne la commande de près. Sa loyauté baisse jusqu'à ce qu'elle entre dans un bâtiment ou un village.
-fr		Its leader has too little Leadership for someone so skilled.	Son chef a trop peu de commandement pour quelqu'un d'aussi habile.
+fr		Its leader has too little Leadership for someone so skilled.	Son chef a trop peu de leadership pour quelqu'un d'aussi habile.
 fr		It has done a lot for the kingdom and has received few honors.	Elle a beaucoup fait pour le royaume et a reçu peu d'honneurs.
 fr		Your kingdom's reputation is too low.	La réputation de votre royaume est trop basse.
 pl		There is no one inside.	W środku nikogo nie ma.
@@ -34,7 +34,7 @@ pl		No one is praying here. Send people of its nationality.	Nikt się tu nie mod
 pl		There is no one to hire yet. Travelers come and go.	Na razie nie ma kogo zatrudnić. Podróżni przychodzą i odchodzą.
 pl		There is no money left to pay wages.	Nie ma już pieniędzy na żołd.
 pl		No General or King leads it from close by. Loyalty drops until it enters a building or a village.	W pobliżu nie ma dowódcy ani króla, który by nią dowodził. Lojalność spada, dopóki jednostka nie wejdzie do budynku albo wioski.
-pl		Its leader has too little Leadership for someone so skilled.	Dowódca ma zbyt małe przywództwo jak na kogoś tak zdolnego.
+pl		Its leader has too little Leadership for someone so skilled.	Dowódca ma zbyt małe dowodzenie jak na kogoś tak zdolnego.
 pl		It has done a lot for the kingdom and has received few honors.	Jednostka zrobiła wiele dla królestwa, a dostała mało odznaczeń.
 pl		Your kingdom's reputation is too low.	Reputacja twojego królestwa jest zbyt niska.
 pt_BR		There is no one inside.	Não há ninguém dentro.
@@ -89,8 +89,10 @@ eo		Choose what to build.	Elektu, kion konstrui.
 eo		Your scientists have to research a weapon first.	Viaj sciencistoj unue devas esplori armilon.
 eo		No one is praying here. Send people of its nationality.	Neniu preĝas ĉi tie. Sendu homojn de ĝia nacieco.
 eo		There is no one to hire yet. Travelers come and go.	Ankoraŭ estas neniu dungebla. Vojaĝantoj venas kaj iras.
+it		There is no one to hire yet. Travelers come and go.	Non c'è ancora nessuno da ingaggiare. I viaggiatori vanno e vengono.
 eo		There is no money left to pay wages.	Ne plu restas mono por pagi la salajrojn.
 eo		No General or King leads it from close by. Loyalty drops until it enters a building or a village.	Neniu generalo aŭ reĝo estras ĝin de proksime. La fideleco falas, ĝis ĝi eniros konstruaĵon aŭ vilaĝon.
+it		No General or King leads it from close by. Loyalty drops until it enters a building or a village.	Nessun Generale o Re la guida da vicino. La lealtà cala finché non entra in un edificio o in un villaggio.
 eo		Its leader has too little Leadership for someone so skilled.	Ĝia estro havas tro malmulte da estreco por iu tiel lerta.
 eo		It has done a lot for the kingdom and has received few honors.	Ĝi faris multon por la regno kaj ricevis malmultajn honorojn.
 eo		Your kingdom's reputation is too low.	La famo de via regno estas tro malalta.

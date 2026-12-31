@@ -563,10 +563,10 @@ def manto(k, pincel, largo_=.95, ancho=1.25, prende="derecha", encima_de=(), nom
     return p.caer(k, encima_de, fija=broche * 1.0, segundos=2.6, peso=peso, dobla=dobla, separa=separa)
 
 
-def esclavina(k, pincel, alto=.20, cuello=.30, vuelo=.72, pecho=0.0, encima_de=(), nombre="esclavina", **mas):
-    """Sólo el redondel de los hombros: cuello de plumas o de piel, capita. alto: cuánto baja. vuelo: media vuelta abajo. Es la capucha sin capucha."""
+def esclavina(k, pincel, alto=.20, cuello=.30, vuelo=.72, pecho=0.0, encima_de=(), nombre="esclavina", sube=0.0, **mas):
+    """Sólo el redondel de los hombros: cuello de plumas o de piel, capita. alto: cuánto baja. vuelo: media vuelta abajo. Es la capucha sin capucha. sube: desde cuánto más arriba cae; si no, con un manto debajo puede engancharse en la nuca."""
     cu = k.J["cuello"]
-    nuca, z0 = cuello, cu[2] - .012
+    nuca, z0 = cuello, cu[2] - .012 + sube
     al = (vuelo - nuca) / alto
     r0 = nuca / al
     th = np.linspace(0, al, 26)
@@ -1961,36 +1961,68 @@ def _contorno_de_cabeza(k, zs, hueco, n=72, regiones=("cabeza", "cuello")):
     return y0, th, d, R
 
 
-def casco_corintio(k, pincel, hueco=.017, alto=.150, abajo=(1.474, 1.505, 1.462), ojo=(.049, .024), ranura=.025, nombre="casco", **mas):
-    """El casco griego de la lámina: una sola chapa que baja por las mejillas y la nuca, con la abertura en T de los ojos y la boca. alto: del borde de la frente a la cima.
-    abajo: hasta dónde llega adelante, a los costados y en la nuca. ojo: medio ancho, y cuánto sube sobre los ojos. ranura: medio ancho de la abertura de la boca (más, y se ve más cara)."""
+def copa_de_casco(k, y0, borde, aro, th, hueco, grados=(7, 19, 32, 45, 57, 68, 78, 86, 90)):
+    """La copa de un casco de chapa: el cráneo de esa persona y `hueco` más, que es el forro y el metal; ni domo ni aire. Una fila por cada altura en grados, vista desde el medio de la cabeza; la
+    última, la cima. aro: la fila de donde sale, a la altura `borde`."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    arbol = BVHTree.FromPolygons(k.V.tolist(), k.tri("cabeza").tolist())
+    c, d = A(0, y0, borde), np.stack([-np.sin(th), np.cos(th), 0 * th], 1)
+    g = np.radians(np.arange(0, 91, 5))
+    r = np.array([[.40 - arbol.ray_cast(Vector(c + .40 * q), Vector(-q))[3] for q in d * np.cos(a) + A(0, 0, np.sin(a))] for a in g]) + hueco
+    r[-1] = r[-1].mean()
+    for _ in range(4):                                                             # pareja, como la deja el martillo, y sin entrar en los huecos
+        r[1:-1] = np.maximum(r[1:-1], (r[:-2] + r[2:]) / 2)
+        r = (np.roll(r, 1, 1) + 2 * r + np.roll(r, -1, 1)) / 4
+    r = r + (np.linalg.norm(aro - c, axis=1) - r[0]) * (1 - suave(0, 40, np.degrees(g)))[:, None]      # nace de lo de abajo sin escalón
+    filas = []
+    for a in np.radians(grados):
+        q = np.array([np.interp(a, g, x) for x in r.T])
+        filas.append(c + (d * np.cos(a) + A(0, 0, np.sin(a))) * q[:, None])
+    return np.array(filas)
+
+
+def sin_orejas(R, zs, th, desde):
+    """Los radios de _contorno_de_cabeza, sin el bulto de las orejas: en los costados, abajo de la altura `desde`, no más ancho que ahí."""
+    a = np.degrees(np.arccos(np.clip(-np.cos(th), -1, 1)))                         # 0 adelante, 180 atrás
+    lado = suave(48, 62, a) * suave(152, 138, a)
+    tope = R[np.abs(zs - desde).argmin()] + .001
+    return R * (1 - lado) + np.minimum(R, tope) * lado
+
+
+def casco_corintio(k, pincel, hueco=.017, abajo=(1.482, 1.505, 1.466), ranura=.0105, nombre="casco", **mas):
+    """El casco griego de la lámina, un corintio: una sola chapa pegada a la cabeza, que baja por las mejillas y la nuca. Los ojos, almendrados; entre ellos, el nasal fino; y las dos carrilleras, que
+    casi se juntan delante de la boca. hueco: del cráneo a la chapa. abajo: hasta dónde llega adelante, a los costados y en la nuca. ranura: medio ancho de la abertura de la boca."""
     o = k.J["ojos"]
-    borde = o[2] + .040                                                           # de ahí para arriba, la copa
-    zs = np.linspace(min(abajo) - .004, borde, 26)
-    y0, th, d, R = _contorno_de_cabeza(k, zs, hueco)
-    ade = (1 - np.cos(th)) / 2                                                     # 1 adelante
-    cachete = np.exp(-((np.abs((np.degrees(th) + 180) % 360 - 180) - 152) / 20) ** 2)
+    borde, n, m = o[2] + .040, 144, 52                                            # de ahí para arriba, la copa
+    zs = np.linspace(min(abajo) - .004, borde, m)
+    y0, th, d, R = _contorno_de_cabeza(k, zs, hueco, n)
+    R = sin_orejas(R, zs, th, borde)
+    a = np.degrees(np.arccos(np.clip(-np.cos(th), -1, 1)))                         # 0 adelante, 180 atrás
     u = ((zs - zs[0]) / (zs[-1] - zs[0]))[:, None]
-    R = R + .016 * (1 - u) ** 3 * (1 - ade) ** 1.5 + .012 * (1 - u) ** 1.4 * cachete      # la nuca se abre; las carrilleras salen un poco adelante, y la barba entra
+    # no es una máscara de la cara: los costados bajan casi derechos, las carrilleras caen a plomo desde la boca, y la nuca entra apenas y se abre
+    mejilla = R[np.abs(zs - o[2] + .072).argmin()]
+    R = np.where(zs[:, None] < o[2] - .072, np.maximum(R, mejilla * (1 - .10 * (1 - u))), R)
+    costado, nuca = R[-1] * np.interp(u, (0, .25, .55, 1), (.925, .885, .925, 1)), R[-1] * np.interp(u, (0, .12, .30, .50, .75, 1), (.99, .895, .845, .875, .96, 1))
+    R = R * (1 - suave(35, 62, a)) + costado * suave(35, 62, a)
+    R = R * (1 - suave(98, 150, a)) + nuca * suave(98, 150, a)
+    for _ in range(5):
+        R[1:-1] = (R[:-2] + 2 * R[1:-1] + R[2:]) / 4
+    R = R - .006 * ((1 - np.cos(th)) / 2) ** 6 * suave(1, .8, u) + .008 * (1 - u) ** 1.4 * np.exp(-((a - 28) / 20) ** 2)      # adelante, más pegado a la nariz; y las carrilleras salen un poco: la barba entra
     abajo_ = np.array([A(0, y0, z) + d * r[:, None] for z, r in zip(zs, R)])
-    f = np.array(((1.028, .010), (1.045, .026), (1.035, .050), (.985, .080), (.88, .108), (.71, .130), (.47, .144), (.22, .1495), (0, .150)))
-    aro = abajo_[-1]
-    copa = np.array([A(0, y0, 0) + (aro - A(0, y0, 0)) * [x, x, 0] + A(0, .012 * h / .15, borde + h * alto / .150) for x, h in f])
-    P = np.concatenate([abajo_, copa])
-    c = [A(0, y0, q[:, 2].mean() - .02 * (i > 25)) for i, q in enumerate(P)]
-    p = _malla(nombre, P, pincel, c, libre=(True, False), **{"pesa": "cabeza", "grueso": .0035, "dobladillo": .008, "importa": 2.2} | mas)
-    x, y, z = p.P.T
-    from superficies import pchip
-    h = np.array(((-.20, 1.45), (-.12, 1.18), (-.085, 1.0), (-.050, 1.0), (-.030, 1.12), (-.020, 1.5), (-.012, 1.78), (.000, 2.0), (.012, 1.86), (.020, 1.35), (.0245, .55), (.026, -.4)))
-    w = pchip(h[:, 0], h[:, 1:], np.clip(z - o[2], -.20, .026))[:, 0]
-    w = np.where(w > 1, 1 + (w - 1) * (ojo[0] / ranura - 1), w) * ranura
-    ceja = o[2] + .004 + ojo[1] * suave(.0, .026, np.abs(x)) - z                  # entre los dos ojos, la chapa baja en punta sobre la nariz
-    recortar(p, np.where(y < y0, np.maximum(np.abs(x) - w, -ceja), 1.0))
+    P = np.concatenate([abajo_, copa_de_casco(k, y0, borde, abajo_[-1], th, hueco)])
+    c = [A(0, y0, q[:, 2].mean() - .02 * (i >= m)) for i, q in enumerate(P)]
+    p = _malla(nombre, P, pincel, c, libre=(True, False), **{"pesa": "cabeza", "grueso": .0035, "dobladillo": .006, "importa": 2.2} | mas)
+    x, y, z = np.abs(p.P[:, 0]), p.P[:, 1], p.P[:, 2] - o[2]
+    e = (x - .0315) / .0270                                                       # el ojo: -1 en la punta de adentro, 1 en la de afuera, que va un poco más alta
+    ojo = np.abs(z - .001 - .0035 * e) - .0170 * (1 - e * e)
+    boca = np.where(z < 0, x - np.interp(z, (-.17, -.070, -.045, -.020, 0), (ranura * 1.25, ranura, ranura * 1.35, .0185, .0200)), 1.0)
+    nasal = np.minimum(np.interp(z, (-.046, -.036, -.012, .010, .020), (.0065, .0095, .0070, .0085, .0120)) - x, z + .046)
+    recortar(p, np.where(y < y0, np.maximum(np.minimum(ojo, boca), nasal), 1.0))
     x, y, z = p.P.T
     a = np.degrees(np.arctan2(np.abs(x), y0 - y))                                  # 0 adelante, 180 atrás
-    fin = np.interp(a, (0, 28, 62, 100, 135, 180), (abajo[0], abajo[0], (abajo[0] + abajo[1]) / 2, abajo[1], (abajo[1] + abajo[2]) / 2, abajo[2]))
-    recortar(p, z - fin)
-    p.cima = [P[i, j] for j, i0 in ((36, range(26, 35)), (0, range(33, 25, -1))) for i in i0]      # de la frente a la nuca, por el medio: por ahí va la cimera
+    recortar(p, z - np.interp(a, (0, 20, 45, 75, 100, 135, 180), (abajo[0], abajo[0] + .002, abajo[1] - .008, abajo[1], abajo[1] - .004, (abajo[1] + abajo[2]) / 2, abajo[2])))
+    p.cima = [P[i, j] for j, i0 in ((n // 2, range(m, m + 9)), (0, range(m + 7, m - 1, -1))) for i in i0]      # de la frente a la nuca, por el medio: por ahí va la cimera
     p.eje, p.borde_ = A(0, y0, borde), borde
     return p
 

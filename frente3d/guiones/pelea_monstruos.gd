@@ -48,7 +48,10 @@ const SUENA := {
 	&"holgh": [["VI_A1", 4, 0.2], ["VI_A1", 6, 0.2]],
 }
 
-var pelea: Pelea3D
+var pelea: Pelea3D:                  # sin sujetarla: es la dueña de ésta, y si las dos se sujetan no se borra ninguna, ni su partida, ni el suelo que mira Rust (90 MB por carga)
+	get: return _de.get_ref()
+	set(una): _de = weakref(una)
+var _de: WeakRef
 var suenan := {}                     # sonido -> cuántos pasos tiene que esperar el que se pidió en esta foto
 
 

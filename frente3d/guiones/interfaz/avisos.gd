@@ -1,5 +1,5 @@
 # Lo que pasa y hay que saber: las noticias, abajo a la izquierda; las propuestas de otros reinos, arriba, con sus dos botones; y
-# el cartel del medio, para decir por qué algo no se pudo. Y si el reino se queda sin rey, uno grande que dice qué hacer, y que se puede achicar. GPL-3.0-or-later. Parte de 7k-moderno.
+# el cartel del medio, para decir por qué algo no se pudo. Y si el reino se queda sin rey, uno grande que dice qué hacer, que se puede achicar y que a los 20 segundos se achica solo. GPL-3.0-or-later. Parte de 7k-moderno.
 class_name AvisosInterfaz
 extends Control
 
@@ -8,6 +8,7 @@ const EN_EL_REGISTRO := 40
 const HEREDEROS := 3           # los que se ofrecen cuando muere el rey
 const DIAS := 60               # el 2D las saca de la pantalla a los 60
 const DURA := 3.5              # segundos
+const CORONA_DURA := 20.0      # el de la muerte del rey, después se achica solo
 const AL_COSTADO := 17.5       # de las noticias, lo mismo a los dos lados: a la derecha entra la barra del registro, a dos puntos del filete
 const AIRE := 3
 const DE_MAS := 50.0           # dos renglones del registro
@@ -23,6 +24,7 @@ var _piezas_p: PiezasInterfaz
 var _corona := PanelContainer.new()
 var _piezas_c: PiezasInterfaz
 var _corona_chica := false     # hasta que haya rey
+var _corona_queda := CORONA_DURA      # cuánto más se queda grande; INF si el jugador ya eligió con el botón
 var _corre := TemaInterfaz.corredizo()
 var _marco := PanelContainer.new()
 var vidrio := VidrioInterfaz.new(_marco)
@@ -89,6 +91,8 @@ func de_nuevo() -> void:
 	_contestadas.clear()
 	_borradas = 0
 	_desde = 9.0
+	_corona_chica = false
+	_corona_queda = CORONA_DURA
 	callar()
 
 
@@ -167,6 +171,12 @@ func mirar(delta: float) -> void:
 		_poner_propuestas()
 		_poner_noticias()
 		_poner_corona()
+	if _corona.visible and not _corona_chica and not i.menu.visible and not _corona.get_global_rect().has_point(get_global_mouse_position()):
+		_corona_queda -= delta
+		if _corona_queda <= 0.0:
+			_corona_chica = true
+			_corona_queda = INF
+			_poner_corona()
 	if _corona.visible:            # entre las propuestas y el minimapa
 		_corona.reset_size()
 		var desde := maxf(ancho_de_propuestas(), 0.0) + TemaInterfaz.MARGEN
@@ -264,6 +274,7 @@ func _poner_corona() -> void:
 	_corona.visible = not h.is_empty() and not i.reportes.visible
 	if h.is_empty():
 		_corona_chica = false
+		_corona_queda = CORONA_DURA
 		return
 	_corona.custom_minimum_size.x = 400 if _corona_chica else 560
 	_piezas_c.escala = i.escala
@@ -273,6 +284,7 @@ func _poner_corona() -> void:
 	var b := arriba.boton("achicar", {"dibujo": IconosInterfaz.de("agrandar" if _corona_chica else "achicar", 18, i.escala), "lado": Vector2(18, 18), "clave": "achicar_corona", "alto": 30,
 			"ayuda": i.sim.texto("agrandar" if _corona_chica else "achicar"), "tocar": func() -> void:
 				_corona_chica = not _corona_chica
+				_corona_queda = INF
 				_poner_corona()})
 	b.size_flags_horizontal = SIZE_FILL
 	b.custom_minimum_size.x = 36

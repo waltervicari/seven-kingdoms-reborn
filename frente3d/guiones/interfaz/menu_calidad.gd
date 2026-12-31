@@ -29,10 +29,19 @@ static func armar(menu: MenuInterfaz) -> void:
 	for k in 2:
 		h.boton("actualizaciones" + ["_si", "_no"][k], Rect2(574 + k * 79, 488, 78, 32), {"texto": menu._t(["si", "no"][k]), "prendido": PreferenciasInterfaz.de("actualizaciones") == (k == 0), "tocar": func() -> void:
 			PreferenciasInterfaz.poner(i, {"actualizaciones": k == 0})
+			menu.armar()
 			if k == 0 and i.actualizador:
-				i.actualizador.buscar()
-			menu.armar(), "grupo": "si_no"})
+				buscar_actualizaciones(menu), "grupo": "si_no"})
 	h.boton("volver", Rect2(567, 525, 165, 44), {"forma": "placa", "texto": menu._t("cerrar_opciones"), "tocar": menu.atras})
+
+
+static func buscar_actualizaciones(menu: MenuInterfaz) -> void:
+	if menu.i.actualizador.quieto:
+		menu.preguntar(Actualizador.dice(menu.i.idioma, "quieto"), func() -> void:
+			OS.shell_open(Actualizador.PAGINA + "/releases/latest")
+			menu.abrir("calidad"), menu.abrir.bind("calidad"))
+	else:
+		menu.i.actualizador.buscar()
 
 
 ## Cómo se llama; automática, si es la que está y ya midió, dice además cuál le tocó.

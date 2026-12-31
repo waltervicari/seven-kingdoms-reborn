@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mide los catálogos: formatos rotos, textos iguales al inglés, ancho de etiquetas con las fuentes reales y caracteres que la fuente no tiene.
 
-  medir_po.py                               los siete catálogos
+  medir_po.py                               los ocho catálogos
   medir_po.py ancho FUENTE IDIOMA TEXTO...   píxeles que ocupa cada texto, los mismos que Font::text_width del juego
 
 FUENTE: STD (lecciones, escenarios), SAN (casi todo), MID (barra de arriba), SMAL, NEWS, CASA (títulos), BARD (CASA sin separación).
@@ -43,7 +43,7 @@ def convertir(t,codif):
     return sal
 def ancho(fuente,idioma,texto):
     return width(font(fuente+suf.get(idioma,'')),convertir(texto,enc.get(idioma,'latin-1')))
-enc={'es':'latin-1','de':'latin-1','fr':'latin-1','pt_BR':'latin-1','ru':'iso8859-5','pl':'iso8859-2','eo':'iso8859-3'}
+enc={'es':'latin-1','de':'latin-1','fr':'latin-1','pt_BR':'latin-1','ru':'iso8859-5','pl':'iso8859-2','eo':'iso8859-3','it':'latin-1'}
 suf={'ru':'_88595','pl':'_88592','eo':'_88593'}
 if __name__=='__main__' and sys.argv[1:2]==['ancho']:
     for t in sys.argv[4:]: print(ancho(sys.argv[2],sys.argv[3],t),t)
@@ -70,7 +70,7 @@ for l in enc:
     if n200[:3]: print('      ',n200[:4])
 
 print("\n--- calidad ---")
-for l in ['es','de','fr','pt_BR','ru','pl','eo']:
+for l in ['es','de','fr','pt_BR','ru','pl','eo','it']:
     en=[e for e in load(P+'po/'+l+'.po') if not e['fuzzy']]; bad=[];mx=[];same=[];ex=[]
     for e in en:
         for k in e:

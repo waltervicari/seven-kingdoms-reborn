@@ -649,7 +649,11 @@ void Sys::process()
 					}
 				}
 				else
-					unit_array.move_to(misc.random(MAX_WORLD_X_LOC), misc.random(MAX_WORLD_Y_LOC), 0, attackerArray, attackerCount, 1);
+				{
+					int randomY = misc.random(MAX_WORLD_Y_LOC);		// one after another: C++ doesn't say which number is drawn first
+					int randomX = misc.random(MAX_WORLD_X_LOC);
+					unit_array.move_to(randomX, randomY, 0, attackerArray, attackerCount, 1);
+				}
 			}
 		}
 	#endif

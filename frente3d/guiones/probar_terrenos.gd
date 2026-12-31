@@ -136,6 +136,7 @@ func _foto(chica := true) -> Image:
 			n.visible = false
 	p.niebla.visible = false
 	p.nieve._copos.visible = false       # los que caen se miran aparte
+	p.interfaz.lluvia.empezar(0)         # y la lluvia también: una partida que empieza lloviendo ya tiene el suelo mojado, y acá se compara seco
 	_camara.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in 2:
 		await p.get_tree().process_frame

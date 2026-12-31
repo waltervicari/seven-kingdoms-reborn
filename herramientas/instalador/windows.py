@@ -284,6 +284,8 @@ def licencias_de_windows(sk, a, con_clasica):
         if de.exists():
             shutil.copyfile(de, a / f"{paquete}.txt")
         lista.append(f"{que}: {paquete}.txt")
+    shutil.copyfile(sk.FRENTE3D / "puente/windows/enet/LICENSE", a / "enet.txt")
+    lista.append("ENet 1.3.17, para jugar en red (MIT): enet.txt")
     if con_clasica:
         libs = a.parents[2] / "bibliotecas"
         shutil.copy2(next(libs.glob("SDL2-*/LICENSE.txt")), a / "SDL2.txt")

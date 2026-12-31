@@ -1,6 +1,7 @@
 #!/bin/bash
 # Rehace los edificios, siempre iguales. Uso: arte/normandos/construir.sh [texturas] [pueblo] [fuerte] [sede] [mina...]   (sin nada: todo, desde cero)
 # Uno de los comunes, por su nombre: construir.sh mina corre arte/edificios/mina.py y deja todo en frente3d/arte/edificios/.
+# El mismo, a la normanda: construir.sh normanda_mina, de esta carpeta a frente3d/arte/normandos/.
 # "fuerte" y "pueblo" sólo tocan sus archivos. "texturas:paja,corte" repinta esas franjas sobre lo último que se pintó: para probar.
 # BORRADOR=1 adelante: oclusión gruesa, para probar formas. No comitear lo que sale así. GPL-3.0-or-later. Parte de 7k-moderno.
 set -eo pipefail
@@ -12,6 +13,7 @@ if [ $# -eq 0 ]; then
 	rm -rf $T; set -- texturas pueblo fuerte sede
 	for c in mina fabrica mercado torre guerra posada puerto banderin; do if [ -f ../edificios/$c.py ]; then set -- "$@" $c; fi; done
 	for c in ../edificios/guarida_*.py; do set -- "$@" "$(basename "$c" .py)"; done		# las trece guaridas de monstruos
+	for c in normanda_*.py; do case $c in normanda_\** | normanda_comunes.py | *_obra.py) ;; *) set -- "$@" "$(basename "$c" .py)" ;; esac; done		# los siete comunes, a la normanda
 fi
 for q in "$@"; do
 	case $q in

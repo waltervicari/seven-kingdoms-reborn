@@ -42,6 +42,18 @@ UnitMonster::UnitMonster()
 //---------- End of function UnitMonster::UnitMonster --------//
 
 
+//--------- Begin of function UnitMonster::~UnitMonster --------//
+//
+// Unit::deinit_unit_mode() looks at monster_action_mode, so it must run
+// while this is still a UnitMonster. Unit::~Unit() then finds nothing to do.
+//
+UnitMonster::~UnitMonster()
+{
+	deinit();
+}
+//---------- End of function UnitMonster::~UnitMonster --------//
+
+
 //--------- Begin of function UnitMonster::set_monster_action_mode --------//
 void UnitMonster::set_monster_action_mode(char monsterActionMode)
 {

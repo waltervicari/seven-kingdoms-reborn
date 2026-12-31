@@ -121,7 +121,7 @@ Con un teclado de otro alfabeto (ruso, griego…), cada tecla vale como la del m
 | O · F10 · F11 | opciones [J] · menú de partida, igual que el botón MENU (`OSYS.cpp:1763`) [J] · captura `7K000000.BMP` en la carpeta de config, también con el menú de partida abierto [J] |
 | 1..8 · 9 · 0 o espacio | velocidad n×3 · máxima · **alterna** pausa: si ya estaba en pausa, la saca (`OSYS.cpp:2465`) [J] |
 | Q · W · E | minimapa: terreno · de qué reino es cada lugar (otra vez, además lo pinta en el mapa grande) · liso, con los pueblos y las unidades (`toggle_map_mode`) [C] |
-| Supr | vender o demoler el edificio elegido, licenciar a las unidades (`OFIRMIF.cpp`, `OUNITIF.cpp`: `detect(KEY_DEL)`) [C] |
+| Supr | vender o demoler el edificio elegido, licenciar a las unidades (`OFIRMIF.cpp`, `OUNITIF.cpp`: `detect(KEY_DEL)`) [C]. En el 3D, lo mismo en las reglas, pero a la vista cae o se derrumba |
 | S · L · P · X · D | guardar [J] · cargar [J] · reportes opacos [J] · limpiar noticias [J] · mensaje diplomático |
 | K G Y H F J | ir a rey [J], general, espía, barco, fuerte [J], yacimiento [J]; otra vez, al que sigue por número a lo elegido. Rey y general, también adentro de un edificio o un barco: queda elegido ese lugar. Con la J, también pergaminos y monedas |
 | Flechas | arriba/abajo: objeto anterior/siguiente **de cualquier reino** [J]; izquierda/derecha: del propio [C] |
@@ -138,7 +138,7 @@ Con un teclado de otro alfabeto (ruso, griego…), cada tecla vale como la del m
 - Mientras hay un campo de texto a la vista, las letras y los números no son atajos, tampoco con Ctrl o Alt; vuelven a serlo apenas se cierra (I-16) [J]. Las teclas de función andan siempre.
 - **Otras opciones de `config.txt`** (se leen en `ConfigAdv::set`; las líneas con `#` adelante son comentarios [J]): `news_notify_complete=true` avisa cuando se termina un edificio, un entrenamiento, un arma o un barco:
   «Tu mercado ya está construido.» Salen traducidos en español y alemán; en los otros cinco idiomas, los 25 avisos siguen en inglés (I-27) [J]. No figura en la pantalla de Opciones. Velocidad inicial: `game_new_default_frame_speed` (12) en partida nueva y `game_load_default_frame_speed` (9)
-  en entrenamientos, escenarios y al cargar desde el menú principal; al cargar dentro de una partida vuelve la velocidad con la que se guardó [J] (guardada en pausa, la opción es la velocidad al reanudar [C]). `mp_service_addr` es el servidor de multijugador.
+  en entrenamientos, escenarios y al cargar desde el menú principal; al cargar dentro de una partida vuelve la velocidad con la que se guardó [J] (guardada en pausa, la opción es la velocidad al reanudar [C]). El 3D hace lo mismo. `mp_service_addr` es el servidor de multijugador.
 
 ## 7. Pantallas: quién las dibuja y cómo llegar
 

@@ -39,6 +39,8 @@ enum { QUIETA = 1, MARCHA = 3, ATACA = 5, PLAYA = 7, MUERE = 8 }      # cur_acti
 # FIRM_*: alto del marcador del que no tiene modelo
 const ALTOS := {1: 1.5, 2: 0.95, 3: 0.95, 4: 0.6, 5: 1.4, 6: 0.55, 7: 1.9, 8: 1.15, 9: 0.45, 10: 0.9}
 const PUERTO := 9
+const SEDE := 1
+const GUARIDA := 10
 const MIRA := {1: 16, 2: 13, 4: 15, 8: 14}      # por dónde tiene el mar (can_build_firm) -> su modelo
 const CON_ARENA := Relieve.CON_ARENA                 # clase de huella de Relieve
 const RECIEN := 6                    # pasos sin avanzar antes de decir que la obra está parada: con un constructor, avanza cada dos
@@ -46,11 +48,13 @@ const SUAVE := 2.0                   # pasos: la vida sube de a saltos, y la obr
 const CAEN_HASTA := 12.0             # segundos: si la escena no avisa que terminó de caerse, se saca igual
 const APURO := 1.5                   # segundos: lo que tiene para irse la que sabe apurarse, si construyen ahí mismo
 const CAEN_A_LA_VEZ := 24            # si se cae una ciudad entera, los que empezaron primero se van
-const ENSAYO := 4                    # cuadros
+const A_LA_VEZ := 4                 # cuadros que se ensaya todo menos lo que echa humo, polvo o fuego, y otros tantos eso: ver _ensayar()
+const ENSAYO := 8                    # cuadros, entre los dos
 const POR_TURNO := 1                 # a toda velocidad, cuántos edificios nuevos y cuántos pueblos que cambiaron se ponen por vez: son 4 a 50 ms cada uno
 const ABAJO := 7.0                   # a cuántos casilleros del suelo, del otro lado: que no asome nada, y sin pasar de donde llegan las sombras
+const SE_OYE := Sonido3D.SE_OYE_HASTA * 1.42      # casilleros: los golpes de una obra se oyen aunque no se la vea, y ésos se miden en cuadrado
 const RECORDADO := 30                # CAPA_VISTA: se exploró, y ahora no se ve
-const MOTIVOS := {Simulacion.BAJA_DESTRUIDO: "destruido", Simulacion.BAJA_VENDIDO: "vendido", Simulacion.BAJA_CANCELADO: "cancelado",
+const MOTIVOS := {Simulacion.BAJA_DESTRUIDO: "destruido", Simulacion.BAJA_VENDIDO: "destruido", Simulacion.BAJA_CANCELADO: "destruido",      # lo que se deja también se derrumba
 		Simulacion.BAJA_DEMOLIDO: "destruido", Simulacion.BAJA_CERRADO: "destruido"}
 const CHAPA := 2.16                  # la chapa con el nombre de un pueblo sin modelo sale por delante de su base
 const CHAPA_DE_MERCADO := -1.0       # el nombre de un mercado sin modelo, atrás: en el medio va la mercadería
@@ -112,6 +116,7 @@ class Ser:
 	var cuesta := Vector2.INF      # cuánto sube el suelo donde cayó; donde está, si es un monstruo,
 	var cuesta_en := Vector2.INF   # y dónde se miró
 	var pasos := 0.0               # de simulación, desde que ella borró el cuerpo
+	var licenciado := false        # lo despidió un jugador: la simulación lo borró de una, y acá cae entero
 	var en_rapido: UbicarRapido    # si la mueve Rust: lo de arriba que cambia en cada cuadro está allá, y al_dia() lo trae
 	var dada: Pelea3D.Lucha        # la última pelea que se le contó, y en qué estaba: ubicar_rapido.gd
 	var dado_que := 0
@@ -123,6 +128,7 @@ class Ser:
 
 var mapa: Mapa3D
 var sim: Simulacion                  # sólo para los nombres que se escriben sobre el yeso
+var sin_dioses := false              # no ponerlos: para filmar la intro
 var todas := false                   # calcular también lo que no se ve: para las pruebas
 var lugares := {}                    # id -> dónde está cada unidad de las que se dibujaron en este cuadro: el lugar que dice la simulación
 var asoma := {}                      # id -> dónde está su cuerpo, si es una persona que pelea: se echa adelante, y su marca con ella
@@ -156,22 +162,39 @@ var _fijos := Marcadores3D.new()
 var _seres := {}
 var _pasa := 0.0                     # segundos de la simulación desde el cuadro anterior
 var _cuerpos: Array[Ser] = []
+var _entera := false
+var por_pasos := false               # antes de entrar al árbol: que _ready() no haga nada, porque quien la creó va a hacer pasos()
+var _desde_el_ensayo := 0            # cuadros desde que terminó: ver asentada()
 var _con_restos := 0                 # cuántas tropas había cuando todas tenían listos sus restos
 var _numero := 0
 var _paso_visto := 0                 # en qué paso de la simulación fue la última foto
 var _obras := {}                     # id de edificio o pueblo -> {firma, nodo, letrero}
-var _fichas := {}                    # tipo, modelo y etnia -> ver ficha()
+var de_fondo := true                 # leer lo que falte sin frenar la partida; si no, todo de entrada: para las pruebas que juegan de corrido, sin cuadros
+var _fichas := {}                    # clave de la escena -> ver ficha()
+var _de_cada := {}                   # tipo, modelo y etnia -> la suya, si ya está leída: se pregunta por todos en cada foto
+var _guaridas := PackedInt32Array()   # las que hay: ver _mirar_las_guaridas()
+var _sin_modelo := {}                # id de los que hay que mostrar y no se puede todavía, porque el suyo no llegó y no hay uno de todos -> cuál esperan
+var _faltan: Array[String] = []      # las que se están yendo a buscar
+var _reyes := {}                     # _razas, cuando se vio por última vez qué puede construir cada uno: ver _las_que_puede()
+static var _andando := {}            # archivo que Godot está leyendo en otro hilo -> los de quién: ver recoger()
+static var _saliendo := false
+var _leida := {}                     # la que se está trayendo: {clave, archivos: lo ya leído, para que no se suelte, escena, juego}, y cuántos cuadros lleva en la prueba
+var _prueba: Node3D
 var _razas := {}                     # reino -> la de su rey
 var _etnias := {}                    # id de edificio -> la del rey que había cuando se lo vio por primera vez: ver etnia_de()
 var _catalogos := {}                 # race_id -> un Pueblo3D sin casas, para las de esa gente en un pueblo mezclado
 var _giran := {}                     # id -> el edificio que tiene algo dando vueltas
 var _en_obra := {}                   # id -> lo suyo en _obras: el que tiene modelo y se está construyendo
+var _por_piezas := {}                # id -> el edificio por piezas en obra o dañado: lejos de la cámara descansa
+var _hay_piezas := false             # si hay que volver a mirar cuáles
+var _miraba := Vector3.INF
 var _se_mudan := {}                  # id -> el pueblo que tiene una casa subiendo o yéndose
 var _se_van: Array[Dictionary] = []  # los que ya no existen y se están cayendo: {nodo, huella, hace, listo, hasta: si está apurado}
 var _se_vuelcan: Array[BanderasDeObra] = []      # las de una obra que ya no es
 var quedan_a_la_vista := false        # a toda velocidad: no entró en su turno algo que está en la pantalla, y va en el cuadro que viene
 var _de_a_uno := false
 var _esperan := {}                   # id -> cuántos turnos lleva esperando
+var _bajas := PackedInt32Array()     # las de las fotos que hubo desde el último cuadro: ver anotar_bajas()
 var _despedidos := -1                # la última foto de la que se leyeron las bajas
 var _en_pausa := false
 var _fuegos := {}                    # casillero -> intensidad
@@ -183,18 +206,68 @@ var _ruinas := PackedInt32Array()
 var _reloj := 0.0
 var _por_ensayar := {}               # material, o la clave de la escena -> la escena: ver ensayar(), en edificio3d.gd
 var _ensayo: Node3D
+var _humos: Node3D                   # las partículas de lo que se ensaya, que esperan su turno
+## Mientras partida3d.gd le va dando lo suyo a la placa, el ensayo no avanza.
+var ensayo_quieto := false
 var _ensayado := 0                   # cuadros
 var _bordes := -1                    # con qué suavizado de bordes y en qué nivel de calidad
 
 
 func _ready() -> void:
+	for paso in pasos() if not por_pasos else []:
+		while paso.call():
+			pass
+
+
+## Los archivos de toda la gente y de lo demás que se mueve, que gente.gd y unidades.gd leen de una vez al entrar.
+static func para_leer() -> PackedStringArray:
+	var r := PackedStringArray()
+	for e in Gente.ETNIAS.slice(1):
+		r.append_array([Gente.PERSONAS + e + ".glb", Gente.PERSONAS + e + ".json", Gente.CARPETA + e + ".glb", Gente.CARPETA + e + ".tres"])
+	r.append_array([Gente.MOVIMIENTOS, Gente.PERSONAS + "movimientos.glb"])
+	for archivo in ResourceLoader.list_directory(Unidades.CARPETA):
+		if archivo.ends_with(".glb"):
+			r.append_array([Unidades.CARPETA + archivo, Unidades.CARPETA + archivo.get_basename() + ".tres"])
+	return PackedStringArray(Array(r).filter(func(ruta: String) -> bool: return ResourceLoader.exists(ruta)))
+
+
+## Lo que hay que hacer al entrar, en orden y ya en el árbol. El que devuelve verdadero va de nuevo. Los hace _ready() o, con por_pasos, quien la creó.
+func pasos() -> Array[Callable]:
+	var r: Array[Callable] = [_poner_lo_primero, add_child.bind(gente), add_child.bind(unidades), _poner_lo_que_vuela,
+			func() -> bool: return restos.preparar_una(gente.todas() + unidades.todas()), _poner_los_poderes]
+	for de: Array in [[EDIFICIOS, "edificio"], [PUEBLOS, "pueblo"]]:
+		for archivo in ResourceLoader.list_directory(de[0]):
+			if archivo.begins_with(de[1]) and archivo.ends_with(".tscn"):
+				escenas[archivo.get_basename()] = de[0] + "/" + archivo
+	for clave: String in escenas:
+		if clave.begins_with("pueblo"):
+			r.append(_poner_catalogo.bind(int(clave.trim_prefix("pueblo"))))
+	r.append(func() -> void:
+		mapa.suelo_cambio.connect(_reapoyar)
+		_entera = true)
+	return r
+
+
+# Si se la dejó antes de hacer todos sus pasos (otra partida, o se cerró el juego): lo que todavía no había entrado al árbol no lo suelta nadie más
+static func _soltar_lo_que_no_entro(de: Node) -> void:
+	for q in de.get_property_list():
+		if q.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and q.type == TYPE_OBJECT:
+			var n: Variant = de.get(q.name)
+			if is_instance_valid(n) and n is Node and n.get_parent() == null:
+				_soltar_lo_que_no_entro(n)
+				n.free()
+
+
+func _poner_lo_primero() -> void:
 	pelea.seres = _seres
 	ubicar = UbicarRapido.nueva(self)
 	add_child(_moviles)
 	add_child(_fijos)
 	_moviles.tener("monstruo")       # para que se ensaye al empezar (_una_de_cada), aunque no haya ninguno a la vista
-	add_child(gente)
-	add_child(unidades)
+	Piezas3D.relieve = true          # antes de preparar ninguno
+
+
+func _poner_lo_que_vuela() -> void:
 	add_child(estelas)
 	tiros.mapa = mapa
 	tiros.sabios = sabios
@@ -205,7 +278,9 @@ func _ready() -> void:
 	add_child(sangre)
 	restos.mapa = mapa
 	add_child(restos)
-	restos.preparar(gente.todas() + unidades.todas())
+
+
+func _poner_los_poderes() -> void:
 	cielo.mapa = mapa
 	tiros.cielo = cielo
 	add_child(cielo)
@@ -219,13 +294,14 @@ func _ready() -> void:
 	add_child(del_humo)
 	for forma in TROPAS:
 		sumar_tropa(forma, TROPAS[forma])
-	for de: Array in [[EDIFICIOS, "edificio"], [PUEBLOS, "pueblo"]]:
-		for archivo in ResourceLoader.list_directory(de[0]):
-			if archivo.begins_with(de[1]) and archivo.ends_with(".tscn"):
-				escenas[archivo.get_basename()] = de[0] + "/" + archivo
-	Piezas3D.relieve = true          # antes de preparar ninguno
-	leer_fichas()
-	mapa.suelo_cambio.connect(_reapoyar)
+
+
+# Vacío: sólo para preguntarle qué casas y qué plantas tiene
+func _poner_catalogo(raza: int) -> void:
+	_catalogos[raza] = pueblo_de(raza).instantiate()
+	mapa.vegetacion.con_casas[raza] = _catalogos[raza]
+	add_child(_catalogos[raza])
+	_catalogos[raza].preparar()
 
 
 ## El pueblo de esa raza, o null si todavía es de yeso.
@@ -234,22 +310,69 @@ func pueblo_de(raza: int) -> PackedScene:
 	return load(suya) if suya is String else suya
 
 
-## Todas de entrada: si no, la partida se frena la primera vez que alguien hace uno. Hay que llamarla otra vez si cambia "escenas".
+## Las que hacen falta para empezar, con la foto ya sacada: si no, la partida se frena cuando se ven. Son las de todos y las de los edificios que hay. Las que
+## puede construir el jugador llegan enseguida, y las demás, cuando aparece el primero: ver la_que_hay(). Hay que llamarla otra vez si cambia "escenas".
 func leer_fichas() -> void:
-	_fichas.clear()
+	for paso in pasos_de_las_fichas():
+		paso.call()
+
+
+## Lo mismo, de a una. Cuáles son se mira al pedirlos.
+func pasos_de_las_fichas() -> Array[Callable]:
+	olvidar_fichas()
+	_faltan.clear()
+	_leer_colores(sim)
+	var van := {}
 	for clave: String in escenas:
-		if clave.begins_with("edificio"):
-			var de := clave.trim_prefix("edificio").split("_")
-			var de_quien := de[1] if de.size() > 1 else ""
-			var f := ficha(int(de[0]), 0, int(de_quien.trim_prefix("etnia"))) if de_quien.begins_with("etnia") else ficha(int(de[0]), int(de_quien))
+		if clave.begins_with("edificio") and (not de_fondo or not "_" in clave):
+			van[clave] = true
+	var e := sim.edificios()
+	for i in range(0, e.size(), Simulacion.EDIFICIO_CAMPOS):
+		van[clave_de(e[i + Simulacion.EDIFICIO_TIPO], e[i + Simulacion.EDIFICIO_MODELO], etnia_de(e[i + Simulacion.EDIFICIO_ID], e[i + Simulacion.EDIFICIO_REINO]))] = true
+	van.erase("")                        # sin modelo
+	_reyes = _razas.duplicate()
+	var r: Array[Callable] = []
+	for clave: String in van:
+		r.append(func() -> void:
+			var f := _ficha(clave)
 			if f and f.piso:
-				mapa.pisos[int(de[0])] = CON_ARENA
-		elif clave.begins_with("pueblo") and not _catalogos.has(int(clave.trim_prefix("pueblo"))):
-			var raza := int(clave.trim_prefix("pueblo"))
-			_catalogos[raza] = pueblo_de(raza).instantiate()      # vacío: sólo para preguntarle qué casas y qué plantas tiene
-			mapa.vegetacion.con_casas[raza] = _catalogos[raza]
-			add_child(_catalogos[raza])
-			_catalogos[raza].preparar()
+				mapa.pisos[int(clave.trim_prefix("edificio").get_slice("_", 0))] = CON_ARENA)
+	r.append(_pedir_las_demas)
+	return r
+
+
+func _pedir_las_demas() -> void:
+	for clave in _las_que_puede():
+		_pedir(clave)
+	_mirar_las_guaridas()
+	Piezas3D.quedarse_con(_fichas.values().map(func(f: Dictionary) -> String: return f.get("datos", "")))
+
+
+func olvidar_fichas() -> void:
+	_fichas.clear()
+	_de_cada.clear()
+
+
+# Las de las guaridas que hay, aunque nadie las haya descubierto: no tienen una de todos que poner mientras tanto. Que el jugador no se entere
+func _mirar_las_guaridas() -> void:
+	var g := sim.guaridas()
+	if g == _guaridas or not de_fondo:
+		return
+	_guaridas = g
+	for i in range(0, g.size(), 3):
+		_pedir(clave_de(GUARIDA, g[i]))
+
+
+# Las de lo que construye el jugador, y la sede de cada rey: ésa no tiene una de todos que poner mientras llega la suya
+func _las_que_puede() -> Array[String]:
+	var r: Array[String] = []
+	var jugador: int = sim.estado().get("jugador", 0)
+	for reino: int in _razas:
+		for tipo in range(1, GUARIDA) if reino and reino == jugador else [SEDE]:
+			var clave := clave_de(tipo, _razas[reino], _razas[reino])
+			if clave and not clave in r:
+				r.append(clave)
+	return r
 
 
 ## Con qué etnia se muestra un edificio. En las reglas los comunes no tienen ninguna: es la del rey de su reino cuando se lo vio por primera vez, y
@@ -260,31 +383,203 @@ func etnia_de(id: int, reino: int) -> int:
 	return _etnias[id]
 
 
-## Lo que hay que saber de un edificio antes de ponerlo: {escena, clave, alto, alto_obra, piso, obra: si tiene sus etapas}. Vacío si no tiene modelo.
-## Gana la escena de su modelo (las sedes); después la de la etnia, edificioTIPO_etniaRAZA, y si no hay, la de todos.
-func ficha(tipo: int, modelo := 0, etnia := 0) -> Dictionary:
-	var cual := Vector3i(tipo, modelo, etnia)
-	if not _fichas.has(cual):
-		var clave := "edificio%d_%d" % [tipo, modelo]
-		if not escenas.has(clave):
-			clave = "edificio%d_etnia%d" % [tipo, etnia]
-		if not escenas.has(clave):
-			clave = "edificio%d" % tipo
-		var f := {}
+## Cuál es la escena de un edificio, o "" si no tiene modelo. Gana la de su modelo (las sedes); después la de la etnia, edificioTIPO_etniaRAZA, y si no hay, la
+## de todos.
+func clave_de(tipo: int, modelo := 0, etnia := 0) -> String:
+	for clave: String in ["edificio%d_%d" % [tipo, modelo], "edificio%d_etnia%d" % [tipo, etnia], "edificio%d" % tipo]:
 		if escenas.has(clave):
-			var escena: PackedScene = escenas[clave] if escenas[clave] is PackedScene else load(escenas[clave])
-			var n := escena.instantiate()
-			if n is Edificio3D:
-				f = {"escena": escena, "clave": clave, "alto": n.alto, "alto_obra": n.alto_obra, "piso": n.piso, "obra": n.tiene_obra()}
-				if n.has_method("preparar"):
-					n.call("preparar")
-				if n.has_method("ensayar"):
-					_por_ensayar[clave] = escena
-			else:
-				push_error(clave, ": la raíz de la escena tiene que llevar guiones/edificio3d.gd")
-			n.free()
-		_fichas[cual] = f
-	return _fichas[cual]
+			return clave
+	return ""
+
+
+## Lo que hay que saber de un edificio antes de ponerlo: {escena, clave, alto, alto_obra, piso, obra: si tiene sus etapas, datos: los de sus piezas}. Vacío si no
+## tiene modelo. Si todavía no se leyó, lo lee ahora mismo: en la partida, la_que_hay().
+func ficha(tipo: int, modelo := 0, etnia := 0) -> Dictionary:
+	return _ficha(clave_de(tipo, modelo, etnia))
+
+
+## La misma o, si no está leída, la de todos mientras se la va a buscar.
+func la_que_hay(tipo: int, modelo := 0, etnia := 0) -> Dictionary:
+	var cual := Vector3i(tipo, modelo, etnia)
+	if _de_cada.has(cual):
+		return _de_cada[cual]
+	var clave := clave_de(tipo, modelo, etnia)
+	if clave == "" or _fichas.has(clave) or not de_fondo:
+		_de_cada[cual] = _ficha(clave)
+		return _de_cada[cual]
+	_pedir(clave)
+	return _ficha(clave_de(tipo, -1, -1))
+
+
+func _ficha(clave: String) -> Dictionary:
+	if clave == "":
+		return {}
+	if not _fichas.has(clave):
+		var escena: PackedScene = escenas[clave] if escenas[clave] is PackedScene else load(escenas[clave])
+		var n := escena.instantiate()
+		var f := {}
+		if n is Edificio3D:
+			f = {"escena": escena, "clave": clave, "alto": n.alto, "alto_obra": n.alto_obra, "piso": n.piso, "obra": n.tiene_obra()}
+			if n is EdificioVivo:
+				f.datos = n.get_node("Piezas").datos
+			if n.has_method("preparar"):
+				n.call("preparar")
+			if n.has_method("ensayar"):
+				_por_ensayar[clave] = escena
+		else:
+			push_error(clave, ": la raíz de la escena tiene que llevar guiones/edificio3d.gd")
+		n.free()
+		_fichas[clave] = f
+	return _fichas[clave]
+
+
+# ---------- las que llegan con la partida empezada
+
+## Si todavía falta leer alguna o ponerla donde la esperan. Para lo que mide la placa: si no, cambia lo que se dibuja entre una medida y otra.
+func leyendo() -> bool:
+	return _ensayado < ENSAYO or not _faltan.is_empty() or not _leida.is_empty() or not _sin_modelo.is_empty() or _obras.values().any(func(o: Dictionary) -> bool: return o.espera != "")
+
+
+func _pedir(clave: String) -> void:
+	if clave and not clave in _faltan and not _fichas.has(clave):
+		_faltan.append(clave)
+
+
+# De a una: Godot lee los archivos en otro hilo, primero la escena y después los de sus piezas; acá se la arma, de a poco por cuadro; después se la dibuja unos
+# cuadros bajo tierra, para que la placa la conozca; y recién ahí está. Los que la esperaban se rehacen en _leer_construcciones().
+# En el otro hilo sólo se lee. Copiar un material o armar una escena, aunque sean nuevos, toca el sombreador que usan todos, y de a ratos se caía el juego
+func _traer(camara: Camera3D, centro: Vector3) -> void:
+	if _leida.is_empty():
+		if _faltan.is_empty() or _saliendo or _faltan_restos():
+			return
+		_leida = {"clave": _la_que_sigue(Vector2(centro.x, centro.z)), "archivos": []}
+		if escenas[_leida.clave] is String:
+			_leer(escenas[_leida.clave])
+		return
+	recoger()
+	if _andando.values().any(func(de: Array) -> bool: return is_same(de, _leida.archivos)):
+		return
+	if not _leida.has("escena"):
+		_leida.escena = escenas[_leida.clave] if escenas[_leida.clave] is PackedScene else load(escenas[_leida.clave])
+		var n: Node = _leida.escena.instantiate()
+		if n is EdificioVivo:
+			_leida.datos = n.get_node("Piezas").datos
+			_leida.material = n.get_node("Piezas").material
+			for ruta in Piezas3D.archivos(_leida.datos):
+				_leer(ruta)
+		n.free()
+		return
+	if _leida.has("datos") and not _leida.has("juego"):
+		_leida.juego = Piezas3D.armar(_leida.datos, _leida.material)
+		return
+	if _prueba == null:
+		_prueba = Node3D.new()
+		add_child(_prueba)
+	_prueba.position = _abajo(camara, centro)
+	_leida.cuadros = _leida.get("cuadros", 0) + 1
+	match _leida.cuadros:
+		1, 2, 3:                         # una por cuadro: en obra y ardiendo, terminada, y de lejos
+			var n: Edificio3D = _leida.escena.instantiate()
+			if _leida.cuadros < 3:
+				n.distancia_lejos = 1000.0
+			if n is EdificioVivo:
+				Piezas3D.guardar(_leida.datos, _leida.juego)
+			_prueba.add_child(n)
+			if _leida.cuadros == 1 and n.has_method("ensayar"):
+				n.call("ensayar")
+		6:
+			_ya_esta()
+
+
+func _ya_esta() -> void:
+	_prueba.queue_free()
+	_prueba = null
+	if _leida.clave in _faltan:              # si no, cambiaron las escenas mientras tanto
+		_faltan.erase(_leida.clave)
+		_ficha(_leida.clave)
+	_leida = {}
+	if _en_pausa:                            # si no, la pone la foto que viene
+		_leer_construcciones(sim)
+
+
+# Primero lo que ya tendría que verse; después las guaridas, de la más cercana a la más lejana, y las sedes; y al final lo que el jugador podría construir
+func _la_que_sigue(centro: Vector2) -> String:
+	var turno := {}
+	for i in range(0, _guaridas.size(), 3):
+		var clave := clave_de(GUARIDA, _guaridas[i])
+		var lejos := centro.distance_to(Vector2(_guaridas[i + 1], _guaridas[i + 2]) - Vector2.ONE * Mapa3D.MITAD)
+		turno[clave] = minf(lejos, turno.get(clave, INF))
+	for o: Dictionary in _obras.values():
+		turno[o.espera] = -1.0
+	for id: int in _sin_modelo:
+		turno[_sin_modelo[id]] = -2.0
+	var va := _faltan[0]
+	for clave in _faltan:
+		if not turno.has(clave):
+			turno[clave] = 1000.0 if clave.begins_with("edificio%d_" % SEDE) else 2000.0
+		if turno[clave] < turno[va]:
+			va = clave
+	return va
+
+
+## Copiar una malla es leerla de la placa. Si se lo hace mientras todavía está dibujando lo que se ensaya bajo tierra, en las NVIDIA a veces se pierde la placa y el
+## juego se cae (Xid 13; ver _ensayar(), que es de donde sale). Por eso los restos se preparan unos cuadros después.
+func asentada() -> bool:
+	return _desde_el_ensayo >= A_LA_VEZ
+
+
+# Los de quien apareció de otra etnia u oficio, de a uno, y nunca a la vez que llega un edificio
+func _preparar_restos() -> void:
+	_desde_el_ensayo = 0 if _ensayado < ENSAYO else _desde_el_ensayo + 1
+	if asentada() and _leida.is_empty() and _faltan_restos() and not restos.preparar_una(gente.todas() + unidades.todas()):
+		_con_restos = gente.tropas.size() + unidades.todas().size()
+
+
+func _faltan_restos() -> bool:
+	return _con_restos != gente.tropas.size() + unidades.todas().size()
+
+
+func _leer(ruta: String) -> void:
+	if not _andando.has(ruta):           # si no, ya la estaba leyendo otra partida
+		ResourceLoader.load_threaded_request(ruta)
+	_andando[ruta] = _leida.archivos
+
+
+# Se fue la partida con una a medio leer. No se la espera: el otro hilo, para subir una malla, espera a su vez cosas que sólo pasan entre un cuadro y otro, y no
+# terminaría ninguno de los dos. Termina sola, y la recoge la partida que sigue, o salir()
+func _exit_tree() -> void:
+	if not _entera:
+		_soltar_lo_que_no_entro(self)
+	_leida = {}
+	_dejar_de_ensayar()
+	if _prueba:
+		_prueba.queue_free()
+		_prueba = null
+
+
+## Lo que ya se leyó se le da a quien lo pidió, sea esta partida u otra que ya no está. Dice si no queda nada leyéndose.
+static func recoger() -> bool:
+	for ruta: String in _andando.keys():
+		if ResourceLoader.load_threaded_get_status(ruta) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_andando[ruta].append(ResourceLoader.load_threaded_get(ruta))
+			_andando.erase(ruta)
+	return _andando.is_empty()
+
+
+## Para cerrar el juego, en vez de SceneTree.quit(): si hay una a medio leer, unos cuadros más, hasta que esté. Cerrar sin eso lo deja colgado.
+static func salir(arbol: SceneTree, codigo := 0) -> void:
+	if _saliendo:
+		return
+	_saliendo = true                     # nadie empieza a leer otra
+	for k in 600:
+		if recoger():
+			break
+		await arbol.process_frame
+	arbol.quit(codigo)
+
+
+static func _abajo(camara: Camera3D, centro: Vector3) -> Vector3:
+	return centro + (centro - camara.position).normalized() * ABAJO
 
 
 func sumar_tropa(forma: String, modelo: String) -> Tropa:
@@ -322,6 +617,8 @@ func foto(sim: Simulacion, construcciones := true, de_a_uno := false) -> void:
 		ubicar.antes_de_la_foto()
 	const C := Simulacion.UNIDAD_CAMPOS
 	for i in range(0, u.size(), C):
+		if sin_dioses and u[i + Simulacion.UNIDAD_CLASE] == 71:
+			continue
 		var id := u[i + Simulacion.UNIDAD_ID]
 		var s: Ser = _seres.get(id)
 		var nueva := s == null
@@ -420,9 +717,16 @@ func foto(sim: Simulacion, construcciones := true, de_a_uno := false) -> void:
 			if accion == ATACA or s.lucha and s.lucha.que:
 				pelea.paso(s, u, i)
 	pelea.repartir(u)
+	del_humo.foto(sim)
+	var licenciadas := {}
+	var fuera := sim.licenciadas()
+	for i in range(0, fuera.size(), Simulacion.LICENCIADA_CAMPOS):
+		licenciadas[fuera[i + Simulacion.LICENCIADA_ID]] = true
 	for id in _seres.keys():
 		var s: Ser = _seres[id]
 		if s.numero != _numero:
+			if licenciadas.has(id) and s.accion != MUERE:
+				_licenciar(s)
 			_seres.erase(id)
 			pelea.pelean.erase(id)
 			if ubicar:
@@ -441,7 +745,7 @@ func foto(sim: Simulacion, construcciones := true, de_a_uno := false) -> void:
 	if ubicar:
 		ubicar.foto(u)
 	_paso_visto = tiempo.cuadro
-	cielo.trueno.tormenta(tiempo.rayo, tiempo.lluvia, sim)
+	cielo.trueno.tormenta(tiempo.rayo, tiempo.truena == 1, tiempo.lluvia, sim)
 	_ruinas = sim.ruinas()
 	_leer_fuego(sim)
 	_de_a_uno = de_a_uno
@@ -453,7 +757,7 @@ func foto(sim: Simulacion, construcciones := true, de_a_uno := false) -> void:
 
 # despedir() se llevó el nodo de lo que se está cayendo, y hasta que toque mirar las construcciones nadie más lo saca de lo que se mueve
 func _soltar_los_que_se_van() -> void:
-	for lista: Dictionary in [_giran, _en_obra, _se_mudan]:
+	for lista: Dictionary in [_giran, _en_obra, _por_piezas, _se_mudan]:
 		for id: int in lista.keys():
 			if _obras[id].nodo == null:
 				lista.erase(id)
@@ -579,12 +883,11 @@ func dibujar(alfa: float, delta: float, pasos: float, camara: Camera3D, centro: 
 		if s.tropa and s.clase != 71 and s.movil == 76:
 			if _termina_de_caer(s, delta, medio, radio):
 				quedan.append(s)
-		elif s.hace < CUERPO:                # un barco ya se hundió, y un dios se va por el aire
+		elif s.hace < CUERPO or _le_falta_caer(s):                # un barco ya se hundió, y un dios se va por el aire
 			quedan.append(s)
 			_poner_ser(s, s.visto_en, 1.0, delta, s.pasos)
 	_cuerpos = quedan
-	if _con_restos != gente.tropas.size() + unidades.todas().size() and not restos.preparar_una(gente.todas() + unidades.todas()):      # apareció alguien de otra etnia u oficio
-		_con_restos = gente.tropas.size() + unidades.todas().size()
+	_preparar_restos()
 	restos.dibujar(0.0 if _en_pausa else delta, medio, radio, pixeles)
 	tiros.proyectiles(_proyectiles, alfa)
 	tiros.efectos(_efectos, alfa)
@@ -594,6 +897,14 @@ func dibujar(alfa: float, delta: float, pasos: float, camara: Camera3D, centro: 
 	for n: Edificio3D in _giran.values() if not _en_pausa else []:
 		if todas or Vector2(n.position.x, n.position.z).distance_squared_to(medio) < radio * radio:
 			n.girar(delta)
+	var mira := Vector3(medio.x, radio, medio.y)
+	if mira != _miraba or _hay_piezas:   # con la cámara quieta y ninguno nuevo, los que descansan son los mismos
+		_miraba = mira
+		_hay_piezas = false
+		for id: int in _por_piezas:
+			var n: Edificio3D = _por_piezas[id]
+			var hasta := maxf(radio, SE_OYE) if _en_obra.has(id) else radio
+			n.call("cerca", todas or Vector2(n.position.x, n.position.z).distance_squared_to(medio) < hasta * hasta)
 	_construir_de_a_poco(pasos)
 	_mudar(delta)
 	_derrumbar(delta)
@@ -614,8 +925,38 @@ func dibujar(alfa: float, delta: float, pasos: float, camara: Camera3D, centro: 
 	if _como_se_dibuja() != _bordes:      # cambió la calidad: los programas son otros
 		_bordes = _como_se_dibuja()
 		_ensayado = 0
+		_desde_el_ensayo = 0
+		_dejar_de_ensayar()
+		if _prueba:                          # el que estaba llegando se ensaya con todos
+			_ya_esta()
 	if _ensayado < ENSAYO:
 		_ensayar(camara, centro)
+	else:
+		_traer(camara, centro)
+
+
+# Las reglas lo borran sin que muera. Acá cae donde estaba, con su sangre, como si lo hubieran matado
+func _licenciar(s: Ser) -> void:
+	if s.en_rapido:
+		s.en_rapido.soltar(s)
+	s.licenciado = true
+	s.accion = MUERE
+	s.cuadro = 1
+	s.golpe = 0
+	s.ahora = s.visto_en if s.a_la_vista else s.ahora      # si caminaba, a mitad de su paso
+	s.rumbo_ahora = s.rumbo if s.a_la_vista else s.rumbo_ahora
+	s.antes = s.ahora
+	s.rumbo_antes = s.rumbo_ahora
+	s.visto_en = s.ahora
+	pelea.cae_solo(s)
+	sangre.licenciado(s)
+	if s.clase == 87 and not (s.tropa and s.tropa.name == &"puercoespin"):      # el carro explosivo ya revienta al caer
+		tiros.reventar(s.id * 4 + 3, Vector3(s.ahora.x, mapa.altura(s.ahora.x, s.ahora.y) + 0.35, s.ahora.y), "bala", s.azar)
+
+
+# Un barco licenciado se tiene que hundir entero, y un dios irse: a los que matan, eso ya se los mostró la simulación
+func _le_falta_caer(s: Ser) -> bool:
+	return s.licenciado and s.tropa != null and s.tropa.clips.has("morir") and s.pasos * CUADRO < s.tropa.clips["morir"][1]
 
 
 # Al que cae en tierra se lo dibuja hasta que queda quieto, y ahí pasa a ser restos. Si todavía es de acá
@@ -644,7 +985,14 @@ func tendido(s: Ser) -> Vector3:
 # del suelo que está en el medio de la pantalla: no se ve, y la placa ya lo conoce. Medido sin nada guardado en el disco, la primera obra paraba la
 # imagen tres segundos, y dos la primera vez que la cámara llegaba a unos árboles o a un pueblo.
 func _ensayar(camara: Camera3D, centro: Vector3) -> void:
+	if ensayo_quieto:
+		return
 	_ensayado += 1
+	if _ensayado == A_LA_VEZ and _humos:
+		_ensayo.queue_free()
+		_ensayo = _humos
+		_humos = null
+		add_child(_ensayo)
 	if _ensayado == ENSAYO:
 		if _ensayo:
 			_ensayo.queue_free()
@@ -655,8 +1003,14 @@ func _ensayar(camara: Camera3D, centro: Vector3) -> void:
 		add_child(_ensayo)
 		_ensayo.add_child(BanderasDeObra.new())
 		var ya := []
+		var de_piezas := {}
 		for clave: String in _por_ensayar:
 			var n: Edificio3D = _por_ensayar[clave].instantiate()
+			var clase := _clase_de_piezas(n)       # los de las etnias tienen cada uno su material, pero para la placa son pocos programas distintos
+			if de_piezas.has(clase):
+				n.free()
+				continue
+			de_piezas[clase] = true
 			_ensayo.add_child(n)
 			var con: Material = n.call("ensayar")
 			if con in ya:
@@ -694,7 +1048,33 @@ func _ensayar(camara: Camera3D, centro: Vector3) -> void:
 					_ensayo.add_child(n)
 		_ensayo.add_child((load(Edificio3D.POLVO) as PackedScene).instantiate())      # el del primer edificio que caiga
 		_una_de_cada()
-	_ensayo.position = centro + (centro - camara.position).normalized() * ABAJO
+		# Las partículas, después y solas. Las mueve la placa con sus cuentas, y si en esos mismos cuadros tiene que armar todo lo demás, en las NVIDIA a veces se
+		# pierde y el juego se cae (Xid 13): 19 de 92 partidas nuevas con todo junto, ninguna de 40 así
+		_humos = Node3D.new()
+		for n in _ensayo.find_children("*", "GPUParticles3D", true, false):
+			n.get_parent().remove_child(n)
+			n.owner = null
+			_humos.add_child(n)
+	_ensayo.position = _abajo(camara, centro)
+
+
+# Lo mismo, para uno por piezas: las suyas, terminado, y las que se le agregan en la obra. Sin repetir, y en orden: así dos iguales dan lo mismo
+func _clase_de_piezas(n: Edificio3D) -> String:
+	if not n is EdificioVivo:
+		return n.scene_file_path
+	var d := Piezas3D.preparar(n.get_node("Piezas").datos, n.get_node("Piezas").material)
+	var son := {"con el suyo": d.suyo != null}
+	for c: Array in _clases_de_malla(n):
+		son[str(c)] = true
+	if d.escena:
+		var s: Node3D = d.escena.instantiate()
+		for m in ObraSola._mallas_de(s):
+			for k in m.mesh.get_surface_count():
+				son["%s %d" % [m.name.get_slice("_", 0), m.mesh.surface_get_format(k)]] = true
+		s.free()
+	var r := son.keys()
+	r.sort()
+	return str(r) + str(son["con el suyo"])
 
 
 # Las mallas de un edificio, de cerca y de lejos, como las distingue la placa: con qué sombreador van y cómo están guardados sus vértices
@@ -706,6 +1086,33 @@ func _clases_de_malla(n: Edificio3D) -> Array:
 			var de := m.get_active_material(k) as ShaderMaterial
 			r.append([de.shader if de else null, m.mesh.surface_get_format(k) if m.mesh is ArrayMesh else m.mesh.get_class()])
 	lejos.free()
+	return r
+
+
+func _dejar_de_ensayar() -> void:
+	if _ensayo:
+		_ensayo.queue_free()
+	if _humos:
+		_humos.free()                    # todavía no estaba en ningún lado
+	_ensayo = null
+	_humos = null
+
+
+## Cuántos están peleando a menos de tantos casilleros de ahí. No sirve Ser.a_la_vista: de los que lleva Rust no se anota.
+func peleando(medio: Vector3, radio: float) -> int:
+	var n := 0
+	for s: Ser in _seres.values():
+		if s.accion == ATACA and s.ahora.distance_squared_to(Vector2(medio.x, medio.z)) < radio * radio:
+			n += 1
+	return n
+
+
+## Todo lo que lleva el ensayo, hasta lo que todavía no puso.
+func los_del_ensayo() -> Array:
+	var r := []
+	for de: Node in [_ensayo, _humos]:
+		if de:
+			r.append_array(de.find_children("*", "GeometryInstance3D", true, false))
 	return r
 
 
@@ -725,16 +1132,14 @@ func _una_de_cada() -> void:
 	restos.preparar(gente.todas() + unidades.todas())
 	var plantas := mapa.vegetacion.una_de_cada()
 	for g: GeometryInstance3D in mapa.find_children("*", "GeometryInstance3D", true, false) + find_children("*", "GeometryInstance3D", true, false) + get_tree().get_nodes_in_group("se_ensaya"):
+		if _ensayo.is_ancestor_of(g):
+			continue
+		var clase := clase_de(g)
+		if clase.is_empty():
+			continue
 		var muchas: MultiMesh = g.multimesh if g is MultiMeshInstance3D else null
 		var humo := g as GPUParticles3D
-		var malla: Mesh = muchas.mesh if muchas else humo.draw_pass_1 if humo else g.mesh if g is MeshInstance3D else null
-		if malla == null or _ensayo.is_ancestor_of(g):
-			continue
-		var clase := [g.cast_shadow, humo != null, muchas != null, muchas != null and muchas.use_colors, muchas != null and muchas.use_custom_data]
-		for k in malla.get_surface_count():
-			var m: Material = g.material_override if g.material_override else g.get_active_material(k) if g is MeshInstance3D else malla.surface_get_material(k)
-			clase.append(m.shader if m is ShaderMaterial else m)
-			clase.append(malla.surface_get_format(k) if malla is ArrayMesh else malla.get_class())
+		var malla := _malla_de(g)
 		if ya.has(clase):
 			continue
 		ya[clase] = true
@@ -765,6 +1170,26 @@ func _una_de_cada() -> void:
 		_ensayo.add_child(copia)
 	for n in plantas:
 		n.free()
+
+
+static func _malla_de(g: GeometryInstance3D) -> Mesh:
+	if g is MultiMeshInstance3D:
+		return g.multimesh.mesh if g.multimesh else null
+	return g.draw_pass_1 if g is GPUParticles3D else g.mesh if g is MeshInstance3D else null
+
+
+## Lo que le importa a la placa de una cosa: dos de la misma clase usan los mismos programas. Vacío si no lleva malla.
+static func clase_de(g: GeometryInstance3D) -> Array:
+	var malla := _malla_de(g)
+	if malla == null:
+		return []
+	var muchas: MultiMesh = g.multimesh if g is MultiMeshInstance3D else null
+	var clase := [g.cast_shadow, g is GPUParticles3D, muchas != null, muchas != null and muchas.use_colors, muchas != null and muchas.use_custom_data]
+	for k in malla.get_surface_count():
+		var m: Material = g.material_override if g.material_override else g.get_active_material(k) if g is MeshInstance3D else malla.surface_get_material(k)
+		clase.append(m.shader if m is ShaderMaterial else m)
+		clase.append(malla.surface_get_format(k) if malla is ArrayMesh else malla.get_class())
+	return clase
 
 
 func _suelo(s: Ser, p: Vector2) -> float:
@@ -1021,14 +1446,29 @@ func _leer_construcciones(sim: Simulacion) -> void:
 	var hay := {}
 	var cambian: Array[Array] = []       # a toda velocidad, lo que hay que poner: ver _los_que_tocan()
 	var firma := [sim.sitios(), _ruinas]
+	_mirar_las_guaridas()
+	_sin_modelo.clear()
+	var recambio := false                # el que esperaba el modelo de su etnia: de a uno
+	if _razas != _reyes:                 # otro rey, u otro reino
+		_reyes = _razas.duplicate()
+		for clave in _las_que_puede():
+			_pedir(clave)
 	var e := sim.edificios()
 	for i in range(0, e.size(), Simulacion.EDIFICIO_CAMPOS):
 		var id := e[i + Simulacion.EDIFICIO_ID]
 		var en_obra := e[i + Simulacion.EDIFICIO_EN_OBRA]
-		var suya := ficha(e[i + Simulacion.EDIFICIO_TIPO], e[i + Simulacion.EDIFICIO_MODELO], etnia_de(id, e[i + Simulacion.EDIFICIO_REINO]))
+		var suya := la_que_hay(e[i + Simulacion.EDIFICIO_TIPO], e[i + Simulacion.EDIFICIO_MODELO], etnia_de(id, e[i + Simulacion.EDIFICIO_REINO]))
+		if suya.is_empty() and clave_de(e[i + Simulacion.EDIFICIO_TIPO], e[i + Simulacion.EDIFICIO_MODELO]):
+			_sin_modelo[id] = clave_de(e[i + Simulacion.EDIFICIO_TIPO], e[i + Simulacion.EDIFICIO_MODELO])      # unos cuadros sin nada, o como estaba, y no un bloque
+			hay[id] = true
+			continue
 		var con_modelo: bool = suya and (suya.obra or not en_obra)
 		var f := [e[i + Simulacion.EDIFICIO_REINO], en_obra, e[i + Simulacion.EDIFICIO_ETAPA], con_modelo, colores[e[i + Simulacion.EDIFICIO_REINO]]]
 		hay[id] = true
+		if not recambio and _obras.has(id) and _obras[id].nodo and _fichas.has(_obras[id].espera):
+			recambio = true
+			_construir(id, f, _obras[id].espera, e.slice(i, i + Simulacion.EDIFICIO_CAMPOS), PackedInt32Array(), _obras[id].huella)
+			continue
 		if con_modelo and _obras.has(id) and _obras[id].nodo:      # ya está: el nodo sigue siendo el mismo
 			_obras[id].firma = f
 			_al_dia(id, _obras[id], e, i)
@@ -1142,6 +1582,11 @@ func _al_dia(id: int, o: Dictionary, e: PackedInt32Array, i: int) -> void:
 		o.termina = true
 	elif vida != o.get("vida", -1):
 		n.mostrar_vida(parte)
+	if n.has_method("cerca") and (_en_obra.has(id) or parte < 1.0):
+		_hay_piezas = true               # si se curó y lo volvieron a romper, el nodo empieza por creerse cerca
+		_por_piezas[id] = n
+	else:
+		_por_piezas.erase(id)
 	if n.has_method("a_la_vista") and (_en_obra.has(id) or parte < 1.0):
 		var ve := se_ve(o.huella)
 		if ve != o.get("ve", true):
@@ -1188,13 +1633,23 @@ func _mudar(delta: float) -> void:
 
 # ---------- los que se van
 
+## Después de una foto que quizá no se dibuje: despedir() los ve a todos juntos, una vez por cuadro.
+func anotar_bajas(sim: Simulacion) -> void:
+	_bajas.append_array(sim.bajas())
+
+
 ## Los que ya no existen: se quedan en la escena hasta que terminan de caerse. Ni se eligen ni ocupan lugar, que de eso se ocupa la foto. Va antes que
 ## Mapa3D.actualizar(), para que el suelo de abajo no cambie mientras tanto.
+func paso_visto() -> int:
+	return _paso_visto
+
+
 func despedir(sim: Simulacion) -> void:
 	if sim.numero_de_foto() == _despedidos:
 		return
 	_despedidos = sim.numero_de_foto()
-	var b := sim.bajas()
+	var b := _bajas + sim.bajas()      # si alguno está dos veces no pasa nada: la primera le saca el nodo
+	_bajas.clear()
 	for i in range(0, b.size(), Simulacion.BAJA_CAMPOS):
 		var id := b[i + Simulacion.BAJA_ID]
 		_etnias.erase(id)
@@ -1204,6 +1659,8 @@ func despedir(sim: Simulacion) -> void:
 		o.nodo.pegado.assign(_pegados(id, o.huella))
 		if o.nodo.has_method("a_la_vista"):      # sano y terminado no se le avisaba: quizá lo último que supo es que estaba en la niebla
 			o.nodo.call("a_la_vista", true)
+		if b[i + Simulacion.BAJA_MOTIVO] == Simulacion.BAJA_DESTRUIDO and o.nodo.has_method("arde") and o.nodo.call("arde"):      # si se vende, no quedan rescoldos
+			tiros.quemado.quemar(o.huella)
 		_dejar_caer(o.nodo, o.huella, MOTIVOS[b[i + Simulacion.BAJA_MOTIVO]])
 		o.nodo = null                  # _demoler ya no lo borra
 	var p := sim.pueblos()
@@ -1349,6 +1806,7 @@ func _sacar_banderas(o: Dictionary) -> void:
 func _demoler(id: int) -> void:
 	_giran.erase(id)
 	_en_obra.erase(id)
+	_por_piezas.erase(id)
 	_se_mudan.erase(id)
 	_sacar_banderas(_obras[id])
 	for n in ["nodo", "letrero", "mercaderia"]:
@@ -1365,13 +1823,16 @@ func _construir(id: int, firma: Array, clave: String, edificio: PackedInt32Array
 			banderas = _obras[id].get("banderas")
 			_obras[id].banderas = null
 		_demoler(id)
-	var o := {"firma": firma, "nodo": null, "letrero": null, "huella": huella, "edificio": edificio, "lugares": suyos, "banderas": banderas,
+	var o := {"firma": firma, "nodo": null, "letrero": null, "huella": huella, "edificio": edificio, "lugares": suyos, "banderas": banderas, "espera": "",
 			"centro": Vector2(huella.get_center()) + Vector2(huella.size % 2) * 0.5 - Vector2.ONE * Mapa3D.MITAD}
 	_obras[id] = o
 	if clave:
 		var n: Reino
 		if edificio:
-			n = ficha(edificio[Simulacion.EDIFICIO_TIPO], edificio[Simulacion.EDIFICIO_MODELO], etnia_de(id, edificio[Simulacion.EDIFICIO_REINO])).escena.instantiate()
+			n = _fichas[clave].escena.instantiate()
+			var la_suya := clave_de(edificio[Simulacion.EDIFICIO_TIPO], edificio[Simulacion.EDIFICIO_MODELO], etnia_de(id, edificio[Simulacion.EDIFICIO_REINO]))
+			if la_suya in _faltan:
+				o.espera = la_suya
 			n.modelo = edificio[Simulacion.EDIFICIO_MODELO]
 			n.huella = huella.size
 			n.numero = id
@@ -1529,7 +1990,7 @@ func _poner_marcadores(sim: Simulacion) -> void:
 						_fijos.poner("bandera", Transform3D(Basis(), Vector3(p.x, y + 0.06, p.y)), color)
 	for i in range(0, _ruinas.size(), Simulacion.RUINA_CAMPOS):
 		var r := _ruinas
-		if ficha(r[i + Simulacion.RUINA_TIPO], r[i + Simulacion.RUINA_MODELO]):      # el que tiene modelo se cae solo: los escombros son para los bloques
+		if clave_de(r[i + Simulacion.RUINA_TIPO], r[i + Simulacion.RUINA_MODELO]):      # el que tiene modelo se cae solo: los escombros son para los bloques
 			continue
 		var w := r[i + Simulacion.RUINA_X2] - r[i + Simulacion.RUINA_X1] + 1.0
 		var h := r[i + Simulacion.RUINA_Y2] - r[i + Simulacion.RUINA_Y1] + 1.0

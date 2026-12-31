@@ -8,7 +8,7 @@ extends RefCounted
 
 const MIRADAS := {"de juego": 24.0, "de lejos": 58.0, "de cerca": 9.0}      # anchos, sobre lo del jugador
 # Cada una se puede correr sola, con --solo=una,otra. La primera mide la placa: sin otra prueba al lado
-const PARTES: Array[String] = ["niveles", "renglones", "mas renglones", "copos", "multitud", "tapados", "interfaz"]
+const PARTES: Array[String] = ["niveles", "renglones", "mas renglones", "copos", "tormenta", "multitud", "tapados", "interfaz"]
 const GRILLA := Vector2i(32, 18)
 
 var p: Partida3D
@@ -27,6 +27,11 @@ func correr() -> Dictionary:
 	_texturas_de_la_gente()
 	p.set_process(true)
 	p.poner_velocidad(0)
+	for k in 1500:                       # los edificios que llegan con la partida empezada, primero: después nada cambia lo que se dibuja
+		if not p.entidades.leyendo():
+			break
+		await p.get_tree().process_frame
+	_comprobar(not p.entidades.leyendo(), "después de 1500 cuadros en pausa, todavía falta leer edificios")
 	Engine.time_scale = 0.0
 	RenderingServer.viewport_set_measure_render_time(p.get_viewport().get_viewport_rid(), true)
 	var lugares := _lugares()
@@ -43,6 +48,7 @@ func correr() -> Dictionary:
 				await _el_agua_y_el_suelo(lugares)
 			"mas renglones": r["mas renglones"] = await _cada_renglon(lugares, 1)
 			"copos": r["copos"] = await _los_copos(lugares)
+			"tormenta": r["tormenta"] = load("res://guiones/probar_tormenta.gd").new(p, falla).correr()
 			"multitud": await _la_multitud(lugares)
 			"tapados": r["tapados"] = await _los_tapados(lugares)
 			"interfaz": r["de la interfaz"] = await _la_interfaz_entera(lugares)
@@ -50,7 +56,8 @@ func correr() -> Dictionary:
 		if antes:
 			var ahora := await _en_la_media(lugares)
 			var d := _distinta(antes[0], ahora[0])
-			_comprobar(d < 0.002 and antes.slice(1) == ahora.slice(1), "después de «%s», la media no es la de antes: la imagen cambió %.4f, y %s ahora es %s" % [parte, d, antes.slice(1), ahora.slice(1)])
+			# de a mil triángulos, y uno de más no dice nada: al volver con la cámara se cuentan las llamas que arden fuera de cuadro, son 50, y a veces cruzan el millar
+			_comprobar(d < 0.002 and absi(antes[1] - ahora[1]) <= 1, "después de «%s», la media no es la de antes: la imagen cambió %.4f, y %s ahora es %s" % [parte, d, antes.slice(1), ahora.slice(1)])
 		r.partes[parte] = [snappedf((Time.get_ticks_msec() - desde) / 1000.0, 0.1), Engine.get_process_frames() - van]      # segundos y cuadros
 		print("PARTE %s: %.1f s, %d cuadros" % [parte, r.partes[parte][0], r.partes[parte][1]])
 	Engine.time_scale = 1.0
@@ -261,7 +268,7 @@ func _cambia_el_trabajo(hay: Array) -> void:
 # Las de la gente, por el nombre: así están en arte/personas. Cuáles van a la mitad en cada nivel
 func _texturas_de_la_gente() -> void:
 	var era := Nivel3D.actual
-	var de_ellos := {"normanda_piel0_color": "sí sí no no", "normanda_piel0_normal": "sí sí no no", "normanda_aldeano_color": "sí sí no no", "normanda_pelo0_color": "sí sí no no",
+	var de_ellos := {"normanda_piel0_color": "sí sí no no", "normanda_piel0_normal": "sí sí sí no", "normanda_piel0_orm": "sí sí sí no", "normanda_aldeano_color": "sí sí no no", "normanda_pelo0_color": "sí sí no no",
 			"normanda_aldeano_normal": "sí sí sí no", "normanda_aldeano_orm": "sí sí sí no", "normanda_pelo0_normal": "sí sí sí no"}
 	var son := {}
 	for n in 4:
@@ -395,6 +402,23 @@ func _los_copos(lugares: Dictionary) -> Array:
 		_comprobar(r[n][1] > 0.2 + 3.0 * ruido, "en la %s nieva y no se ve ningún copo: %s" % [Nivel3D.NOMBRES[n], r[n]])
 	_comprobar(r[0][1] < r[1][1] and r[1][1] < r[3][1], "los copos que se ven no siguen al nivel: %s" % [r])
 	p.nieve.foto(p.sim, true)
+	# la lluvia, lo mismo: las gotas y los golpes que dice "particulas", y que en los cuatro se vea que llueve. Sin lluvia no se dibuja nada
+	for n in 4:
+		p.nitidez.elegir(Nivel3D.NOMBRES[n], false)
+		p.interfaz.lluvia.a_mano(Lluvia3D.MAS_FUERTE)
+		await _ir(lugares["lo suyo"], 24.0)
+		await _dibujar()
+		var llueve := await _imagen()
+		var gotas := _triangulos()
+		p.interfaz.lluvia.a_mano(0.0)
+		await _dibujar()
+		gotas -= _triangulos()
+		var cambia := _distinta(llueve, await _imagen()) * 1000.0
+		var tienen := (Lluvia3D.GOTAS + Lluvia3D.GOLPES) * float(Nivel3D.VALORES.particulas[n])
+		r.append([gotas / 2, snappedf(cambia, 0.01)])
+		_comprobar(absf(gotas / 2.0 - tienen) < 50.0, "en la %s la placa dibuja %d gotas y golpes, y son %d" % [Nivel3D.NOMBRES[n], gotas / 2, tienen])
+		_comprobar(cambia > 2.0, "en la %s llueve y no se nota: %s" % [Nivel3D.NOMBRES[n], r[-1]])
+	p.interfaz.lluvia.a_mano(-1.0)
 	p.interfaz.visible = true
 	return r
 

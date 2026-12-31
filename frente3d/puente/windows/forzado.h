@@ -27,6 +27,7 @@ int   sim_remove(const char *ruta);
 int   sim_rename(const char *de, const char *a);		// pisa al que esté, como en Linux
 char *sim_getenv(const char *nombre);
 void  sim_abort() __attribute__((noreturn));
+#ifdef _WIN32
 inline ssize_t getline(char **renglon, size_t *lugar, FILE *f)		// Windows no la tiene
 {
 	size_t n = 0;
@@ -41,6 +42,7 @@ inline ssize_t getline(char **renglon, size_t *lugar, FILE *f)		// Windows no la
 	}
 	return n ? (ssize_t) n : -1;
 }
+#endif
 inline int sim_chdir(const char *) { return 0; }
 
 #define fopen(...)	sim_fopen(__VA_ARGS__)

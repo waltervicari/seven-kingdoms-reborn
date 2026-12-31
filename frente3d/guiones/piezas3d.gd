@@ -46,6 +46,8 @@ const SE_VAN := 1.4                  # lo que tardan en irse los materiales
 const YA := 1.15                     # lo que tarda en irse cuando la apuran
 const HUMO := [0.70, 0.52, 0.40]     # con cuánta vida empieza a salir humo de cada foco, y con cuánta fuego
 const FUEGO := [0.36, 0.28, 0.22]
+const SOPLA := 0.13                  # cada cuánto sale humo
+const PIE := 1.45                    # hasta dónde llega el hollín y el resplandor de una llama, de lado a lado
 const PRENDE := 0.6                   # segundos en crecer, o en apagarse, una llama
 const SUELO := "res://arte/obra/suelo_obra.tres"
 const REPETIDA := 5.0                # cuánto pesa que uno de al lado esté cayendo igual, contra lo que tira encima (_tira_encima)
@@ -69,6 +71,7 @@ var _nubes: Nubes
 var _reloj := 0.0
 var _quieto := false                 # en pausa
 var _se_ve := true                   # o está en la niebla
+var _cerca := true                   # o tan lejos que ni se ve ni se oye: ver cerca()
 var _visto := 0.0                    # el avance, o la vida, que se está mostrando
 var _meta := 0.0
 var _trabaja := false
@@ -96,6 +99,7 @@ var _sigue := 0                      # próximo golpe del derrumbe, o de la obra
 var _pendientes: Array = []          # [cuándo, golpe, si es la tierra] de las piezas que están llegando
 var _desde := 1.0
 var _prendidos := {}
+var _variantes: Variantes3D            # si lo suelto cambia de lugar de un edificio a otro
 var _suelo: MeshInstance3D
 var _grua := {}                      # sus tres partes
 var _grua_t := 0.0                   # su propio reloj: anda sólo mientras trabajan, y arranca y frena de a poco
@@ -115,16 +119,23 @@ static var relieve := false
 static var _juegos := {}
 static var _caen: Array[Piezas3D] = []         # los que se están cayendo ahora
 static var _fuegos: Array[QuadMesh] = []       # las dos llamas de cada foco: las mismas para todos, y siempre a mano (ver Nubes._mallas)
+static var _pie: BoxMesh                       # y lo que queman donde nacen
 
 
 func _ready() -> void:
-	set_process(_que != EN_PIE)
+	_ver_si_anda()
 
 
 func _exit_tree() -> void:
 	if self in _caen:
 		_caen.erase(self)
 		Nubes.cayendo = _caen.size()
+
+
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_PREDELETE and _d:
+		for cual: String in _d.usan:
+			_devolver(_d, cual, get_instance_id())
 
 
 # ---------- lo que se le pide
@@ -143,6 +154,7 @@ func obra(avance: float, trabajando: bool) -> void:
 		_grua_guardada = _d.j.grua != null and avance >= _d.poste_sale
 		_mover_grua(0.0)                 # una partida se puede cargar en pausa, y ahí no pasa el tiempo: que ya esté
 	_meta = clampf(avance, 0.0, 1.0)
+	_ver_si_anda()
 
 
 func vida(parte: float) -> void:
@@ -163,6 +175,9 @@ func vida(parte: float) -> void:
 				_arder(0.0)              # ídem, las llamas
 				_meta = _vida_meta
 	_ya_se_sabe = true
+	if not _cerca and (_al_terminar or _que == DANADO and _meta >= SANO):      # lejos no hay nada que esperar: que vuelva ya al modelo de siempre
+		_ponerse_al_dia()
+	_ver_si_anda()
 
 
 # No borra nada de lo que estaba pasando: lo que venía por el aire termina de llegar, el andamio que se estaba yendo se va, las llamas se apagan de a
@@ -170,6 +185,7 @@ func vida(parte: float) -> void:
 func terminar(motivo: String) -> void:
 	if _que == CAYENDO or _que == DESARMANDO:
 		return
+	cerca(true)
 	_era = _que
 	_frenar()
 	var avance := _visto if _que == OBRA else 1.0
@@ -184,6 +200,7 @@ func terminar(motivo: String) -> void:
 	if motivo == "destruido":
 		_que = CAYENDO
 		_variante = _elegir()
+		_prestar(_d, "pz_derrumbe", get_instance_id())
 		_preparar_caida()
 		_caen.append(self)
 		Nubes.cayendo = _caen.size()
@@ -193,7 +210,7 @@ func terminar(motivo: String) -> void:
 		_resta = _desde
 		_sigue = _cuantos_golpes(avance)
 	_mostrar_utileria()
-	set_process(true)
+	_ver_si_anda()
 	_subir()
 	if _apurado:
 		apurar()
@@ -206,19 +223,98 @@ func apurar() -> void:
 		_hunde_va = maxf(_hunde_va, (SE_HUNDE - _hunde) / YA)
 		_prisa = 1.5 if _t < _fin else 1.0
 		for i in 14:
-			_nubes.golpear(Vector3(randf_range(-1.3, 1.3), 0.05, randf_range(-1.3, 1.3)), 0.45, "tierra")
+			_nubes.golpear(Vector3(randf_range(-1.3, 1.3), 0.05, randf_range(-1.3, 1.3)), 0.45, "agua" if _d.j.has("agua") else "tierra")
 	elif _que == DESARMANDO:
 		_prisa = maxf(1.0, _le_falta() / YA)
 
 
 func pausa(si: bool) -> void:
 	_quieto = si
+	_ver_si_anda()
 
 
 ## Si el jugador lo está viendo, o sólo se acuerda de él. El humo sube y se asoma a donde sí se ve: en la niebla no hay ni humo, ni llamas, ni polvo.
 func a_la_vista(si: bool) -> void:
 	_se_ve = si
 	_tapar()
+	if si and _que == DANADO:
+		_humo_de_antes()
+	_ver_si_anda()
+
+
+## Si está donde se lo puede ver o, en obra, oír. Lejos no trabaja, y lo que le digan lo guarda; al acercarse aparece como quedó, sin repetir lo que se perdió.
+func cerca(si: bool) -> void:
+	if si == _cerca:
+		return
+	_cerca = si
+	if si:
+		_ponerse_al_dia()
+	_ver_si_anda()
+
+
+func _ponerse_al_dia() -> void:
+	if _que == OBRA and _al_terminar or _que == DANADO and _meta >= SANO:
+		_al_terminar = false
+		_desvestir()
+		_ya_se_sabe = false              # si además quedó dañado, dañado aparece
+		vida(_vida_meta)
+	elif _que == OBRA:
+		_pendientes.clear()
+		_sigue = _cuantos_golpes(_meta)
+		for n: String in _grua:
+			_grua[n].visible = false
+		_grua_cae = -99.0
+		_grua_guarda = 0.0
+		_grua_puesta = 9.0
+		_grua_guardada = _d.j.grua != null and _meta >= _d.poste_sale
+		_gancho = Vector3.INF
+		_empezar_en(_meta)
+		_mover_grua(0.0)
+	elif _que == DANADO:
+		_empezar_en(_meta)
+		_vida = _visto
+		for i in _prende.size():
+			_prende[i] = float(_visto < FUEGO[i])
+		_arder(0.0)
+		_humo_de_antes()
+
+
+# Si trabaja en cada cuadro. Una obra a la vista, siempre: le flamean las banderas. Lo dañado, mientras algo se le caiga, humee o arda. Es el único lugar
+# donde se decide: lo llama todo lo que lo puede cambiar
+func _ver_si_anda() -> void:
+	var anda := false
+	match _que:
+		OBRA:
+			anda = _cerca
+		DANADO:
+			var novedad := _novedad()
+			_mostrar_lo_de_adentro(novedad)
+			anda = _cerca and (novedad or _se_ve and (_humea() or not _llamas.is_empty() or _nubes.ultimo > _reloj))
+		CAYENDO, DESARMANDO:
+			_mostrar_lo_de_adentro(true)
+			anda = _edificio().visible       # si no, ya terminó: ver _ya_esta()
+	set_process(anda and not _quieto)
+
+
+# Si todavía se mueve alguna pieza. Dañado y sin nada cayendo queda mucho tiempo, y una obra que nadie sigue, también
+func _novedad() -> bool:
+	match _que:
+		OBRA:
+			return _va != 0.0 or _reloj - maxf(_subio, _bajo) < RECUERDA + 0.3
+		DANADO:
+			return absf(_meta - _visto) > 1e-5 or _va != 0.0 or _reloj - maxf(_subio, _bajo) < CAE + 0.2
+	return true
+
+
+func _mostrar_lo_de_adentro(si: bool) -> void:
+	if si == _hay_novedad:
+		return
+	_hay_novedad = si
+	for g in _mallas:
+		if String(g.name).begins_with("dentro"):
+			g.visible = si
+	if si:                               # mientras no se los veía, no se les decía nada
+		_subir()
 
 
 func _tapar() -> void:
@@ -235,19 +331,45 @@ func repintar(color: Color) -> void:
 
 ## Deja todo cargado antes de que haga falta: la primera obra de la partida no da un tirón.
 static func preparar(cuales: String, con: ShaderMaterial) -> Dictionary:
-	if _juegos.has(cuales):
-		return _juegos[cuales]
+	if not _juegos.has(cuales):
+		_juegos[cuales] = armar(cuales, con)
+	return _juegos[cuales]
+
+
+## Lo que se armó con armar().
+static func guardar(cuales: String, juego: Dictionary) -> void:
+	if not _juegos.has(cuales):
+		_juegos[cuales] = juego
+
+
+## Los que no son de ésos se sueltan: eran de la partida anterior. El que todavía los usa, los tiene.
+static func quedarse_con(cuales: Array) -> void:
+	for k: String in _juegos.keys():
+		if not k in cuales:
+			_juegos.erase(k)
+
+
+## Lo que lee armar(), para tenerlo leído de antes
+static func archivos(cuales: String) -> Array:
+	return [".json", ".exr", "_derrumbe.png", "_suelo.png", ".glb"].map(func(termina: String) -> String: return cuales + termina).filter(
+			func(ruta: String) -> bool: return ResourceLoader.exists(ruta))
+
+
+## Sólo en el hilo de la partida: ver Entidades3D._traer()
+static func armar(cuales: String, con: ShaderMaterial) -> Dictionary:
 	var j: Dictionary = (load(cuales + ".json") as JSON).data
 	var m: ShaderMaterial = con.duplicate()
-	m.set_shader_parameter("pz_tabla", load(cuales + ".exr"))
+	var tablas := {"pz_tabla": (load(cuales + ".exr") as Texture2D).get_image()}      # a la placa van recién cuando alguno las usa: ver _prestar()
 	if ResourceLoader.exists(cuales + "_derrumbe.png"):
 		var i: Image = load(cuales + "_derrumbe.png")      # son enteros de 16 bits: en el archivo, cada uno en dos canales de 8
-		m.set_shader_parameter("pz_derrumbe", ImageTexture.create_from_image(Image.create_from_data(i.get_width() / 2, i.get_height(), false, Image.FORMAT_RGBA16I, i.get_data())))
+		tablas["pz_derrumbe"] = Image.create_from_data(i.get_width() / 2, i.get_height(), false, Image.FORMAT_RGBA16I, i.get_data())
 		m.set_shader_parameter("pz_variantes", j.golpes.size())
 		m.set_shader_parameter("pz_cps", float(j.cps))
 	var f: Array = []
 	for q: Array in j.focos:
 		f.append(Vector4(q[0], q[1], q[2], q[3]))
+	while f.size() < 3:                  # los que faltan no pesan nada: sin hollín
+		f.append(Vector4.ZERO)
 	m.set_shader_parameter("focos", f)
 	var s: ShaderMaterial = (load(SUELO) as ShaderMaterial).duplicate()
 	s.set_shader_parameter("mascara", load(cuales + "_suelo.png"))
@@ -255,16 +377,64 @@ static func preparar(cuales: String, con: ShaderMaterial) -> Dictionary:
 	m.set_shader_parameter("pz_esperan", j.get("esperan", false))
 	if j.grua != null:
 		m.set_shader_parameter("pz_eje", Vector2(j.grua.donde[0], j.grua.donde[2]))
-	var d := {"material": m, "suelo": s, "j": j, "escena": load(cuales + ".glb") if ResourceLoader.exists(cuales + ".glb") else null}
-	d.merge(_leer_tabla(load(cuales + ".exr"), j))
-	_juegos[cuales] = d
+	var d := {"material": m, "suyo": el_suyo(con.resource_path, m), "suelo": s, "j": j, "tablas": tablas, "usan": {"pz_tabla": {}, "pz_derrumbe": {}}, "escena": load(cuales + ".glb") if ResourceLoader.exists(cuales + ".glb") else null}
+	d.merge(_leer_tabla(tablas.pz_tabla.duplicate(), j))
 	return d
+
+
+## Las tablas ocupan lugar en la placa, y la mayoría de los edificios está terminada y sana casi siempre. Quedan en la memoria, y suben cuando el primero de esa
+## clase entra en obra o se rompe, y la del derrumbe, cuando cae; se van con el último. Son dos megas a lo sumo, que ya están leídos: no hay nada que esperar.
+static func _prestar(d: Dictionary, cual: String, a: int) -> void:
+	if d.usan[cual].is_empty() and d.tablas.has(cual):
+		_poner_tabla(d, cual, ImageTexture.create_from_image(d.tablas[cual]))
+	d.usan[cual][a] = true
+
+
+static func _devolver(d: Dictionary, cual: String, a: int) -> void:
+	if d.usan[cual].erase(a) and d.usan[cual].is_empty():
+		_poner_tabla(d, cual, null)
+
+
+static func _poner_tabla(d: Dictionary, cual: String, t: ImageTexture) -> void:
+	d.material.set_shader_parameter(cual, t)
+	if d.suyo:
+		d.suyo.set_shader_parameter(cual, t)
+
+
+## El segundo material de lo que lleva también el atlas de su etnia: igual a m, con las mismas tablas, y ese atlas. ruta es la del primero; el otro está al lado,
+## NOMBRE_piezas_suyo.tres. Lo que es todo del atlas de base no lo tiene: null.
+static func el_suyo(ruta: String, m: ShaderMaterial) -> ShaderMaterial:
+	var suya := ruta.trim_suffix(".tres") + "_suyo.tres"
+	if ruta.is_empty() or not ResourceLoader.exists(suya):
+		return null
+	var de: ShaderMaterial = load(suya)
+	var r: ShaderMaterial = m.duplicate()
+	for n: String in ["atlas_color", "atlas_normal", "atlas_orm"]:
+		r.set_shader_parameter(n, de.get_shader_parameter(n))
+	return r
+
+
+## Le pone a una malla el material de las piezas. Con dos, a cada superficie el de su atlas: lo dice el material con el que vino, que el orden cambia (una
+## malla toda de la etnia trae una sola superficie, y es la suya).
+static func cubrir(g: MeshInstance3D, m: ShaderMaterial, suyo: ShaderMaterial) -> void:
+	if suyo == null:
+		g.material_override = m
+		return
+	var atlas: Variant = suyo.get_shader_parameter("atlas_color")
+	for i in g.mesh.get_surface_count():
+		var de := g.mesh.surface_get_material(i) as ShaderMaterial
+		g.set_surface_override_material(i, suyo if de and de.get_shader_parameter("atlas_color") == atlas else m)
+
+
+static func descubrir(g: MeshInstance3D) -> void:
+	g.material_override = null
+	for i in g.get_surface_override_material_count():
+		g.set_surface_override_material(i, null)
 
 
 # La tabla de las piezas también hace falta acá: para saber cuál es la última que se pone, desde cuándo se saca el andamio, y cómo se mueve la que
 # lleva algo agarrado (ver _asta)
-static func _leer_tabla(de: Texture2D, j: Dictionary) -> Dictionary:
-	var i := de.get_image()
+static func _leer_tabla(i: Image, j: Dictionary) -> Dictionary:
 	if i.is_compressed():
 		i.decompress()
 	i.convert(Image.FORMAT_RGBAF)
@@ -301,7 +471,7 @@ func ensayar() -> void:
 	_arder(0.0)
 	for n: String in _grua:
 		_grua[n].visible = true
-	_quieto = true
+	pausa(true)
 
 
 # ---------- vestirse y desvestirse
@@ -312,6 +482,7 @@ func _edificio() -> Node3D:
 
 func _vestir(que: int) -> void:
 	_d = Piezas3D.preparar(datos, material)
+	_prestar(_d, "pz_tabla", get_instance_id())
 	_que = que
 	_hay_novedad = true
 	var e := _edificio()
@@ -359,15 +530,20 @@ func _vestir(que: int) -> void:
 	add_child(_nubes)
 	_agregado.append(_nubes)
 	_tapar()
+	_variantes = null
+	for n: Node in e.get_children():
+		if n is Variantes3D:
+			_variantes = n
 	for n: String in _d.j.prendidos:
-		var q := e.find_child(n, true, false) as Node3D
-		if q:
-			_prendidos[n] = {"nodo": q, "era": q.transform, "se_veia": q.visible, "asta": _asta(n, q.position), "energia": q.get("energia")}
+		for q: Node3D in e.find_children(n, "Node3D", true, false):      # el de cerca y el de lejos
+			var suelto: bool = _d.j.prendidos[n].cae is String and _d.j.prendidos[n].cae == "suelto"
+			_prendidos["%s %d" % [n, _prendidos.size()]] = {"nodo": q, "de": n, "era": q.transform, "se_veia": q.visible, "asta": -1 if suelto else _asta(n, q.position), "energia": q.get("energia"),
+					"cual": _variantes.cual if _variantes else 0, "cayendo": false}
 	set_process(true)
 
 
 func _poner_malla(g: MeshInstance3D, caja: AABB, reino: Variant) -> void:
-	g.material_override = _d.material
+	cubrir(g, _d.material, _d.suyo)
 	g.custom_aabb = caja
 	g.lod_bias = 100.0                   # lo que simplifica Godot junta vértices de piezas distintas
 	var cual := 1 if String(g.name).begins_with("dentro") else 2 if String(g.name).begins_with("util") else 0      # PZ_ADENTRO, PZ_UTILERIA
@@ -396,7 +572,7 @@ func _desvestir() -> void:
 	_agregado.clear()
 	for g in _mallas:
 		if is_instance_valid(g) and not g.is_queued_for_deletion():
-			g.material_override = null
+			descubrir(g)
 			g.custom_aabb = AABB()
 			g.lod_bias = 1.0
 	_mallas.clear()
@@ -414,6 +590,8 @@ func _desvestir() -> void:
 	_prendidos.clear()
 	_nubes = null
 	_que = EN_PIE
+	_devolver(_d, "pz_tabla", get_instance_id())
+	_cerca = true                        # sano no se le avisa más: ver Entidades3D._por_piezas
 	_nudos.clear()
 	set_process(false)
 
@@ -467,8 +645,6 @@ func _tira_encima(variante: int) -> float:
 # ---------- el reloj
 
 func _process(delta: float) -> void:
-	if _quieto:
-		return
 	var dt := delta * (Edificio3D.ritmo if _que == OBRA or _que == DANADO else _prisa)      # el derrumbe va en segundos de verdad
 	_reloj += dt
 	match _que:
@@ -512,15 +688,13 @@ func _process(delta: float) -> void:
 	_nubes.reloj = _reloj
 	if _hunde > 0.0:
 		_nubes.queda = 1.0 - smoothstep(0.55, 0.98, _hunde / (SE_HUNDE if _que == CAYENDO else 1.0))
-	var novedad := _que != DANADO or _reloj - maxf(_subio, _bajo) < CAE + 0.2      # dañado y sin nada cayendo: queda así mucho tiempo
-	if novedad != _hay_novedad:
-		_hay_novedad = novedad
-		for g in _mallas:
-			if String(g.name).begins_with("dentro"):
-				g.visible = novedad
-	if novedad:
+	if _novedad():
 		_subir()
+	elif _que == OBRA:
+		_subir_el_reloj()
 	_mover_grua(dt)
+	if _que == DANADO:
+		_ver_si_anda()
 
 
 func _ya_esta() -> void:
@@ -604,6 +778,14 @@ func _hace_que_se_fue(turno: float) -> float:
 	return _t - (_desde - turno) * DESARME
 
 
+# Para lo que flamea en una obra a la que no le está pasando nada más
+func _subir_el_reloj() -> void:
+	var era := Vector4(fposmod(_reloj, 600.0), QUE[_era], _visto, _visto)
+	for g in _mallas:
+		if g.visible:
+			g.set_instance_shader_parameter(&"pz_era", era)
+
+
 func _subir() -> void:
 	while _nudos.size() > 1 and _nudos[-2].x < _reloj - RECUERDA:
 		_nudos.pop_back()
@@ -657,7 +839,7 @@ var _prende := PackedFloat32Array()  # de cada una, de 0 a 1: crece de a poco al
 func _arder(dt: float) -> void:
 	_soplo += dt
 	var cuantas := 0
-	for i in 3:
+	for i in mini(3, _d.j.focos.size()):      # lo que no arde, como una guarida de roca, tiene menos o ninguno
 		if _visto < FUEGO[i]:
 			cuantas = i + 1
 	while _llamas.size() < cuantas:
@@ -668,6 +850,15 @@ func _arder(dt: float) -> void:
 		n.set("energia", 0.0)
 		n.set("de_incendio", true)
 		n.get_node("Llama").visible = false
+		if _pie == null:
+			_pie = BoxMesh.new()
+			_pie.size = Vector3.ONE * PIE
+			_pie.material = load("res://sombreadores/fuego_pie.tres")
+		var pie := MeshInstance3D.new()
+		pie.mesh = _pie
+		pie.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pie.name = "Pie"
+		n.add_child(pie)
 		for k in 2:
 			if _fuegos.size() <= k:
 				var q := QuadMesh.new()
@@ -694,21 +885,45 @@ func _arder(dt: float) -> void:
 		_prende.resize(_llamas.size())
 		_agregado.erase(n)
 		n.queue_free()
-	if _soplo < 0.13:
+	if _soplo < SOPLA:
 		return
 	_soplo = 0.0
-	for i in 3:
+	_humear()
+
+
+## Si se está quemando: cuando se cae así, el suelo queda chamuscado (quemado3d.gd).
+func arde() -> bool:
+	return not _llamas.is_empty()
+
+
+func _humea() -> bool:
+	return _visto < HUMO[0] and not _d.j.focos.is_empty()
+
+
+func _humear() -> void:
+	for i in mini(3, _d.j.focos.size()):      # lo que no arde, como una guarida de roca, tiene menos o ninguno
 		if _visto < HUMO[i] and randf() < 0.6:
 			var f: Array = _d.j.focos[i]
-			_nubes.humear(Vector3(f[0], f[1] + (0.34 if i < cuantas else 0.02), f[2] - 0.05), clampf(1.25 - _visto * 1.1, 0.35, 0.95))
+			_nubes.humear(Vector3(f[0], f[1] + (0.34 if _visto < FUEGO[i] else 0.02), f[2] - 0.05), clampf(1.25 - _visto * 1.1, 0.35, 0.95))
+
+
+# Al volver a mirarlo, la columna de humo ya estaba: no empieza a salir en ese momento
+func _humo_de_antes() -> void:
+	if not _humea() or not _se_ve or _nubes.ultimo > _reloj:
+		return
+	var ahora := _reloj
+	for k in range(int(3.0 / SOPLA), 0, -1):
+		_nubes.reloj = ahora - k * SOPLA
+		_humear()
+	_nubes.reloj = ahora
 
 
 func _avivar(i: int, fuerza: float) -> void:
 	_llamas[i].set("energia", (0.9 if i < 2 else 0.0) * fuerza)
-	for k in 2:
-		var l: MeshInstance3D = _llamas[i].get_node("Fuego%d" % k)
-		l.set_instance_shader_parameter("reloj", _reloj)
-		l.set_instance_shader_parameter("fuerza", fuerza)
+	for k in 3:
+		var l: MeshInstance3D = _llamas[i].get_child(k - 3)      # Pie, Fuego0 y Fuego1: los últimos tres
+		l.set_instance_shader_parameter(&"reloj", _reloj)
+		l.set_instance_shader_parameter(&"fuerza", fuerza)
 
 
 # Al empezar a caer o a desarmarse, las llamas no desaparecen: van con su techo y se apagan con el polvo, o de a poco
@@ -725,6 +940,7 @@ func _apagarse(dt: float) -> void:
 		var f: Array = _d.j.focos[i]
 		if _que == CAYENDO:
 			n.position = _caido(_d.j.focos_caen[i], Transform3D(Basis(), Vector3(f[0], f[1] - 0.04, f[2]))).origin
+			_prende[i] = minf(_prende[i], _sigue_prendida(n.position, Vector3(f[0], f[1] - 0.04, f[2])))
 		_avivar(i, _prende[i] * clampf(0.45 + (FUEGO[i] - _vida) * 5.0, 0.45, 1.0) * queda)
 		if humea and randf() < 0.6:
 			_nubes.humear(n.position + Vector3(0, 0.34, -0.05), clampf(1.25 - _vida * 1.1, 0.35, 0.95) * queda)
@@ -993,7 +1209,10 @@ func _volcar_grua(dt: float, g: Dictionary) -> void:
 func _mover_prendidos() -> void:
 	for n: String in _prendidos:
 		var q: Dictionary = _prendidos[n]
-		var p: Dictionary = _d.j.prendidos[n]
+		var p: Dictionary = _d.j.prendidos[q.de]
+		if p.cae is String:
+			_mover_entero(q, p)
+			continue
 		var nodo: Node3D = q.nodo
 		var hace := _hace(p.turno) if _que == OBRA or _era == OBRA else 99.0
 		var esta: bool = (_cayo_en if _que == CAYENDO or _que == DESARMANDO else _visto) >= p.turno or _que == DANADO
@@ -1027,6 +1246,48 @@ func _mover_prendidos() -> void:
 				g.set_instance_shader_parameter("reloj_propio", Vector2(_reloj, clampf(maxf(_t, 0.0) / 0.4, 0.001, 1.0)))
 
 
+# Lo que es rígido y tiene su propio nodo. "entero": va montado en una pieza, como la rueda de la fábrica. En la obra baja a su lugar cuando su pieza ya está,
+# y después se cae con ella. Dañado, no se toca, que puede estar girando. "suelto": está apoyado en el suelo por su cuenta, como el carro del mercado: llega
+# de afuera cuando le toca, el derrumbe no lo mueve, y se hunde con la ruina
+func _mover_entero(q: Dictionary, p: Dictionary) -> void:
+	var nodo: Node3D = q.nodo
+	if _variantes and q.cual != _variantes.cual:      # recién ahora se supo qué casillero es, y con eso, dónde va
+		q.cual = _variantes.cual
+		q.era = nodo.transform
+		q.se_veia = nodo.visible
+	var cae := _que == CAYENDO or _que == DESARMANDO
+	if _que == DANADO:
+		return
+	if cae and not q.cayendo:
+		q.cayendo = true
+		if _era != OBRA:
+			q.era = nodo.transform                      # como quedó girado
+	var era: Transform3D = q.era
+	var suelto: bool = p.cae == "suelto"
+	var hace := _hace(p.turno) if _que == OBRA or _era == OBRA else 99.0
+	var esta: bool = (_cayo_en if cae else _visto) >= p.turno
+	var puesta := smoothstep(0.0, 0.7, hace) if esta else 1.0 - smoothstep(0.0, 0.3, hace)
+	var va := era
+	if puesta < 1.0:
+		var de := Vector3(era.origin.x, 0.0, era.origin.z).normalized() * 0.35 if suelto else Vector3(0.0, 0.4, 0.0)
+		va = Transform3D(era.basis * Basis.from_scale(Vector3.ONE * clampf(puesta * 5.0, 0.01, 1.0)), era.origin + de * (1.0 - puesta))
+	var se_ve := puesta > 0.0
+	if _que == CAYENDO and suelto:
+		va.origin.y -= (0.06 * _hunde + 0.16 * _hunde * _hunde) * 1.2
+	elif _que == CAYENDO:
+		va = _caido(p, va)
+	elif _que == DESARMANDO:
+		var t := _hace_que_se_fue(p.turno - 0.012)
+		if t > 0.0 and q.asta >= 0:
+			va = _suelta(q.asta, t, va)
+			se_ve = se_ve and va.basis.x.length() > 0.0
+		elif t > 0.0:
+			va.origin.y -= 0.8 * smoothstep(0.0, 1.2, t)
+			se_ve = se_ve and t < 1.2
+	nodo.transform = va
+	nodo.visible = q.se_veia and se_ve
+
+
 # Dónde está algo que va agarrado de una pieza que se soltó hace t segundos: pz_soltar(), del sombreador, con "aca". Ya bajo tierra, con la base en cero
 func _suelta(k: int, t: float, era: Transform3D) -> Transform3D:
 	var f := func(fila: int) -> Vector4:
@@ -1051,7 +1312,7 @@ func _suelta(k: int, t: float, era: Transform3D) -> Transform3D:
 	var cerca := lerpf(-0.45, 0.85, fposmod(azar * 17.0, 1.0))
 	corre = corre * Vector3(cerca, 1.0, cerca)
 	var q := Quaternion(gira.normalized(), gira.length()) if absf(gira.length()) > 1e-5 else Quaternion()
-	var w := (fposmod(azar * 41.0, 1.0) - 0.5) * (5.6 if o.w < 0.0 else 2.8)
+	var w := (fposmod(azar * 41.0, 1.0) - 0.5) * (0.0 if o.w < -1.5 else 5.6 if o.w < 0.0 else 2.8)      # -2: justo para donde dijo arte/armado/
 	q = Quaternion(Vector3.UP, w) * q * Quaternion(Vector3.UP, -w * (1.0 - p))
 	var h := clampf((t - c.w - 0.25 - fposmod(azar * 29.0, 1.0)) / (0.45 + 0.35 * fposmod(azar * 13.0, 1.0)), 0.0, 1.0)
 	if h >= 1.0:
@@ -1062,6 +1323,14 @@ func _suelta(k: int, t: float, era: Transform3D) -> Transform3D:
 
 
 # Dónde está a esta altura del derrumbe algo que iba agarrado de una pieza
+# De 1 a 0. La llama va agarrada de un pedazo de techo: si ése salta por el aire, o en un puerto se va al agua, se apaga ahí mismo
+func _sigue_prendida(donde: Vector3, era: Vector3) -> float:
+	var r := 1.0 - smoothstep(0.08, 0.30, donde.y - era.y)
+	if _d.j.has("agua"):
+		r *= smoothstep(0.0, 0.18, donde.y - float(_d.j.agua)) * (1.0 - smoothstep(0.25, 0.60, Vector2(donde.x - era.x, donde.z - era.z).length()))
+	return r
+
+
 func _caido(p: Dictionary, era: Transform3D) -> Transform3D:
 	var c: Array = p.caidas[_variante]
 	var f := clampf(_t * _d.j.cps, 0.0, c.size() - 1.001)
@@ -1114,7 +1383,7 @@ func _golpes_al_desarmar() -> void:
 		var q: Array = g[_sigue]
 		if _pendientes.size() < 60:
 			var fuera := Vector3(q[1], 0, q[3]).limit_length(1.0) * 0.18
-			_pendientes.append([_reloj + sqrt(maxf(q[2], 0.02) / 1.95) + 0.05, [0, q[1] + fuera.x, 0.04, q[3] + fuera.z, minf(q[4] + 0.25, 1.0), q[5]]])
+			_pendientes.append([_reloj + sqrt(maxf(q[2], 0.02) / 1.95) + 0.05, [0, q[1] + fuera.x, _d.j.get("agua", 0.04), q[3] + fuera.z, minf(q[4] + 0.25, 1.0), "agua" if _d.j.has("agua") else q[5]]])
 	_soltar_pendientes()
 
 
@@ -1144,7 +1413,7 @@ func _preparar_caida() -> void:
 		var g: Array = _d.j.golpes_obra
 		for i in 10:
 			var q: Array = g[randi() % 24]
-			_pendientes.append([_reloj + 0.15 + 0.12 * i, [0, q[1], 0.03, q[3], 0.45, "tierra"]])
+			_pendientes.append([_reloj + 0.15 + 0.12 * i, [0, q[1], 0.03, q[3], 0.45, "agua" if _d.j.has("agua") else "tierra"]])
 
 
 func _golpes_del_derrumbe() -> void:

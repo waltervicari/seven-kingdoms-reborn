@@ -7,14 +7,14 @@ material y el tono como parámetros, y TRAJE junta los de esta versión: una var
 
 Todo es redondo y se arma alrededor del eje de la torre: las funciones llevan @en_el_eje, y ahí un punto es p(radio, ángulo, alto), con el ángulo en
 grados desde la puerta y creciendo hacia el este. El edificio entero está girado GIRO grados: la puerta mira al sur-sudeste, como en el mapa.
-GPL-3.0-or-later. Parte de 7k-moderno.
+La obra y el derrumbe, en torre_obra.py. GPL-3.0-or-later. Parte de 7k-moderno.
 """
 import functools
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "normandos"))
+sys.path[:0] = [str(pathlib.Path(__file__).parents[1] / "normandos"), str(pathlib.Path(__file__).parent)]
 import malla  # noqa: E402
 import objetos as ob  # noqa: E402
 import obra as O  # noqa: E402
@@ -471,4 +471,6 @@ def armar(traje=TRAJE):
 
 
 if __name__ == "__main__":
-    taller.sacar("torre", armar, (1024, 1024), 7, lugares={"gira_y_anillos": (*EJE, CENTRO)}, salida=taller.COMUNES)
+    import torre_obra
+    taller.sacar("torre", armar, (1024, 1024), 7, lugares={"gira_y_anillos": (*EJE, CENTRO)}, salida=taller.COMUNES,
+                 obras=taller.con_obra({"torre": torre_obra}, sys.modules[__name__], O, ob))

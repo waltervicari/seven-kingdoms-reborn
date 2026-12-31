@@ -4296,8 +4296,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Seat of Power "
 "near %s in %s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einem Sitz der Macht bei %s im "
-"Königreich %s%s enttarnt und hingerichtet."
+"Dein Spion wurde in einem Sitz der Macht bei %s im Königreich %s%s enttarnt "
+"und hingerichtet."
 
 #: src/ONEWSENG.cpp:959
 #, c-format
@@ -4305,8 +4305,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Factory near %s "
 "in %s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einer Fabrik bei %s im Königreich "
-"%s%s enttarnt und hingerichtet."
+"Dein Spion wurde in einer Fabrik bei %s im Königreich %s%s enttarnt und "
+"hingerichtet."
 
 #: src/ONEWSENG.cpp:960
 #, c-format
@@ -4314,8 +4314,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Inn near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einem Gasthof bei %s im Königreich "
-"%s%s enttarnt und hingerichtet."
+"Dein Spion wurde in einem Gasthof bei %s im Königreich %s%s enttarnt und "
+"hingerichtet."
 
 #: src/ONEWSENG.cpp:961
 #, c-format
@@ -4323,8 +4323,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Market near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einem Markt bei %s im Königreich %s%s "
-"enttarnt und hingerichtet."
+"Dein Spion wurde in einem Markt bei %s im Königreich %s%s enttarnt und "
+"hingerichtet."
 
 #: src/ONEWSENG.cpp:962
 #, c-format
@@ -4332,8 +4332,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fort near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einem Fort bei %s im Königreich %s%s "
-"enttarnt und hingerichtet."
+"Dein Spion wurde in einem Fort bei %s im Königreich %s%s enttarnt und "
+"hingerichtet."
 
 #: src/ONEWSENG.cpp:963
 #, c-format
@@ -4341,8 +4341,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Mine near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einer Mine bei %s im Königreich %s%s "
-"enttarnt und hingerichtet."
+"Dein Spion wurde in einer Mine bei %s im Königreich %s%s enttarnt und "
+"hingerichtet."
 
 #: src/ONEWSENG.cpp:964
 #, c-format
@@ -4350,8 +4350,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Tower of Science "
 "near %s in %s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einem Turm der Wissenschaft bei %s im "
-"Königreich %s%s enttarnt und hingerichtet."
+"Dein Spion wurde in einem Turm der Wissenschaft bei %s im Königreich %s%s "
+"enttarnt und hingerichtet."
 
 #: src/ONEWSENG.cpp:965
 #, c-format
@@ -4359,8 +4359,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a War Factory near "
 "%s in %s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einer Waffenfabrik bei %s im "
-"Königreich %s%s enttarnt und hingerichtet."
+"Dein Spion wurde in einer Waffenfabrik bei %s im Königreich %s%s enttarnt "
+"und hingerichtet."
 
 #: src/ONEWSENG.cpp:966
 #, c-format
@@ -4368,8 +4368,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Harbor near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einem Hafen bei %s im Königreich %s%s "
-"enttarnt und hingerichtet."
+"Dein Spion wurde in einem Hafen bei %s im Königreich %s%s enttarnt und "
+"hingerichtet."
 
 #: src/ONEWSENG.cpp:967
 #, c-format
@@ -4377,8 +4377,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fryhtan Lair near "
 "%s in %s's Kingdom%s."
 msgstr ""
-"Dein Spion wurde auf seiner Mission in einem Fryhtan-Nest bei %s im "
-"Königreich %s%s enttarnt und hingerichtet."
+"Dein Spion wurde in einem Fryhtan-Nest bei %s im Königreich %s%s enttarnt "
+"und hingerichtet."
 
 #. TRANSLATORS: Your spy has been exposed and executed on his mission to a <Firm> near <Town>.
 #: src/ONEWSENG.cpp:972
@@ -4503,7 +4503,7 @@ msgid ""
 "Power near %s."
 msgstr ""
 "Ein Spion aus dem Königreich %s%s wurde in deinem Sitz der Macht bei %s "
-"enttarnt und hingerichtet."
+"hingerichtet."
 
 #: src/ONEWSENG.cpp:1055
 #, c-format
@@ -4557,7 +4557,7 @@ msgid ""
 "Science near %s."
 msgstr ""
 "Ein Spion aus dem Königreich %s%s wurde in deinem Turm der Wissenschaft bei "
-"%s enttarnt und hingerichtet."
+"%s hingerichtet."
 
 #: src/ONEWSENG.cpp:1061
 #, c-format
@@ -8693,6 +8693,10 @@ msgid ""
 msgstr ""
 "Am flüssigsten: weniger Gras, einfachere Schatten und einfacheres Wasser. "
 "Für ältere PCs."
+
+#: ../frente3d/puente/sim/textos.cpp:97
+msgid "Preparing the graphics for your PC..."
+msgstr "Die Grafik wird für deinen PC vorbereitet..."
 
 #: ../frente3d/puente/sim/textos.cpp:97
 msgid "Measuring your PC to choose the graphics quality..."
@@ -12848,7 +12852,7 @@ msgid "This orders your troops to remain in the fort even when attacked. "
 msgstr "Deine Truppen bleiben im Fort, auch wenn es angegriffen wird. "
 
 msgid "Alert"
-msgstr "Alarmbereitschaft"
+msgstr "Alarmbereit"
 
 msgid ""
 "This orders your troops to sortie whenever the fort or linked structures are "

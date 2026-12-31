@@ -9,6 +9,7 @@ const ESPERA := 60000          # milisegundos que tiene el 2D para abrir
 
 var p: Partida3D
 var fuera := false             # el 2D está abierto, o abriéndose
+var no_cerrar := false                # con el 2D abierto, la X no hace nada: ver Partida3D._notification()
 var tardo := {}                # milisegundos: "ida", "vuelta". Para las pruebas
 
 var _carpeta := ""
@@ -61,7 +62,7 @@ func ir() -> void:
 	var empezo := Time.get_ticks_msec()
 	var con := p.hay_partida and p.sigue
 	_carpeta = _nueva_carpeta()
-	if con and not p.sim.traspasar(_carpeta.path_join("IDA.SAV"), p._mira()) or not _escribir_ida():
+	if con and not p._con_su_velocidad(p.sim.traspasar.bind(_carpeta.path_join("IDA.SAV"), p._mira())) or not _escribir_ida():
 		_borrar(_carpeta)
 		p.interfaz.menu.avisar(p.sim.texto("no_guardo"))
 		return
@@ -137,7 +138,7 @@ func _esperar(sigue: Callable) -> void:
 	_decir("clasica_abierta")
 	var modo := get_window().mode
 	var ritmo := Engine.max_fps
-	get_tree().auto_accept_quit = false          # cerrar ésta dejaría al 2D sin adónde volver: el cartel dice cuál hay que cerrar
+	no_cerrar = true                             # cerrar ésta dejaría al 2D sin adónde volver: el cartel dice cuál hay que cerrar
 	AudioServer.set_bus_mute(0, true)
 	Engine.max_fps = 10
 	get_window().mode = Window.MODE_MINIMIZED
@@ -145,7 +146,7 @@ func _esperar(sigue: Callable) -> void:
 		await get_tree().process_frame
 	Engine.max_fps = ritmo
 	AudioServer.set_bus_mute(0, false)
-	get_tree().auto_accept_quit = true
+	no_cerrar = false
 	get_window().mode = modo
 	get_window().grab_focus()
 
@@ -171,7 +172,7 @@ func _volver(con: bool) -> void:
 	var anterior := _dejada            # empezar() la olvida
 	var que := "clasica_vino_mala" if _esta("VUELTA.SAV") else "clasica_se_corto"
 	for cual: String in ["VUELTA.SAV", "SOLA.SAV", "IDA.SAV"]:
-		if not _esta(cual) or cual == "IDA.SAV" and p.hay_partida or not _cargar(_carpeta.path_join(cual), con, dice):
+		if not _esta(cual) or cual == "IDA.SAV" and p.hay_partida or not await _cargar(_carpeta.path_join(cual), con, dice):
 			continue
 		if anterior:
 			_borrar(anterior)
@@ -186,23 +187,68 @@ func _volver(con: bool) -> void:
 	_seguir_aca(que + ("_ida" if con else "_nada"))
 
 
-# La cámara queda a la altura que estaba, y los campos como estaban si es el mismo mapa: en el 2D se pudo abrir otra partida
+# La cámara queda a la altura que estaba, y lo que es sólo del 3D (los campos, los caídos, lo mojado, lo elegido) como estaba, si es el mismo mapa: en el 2D se pudo
+# abrir otra partida. Lo que pasó mientras tanto en el 2D cuenta: los cuerpos vuelven más viejos
 func _cargar(ruta: String, con: bool, dice: Dictionary) -> bool:
 	var c := [p.camara.ancho, p.camara.grados, p.camara.giro]
 	var semilla: int = p.sim.estado().semilla if con and p.hay_partida else -1
 	var archivo := p.archivo
+	var miraba := p.camara.blanco
+	var anotada := p.sim.vista() if semilla >= 0 else Vector2i(-1, -1)      # la que se llevó el 2D: en casilleros enteros, y sin salirse de su mapa
+	var elegido := _lo_elegido() if semilla >= 0 else []
 	if dice.has("semilla") and int(dice.semilla[0]) == semilla:
 		p.mapa.anotar_en(ruta)
-	if not p.empezar({"partida": ruta}, 0):
+		Caidos3D.anotar(p, ruta, _ritmo(dice))
+	if not await p.empezar_de_a_poco({"partida": ruta}):
 		return false
 	p.archivo = archivo if int(p.sim.estado().semilla) == semilla else ""
 	if con:
-		p.camara.mirar(p.camara.blanco.x, p.camara.blanco.y, c[0], c[1], c[2])
+		var ahi := miraba if semilla >= 0 and int(p.sim.estado().semilla) == semilla and p.sim.vista() == anotada else p.camara.blanco
+		p.camara.mirar(ahi.x, ahi.y, c[0], c[1], c[2])
+		if int(p.sim.estado().semilla) == semilla:
+			_elegir(elegido)
 	if dice.has("velocidad"):
 		p.velocidad = int(dice.velocidad[0])
 		p._antes_de_pausa = p.velocidad if p.velocidad else maxi(int(dice.velocidad[1]), 1)
 		p.interfaz.barra.velocidad()
 	return true
+
+
+# A cuántos pasos por segundo se jugó en el 2D: la velocidad con la que volvió. A toda velocidad no se sabe
+static func _ritmo(dice: Dictionary) -> float:
+	var v := int(dice.velocidad[0]) if dice.has("velocidad") else 0
+	if v == 0 and dice.has("velocidad"):
+		v = int(dice.velocidad[1])
+	return float(v) if v > 0 and v < Partida3D.SIN_LIMITE else Partida3D.NORMAL
+
+
+# [clase, [[recno, quién es]]]. El id no sirve: es de esta vez. Y un recno se vuelve a usar, así que se mira que sea el mismo
+func _lo_elegido() -> Array:
+	var e := p.interfaz.eleccion
+	return [e.clase, e.ids.filter(p.interfaz.indice.esta).map(func(id: int) -> Array: return [p.interfaz.indice.recno(id), _quien_es(e.clase, id)])] if e.clase else []
+
+
+func _quien_es(clase: String, id: int) -> Array:
+	var f := p.interfaz.indice.filas(clase)
+	var k := p.interfaz.indice.fila(id)
+	match clase:
+		"u": return [f[k + Simulacion.UNIDAD_TIPO], f[k + Simulacion.UNIDAD_RAZA], f[k + Simulacion.UNIDAD_NOMBRE]]
+		"e": return [f[k + Simulacion.EDIFICIO_TIPO], f[k + Simulacion.EDIFICIO_X1], f[k + Simulacion.EDIFICIO_Y1]]
+		"p": return [f[k + Simulacion.PUEBLO_NOMBRE], f[k + Simulacion.PUEBLO_X1], f[k + Simulacion.PUEBLO_Y1]]
+	return [f[k + Simulacion.SITIO_TIPO], f[k + Simulacion.SITIO_X], f[k + Simulacion.SITIO_Y]]
+
+
+func _elegir(eran: Array) -> void:
+	if eran.is_empty():
+		return
+	var son: Array[int] = []
+	for q: Array in eran[1]:
+		var id := p.interfaz.indice.id_de(eran[0], q[0])
+		if id and _quien_es(eran[0], id) == q[1]:
+			son.append(id)
+	if son:
+		p.interfaz.eleccion.elegir(eran[0], son)
+		p.interfaz.eleccion.revisar()
 
 
 # ---------- la que se está jugando, por si la que se va a abrir falla
@@ -213,7 +259,7 @@ func apartar() -> Dictionary:
 	_carpeta = _nueva_carpeta()
 	var c := p.camara
 	var copia := {"carpeta": _carpeta, "dejada": _dejada, "archivo": p.archivo, "velocidad": p.velocidad, "antes_de_pausa": p._antes_de_pausa, "suya": p.sim.estado().velocidad, "mira": c.blanco, "camara": [c.ancho, c.grados, c.giro]}
-	var bien := _escribir_ida() and p.sim.traspasar(_carpeta.path_join("IDA.SAV"), p._mira())
+	var bien := _escribir_ida() and p._con_su_velocidad(p.sim.traspasar.bind(_carpeta.path_join("IDA.SAV"), p._mira()))
 	if not bien:
 		_borrar(_carpeta)
 	_carpeta = antes
@@ -230,6 +276,7 @@ func soltar(copia: Dictionary) -> void:
 func devolver(copia: Dictionary, opciones: Dictionary) -> bool:
 	var ruta: String = copia.carpeta.path_join("IDA.SAV")
 	p.mapa.anotar_en(ruta)
+	Caidos3D.anotar(p, ruta)
 	var con := {"partida": ruta, "velocidad": copia.suya}
 	if opciones.has("config"):
 		con.config = opciones.config
@@ -412,6 +459,6 @@ static func _leer(ruta: String) -> Dictionary:
 # Sólo lo que pone el traspaso: si hay otra cosa, la carpeta queda
 static func _borrar(carpeta: String) -> void:
 	for a in DirAccess.get_files_at(carpeta):
-		if a.get_extension() in ["TXT", "SAV", "TRASPASO", "CAMPO"]:
+		if a.get_extension() in ["TXT", "SAV", "TRASPASO", "CAMPO", "CAIDOS"]:
 			DirAccess.remove_absolute(carpeta.path_join(a))
 	DirAccess.remove_absolute(carpeta)

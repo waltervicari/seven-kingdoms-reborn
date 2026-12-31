@@ -23,10 +23,9 @@ import sys
 import numpy as np
 from mathutils import Vector
 
-sys.path.append(str(pathlib.Path(__file__).parents[1] / "terreno"))
-from comun import guardar_exr  # noqa: E402
-from . import piezas  # noqa: E402
-from .piezas import ADORNO, ARRIMA, CRECE, FALDON, G, PARED, PIEDRA, PLANTA, POSTE, TECHO, VIGA  # noqa: E402
+from . import piezas
+from .guardar import guardar_exr
+from .piezas import ADORNO, ARRIMA, CRECE, FALDON, G, PARED, PIEDRA, PLANTA, POSTE, TECHO, VIGA
 
 V = Vector
 ARRIBA = V((0, 0, 1))
@@ -267,13 +266,19 @@ class Casas:
         s.marcas = piezas.Marcas(*modulos, partes=datos.PARTES, juntas=datos.JUNTAS)
         s.cerca, s.lejos, s.golpes, s.filas = {}, {}, {}, []
 
+    def llamarse(s, _):
+        pass
+
+    def juntar(s, nodos):
+        return nodos
+
     def simular(s, *_):
         raise SystemExit("las casas no se simulan: cómo cae cada pieza es una cuenta (arte/armado/casas.py)")
 
     def partir(s, cerca, lejos):
         d = s.datos
         for i, n in enumerate(cerca):
-            ed = s.cerca[n] = Casa(cerca[n], s.marcas.de(cerca[n]), trozo=d.TROZO, grueso=d.GRUESO, **s.atlas)
+            ed = s.cerca[n] = Casa(cerca[n], s.marcas.de(cerca[n]), trozo=d.TROZO, grueso=d.GRUESO, como=getattr(d, "COMO", None), **s.atlas)
             ed.contactos()
             ed.ordenar(d.PLAN)
             ed.recorridos()
@@ -286,7 +291,7 @@ class Casas:
             s.golpes[n] = derribar(ed, d, 100 + i) if n in d.CASAS else desbaratar(ed, 100 + i)
             if hasattr(d, "ajustar"):
                 d.ajustar(n, ed)
-            el = s.lejos[n] = Casa(lejos[n], s.marcas.de(lejos[n]), trozo=d.TROZO, **s.atlas)
+            el = s.lejos[n] = Casa(lejos[n], s.marcas.de(lejos[n]), trozo=d.TROZO, como=getattr(d, "COMO", None), **s.atlas)
             cual = el.parecidas(ed)
             for p in ed.piezas:
                 p.fila = len(s.filas)
@@ -324,7 +329,7 @@ class Casas:
         mm.exportar(salida / f"{s.nombre}_piezas.glb")
         j = {"placa": {"tabla": tabla.shape[0] * tabla.shape[1] * 8}, "piezas": {}}
         for n, ed in s.cerca.items():
-            alto = max(p.hi.z for p in ed.piezas if p.mat != "planta")
+            alto = max((p.hi.z for p in ed.piezas if p.mat != "planta"), default=0) or max(p.hi.z for p in ed.piezas)      # un banano es todo de planta
             q = {"segundos": round(d.SEGUNDOS[0] + d.SEGUNDOS[1] * alto, 2) if n in d.CASAS else round(1.2 + 1.2 * alto, 2),
                  "obra": s._golpes_de_obra(ed), "cae": s.golpes[n], "dura": round(max(p.cae["espera"] + p.cae["seg"] for p in ed.piezas if p.cae) + .3, 2)}
             asta = max((p for p in ed.piezas), key=lambda p: p.largo) if n in getattr(d, "ASTAS", ()) else None

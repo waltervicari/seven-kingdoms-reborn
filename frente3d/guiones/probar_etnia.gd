@@ -1,4 +1,4 @@
-# De qué etnia es cada persona, escrito con la palabra del pueblo, en la ficha de una unidad y en toda lista de gente (interfaz/gente.gd). En los ocho idiomas, y que
+# De qué etnia es cada persona, escrito con la palabra del pueblo, en la ficha de una unidad y en toda lista de gente (interfaz/gente.gd). En los nueve idiomas, y que
 # se lea entero en 720, 900 y 1080. Lo que da el puente se compara con el 2D en prueba_paneles, de sk.
 # La corre probar_mouse.gd con --prueba=paneles --solo=etnia: ./sk probar paneles3d. GPL-3.0-or-later. Parte de 7k-moderno.
 extends RefCounted
@@ -283,7 +283,7 @@ func _peores() -> void:
 	await m._cuadros(3)
 	for b: BotonInterfaz in de_la_posada:
 		b._achicar()
-		_un_renglon("cualquiera en una posada", b._texto, 2)
+		_un_renglon("cualquiera en una posada", b._texto, 2, int(p.get_window().size.y == 720))      # ahí, antes un renglón más que una letra que no se lee
 		if b._caja.get_combined_minimum_size().y > b.size.y:
 			_mal("cualquiera en una posada: «%s» no entra en el alto del botón" % b._texto.text.replace("\n", " / "))
 	for e: EncabezadoInterfaz in fichas:
@@ -297,16 +297,18 @@ func _peores() -> void:
 	v.queue_free()
 
 
-func _un_renglon(que: String, l: Label, renglones: int) -> void:
+func _un_renglon(que: String, l: Label, renglones: int, de_mas := 0) -> void:
 	_miradas[que] = _miradas.get(que, 0) + 1
 	var letras := l.get_theme_font("font")
 	var cabe := Array(l.text.split("\n")).all(func(s: String) -> bool: return letras.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x <= l.size.x + 1.0)
-	if l.get_line_count() != renglones or not cabe:
-		_mal("%s: «%s» ocupa %d renglones" % [que, l.text.replace("\n", " / "), l.get_line_count()])
+	if l.get_line_count() < renglones or l.get_line_count() > renglones + de_mas or not cabe and not de_mas:
+		_mal("%s: «%s» ocupa %d renglones de %d: %s, en %.1f" % [que, l.text.replace("\n", " / "), l.get_line_count(), l.get_theme_font_size("font_size"), Array(l.text.split("\n")).map(func(s: String) -> float: return snappedf(letras.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x, 0.1)), l.size.x])
 
 
 func _herederos() -> void:
 	i.eleccion.vaciar()
+	i.avisos._corona_chica = false      # a los 20 segundos se achica solo
+	i.avisos._corona_queda = INF
 	i.avisos.ensuciar()
 	await _armar()
 	for h: PackedInt32Array in m.filas(sim.herederos(), Simulacion.HEREDERO_CAMPOS).slice(0, AvisosInterfaz.HEREDEROS):

@@ -94,6 +94,15 @@ func nueva_lucha(s: Entidades3D.Ser) -> Lucha:
 	return s.lucha
 
 
+## Cae sin que nadie le pegue: para cualquier lado.
+func cae_solo(s: Entidades3D.Ser) -> void:
+	if not _sabe(s):
+		return
+	if s.lucha == null:
+		nueva_lucha(s)
+	s.lucha.cae = _para_donde_cae(s, Vector2.ZERO, 0)
+
+
 ## Le bajó la vida.
 func herir(s: Entidades3D.Ser) -> void:
 	s.herido = true

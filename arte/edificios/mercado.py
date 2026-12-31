@@ -7,7 +7,7 @@ un camello cargado. La arena la pone el terreno (piso = "arena", en la escena).
 
 La plaza queda libre: ahí el juego pone la mercadería, y bultos.py cuida que nada la pise. Los lugares van como en la ficha: P(x, s, h), con s al sur.
 Cada parte es una función del módulo, con la malla primero, y cada tabla, soga, paño y cacharro va suelto y apoyado: la obra y el derrumbe los
-reconocen así. Lo que mueve el viento va aparte, con mercado_viento.tres. GPL-3.0-or-later. Parte de 7k-moderno.
+reconocen así. Lo que mueve el viento va aparte, con mercado_viento.tres. La obra y el derrumbe, en mercado_obra.py. GPL-3.0-or-later. Parte de 7k-moderno.
 """
 import contextlib
 import functools
@@ -1274,7 +1274,8 @@ def bultos():
 
 if __name__ == "__main__":
     (taller.COMUNES / "mercado_viento.tres").write_text(VIENTO)
+    import mercado_obra
     taller.sacar("mercado", armar, (1024, 1024), SEM, salida=taller.COMUNES, extras=lambda: (al_viento(), camello("juego")), extras_lejos=lambda: camello("lejos"),
-                 lugares={n: (x, -s) for n, (x, s, _) in SUELTOS.items()})
+                 lugares={n: (x, -s) for n, (x, s, _) in SUELTOS.items()}, obras=taller.con_obra({"mercado": mercado_obra}, sys.modules[__name__], O, plaza))
     anotar_variantes("edificios/edificio4.tscn")
     bultos()

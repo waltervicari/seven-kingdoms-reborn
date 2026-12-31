@@ -77,7 +77,7 @@ static func _material(prioridad: int) -> ShaderMaterial:
 static func _anillo() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var perfil := [[0.72, Color(0, 0, 0, 0.0)], [0.78, Color(0, 0, 0, 0.45)], [0.80, Color(1, 1, 1, 1)], [0.95, Color(1, 1, 1, 1)], [0.97, Color(0, 0, 0, 0.45)], [1.04, Color(0, 0, 0, 0.0)]]
+	var perfil := [[0.80, Color(0, 0, 0, 0.0)], [0.86, Color(0, 0, 0, 0.40)], [0.875, Color(1, 1, 1, 1)], [0.95, Color(1, 1, 1, 1)], [0.965, Color(0, 0, 0, 0.40)], [1.03, Color(0, 0, 0, 0.0)]]
 	const LADOS := 40
 	for k in LADOS:
 		var a := Vector3(sin(TAU * k / LADOS), 0, cos(TAU * k / LADOS))

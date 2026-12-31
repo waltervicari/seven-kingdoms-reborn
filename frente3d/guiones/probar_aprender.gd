@@ -1,4 +1,4 @@
-# Las hojas para aprender: la Enciclopedia, los escenarios y las lecciones. Que se lean enteras en los ocho idiomas y en tres tamaños de ventana, con y sin partida, y que
+# Las hojas para aprender: la Enciclopedia, los escenarios y las lecciones. Que se lean enteras en los nueve idiomas y en tres tamaños de ventana, con y sin partida, y que
 # con el mouse se llegue a cada cosa, se empiece y se vuelva a donde se estaba. Que digan lo mismo que el 2D, y que la partida que se empieza sea la suya, lo
 # mira ./sk probar puente (prueba_aprender). La usa probar_mouse.gd: ./sk probar paneles3d, puente y jugar3d. GPL-3.0-or-later. Parte de 7k-moderno.
 extends RefCounted
@@ -89,7 +89,7 @@ func para_elegir(hoja: String, lista: MenuParaElegir) -> void:
 			lista.elegir(1)
 	i.menu.cerrar()
 	i.poner_idioma(antes, false)
-	_decir("la hoja de %s se lee entera en los ocho idiomas, con la ventana de 1080, 900 y 720, y sus botones no se corren: %d" % [hoja, miradas])
+	_decir("la hoja de %s se lee entera en los nueve idiomas, con la ventana de 1080, 900 y 720, y sus botones no se corren: %d" % [hoja, miradas])
 
 
 ## El 14, que está más abajo de lo que se ve: Arqueros desesperados. Se escribe un nombre, se deja la partida que había, y queda anotado como jugado.
@@ -162,7 +162,7 @@ func enciclopedia() -> void:
 					volver = esta
 	i.menu.cerrar()
 	i.poner_idioma(antes, false)
-	_decir("la Enciclopedia se lee entera en los ocho idiomas, con la ventana de 1080, 900 y 720, y sus botones no se corren: %d láminas" % miradas)
+	_decir("la Enciclopedia se lee entera en los nueve idiomas, con la ventana de 1080, 900 y 720, y sus botones no se corren: %d láminas" % miradas)
 
 
 ## Con el mouse, desde el menú, y de vuelta con Esc a donde se estaba.
@@ -303,7 +303,7 @@ func _tecla(cual: Key, escribe: int) -> void:
 	await m._cuadros(2)
 
 
-## De cada lección y en los ocho idiomas, las páginas más largas, las de botones con el nombre más largo, la primera y la última: el texto entra, no pisa a
+## De cada lección y en los nueve idiomas, las páginas más largas, las de botones con el nombre más largo, la primera y la última: el texto entra, no pisa a
 ## nadie, no llega a la mitad de la pantalla y las flechas no se corren.
 func paginas() -> void:
 	var antes := i.idioma
@@ -354,4 +354,4 @@ func paginas() -> void:
 	i.poner_idioma(antes, false)
 	l.empezar()
 	p.set_process(true)
-	_decir("el texto de las lecciones se lee entero en los ocho idiomas, con la ventana de 1080, 900 y 720: %d páginas" % miradas)
+	_decir("el texto de las lecciones se lee entero en los nueve idiomas, con la ventana de 1080, 900 y 720: %d páginas" % miradas)

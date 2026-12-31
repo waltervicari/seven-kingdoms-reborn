@@ -9,14 +9,14 @@ el costado este.
 
 Todo se arma derecho, con el frente al sur, y BASE lo gira y lo lleva a su lugar. Cada parte es una función de este módulo, con la malla primero y el
 material y el tono como parámetros: la variante de una etnia cambia eso y no el edificio. Cada piedra, viga, tabla y tablón va suelto y apoyado.
-GPL-3.0-or-later. Parte de 7k-moderno.
+La obra y el derrumbe, en posada_obra.py. GPL-3.0-or-later. Parte de 7k-moderno.
 """
 import functools
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "normandos"))
+sys.path[:0] = [str(pathlib.Path(__file__).parents[1] / "normandos"), str(pathlib.Path(__file__).parent)]
 import malla  # noqa: E402
 import obra as O  # noqa: E402
 import objetos as ob  # noqa: E402
@@ -768,14 +768,13 @@ def armar():
     al_pie(m); van("suelo")
     print("  " + ", ".join(cuenta), flush=True)
     O.cerrar(m, 5, .012)
-    LUGARES.update({"Humo": boca, "Farol": punta, "LuzDeAdentro": BASE @ V((.36, -.20, .46)),
-                    # de dónde salen el humo y las llamas del daño: el lomo del techo, el piso de la terraza y la ventana del frente
-                    "fuego_1": BASE @ V((CU + .20, CV + .02, z_techo(.20) + .12)), "fuego_2": BASE @ V((.33, .12, TZ + .06)), "fuego_3": BASE @ V((CU, CV - D2 / 2 - .10, 1.50))})
+    LUGARES.update({"Humo": boca, "Farol": punta, "LuzDeAdentro": BASE @ V((.36, -.20, .46))})
     return {"posada": m}
 
 
 if __name__ == "__main__":
-    taller.sacar("posada", armar, (1024, 1024), 5, salida=taller.COMUNES)
+    import posada_obra
+    taller.sacar("posada", armar, (1024, 1024), 5, salida=taller.COMUNES, obras=taller.con_obra({"posada": posada_obra}, sys.modules[__name__], O, ob))
     escena = "edificios/edificio3.tscn"
     if (taller.RAIZ / "frente3d/escenas" / escena).exists():
         taller.anotar(escena, LUGARES)

@@ -83,6 +83,9 @@ void fragment() {
 		metal *= mena;
 		limpio = mena * (1.0 - oxido);
 	}
+#ifdef ARIDO
+	c *= mix(1.0, 0.70, capas * smoothstep(0.65, 0.05, lugar.y - textureLod(mapa_alturas, uv_mundo(adentro(lugar.xz)), 0.0).x + (r.z - 0.5) * 0.30));      // al pie, más cargado: es lo que lo despega del llano
+#endif
 	c *= mix(0.42, 1.10, dato.x);                                        // rincones oscuros, filos claros
 
 	vec2 um = uv_mundo(adentro(lugar.xz));                              // un filo puede asomar afuera del mapa
@@ -97,7 +100,10 @@ void fragment() {
 	float pie = smoothstep(0.24, 0.02, lugar.y - alt.x + (r.z - 0.5) * 0.16 + (mancha.x - 0.5) * 0.16) * step(alt.x, lugar.y + 0.4);
 	vec3 tierra = texture(suelo_color, vec3(lugar.xz * 0.25, 2.0)).rgb;
 #ifdef NEVADO
-	pie *= 1.0 - limpia;
+	// contra la piedra, el viento amontona: la nieve sube por el pie, más de un lado que del otro
+	float monton = smoothstep(0.42, 0.06, lugar.y - alt.x + (r.z - 0.5) * 0.14 + (mancha.x - 0.5) * 0.22 + 0.16 * dot(n.xz, AL_SOL)) * step(alt.x, lugar.y + 0.4) * (1.0 - limpia);
+	c = mix(c, hierba * vec3(0.96, 1.0, 1.05), monton * 0.92);
+	pie = 0.0;
 #endif
 	c = mix(c, mix(tierra * 0.62, hierba * 0.75, 0.5 * verdor), pie * (0.85 - 0.60 * mena) * (1.0 - es_meseta(alta)));
 	// arriba, la tierra oscura baja sobre la roca y se corta por manchas: no hay una línea entre las dos
@@ -110,6 +116,7 @@ void fragment() {
 	labio *= 1.0 - limpia;
 #endif
 	c = mix(c, mix(tierra * TIERRA_ALTA, hierba, smoothstep(LABIO.x, LABIO.y, mancha.y) * 0.8), labio * 0.92);
+	c *= mix(1.0, 0.72, lluvia);
 	if (nieve > 0.0) {      // la que se junta mientras nieva: en lo que mira para arriba, de a manchones
 		float cae = nieve * se_junta(um) * (1.0 - limpia) * smoothstep(0.35, 0.80, m.y + (r.y - 0.5) * 0.4);
 		c = mix(c, NIEVE, smoothstep(-0.10, 0.40, cae * 1.15 - mancha.y * 0.45 - mancha.x * 0.25));
@@ -119,7 +126,7 @@ void fragment() {
 	ALBEDO = c;
 	AO = clamp(dato.x * ao, 0.42 * capas, 1.0);           // en la sombra sólo queda la luz del cielo: sin piso, el pie era una raya negra
 	AO_LIGHT_AFFECT = 0.30;
-	ROUGHNESS = mix(0.88 - 0.22 * limpio, 0.30, metal);
+	ROUGHNESS = mix(0.88 - 0.22 * limpio, 0.30, metal) * mix(1.0, 0.62, lluvia);
 	SPECULAR = 0.3 + 0.1 * limpio - 0.15 * (mena - limpio);
 	METALLIC = 0.55 * metal;
 }

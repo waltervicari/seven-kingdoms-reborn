@@ -147,6 +147,22 @@ void sonidos_juntar()
 			pendientes.push_back(sim_events[i]);
 }
 
+// Cada uno suena en el cuadro de su caída que dice la tabla del juego: se anotan todos, y suena ése
+void sonido_al_caer(char clase, int cual, int x, int y)
+{
+	SimEvent e = {};
+	e.type = SIM_SOUND;
+	e.sound.type = SIM_SOUND_NEAR;
+	e.sound.subject_type = clase;
+	e.sound.subject_id = cual;
+	e.sound.x_loc = x;
+	e.sound.y_loc = y;
+	strcpy(e.sound.name, "DIE");
+	int cuadros = clase == 'S' ? sprite_res[cual]->die.frame_count : 1;
+	for( e.sound.frame = 1; e.sound.frame <= cuadros; e.sound.frame++ )
+		pendientes.push_back(e);
+}
+
 // Después de cada paso, donde el 2D dibuja
 void sonidos_del_clima()
 {

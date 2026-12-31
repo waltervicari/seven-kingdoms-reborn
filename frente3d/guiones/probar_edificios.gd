@@ -1,6 +1,6 @@
 # Los edificios con modelo: que cada escena de escenas/edificios cumpla el contrato (guiones/edificio3d.gd, docs/propuestas/edificios/guia.md) y que en una
 # partida muestren lo que dice la foto. Los tipos que todavía no tienen escena se prueban con el edificio de ejemplo, hecho con cajas.
-# La llama comprobar3d.gd con --prueba=edificios; con --pasos=N, cuántos se juegan. GPL-3.0-or-later. Parte de 7k-moderno.
+# La llama comprobar3d.gd con --prueba=edificios; con --pasos=N, cuántos se juegan, y con --guaridas=1, sólo las escenas. GPL-3.0-or-later. Parte de 7k-moderno.
 extends RefCounted
 
 const EJEMPLO := "res://escenas/ejemplo_edificio/edificio.tscn"
@@ -10,6 +10,7 @@ const LOS_DE_PARTES := [1, 3, 7, 9]     # qué tipos lo llevan mientras no tiene
 # prueban las dos cosas: en la semilla 42 esos reinos hacen siete y venden dos posadas
 const Y_ADEMAS := [3, 7]
 const DE_ETNIA := 1
+const DE_VARIOS := [2, 4, 5, 6, 7, 8]    # los que hace cualquier reino: en ellos se prueba qué escena lleva cada etnia
 const HUELLAS := {1: Vector2i(4, 4), 7: Vector2i(2, 3), 10: Vector2i(4, 4)}
 const ANDAMIO := 3000                   # triángulos del de la obra que se hace sola (obra_sola.gd): se paga en las dos distancias
 const SOMBREADORES := ["edificio", "viento", "caravana_quieta"]      # cada edificio tiene su .tres, con su mapa propio; el sombreador es uno solo (arte/normandos/LEEME.md)
@@ -21,6 +22,7 @@ const EN_OBRA := [12000, 6000]
 const SE_SALE := 0.13                   # de la huella; y un alero, más arriba de ALERO, hasta SALE_EL_ALERO
 const ALERO := 0.45
 const SALE_EL_ALERO := 0.35
+const UN_CUADRO_CADA := 200              # pasos: ver _un_cuadro()
 const MEGAS := 6.0                       # los .glb del edificio, juntos: 5, y uno más porque cada vértice lleva su número de pieza
 
 var p: Partida3D
@@ -39,7 +41,10 @@ func correr() -> Dictionary:
 	for archivo in ResourceLoader.list_directory(Entidades3D.EDIFICIOS):
 		if archivo.ends_with(".tscn"):
 			r.escenas[archivo.get_basename()] = _escena(Entidades3D.EDIFICIOS + "/" + archivo, int(archivo.trim_prefix("edificio").get_slice("_", 0)))
-	r["partida"] = _partida(int(p.argumentos.get("pasos", "6000")))
+	r["guaridas"] = load("res://guiones/probar_guaridas.gd").new(p, falla).correr()
+	if p.argumentos.has("guaridas"):         # sólo eso: medio minuto
+		return r
+	r["partida"] = await _partida(int(p.argumentos.get("pasos", "6000")))
 	return r
 
 
@@ -235,6 +240,7 @@ func _se_toca(modelo: Node3D, y: float, giro: float) -> bool:
 ## Pone el edificio de ejemplo en todo lo que todavía no tiene modelo.
 static func con_ejemplo(p: Partida3D) -> void:
 	var e := p.entidades
+	e.de_fondo = false
 	for tipo in range(1, 11):
 		if not e.escenas.has("edificio%d" % tipo):
 			e.escenas["edificio%d" % tipo] = POR_PARTES if tipo in LOS_DE_PARTES else EJEMPLO
@@ -245,6 +251,17 @@ static func con_ejemplo(p: Partida3D) -> void:
 	for id in e._obras.keys():
 		e._demoler(id)
 	e.foto(p.sim)
+
+
+# Godot borra lo que se sacó con queue_free() recién al terminar el cuadro. Jugando pasa solo; acá, con 20.000 pasos de corrido, se juntaban 11.000 mallas ya
+# sacadas, cada una con su lugar para las variables por instancia, y se llenaba el cupo. En pausa, para que en ese
+# cuadro nada se mueva con el reloj de verdad.
+func _un_cuadro() -> void:
+	var t := p.get_tree()
+	t.paused = true
+	await t.process_frame                # si no empezó ninguno todavía, éste es el que estaba en curso
+	await t.process_frame
+	t.paused = false
 
 
 func _partida(pasos: int) -> Dictionary:
@@ -278,9 +295,12 @@ func _partida(pasos: int) -> Dictionary:
 			e._construir_de_a_poco(1.0)
 			e._derrumbar(1.0 / 12.0)
 		_contra_la_foto(nodos, vistas, visto, antes)
+		if k % UN_CUADRO_CADA == UN_CUADRO_CADA - 1:
+			await _un_cuadro()
 	_la_pausa()
 	_los_limites()
-	visto["de_su_etnia"] = _segun_la_etnia()
+	await _un_cuadro()
+	visto["de_su_etnia"] = await _segun_la_etnia()
 	visto["etapas"] = {}
 	for tipo in vistas:
 		visto.etapas["edificio%d" % tipo] = vistas[tipo].keys()
@@ -428,16 +448,25 @@ func _tapado(h: Rect2i) -> bool:
 	return false
 
 
-# Con una escena edificioTIPO_etniaRAZA, la llevan los reinos cuyo rey es de esa gente y nadie más; y no cambia aunque cambie el rey
+# Con una escena edificioTIPO_etniaRAZA, la llevan los reinos cuyo rey es de esa gente y nadie más; y no cambia aunque cambie el rey. Los demás llevan
+# la de todos. Primero, con las escenas que hay; después se elige un tipo y se le dejan sólo la de todos y la de una etnia: así las dos cosas se
+# prueban igual cuando ya no le falta ninguna
 func _segun_la_etnia() -> int:
 	var e := p.entidades
 	var suyo := func(id: int) -> String: return e._obras[id].nodo.scene_file_path
 	var f := p.sim.edificios()
+	for i in range(0, f.size(), Simulacion.EDIFICIO_CAMPOS):
+		var id := f[i + Simulacion.EDIFICIO_ID]
+		var t := f[i + Simulacion.EDIFICIO_TIPO]
+		if t in DE_VARIOS and e._etnias.has(id) and e._obras.has(id) and e._obras[id].nodo:
+			var toca: String = e.escenas.get("edificio%d_etnia%d" % [t, e._etnias[id]], e.escenas["edificio%d" % t])
+			if suyo.call(id) != toca:
+				falla.call("el edificio %d, de la etnia %d, lleva %s y le toca %s" % [id, e._etnias[id], suyo.call(id).get_file(), toca.get_file()])
 	var tipo := 0                          # uno de los comunes, que sea de varios reinos
 	var quienes := {}
 	for i in range(0, f.size(), Simulacion.EDIFICIO_CAMPOS):
 		var t := f[i + Simulacion.EDIFICIO_TIPO]
-		if t in [2, 4, 5, 6, 7, 8] and not e.escenas.keys().any(func(k: String) -> bool: return k.begins_with("edificio%d_" % t)) and f[i + Simulacion.EDIFICIO_REINO]:
+		if t in DE_VARIOS and f[i + Simulacion.EDIFICIO_REINO]:
 			if not quienes.has(t):
 				quienes[t] = {}
 			quienes[t][e.etnia_de(f[i + Simulacion.EDIFICIO_ID], f[i + Simulacion.EDIFICIO_REINO])] = true
@@ -447,13 +476,18 @@ func _segun_la_etnia() -> int:
 	if tipo == 0 or quienes[tipo].size() < 2:
 		return 0
 	var etnia: int = quienes[tipo].keys()[0]
-	var otra: String = POR_PARTES if e.ficha(tipo).escena.resource_path != POR_PARTES else EJEMPLO
-	var clave := "edificio%d_etnia%d" % [tipo, etnia]
-	e.escenas[clave] = otra
+	var las_que_hay := e.escenas.duplicate()
+	for k: String in las_que_hay:
+		if k.begins_with("edificio%d_" % tipo):
+			e.escenas.erase(k)
+	var comun: String = e.escenas["edificio%d" % tipo]
+	var otra: String = POR_PARTES if comun != POR_PARTES else EJEMPLO
+	e.escenas["edificio%d_etnia%d" % [tipo, etnia]] = otra
 	e.leer_fichas()
 	var de_todos := e._razas.duplicate()
 	var con := e._etnias.duplicate()       # con qué rey se vio cada uno
 	var cuantos := 0
+	var de_los_demas := 0
 	for r: int in e._razas:
 		if e.etnia_de(-r, r) != e._razas[r]:
 			falla.call("un edificio nuevo del reino %d no sale con la etnia de su rey" % r)
@@ -471,14 +505,20 @@ func _segun_la_etnia() -> int:
 				continue
 			var es_suyo: bool = con[id] == etnia
 			cuantos += int(es_suyo and vuelta == 0)
+			de_los_demas += int(not es_suyo and vuelta == 0)
+			if not es_suyo and not suyo.call(id) in [comun, otra]:
+				falla.call("el edificio %d, de la etnia %d, que no tiene escena, no lleva la de todos: %s" % [id, con[id], suyo.call(id).get_file()])
 			if (suyo.call(id) == otra) != es_suyo:
 				falla.call("el edificio %d, de un rey de la etnia %d%s, %s la escena de la etnia %d" % [id, con[id],
 						", que después cambió" if vuelta else "", "no lleva" if es_suyo else "lleva", etnia])
+		await _un_cuadro()
 	e._razas = de_todos
-	e.escenas.erase(clave)
+	e.escenas = las_que_hay
 	e.leer_fichas()
 	if cuantos == 0:
 		falla.call("ningún edificio llevó la escena de su etnia")
+	if de_los_demas == 0:
+		falla.call("ningún edificio de una etnia sin escena llevó la de todos")
 	return cuantos
 
 

@@ -378,4 +378,6 @@ def duraznero(m):
 COSAS = {f.__name__: f for f in (huerta, mastil, portal, carretilla, vasijas, sauce_lloron, duraznero)}
 
 if __name__ == "__main__":
-    etnia.sacar_pueblo(D, CASAS, COSAS, S.bandera())
+    import taller  # primero: es el que deja a mano el paquete armado
+    import casas_obra
+    etnia.sacar_pueblo(D, CASAS, COSAS, S.bandera(), obras=taller.con_casas("china_pueblo", casas_obra, sys.modules[__name__], S, C, ob))

@@ -9,10 +9,12 @@ stencil_mode write, 2;      // tapa: al que quede detrás se lo ve como silueta 
 #include "res://arte/normandos/edificio.gdshaderinc"
 
 uniform sampler2D grietas : hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;     // R: grietas; G: manchas
+uniform float cuarteado : hint_range(0.0, 1.0) = 1.0;               // 0: lo que no se raja, como la nieve y la paja
 uniform vec3 color_polvo : source_color = vec3(0.56, 0.49, 0.40);
 uniform vec4 focos[3];                                            // de dónde sale el humo cuando está dañado; w = cuánto pesa
 
 varying float suelta;
+varying flat float planta;                                        // 1 en las hojas
 varying vec3 lugar;                                               // dónde va, en el edificio terminado
 
 void vertex() {
@@ -24,6 +26,7 @@ void vertex() {
 	NORMAL = n;
 	TANGENT = tg;
 	suelta = s;
+	planta = pz_malla != PZ_UTILERIA && int(texelFetch(pz_tabla, ivec2(int(max(CUSTOM0.x, 0.0) + 0.5), 3), 0).z + 0.5) == 5 ? 1.0 : 0.0;
 }
 
 void fragment() {
@@ -48,7 +51,7 @@ void fragment() {
 		rugosa = mix(rugosa, 0.97, h);
 		// grietas, más donde manda el ruido
 		float zona = smoothstep(1.05 - 0.75 * falta, 1.25 - 0.75 * falta, marca.g + 0.12);
-		float r = marca.r * zona * smoothstep(0.28, 0.6, falta);
+		float r = marca.r * zona * smoothstep(0.28, 0.6, falta) * cuarteado;
 		base *= 1.0 - 0.88 * r;
 		oscuro *= 1.0 - 0.5 * r;
 	}
@@ -57,6 +60,8 @@ void fragment() {
 		base = mix(base, color_polvo * (0.45 + 0.75 * luz), clamp(p, 0.0, 0.55));
 	}
 	oscuro = mix(oscuro, max(oscuro, 0.80), suelta);
+	if (planta > 0.5 && !FRONT_FACING)       // el revés de una hoja se alumbra como el derecho: Godot le da vuelta la normal, y las que traen las dos caras salían negras
+		NORMAL = -NORMAL;
 	ALBEDO = base;
 	NORMAL_MAP = texture(atlas_normal, UV).rgb;
 	NORMAL_MAP_DEPTH = fuerza_normal;

@@ -32,7 +32,7 @@ func _bien(que: bool, dice: String) -> void:
 
 func _salir() -> void:
 	print("RED %s fallas=%d" % ["bien" if fallas == 0 else "mal", fallas])
-	get_tree().quit(1 if fallas else 0)
+	Entidades3D.salir(get_tree(), 1 if fallas else 0)
 
 
 func _foto(nombre: String) -> void:

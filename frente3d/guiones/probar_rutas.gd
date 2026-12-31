@@ -32,6 +32,9 @@ func correr(mitad := "") -> void:
 	for clase: int in clases:
 		if (mitad == "" or (clase in PRIMERAS) == (mitad == "1")) and i.entidades.lugares.has(clases[clase]):
 			await _seguir(clase, clases[clase])
+	if mitad != "2":
+		await _de_a_muchos()                # al final: la guarnición sale, y la partida ya es otra
+		await _en_plena_pelea()
 	if mitad == "1":
 		return
 	await _lo_ajeno()
@@ -149,6 +152,181 @@ func _de_paso(id: int) -> void:
 		await m._guardar("rutas-de-paso")
 
 
+# Con más de GRUPO elegidas, los caminos repetidos los dibuja una sola; pero nadie puede quedar sin camino, ni se puede perder un destino
+func _de_a_muchos() -> void:
+	for e: PackedInt32Array in m.filas(p.sim.edificios(), Simulacion.EDIFICIO_CAMPOS):      # la guarnición, afuera
+		if e[Simulacion.EDIFICIO_PROPIO] == 1 and e[Simulacion.EDIFICIO_TIPO] == m.FUERTE:
+			i.eleccion.elegir("e", [e[Simulacion.EDIFICIO_ID]])
+			await m._cuadros(3)
+			i.dar(Simulacion.ORDEN_PATRULLAR, PackedInt32Array([e[Simulacion.EDIFICIO_RECNO]]))
+	await m._pausa(false)
+	await m.esperar(func() -> bool: return i.entidades.lugares.keys().filter(func(id: int) -> bool: return i.indice.clase(id) == "u" and i.indice.es_propio(id)).size() >= 16, 200, "sale la guarnición")
+	await m._pausa(true)
+	var gente := []
+	var otra := 0                   # la más cercana que no es gente ni caravana, que no se manda con un clic
+	for u: PackedInt32Array in m.filas(p.sim.unidades(), Simulacion.UNIDAD_CAMPOS):
+		if u[Simulacion.UNIDAD_PROPIA] and i.entidades.lugares.has(u[0]):
+			if u[Simulacion.UNIDAD_CLASE] == 72:
+				gente.append(u[0])
+			elif u[Simulacion.UNIDAD_CLASE] != 67 and u[Simulacion.UNIDAD_MOVIL] != 83:
+				otra = u[0]
+	# las más juntas, y la más apartada
+	var medio: Vector2 = _donde(gente[0])
+	gente.sort_custom(func(a: int, b: int) -> bool: return _donde(a).distance_squared_to(medio) < _donde(b).distance_squared_to(medio))
+	var lejos: int = gente[-1]
+	var todas := gente
+	gente = gente.slice(0, 12)
+	if not m.comprobar(gente.size() >= 8 and not lejos in gente, "hay gente para mandar junta: %d" % gente.size()):
+		return
+	var c := Vector2i(medio + Vector2.ONE * Mapa3D.MITAD)
+	var hacia := Vector2i(1 if c.x < 100 else -1, 1 if c.y < 100 else -1)
+	var a := gente.slice(0, gente.size() / 2)
+	var b := gente.slice(gente.size() / 2)
+	await _mandar_y_mirar("una orden", [[gente, [Vector2i(16, 6)]]], c, hacia)
+	m.comprobar(_solas() < gente.size(), "una orden a %d: la dibujan %d" % [gente.size(), _solas()])
+	await _mandar_y_mirar("dos órdenes a 10 casilleros", [[a, [Vector2i(16, 0)]], [b, [Vector2i(16, 10)]]], c, hacia)
+	await _mandar_y_mirar("el mismo punto de paso y dos finales", [[a, [Vector2i(10, 4), Vector2i(22, 0)]], [b, [Vector2i(10, 4), Vector2i(16, 20)]]], c, hacia)
+	# de dos lados distintos, al medio de los demás: el camino de una no le sirve a la otra
+	var sola := func(id: int) -> float: return minf(_donde(id).distance_to(medio), _donde(id).distance_to(_donde(lejos)))
+	var opuesta: int = todas.reduce(func(x: int, y: int) -> int: return x if sola.call(x) >= sola.call(y) else y)
+	await _mandar_y_mirar("dos apartadas, a %d y %d casilleros" % [_donde(lejos).distance_to(medio), sola.call(opuesta)], [[gente + [lejos, opuesta], [Vector2i.ZERO]]], c, hacia)
+	m.comprobar(sola.call(opuesta) > 10.0 and not i.marcas._la_lleva_otra(lejos) and not i.marcas._la_lleva_otra(opuesta), "las dos apartadas dibujan el suyo")
+	if otra:
+		await _mandar_y_mirar("una de otra clase", [[gente + [otra], [Vector2i(12, 4)]]], c, hacia)
+	i.eleccion.elegir("", [])
+
+
+# Atacan el pueblo ajeno más cercano: quien ya pegó da pasitos de un enemigo a otro, y eso no se dibuja. Si en el medio se manda a dos lejos, su camino está enseguida
+func _en_plena_pelea() -> void:
+	var gente: Array[int] = []
+	for u: PackedInt32Array in m.filas(p.sim.unidades(), Simulacion.UNIDAD_CAMPOS):
+		if u[Simulacion.UNIDAD_PROPIA] and u[Simulacion.UNIDAD_CLASE] == 72 and i.entidades.lugares.has(u[0]):
+			gente.append(u[0])
+	var pueblos: Array = m.filas(p.sim.pueblos(), Simulacion.PUEBLO_CAMPOS).filter(func(f: PackedInt32Array) -> bool: return not i.indice.es_propio(f[0]))
+	var medio := _donde(gente[0]) + Vector2.ONE * Mapa3D.MITAD
+	pueblos.sort_custom(func(a: PackedInt32Array, b: PackedInt32Array) -> bool:
+		return Vector2(i.indice.huella(a[0]).get_center()).distance_to(medio) < Vector2(i.indice.huella(b[0]).get_center()).distance_to(medio))
+	var pueblo: int = pueblos[0][0]
+	i.eleccion.elegir("u", gente)
+	i.eleccion.mandar_a(i.indice.huella(pueblo).get_center(), pueblo)
+	await m._cuadros(6)
+	m.comprobar(_solas() > 0, "la orden de atacar se ve: la dibujan %d de %d" % [_solas(), gente.size()])
+	await m._pausa(false)
+	var pegaron := {}
+	var pasitos := {}
+	var mira := func() -> void:
+		var u := i.indice.unidades
+		for id in gente:
+			if i.indice.esta(id) and u[i.indice.fila(id) + Simulacion.UNIDAD_ACCION] == 5:
+				pegaron[id] = true
+	var ya := func() -> bool:
+		mira.call()
+		return pegaron.size() >= 4
+	if not await m.esperar(ya, 2500, "llegan y pelean"):
+		await m._pausa(true)
+		i.eleccion.elegir("", [])
+		return
+	var hasta := p.pasos + 200
+	var lineas := 0                 # las que se ven a la vez, como mucho
+	var dan := {}                   # las que caminaron un poco después de pegar: si no hay, no se probó nada
+	while p.pasos < hasta and p.sigue:
+		await m.get_tree().process_frame
+		for id: int in pegaron:
+			var r: Dictionary = i.marcas._rutas.get(id, {})
+			if r and r.sale != Vector2.INF and r.pasos.is_empty() and _donde(id).distance_to(r.fin) < 10.0 and r.falta < 10.0:
+				dan[id] = true
+				if id in _dibujan():
+					pasitos[id] = true
+		lineas = maxi(lineas, _solas())
+		mira.call()
+	m.comprobar(dan.size() >= 2 and pasitos.is_empty(), "en la pelea, los pasitos de %d no dibujan camino, y hay %d a la vez como mucho%s" % [dan.size(), lineas, "" if pasitos.is_empty() else ": sí el de %s" % str(pasitos.keys())])
+	await m._pausa(true)
+	for cuanto: int in [25, 12]:                    # el doble clic: marchan sin contestar los golpes. El corto es más corto que lo que se calla
+		var quedan := pegaron.keys().filter(func(id: int) -> bool: return i.indice.esta(id) and i.entidades.lugares.has(id))
+		quedan.sort_custom(func(a: int, b: int) -> bool: return i.indice.unidades[i.indice.fila(a) + Simulacion.UNIDAD_VIDA] > i.indice.unidades[i.indice.fila(b) + Simulacion.UNIDAD_VIDA])
+		var dos: Array[int] = []        # los más sanos, para que lleguen
+		dos.assign(quedan.slice(0, 2))
+		if not m.comprobar(dos.size() == 2, "quedan dos que pelearon"):
+			break
+		gente.assign(gente.filter(i.indice.esta))
+		var c := Vector2i(_donde(dos[0]) + Vector2.ONE * Mapa3D.MITAD)
+		var va := c + Vector2i(cuanto if c.x < 100 else -cuanto, 5 if c.y < 100 else -5)
+		i.eleccion.elegir("u", dos)
+		i.eleccion.mandar_a(va, 0, true)
+		i.eleccion.elegir("u", gente)
+		await m._cuadros(3)
+		m.comprobar(_sin_camino(dos).is_empty() and _dibujan().any(func(id: int) -> bool: return id in dos), "a dos que peleaban se las manda a %d: su camino se ve enseguida" % cuanto)
+		await m._pausa(false)
+		var desde := p.pasos
+		var andan := 0
+		var sin := {}
+		while p.pasos < desde + 45 and p.sigue:
+			await m.get_tree().process_frame
+			if p.pasos > desde + 20:                 # cuando ya no es una orden recién dada
+				andan += int(dos.any(func(id: int) -> bool: return i.marcas._rutas.get(id, {}).get("sale", Vector2.INF) != Vector2.INF))
+				for id: int in _sin_camino(dos):
+					sin[id] = true
+		await m._pausa(true)
+		m.comprobar(andan > 10 and sin.is_empty(), "y mientras andan se sigue viendo: %d cuadros%s" % [andan, "" if sin.is_empty() else "; sin él, %s" % str(sin.keys())])
+	i.eleccion.elegir("", [])
+
+
+# De éstas, las que van a algún lado y no tienen su camino, ni una que se lo dibuje
+func _sin_camino(ids: Array[int]) -> Array:
+	return ids.filter(func(id: int) -> bool:
+		var r: Dictionary = i.marcas._rutas.get(id, {})
+		return not r.is_empty() and r.sale != Vector2.INF and not i.marcas._la_lleva_otra(id) and not id in _dibujan())
+
+
+# Cada orden es [quiénes, [por dónde, ..., a dónde]], en casilleros desde "c"
+func _mandar_y_mirar(que: String, ordenes: Array, c: Vector2i, hacia: Vector2i) -> void:
+	var todas: Array[int] = []
+	for o: Array in ordenes:
+		var ids: Array[int] = []
+		ids.assign(o[0])
+		i.eleccion.elegir("u", ids)
+		for va: Vector2i in o[1]:
+			i.eleccion.mandar_a(c + va * hacia, 0, false, o[1].size() > 1)
+		todas.append_array(ids)
+	i.eleccion.elegir("u", todas)
+	await m._cuadros(6)
+	_nadie_sin_su_linea(que, ordenes)
+
+
+# Cuántas dibujan su camino
+func _solas() -> int:
+	return _dibujan().size()
+
+
+func _dibujan() -> Array:
+	return i.marcas._rutas.keys().filter(func(id: int) -> bool: return i.marcas._rutas[id].sale != Vector2.INF and not i.marcas._rutas[id].callada and not i.marcas._la_lleva_otra(id))
+
+
+func _nadie_sin_su_linea(que: String, ordenes: Array) -> void:
+	var piezas := _dibujado()
+	var de_paso := _dibujado(true)
+	var andan := 0
+	var sin := []
+	var u := i.indice.unidades
+	for o: Array in ordenes:
+		for id: int in o[0]:
+			var r: Dictionary = i.marcas._rutas.get(id, {})
+			if r.is_empty() or r.sale == Vector2.INF:
+				continue
+			andan += 1
+			var otra: int = i.marcas._manda.get(id, id)
+			var suya := _aparte(_donde(id), piezas) < 0.05
+			var al_lado: bool = otra != id and otra in o[0] and _aparte(_donde(id), piezas) < 10.0 \
+					and u[i.indice.fila(id) + Simulacion.UNIDAD_CLASE] == u[i.indice.fila(otra) + Simulacion.UNIDAD_CLASE]
+			# donde termina: su camino, o el del grupo, que llega al lado; y por lo no explorado, la raya
+			var llega: bool = _aparte(r.fin, piezas) < (8.0 if i.marcas._manda.has(id) else 0.05) or i.marcas.rumbos.get(otra, Vector2.INF).distance_to(r.fin) < 8.0
+			for q: Vector2 in r.pasos:
+				llega = llega and _aparte(q, de_paso) < 0.05
+			if not (suya or al_lado) or not llega:
+				sin.append(id)
+	m.comprobar(andan >= 7 and sin.is_empty(), "%s: las %d que andan tienen su camino, propio o al lado, hasta su destino; lo dibujan %d%s" % [que, andan, _solas(), "" if sin.is_empty() else "; sin él, %s" % str(sin)])
+
+
 func _la_opcion(id: int) -> void:
 	i.eleccion.elegir("u", [id])
 	i.eleccion.mandar_a(Vector2i(_donde(id) + Vector2.ONE * Mapa3D.MITAD) + Vector2i(12, 6))
@@ -217,6 +395,7 @@ func _sin_explorar() -> void:
 		return
 	var desde := Vector2i(_donde(id) + Vector2.ONE * Mapa3D.MITAD)
 	var vistos := 0
+	var a_lo_oscuro := desde
 	for va: Vector2i in [Vector2i(40, 10), Vector2i(-40, 10), Vector2i(10, 40), Vector2i(10, -40), Vector2i(34, 34), Vector2i(-34, -34), Vector2i(-34, 34), Vector2i(34, -34)]:
 		if not Rect2i(4, 4, 192, 192).has_point(desde + va):
 			continue
@@ -227,6 +406,7 @@ func _sin_explorar() -> void:
 		if r.is_empty() or r.sale == Vector2.INF or i.marcas._conocido(r.fin):
 			continue
 		vistos += 1
+		a_lo_oscuro = desde + va
 		m.comprobar(r.oscuro != Vector2.INF and i.marcas._conocido(r.oscuro), "a lo que no se exploró, el camino se corta en lo último que se conoce")
 		var medio: Vector2 = (_donde(id) + r.fin) / 2.0
 		i.camara.mirar(medio.x, medio.y, 62.0)
@@ -256,3 +436,19 @@ func _sin_explorar() -> void:
 					delata += int(absf(d.r) + absf(d.g) + absf(d.b) > 0.02)
 		m.comprobar(miro > 5 and delata == 0, "y en lo negro no se ve por dónde va: %d puntos mirados, %d delatan" % [miro, delata])
 	m.comprobar(vistos > 0, "hubo a dónde mandarlo: %d" % vistos)
+	# y un grupo: una sola raya, y que se vea hasta dónde
+	await m._pausa(false)
+	var mios := func() -> Array:
+		return i.entidades.lugares.keys().filter(func(cual: int) -> bool: return i.indice.clase(cual) == "u" and i.indice.es_propio(cual) and i.indice.unidades[i.indice.fila(cual) + Simulacion.UNIDAD_CLASE] == 72)
+	for k in 8:
+		p.sim.reclutar(mio[Simulacion.PUEBLO_RECNO], mio[Simulacion.PUEBLO_RAZA])
+		await m.esperar(func() -> bool: return mios.call().size() >= k + 2, 100, "sale otro")
+	await m._pausa(true)
+	var c := Vector2i(_donde(id) + Vector2.ONE * Mapa3D.MITAD)
+	await _mandar_y_mirar("a lo no explorado", [[mios.call(), [a_lo_oscuro - c]]], c, Vector2i.ONE)
+	m.comprobar(i.marcas.rumbos.size() == _solas() and _solas() < 4 and not i.marcas._manda.is_empty(), "a lo no explorado va una raya por cada camino dibujado: %d de %d" % [i.marcas.rumbos.size(), _solas()])
+	var medio: Vector2 = Vector2(a_lo_oscuro) - Vector2.ONE * Mapa3D.MITAD
+	i.camara.mirar(medio.x, medio.y, 40.0)
+	await m._cuadros(20)
+	if m.carpeta:
+		await m._guardar("rutas-grupo-sin-explorar")

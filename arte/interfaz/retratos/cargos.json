@@ -1,0 +1,29 @@
+{
+ "bustos": {
+  "todos": {"clip": "quieto", "t": 0.2, "giro": -8, "inclina": 3, "alto": 0.89, "ancho": 0.31, "fondo": "5a0e0b", "tono": 0.37},
+  "rey": {"tono": 0.13, "giro": -2, "ancho": 0.38, "alto": 0.92},
+  "general": {"tono": 0.37, "giro": -12, "ancho": 0.38, "alto": 0.92},
+  "soldado": {"tono": 0.62, "giro": 18, "ancho": 0.38, "alto": 0.92},
+  "aldeano": {"tono": 0.37, "giro": 6, "ancho": 0.33, "alto": 0.9},
+  "constructor": {"tono": 0.62, "giro": 24, "ancho": 0.35, "alto": 0.9},
+  "minero": {"tono": 0.62, "giro": -24, "ancho": 0.37},
+  "obrero": {"tono": 0.37, "giro": 14, "ancho": 0.39, "alto": 0.85},
+  "cientifico": {"tono": 0.13, "giro": 4, "ancho": 0.35, "alto": 0.91},
+  "china:rey": {"tono": 0.62},
+  "persa:rey": {"tono": 0.37},
+  "mogola:rey": {"tono": 0.37},
+  "normanda:soldado": {"tono": 0.37, "giro": 16, "ancho": 0.42, "alto": 0.84},
+  "normanda:general": {"tono": 0.37, "ancho": 0.4, "alto": 0.89, "giro": 4},
+  "griega:rey": {"tono": 0.13, "alto": 0.93, "ancho": 0.38},
+  "maya:rey": {"tono": 0.37, "ancho": 0.42},
+  "zulu:rey": {"ancho": 0.42},
+  "egipcia:rey": {"tono": 0.37, "alto": 0.94, "ancho": 0.42, "giro": 12},
+  "egipcia:soldado": {"alto": 0.94, "ancho": 0.4},
+  "griega:aldeano": {"tono": 0.62},
+  "griega:general": {"tono": 0.37, "alto": 0.93, "ancho": 0.38, "giro": 10},
+  "maya:minero": {"tono": 0.37},
+  "maya:cientifico": {"alto": 0.93, "ancho": 0.38},
+  "persa:cientifico": {"alto": 0.93, "ancho": 0.38},
+  "japonesa:cientifico": {"alto": 0.93, "ancho": 0.38}
+ }
+}

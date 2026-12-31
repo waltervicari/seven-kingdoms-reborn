@@ -63,7 +63,7 @@ class Casa:
 
 @pieza
 def cabeza(m, casa):
-    manto(m, casa.f, 28, 44, "roca", 1, 4, casa.piel, lejos=.6, cerrado=True, dentro=lambda u, v: casa.c + ARRIBA * (.3 + 1.2 * u) * casa.k, parte=(.36, 1))
+    manto(m, casa.f, 28, 44, "roca", 1, 4, casa.piel, lejos=.6, cerrado=True, dentro=lambda u, v: casa.c + ARRIBA * (.3 + 1.2 * u) * casa.k, parte=(.36, 1), gajos=(5, 7))
 
 
 @pieza
@@ -225,8 +225,8 @@ def vasija(m, c, eje, r, sem):
         t = mez(t, (.74, .56, .38), suave(.42, .55, ruido(p, 5, sem + 6)) * .55 * suave(-.2, .3, n.z))
         return por(t, 1 + .16 * b)
     golpe = lambda p, u, v, e, d: p + d * r * (.05 * ruido(p, 2.0 / r, sem + 1) + .010 * math.sin(26 * u))
-    manto(m, de_perfil([(a * r, b * r) for a, b in VASIJA], c, eje, frente=(0, -1, 0), deforma=golpe), 18, 28, "revoque", 1, 2, tono, lejos=.6, dentro=lambda u, v: c, parte=(.22, 1), cerrado=True)
-    manto(m, de_perfil([(a * r, b * r) for a, b in ROSCA], c, eje, frente=(0, -1, 0)), 12, 24, "revoque", 1, 1, lejos=.6, tono=lambda p, n, u, v: por(mez(tono(p, n, u, v), (.48, .27, .155), .35), 1 - .5 * suave(.75, 1, u)), dentro=lambda u, v: c + V(eje).normalized() * r * .72 + (de_perfil([(.47 * r, .72 * r)] * 2, c, eje)(0, v) - c - V(eje).normalized() * r * .72), parte=(.5, .5), cerrado=True)
+    manto(m, de_perfil([(a * r, b * r) for a, b in VASIJA], c, eje, frente=(0, -1, 0), deforma=golpe), 18, 28, "revoque", 1, 2, tono, lejos=.6, dentro=lambda u, v: c, parte=(.22, 1), cerrado=True, gajos=(3, 5))
+    manto(m, de_perfil([(a * r, b * r) for a, b in ROSCA], c, eje, frente=(0, -1, 0)), 12, 24, "revoque", 1, 1, lejos=.6, tono=lambda p, n, u, v: por(mez(tono(p, n, u, v), (.48, .27, .155), .35), 1 - .5 * suave(.75, 1, u)), dentro=lambda u, v: c + V(eje).normalized() * r * .72 + (de_perfil([(.47 * r, .72 * r)] * 2, c, eje)(0, v) - c - V(eje).normalized() * r * .72), parte=(.5, .5), cerrado=True, gajos=(1, 4))
     e = V(eje).normalized()
     a = e.orthogonal().normalized()
     b = e.cross(a)
@@ -265,4 +265,7 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("guarida_ick", armar, (1024, 1024), 30, salida=taller.COMUNES)
+    import guarida_ick_obra
+    import guaridas_formas
+    taller.sacar("guarida_ick", armar, (1024, 1024), 30, salida=taller.COMUNES,
+                 obras=taller.con_obra({"guarida_ick": guarida_ick_obra}, sys.modules[__name__], guaridas_formas, O))

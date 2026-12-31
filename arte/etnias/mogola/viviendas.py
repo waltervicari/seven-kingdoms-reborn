@@ -312,4 +312,6 @@ def mango(m):
 COSAS = {f.__name__: f for f in (huerta, mastil, palanquin, alfarero, catre, banano, mango)}
 
 if __name__ == "__main__":
-    etnia.sacar_pueblo(D, CASAS, COSAS, T.pendon())
+    import taller  # primero: es el que deja a mano el paquete armado
+    import casas_obra
+    etnia.sacar_pueblo(D, CASAS, COSAS, T.pendon(), obras=taller.con_casas("mogola_pueblo", casas_obra, sys.modules[__name__], T, C, O, ob, K))

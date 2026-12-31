@@ -249,7 +249,7 @@ static void cartas(int reino)
 		snprintf(t, sizeof(t), mia ? _("To%s on %s :") : _("From%s on %s :"), (" " + icono('c', m->from_nation_recno == quien ? m->to_nation_recno : m->from_nation_recno)).c_str(), date.date_str(d.is_reply ? m->reply_date : m->date));
 		fila();
 		celda(t);
-		celda(m->msg_str(quien, d.is_reply));
+		celda(texto_de_reino(m->msg_str(quien, d.is_reply)));
 	}
 }
 

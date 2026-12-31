@@ -53,7 +53,7 @@ def _piel(p, n, u, v):
 
 @pieza
 def penon(m):
-    manto(m, cerro, 44, 66, "roca", 1, 6, _piel, lejos=.6, parte=(.46, 1), corre=(.4, 0), cerrado=True, dentro=lambda u, v: EJE + ARRIBA * min(2.9, PERFIL[min(9, int(u * 9))][1]))
+    manto(m, cerro, 44, 66, "roca", 1, 6, _piel, lejos=.6, parte=(.46, 1), corre=(.4, 0), cerrado=True, dentro=lambda u, v: EJE + ARRIBA * min(2.9, PERFIL[min(9, int(u * 9))][1]), gajos=(6, 9))
 
 
 def _lugar(u, v):
@@ -125,29 +125,30 @@ def ojos(m):
         ojo(m, p + n * r * .42, n + V(tuerce) * .8, r, piel, bola, 1.10 + .12 * (i % 3), parpado, caido)
 
 
+def huevo(m, c, eje, r, largo, piel, sem):
+    c, e = V(c), V(eje).normalized()
+
+    def tono(p, n, u, v):
+        q = (p - c).dot(ARRIBA) / r
+        t = mez(por(piel, (.40, .30, .28)), piel, suave(-.55, .55, q + .5 * ruido(p, 2.4, sem)))
+        return por(t, 1 + .16 * ruido(p, 6.0, sem + 2) - .30 * suave(.09, .0, abs(ruido(p, 2.6, sem + 5))))
+    s = e.cross(ARRIBA).normalized()                        # torneado de costado y estirado: la costura no queda en la punta que se ve
+
+    def estira(p, u, v, eje, d):
+        q = (p - c).dot(e)
+        p = p + e * q * ((largo / r) * (1 + .10 * q / r) - 1)
+        return p + (p - c).normalized() * r * (.10 * ruido(p, 2.0, sem + 8) + .03 * ruido(p, 7.0, sem + 9))
+    f = de_perfil([(0, r), (r * .52, r * .86), (r * .88, r * .47), (r, 0), (r * .88, -r * .47), (r * .52, -r * .86), (0, -r)], c, s, frente=ARRIBA, deforma=estira)
+    manto(m, f, 20, 30, "roca", 1, 2, tono, lejos=.6, dentro=lambda u, v: c, parte=(.17, 1), cerrado=True)
+
+
 @pieza
 def al_pie(m):
     """Los del suelo: dos bochas grises pegadas al cerro y dos huevos grandes caídos adelante, cerrados."""
-
-    def huevo(c, eje, r, largo, piel, sem):
-        c, e = V(c), V(eje).normalized()
-
-        def tono(p, n, u, v):
-            q = (p - c).dot(ARRIBA) / r
-            t = mez(por(piel, (.40, .30, .28)), piel, suave(-.55, .55, q + .5 * ruido(p, 2.4, sem)))
-            return por(t, 1 + .16 * ruido(p, 6.0, sem + 2) - .30 * suave(.09, .0, abs(ruido(p, 2.6, sem + 5))))
-        s = e.cross(ARRIBA).normalized()                        # torneado de costado y estirado: la costura no queda en la punta que se ve
-
-        def estira(p, u, v, eje, d):
-            q = (p - c).dot(e)
-            p = p + e * q * ((largo / r) * (1 + .10 * q / r) - 1)
-            return p + (p - c).normalized() * r * (.10 * ruido(p, 2.0, sem + 8) + .03 * ruido(p, 7.0, sem + 9))
-        f = de_perfil([(0, r), (r * .52, r * .86), (r * .88, r * .47), (r, 0), (r * .88, -r * .47), (r * .52, -r * .86), (0, -r)], c, s, frente=ARRIBA, deforma=estira)
-        manto(m, f, 20, 30, "roca", 1, 2, tono, lejos=.6, dentro=lambda u, v: c, parte=(.17, 1), cerrado=True)
-    huevo(S(1.30, .46, .34), S(.5, .35, .9), .46, .56, CENIZA, 51)
-    huevo(S(-1.34, .48, .36), S(-.25, .10, .9), .44, .62, (.40, .35, .34), 61)
-    huevo(S(-.98, 1.42, .30), S(.52, .80, .10), .44, .66, (1.48, .90, .56), 31)
-    huevo(S(1.16, 1.26, .30), S(.15, -.35, .9), .40, .48, (1.34, .86, .56), 41)
+    huevo(m, S(1.30, .46, .34), S(.5, .35, .9), .46, .56, CENIZA, 51)
+    huevo(m, S(-1.34, .48, .36), S(-.25, .10, .9), .44, .62, (.40, .35, .34), 61)
+    huevo(m, S(-.98, 1.42, .30), S(.52, .80, .10), .44, .66, (1.48, .90, .56), 31)
+    huevo(m, S(1.16, 1.26, .30), S(.15, -.35, .9), .40, .48, (1.34, .86, .56), 41)
 
 
 SUELTAS = [(-1.62, 1.02, .10, PARDO), (-1.74, .62, .07, NEGRO), (-.36, 1.80, .075, ROJIZO), (.10, 1.72, .11, PARDO), (.52, 1.78, .06, NEGRO), (.66, 1.60, .09, CREMA), (1.66, 1.02, .09, CENIZA), (1.80, .72, .06, PARDO),
@@ -173,4 +174,7 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("guarida_karrotten", armar, (1024, 1024), 21, salida=taller.COMUNES)
+    import guarida_karrotten_obra
+    import guaridas_formas
+    taller.sacar("guarida_karrotten", armar, (1024, 1024), 21, salida=taller.COMUNES,
+                 obras=taller.con_obra({"guarida_karrotten": guarida_karrotten_obra}, sys.modules[__name__], guaridas_formas, O))

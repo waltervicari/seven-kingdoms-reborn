@@ -1,5 +1,6 @@
 # Lo que tapa un edificio o un árbol de alguien que se mueve se ve como una silueta (sombreadores/silueta.gdshaderinc), en los cuatro niveles de calidad. La
 # llama probar_niveles.gd, con la partida de ejemplo en pausa: pone a alguien en cada caso y compara la imagen con las siluetas y sin ellas.
+# Y al revés, un dios contra la cámara no tapa nada, y encuadrado sale entero (sombreadores/dios_contra_la_camara.gdshaderinc).
 # GPL-3.0-or-later. Parte de 7k-moderno.
 extends RefCounted
 
@@ -22,7 +23,8 @@ func correr(fuerte: Vector2) -> Dictionary:
 	p.add_child(gente)
 	p.add_child(unidades)
 	p.interfaz.visible = false
-	var arbol := _un_arbol(fuerte)
+	var arbol := _un_arbol(fuerte, true)
+	var arbolito := _un_arbol(fuerte, false)
 	var r := {}
 	for nivel in ([Nivel3D.MEDIA] if p.argumentos.has("solo") else [0, 1, 2, 3]):
 		p.nitidez.elegir(Nivel3D.NOMBRES[nivel], false)
@@ -44,11 +46,65 @@ func correr(fuerte: Vector2) -> Dictionary:
 				_comprobar(muerto == 0, nivel, "%s que cae detrás de %s tiene %d píxeles de silueta" % [quien, c[0], muerto])
 			var tapado := await _con_niebla(func() -> int: return await _pintados(gente.tropa(6, 0), atras, "quieto"))
 			_comprobar(tapado == 0, nivel, "un soldado detrás de %s, en lo que no se exploró, tiene %d píxeles de silueta" % [c[0], tapado])
+		await ir.call(arbolito, 14.0)       # llega a las rodillas: a quien se le tapa poco no se lo marca
+		var lejos := -p.camara.global_basis.z * Vector3(1, 0, 1)
+		var apenas := await _pintados(gente.tropa(6, 0), _en_el_suelo(arbolito + Vector2(lejos.x, lejos.z).normalized() * 0.7), "quieto")
+		_comprobar(apenas == 0, nivel, "un soldado al que un arbolito le tapa las piernas tiene %d píxeles de silueta" % apenas)
 		r[Nivel3D.NOMBRES[nivel]] = de_este
+		if nivel == Nivel3D.MEDIA:
+			r["dioses"] = await _contra_la_camara(nivel)
 	p.interfaz.visible = true
 	gente.queue_free()
 	unidades.queue_free()
 	return r
+
+
+# Los diez, con la rueda a tope y la vista acostada, como viene y empinada: el que la cámara tiene encima no tapa, y el que se está mirando sale entero. Se compara con el
+# mismo dios tres veces más grande y tres veces más lejos de la cámara: ocupa los mismos píxeles, y ahí el sombreador no saca nada.
+const ENCUADRES := [[30.0, -4.0, 0.0, false], [30.0, -3.0, 0.0, true], [0.0, -4.0, 0.0, false], [0.0, -3.0, 0.0, true], [0.0, -1.9, -1.0, true],
+		[78.0, -1.0, 0.0, true], [78.0, 0.0, 0.0, true]]      # grados (0, los que le tocan), casilleros más allá del punto que mira y al costado, y si se ve
+
+func _contra_la_camara(nivel: int) -> Dictionary:
+	var r := {}
+	var c := p.camara
+	var mira := c.blanco
+	for q: Array in ENCUADRES:
+		c.mirar(mira.x, mira.y, c.cerca, q[0])
+		var pie := c.global_position - c.global_basis.z * c.lejos
+		c.position.y += 20.0              # en el aire, para que el de tres veces más lejos no quede enterrado
+		var ojo := c.global_position
+		var hacia := (-c.global_basis.z * Vector3(1, 0, 1)).normalized()
+		var donde := pie + hacia * float(q[1]) + c.global_basis.x * float(q[2]) + Vector3.UP * (20.0 + Entidades3D.VUELO)
+		var fondo := await _chica()
+		for tipo: int in [18, 19, 20, 21, 22, 23, 24, 41, 42, 43]:
+			var t := unidades.tropa(tipo)
+			var todo := await _cuerpo(t, Transform3D(Basis.from_scale(Vector3.ONE * 3.0), ojo + (donde - ojo) * 3.0), fondo)
+			var queda := await _cuerpo(t, Transform3D(Basis(), donde), fondo)
+			r.get_or_add(t.name, []).append([todo, queda])
+			_comprobar(todo > 150 and (queda > todo * 0.97 if q[3] else queda < todo * 0.1), nivel, "%s %s, con la cámara a %s y a %s casilleros: de %d píxeles pinta %d" % [
+					t.name, "a la vista" if q[3] else "contra la cámara", q[0], q.slice(1, 3), todo, queda])
+	c.mirar(mira.x, mira.y)
+	return r
+
+
+# Cuántos píxeles pinta el cuerpo, sin su sombra
+func _cuerpo(t: Tropa, donde: Transform3D, fondo: Image) -> int:
+	t.cuantos = 0
+	t.poner(0, donde, "quieto" if t.clips.has("quieto") else t.clips.keys()[0], 0.0, Reino.COLORES[REINO], 0.2)
+	t.subir()
+	t._sombra.visible = false
+	if t._contacto:
+		t._contacto.visible = false
+	var con := await _chica()
+	t.cuantos = 0
+	t.subir()
+	return _distintos(con, fondo)
+
+
+func _chica() -> Image:
+	var i := await _imagen()
+	i.resize(480, 270, Image.INTERPOLATE_NEAREST)
+	return i
 
 
 func _comprobar(bien: bool, nivel: int, que: String) -> void:
@@ -79,6 +135,10 @@ func _pintados(t: Tropa, donde: Vector3, clip: String, segundos := 0.0) -> int:
 	var sin := await _imagen()
 	t.cuantos = 0
 	t.subir()
+	return _distintos(con, sin)
+
+
+func _distintos(con: Image, sin: Image) -> int:
 	var r := 0
 	var a := con.get_data()
 	var b := sin.get_data()
@@ -111,13 +171,18 @@ func _con_niebla(que: Callable) -> int:
 	return r
 
 
-# El más cercano al fuerte que esté en lo conocido, y no pegado a él
-func _un_arbol(cerca: Vector2) -> Vector2:
+# En lo conocido y no pegado al fuerte, el más cercano; o, a menos de treinta casilleros, el más grande
+func _un_arbol(cerca: Vector2, grande: bool) -> Vector2:
 	var mejor := Vector2(-1, -1)
+	var suyo := -INF
 	for g: MultiMeshInstance3D in p.get_tree().get_nodes_in_group("arboles"):
+		var caja := g.multimesh.mesh.get_aabb()
 		for i in g.multimesh.instance_count:
-			var o := g.global_transform * g.multimesh.get_instance_transform(i).origin
-			var c := Vector2(o.x, o.z) + Vector2.ONE * Mapa3D.MITAD
-			if c.distance_to(cerca) > 5.0 and c.distance_to(cerca) < mejor.distance_to(cerca) and p.mapa.relieve.conocido(Rect2i(int(c.x) - 2, int(c.y) - 2, 5, 5)):
+			var t := g.global_transform * g.multimesh.get_instance_transform(i)
+			var c := Vector2(t.origin.x, t.origin.z) + Vector2.ONE * Mapa3D.MITAD
+			var lejos := c.distance_to(cerca)
+			var vale := minf((t * caja).size.x, (t * caja).size.y) if grande else -lejos
+			if lejos > 5.0 and lejos < (30.0 if grande else INF) and vale > suyo and p.mapa.relieve.conocido(Rect2i(int(c.x) - 2, int(c.y) - 2, 5, 5)):
 				mejor = c
+				suyo = vale
 	return mejor

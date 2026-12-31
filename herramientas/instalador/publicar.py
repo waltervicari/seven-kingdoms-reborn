@@ -95,25 +95,42 @@ def archivos(arbol):
 
 # ---------------------------------------------------------------- lo que cambió
 
+def indice_del_pck(ruta):
+    """{nombre: (desde, cuánto)} de lo que lleva un .pck, y dónde empieza su índice"""
+    with open(ruta, "rb") as f:
+        marca, formato = struct.unpack("<4sI", f.read(8))
+        if marca != b"GDPC" or formato != 4:
+            morir(f"{ruta.name}: es un .pck de otro formato ({formato})")
+        f.seek(24)
+        base, indice = struct.unpack("<QQ", f.read(16))
+        f.seek(indice)
+        hay = {}
+        for _ in range(struct.unpack("<I", f.read(4))[0]):
+            nombre = f.read(struct.unpack("<I", f.read(4))[0]).rstrip(b"\0").decode()
+            desde, cuanto = struct.unpack("<QQ", f.read(16))
+            f.read(20)
+            hay[nombre] = base + desde, cuanto
+    return hay, indice
+
+
+def version_del_pck(ruta):
+    """config/version de lo que se armó"""
+    hay, _ = indice_del_pck(ruta)
+    with open(ruta, "rb") as f:
+        for nombre, busca in (("project.binary", rb"application/config/version.{8}(?P<largo>.{4})(?P<que>[\d.]+)"), ("project.godot", rb'\nconfig/version="(?P<que>.*?)"')):
+            if nombre in hay:
+                f.seek(hay[nombre][0])
+                m = re.search(busca, f.read(hay[nombre][1]), re.S)
+                return m and m["que"].decode()
+
+
 def pedazos(ruta):
     """[(desde, cuánto)] que cubren el archivo entero. Un .pck, por los archivos que lleva: al crecer uno, los demás se corren pero son los mismos."""
     mide = ruta.stat().st_size
     cortes = {0, mide}
     if ruta.suffix == ".pck":
-        with open(ruta, "rb") as f:
-            marca, formato = struct.unpack("<4sI", f.read(8))
-            if marca != b"GDPC" or formato != 4:
-                morir(f"{ruta.name}: es un .pck de otro formato ({formato})")
-            f.seek(24)
-            base, indice = struct.unpack("<QQ", f.read(16))
-            f.seek(indice)
-            for _ in range(struct.unpack("<I", f.read(4))[0]):
-                largo = struct.unpack("<I", f.read(4))[0]
-                f.read(largo)
-                desde, cuanto = struct.unpack("<QQ", f.read(16))
-                f.read(20)
-                cortes |= {base + desde, base + desde + cuanto}
-            cortes.add(indice)
+        hay, indice = indice_del_pck(ruta)
+        cortes |= {indice, *(x for desde, cuanto in hay.values() for x in (desde, desde + cuanto))}
     cortes = sorted(cortes)
     for a, b in zip(cortes, cortes[1:]):
         for x in range(a, b, TROZO):
@@ -169,6 +186,30 @@ def saltar(viejo, nuevo, de, a, salida):
     return salida.stat().st_size
 
 
+def solo_reimportado(viejo, nuevo, de):
+    """Cuánto se manda de más, apretado: lo que es igual que en la versión «de» en el repositorio, pero Godot importó de nuevo. None, si falta su etiqueta"""
+    def arbol(cual):
+        r = subprocess.run(["git", "-C", str(RAIZ), "ls-tree", "-r", "-z", cual, "frente3d"], capture_output=True, text=True)
+        return {l.split("\t")[1]: l.split()[2] for l in r.stdout.split("\0") if l}
+    antes, ahora = arbol(f"v{de}"), arbol("HEAD")
+    if not antes:
+        return None
+    (tenia, _), (tiene, _) = indice_del_pck(viejo), indice_del_pck(nuevo)
+    total = 0
+    with open(viejo, "rb") as v, open(nuevo, "rb") as n:
+        for f in ahora:
+            if not f.endswith(".import") or any(antes.get(x) != ahora.get(x) for x in (f, f.removesuffix(".import"))):
+                continue
+            for r in set(re.findall(r'"res://(\.godot/imported/[^"]+)"', (RAIZ / f).read_text(encoding="utf-8"))) & tenia.keys() & tiene.keys():
+                leido = []
+                for abierto, (desde, cuanto) in ((v, tenia[r]), (n, tiene[r])):
+                    abierto.seek(desde)
+                    leido.append(abierto.read(cuanto))
+                if leido[0] != leido[1]:
+                    total += len(zlib.compress(leido[1], 6))
+    return total
+
+
 def firmar(datos):
     if not FIRMA.exists():
         morir(f"falta la llave para firmar: {FIRMA}")
@@ -200,6 +241,9 @@ def preparar(a):
             print(f"{sistema}: abriendo el instalador...", flush=True)
             abrir(instalador, arbol)
             anotado.write_text(sha)
+        armada = version_del_pck(arbol / "7k-moderno.pck")
+        if armada != version:
+            morir(f"{sistema}: el instalador es de la versión {armada}, y se publica la {version}: hay que armarlo de nuevo")
         os.link(instalador, salida / nombre) if instalador.stat().st_dev == salida.stat().st_dev else shutil.copy2(instalador, salida / nombre)
         (salida / f"{nombre}.sha256").write_text(f"{sha}  {nombre}\n")
         este = aviso["sistemas"][sistema] = {"instalador": f"{pagina}/{nombre}", "sha256": sha, "mide": instalador.stat().st_size, "saltos": {}}
@@ -213,6 +257,13 @@ def preparar(a):
                 continue
             este["saltos"][de] = {"url": f"{pagina}/{paquete.name}", "sha256": suma(paquete), "mide": mide}
             print(f"{sistema}: de {de} a {version}, {mide / 1e6:.1f} MB", flush=True)
+            de_mas = solo_reimportado(CASA / de / sistema / "7k-moderno.pck", arbol / "7k-moderno.pck", de)
+            if de_mas is None:
+                print(f"  no sé cuánto va sólo por importarse de nuevo: falta la etiqueta v{de} (git fetch --tags)")
+            else:
+                print(f"  de eso, {de_mas / 1e6:.0f} MB van sólo porque Godot los importó de nuevo" + (": armarlo desde la copia pública, con su frente3d/.godot de siempre" if de_mas > 5e6 else ""), flush=True)
+            if (sistema, de) == ("linux", "1.0") and suma(arbol / "7k-moderno") != suma(CASA / de / sistema / "7k-moderno"):
+                print("OJO: cambió el programa (otro Godot). La 1.0 de Linux, al reiniciar, abre los restos de la vieja, que puede verse rota o no abrir. La nueva ya está puesta: hay que cerrar eso y abrir el juego desde el menú. Decirlo en las novedades")
     if not aviso["sistemas"]:
         morir("no hay ningún instalador")
     datos = json.dumps(aviso, ensure_ascii=False, separators=(",", ":"))

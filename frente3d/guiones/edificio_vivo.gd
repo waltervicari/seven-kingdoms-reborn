@@ -47,6 +47,11 @@ func vida(parte: float) -> void:
 	piezas.vida(parte)
 
 
+## Si tiene llamas: donde cae así, el suelo queda quemado.
+func arde() -> bool:
+	return piezas.arde()
+
+
 ## "destruido", "vendido" o "cancelado". Después avisa con termino.
 func terminar(por_que: String) -> void:
 	piezas.pegado = pegado
@@ -59,6 +64,11 @@ func pausa(si: bool) -> void:
 
 func a_la_vista(si: bool) -> void:
 	piezas.a_la_vista(si)
+
+
+## Lejos de la cámara no trabaja: ver Piezas3D.cerca().
+func cerca(si: bool) -> void:
+	piezas.cerca(si)
 
 
 ## Construyen encima de la ruina: se va en poco más de un segundo.

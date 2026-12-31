@@ -828,8 +828,12 @@ float Unit::actual_damage()
 
 	//-------- pierce damage --------//
 
-	attackDamage += misc.random(3) + attackInfo->pierce_damage
-						 * misc.random(skill.combat_level-attackInfo->combat_level)
+	// one after another: C++ doesn't say which number is drawn first, and another compiler would play another game
+	int randomDamage = misc.random(3);
+	int randomPierce = misc.random(skill.combat_level-attackInfo->combat_level);
+
+	attackDamage += randomDamage + attackInfo->pierce_damage
+						 * randomPierce
 						 / (100-attackInfo->combat_level);
 
 	//--- if this unit is led by a general, its attacking ability is influenced by the general ---//

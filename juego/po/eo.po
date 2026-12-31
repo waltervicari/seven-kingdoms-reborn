@@ -6282,7 +6282,7 @@ msgstr "Dormi"
 
 #: src/OSPY.cpp:640
 msgid "Sow Dissent"
-msgstr "Semi Malkonsenton"
+msgstr "Malkonsento"
 
 #: src/OSPY.cpp:643
 msgid "Sabotage"
@@ -8436,9 +8436,8 @@ msgid ""
 "The default task is Sleeping. To toggle from Sleeping to Sowing Dissent, "
 "Click the Spy's Task Tile."
 msgstr ""
-"En Vilaĝo Spiono havas nur du eblojn: Dormi aŭ Semi Malkonsenton. Komence li "
-"dormas. Por ŝanĝi de Dormi al Semi Malkonsenton, Alklaku la butonon Spiona "
-"Tasko."
+"En Vilaĝo Spiono havas nur du eblojn: Dormi aŭ Malkonsento. Komence li "
+"dormas. Por ŝanĝi de Dormi al Malkonsento, Alklaku la butonon Spiona Tasko."
 
 #: ../frente3d/puente/sim/aprender.cpp:429
 msgid ""
@@ -8892,6 +8891,10 @@ msgid ""
 msgstr ""
 "La plej flua: malpli da herbo, kaj pli simplaj ombroj kaj akvo. Por pli "
 "malnovaj komputiloj."
+
+#: ../frente3d/puente/sim/textos.cpp:97
+msgid "Preparing the graphics for your PC..."
+msgstr "Preparas la grafikon por via komputilo..."
 
 #: ../frente3d/puente/sim/textos.cpp:97
 msgid "Measuring your PC to choose the graphics quality..."
@@ -12406,9 +12409,9 @@ msgid ""
 "The default task is Sleeping. To toggle from Sleeping to Sowing Dissent, "
 "Click the Tile again. "
 msgstr ""
-"En Vilaĝo Spiono havos nur du opciojn: Dormi aŭ Semi Malkonsenton. La "
-"defaŭlta tasko estas Dormi. Por ŝanĝi el Dormi al Semi Malkonsenton, Alklaku "
-"la Kahelon denove. "
+"En Vilaĝo Spiono havos nur du opciojn: Dormi aŭ Malkonsento. La defaŭlta "
+"tasko estas Dormi. Por ŝanĝi el Dormi al Malkonsento, Alklaku la Kahelon "
+"denove. "
 
 # data/RESOURCE/TUT_TEXT/00012-SPYING.TXT:36
 msgid ""

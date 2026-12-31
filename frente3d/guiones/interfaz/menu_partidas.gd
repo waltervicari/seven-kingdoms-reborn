@@ -42,7 +42,9 @@ func _mover(cuanto: int) -> void:
 func _hacer() -> void:
 	if _menu.hoja == "cargar":
 		if elegida:
-			_menu._empezar({"partida": elegida})
+			var p := _menu.i.p
+			# como el 2D: con una en curso queda como se la guardó, también en pausa (Sys::load_game); desde el menú principal, siempre en marcha (OGAMMAIN.cpp)
+			_menu._empezar({"partida": elegida, "velocidad": -1} if p.hay_partida and p.sigue else {"partida": elegida})
 	elif elegida == "":
 		guardar_nueva()
 	else:
@@ -116,6 +118,7 @@ func _borrar() -> void:
 		if bien:
 			if FileAccess.file_exists(Mapa3D.campo_de(ruta)):
 				DirAccess.remove_absolute(Mapa3D.campo_de(ruta))
+			Caidos3D.borrar(ruta)
 			elegida = _rutas[k + 1] if k + 1 < _rutas.size() else _rutas[k - 1] if k > 0 else ""
 		_menu.abrir(desde)
 		if not bien:

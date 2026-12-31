@@ -23,8 +23,8 @@ source_file="res://arte/interfaz/edificios/%s"
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=1
+compress/lossy_quality=0.9
 mipmaps/generate=true
 mipmaps/limit=-1
 process/fix_alpha_border=true

@@ -40,7 +40,8 @@ static var CLICS := {
 static var SEGUN_EL_DATO := {Simulacion.ORDEN_AGRESIVAS: 0, Simulacion.ORDEN_AVISAR_DESERCION: 0, Simulacion.ORDEN_DEFENDER: 1, Simulacion.ORDEN_ENLAZAR_EDIFICIOS: 2,
 	Simulacion.ORDEN_ENLAZAR_EDIFICIO: 2, Simulacion.ORDEN_ENLAZAR_PUEBLO: 2}
 # De qué suena cada material: el golpe chico y el grande, de los que ya trae el juego. Una tela no hace ruido
-const GOLPES := {"piedra": ["ET_A1", "WP_A_DIE"], "madera": ["ARR_HIT", "MA_A1"], "teja": ["RO_A1", "RO_A1"], "metal": ["NO_A1", "NO_A1"]}
+const GOLPES := {"piedra": ["ET_A1", "WP_A_DIE"], "madera": ["ARR_HIT", "MA_A1"], "teja": ["RO_A1", "RO_A1"], "metal": ["NO_A1", "NO_A1"],
+	"hueso": ["ARR_HIT", "MA_A1"], "barro": ["ET_A1", "WP_A_DIE"], "cuero": ["ARR_HIT", "MA_A1"]}      # la nieve cae callada
 const GRANDE := 0.6                # con cuánta fuerza pasa de uno a otro
 const VOCES_DE_GOLPES := 4
 const ENTRE_GOLPES := 0.11         # segundos, por lo menos, entre dos cualquiera, y el doble entre dos del mismo material: no se amontonan
@@ -114,6 +115,7 @@ func _armar_canales() -> void:
 		_fuerza[nombre] = AudioEffectAmplify.new()
 		_fuerza[nombre].volume_db = CALLADO
 		canales.append([nombre, "Efectos", _fuerza[nombre]])
+	canales.append(["Intro", "Musica", null])      # con el volumen de la música; el suyo baja al saltearla
 	var todos := AudioBusLayout.new()        # el 0 es Master
 	for k in canales.size():
 		todos.set("bus/%d/name" % (k + 1), canales[k][0])
@@ -170,7 +172,7 @@ func _process(delta: float) -> void:
 	if p.hay_partida:
 		oir(delta)
 		_golpear(delta)
-	elif not _tema.playing and p.interfaz.menu.visible:
+	elif not _tema.playing and p.interfaz.menu.visible and not p.preparando and not p.intro:      # entre una partida y otra, no
 		tema(1)
 
 
@@ -369,7 +371,8 @@ func tema(cual: int) -> void:
 # Terminó: otro de los siete pueblos (Music::random_bgm_track). En el menú, el de la portada otra vez
 func _otro_tema() -> void:
 	if not p.hay_partida:
-		tema(1)
+		if not p.preparando:             # como en _process()
+			tema(1)
 		return
 	var cual := randi_range(2, 8)
 	tema(cual if cual != _que_tema else 2 + (cual - 1) % 7)

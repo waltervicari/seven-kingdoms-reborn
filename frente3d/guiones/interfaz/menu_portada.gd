@@ -1,9 +1,10 @@
 # El menú principal y «Un jugador», como los del 2D (OGAMMAIN.cpp): el logo, las espadas en la pared de roca y la versión abajo a la derecha. Salen cuando no hay
-# una partida en curso; en medio de una, el menú es el de siempre. Las opciones son una espada más, y adentro están el idioma y el juego original en 2D. En placas, abajo a la izquierda, lo que sale a veces: el resultado de la última partida, y «Mirar a la computadora» en «Un jugador». GPL-3.0-or-later. Parte de 7k-moderno.
+# una partida en curso; en medio de una, el menú es el de siempre. Las opciones son una espada más, y adentro están el idioma y el juego original en 2D. En placas, abajo a la izquierda, la intro y lo que sale a veces: el resultado de la última partida, y «Mirar a la computadora» en «Un jugador». GPL-3.0-or-later. Parte de 7k-moderno.
 class_name MenuPortada
 extends RefCounted
 
 const APELLIDO := "Reborn"        # así se llama esta versión . Es un nombre: igual en todos los idiomas
+const VENTANA := "7K Reborn"      # en la barra de la ventana. El mismo que config/name
 const TITULO := "Seven Kingdoms: Ancient Adversaries " + APELLIDO
 
 
@@ -36,7 +37,7 @@ static func armar(menu: MenuInterfaz) -> void:
 
 
 static func _principal(menu: MenuInterfaz, h: HojaMenu) -> void:
-	var hace := {"salir": func() -> void: menu.get_tree().quit(), "multijugador": func() -> void:
+	var hace := {"salir": func() -> void: Entidades3D.salir(menu.get_tree()), "multijugador": func() -> void:
 		if menu.i.p.hay_partida:      # la que terminó: la red no abre con otra en marcha
 			menu.i.p.dejar()
 		menu.abrir("multijugador")}
@@ -44,13 +45,18 @@ static func _principal(menu: MenuInterfaz, h: HojaMenu) -> void:
 		h.espada(e[0], e[2], e[3], e[4], {"texto": menu._t(e[1]), "tocar": hace.get(e[0], menu.abrir.bind(e[0])), "grupo": "espadas",
 				"motivo": menu._t("sin_multijugador") if e[0] == "multijugador" and not menu.i.sim.red_hay() else ""})
 	version(menu, h, Rect2(652, 547, 140, 49), HojaMenu.ABAJO_DERECHA, HORIZONTAL_ALIGNMENT_RIGHT)
+	var van := 0
+	if IntroInterfaz.hay():
+		_placa(h, van, "ver_intro", menu._t("ver_intro"), IntroInterfaz.poner.bind(menu.i.p))
+		van += 1
 	if menu.i.sim.reporte(Simulacion.REPORTE_FINAL, 0, 0):      # terminó una, y se volvió al menú: que se pueda ver de nuevo
-		_placa(h, 0, "resultado", menu._t("clasificacion"), menu.abrir.bind("final"))
-	_actualizacion(menu, h)
+		_placa(h, van, "resultado", menu._t("clasificacion"), menu.abrir.bind("final"))
+		van += 1
+	_actualizacion(menu, h, van)
 
 
-# Arriba de la otra placa: que hay una versión nueva, cuánto se bajó, y que ya se puede reiniciar
-static func _actualizacion(menu: MenuInterfaz, h: HojaMenu) -> void:
+# Arriba de las otras placas: que hay una versión nueva, cuánto se bajó, y que ya se puede reiniciar
+static func _actualizacion(menu: MenuInterfaz, h: HojaMenu, cual: int) -> void:
 	var a := menu.i.actualizador
 	if not a or a.estado == Actualizador.NADA:
 		return
@@ -61,7 +67,7 @@ static func _actualizacion(menu: MenuInterfaz, h: HojaMenu) -> void:
 		Actualizador.ARMANDO: texto = dice.call("armando")
 		Actualizador.LISTA: texto = dice.call("lista")
 		_: texto = dice.call("hay") % a.nueva.version
-	_placa(h, 1, "actualizacion", texto, tocar_actualizacion.bind(menu))
+	_placa(h, cual, "actualizacion", texto, tocar_actualizacion.bind(menu))
 
 
 static func tocar_actualizacion(menu: MenuInterfaz) -> void:
@@ -83,7 +89,9 @@ static func tocar_actualizacion(menu: MenuInterfaz) -> void:
 		Actualizador.LISTA:
 			menu.preguntar(dice.call("reiniciar") % a.nueva.version, func() -> void:
 				menu.abrir("portada")
-				a.reiniciar(), menu.abrir.bind("portada"))
+				a.reiniciar()
+				if a.espera:
+					menu.preguntar(dice.call("quieto"), pagina, menu.abrir.bind("portada")), menu.abrir.bind("portada"))
 		Actualizador.FALLO:
 			menu.preguntar(dice.call("fallo"), pagina, menu.abrir.bind("portada"))
 
@@ -139,8 +147,9 @@ static func lista_de_idiomas(menu: MenuInterfaz, h: HojaMenu) -> void:
 	h.losa("lista", LISTA, {"radios": Vector2(1.5, 1.5), "canto": 3.0, "alto": 1.0, "filete": 1.2, "hilo": 4.6, "sombra": 5.0, "tono": Color(0.93, 0.90, 0.85)})
 	h.letra("que_lista", Rect2(315, 198, 170, 32), menu._t("idioma"), "encabezado")
 	var y := LISTA.position.y + 48.0
+	var paso := (LISTA.size.y - 64.0) / MenuInterfaz.IDIOMAS.size()      # entran todos: abajo de la lista está el renglón de los derechos
 	for codigo: String in MenuInterfaz.IDIOMAS:
-		h.boton("idioma_" + codigo, Rect2(315, y, 170, 33), {"texto": MenuInterfaz.IDIOMAS[codigo], "prendido": codigo == menu.i.idioma, "estilo": "solapa", "tocar": func() -> void:
+		h.boton("idioma_" + codigo, Rect2(315, y, 170, paso - 1.0), {"texto": MenuInterfaz.IDIOMAS[codigo], "prendido": codigo == menu.i.idioma, "estilo": "solapa", "tocar": func() -> void:
 			menu.i.poner_idioma(codigo, true)
 			menu.atras()})
-		y += 34.0
+		y += paso

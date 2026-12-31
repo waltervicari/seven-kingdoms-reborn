@@ -518,5 +518,8 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("zulu_sede", armar, (1024, 1024), 11, salida=etnia.carpeta(D))
-    taller.anotar("edificios/edificio1_10.tscn", LUGARES)
+    import sede_obra
+    # las antorchas se apagan apenas se mueve lo suyo
+    sede_obra.PRENDIDOS = lambda: {n: (LUGARES[n], False) for n in ("Antorcha1", "Antorcha2")}
+    taller.sacar("zulu_sede", armar, (1024, 1024), 11, salida=etnia.carpeta(D), obras=taller.con_obra({"sede": sede_obra}, sys.modules[__name__], F, Z))
+    taller.anotar("edificios/edificio1_10.tscn", {k: v for k, v in LUGARES.items() if k != "bandera" and not k.startswith("fuego_")})

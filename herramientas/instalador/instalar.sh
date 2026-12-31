@@ -41,7 +41,8 @@ if [ -z "$hay" ] || [ "$(printf '%s\n%s\n' "$GLIBC" "$hay" | sort -V | head -n1)
     "This Linux is too old for the game: it needs glibc $GLIBC or newer (Ubuntu 24.04, Linux Mint 22, Debian 13, Fedora 39) and this one has ${hay:-another}.")"
 fi
 for p in xz tar sha256sum; do command -v $p >/dev/null || fallar "$(t "Falta el programa «$p» en este Linux." "Das Programm „$p“ fehlt." "The program “$p” is missing.")"; done
-if [ -e "$DEST" ] && [ ! -f "$DEST/archivos.txt" ]; then fallar "$(t "Ya hay una carpeta $DEST que no es de este instalador: no la toco." "$DEST gehört nicht zu diesem Installationsprogramm und bleibt unberührt." "$DEST was not made by this installer: leaving it alone.")"; fi
+# si la 1.0 murió mientras se actualizaba, la lista quedó en la carpeta de la actualización
+if [ -e "$DEST" ] && [ ! -f "$DEST/archivos.txt" ] && [ ! -f "$DEST/.actualizacion/viejo/archivos.txt" ]; then fallar "$(t "Ya hay una carpeta $DEST que no es de este instalador: no la toco." "$DEST gehört nicht zu diesem Installationsprogramm und bleibt unberührt." "$DEST was not made by this installer: leaving it alone.")"; fi
 abierto() { for e in /proc/[0-9]*/exe; do case $(readlink "$e" 2>/dev/null) in "$DEST"/*) return 0;; esac; done; return 1; }
 if abierto; then fallar "$(t 'El juego está abierto. Cerralo y volvé a probar.' 'Das Spiel läuft noch. Bitte beenden und erneut versuchen.' 'The game is running. Close it and try again.')"; fi
 mkdir -p "$HOME/.local/opt" "$MENU" || fallar "$(t 'No pude crear la carpeta del programa.' 'Der Programmordner konnte nicht angelegt werden.' 'Could not create the program folder.')"
@@ -58,6 +59,8 @@ hacer() {
   echo copia > "$paso"
   mkdir "$NUEVA" && paquete | xz -dc | tar -xf - -C "$NUEVA" --no-same-owner && [ -f "$NUEVA/archivos.txt" ] || return 1
   if [ -d "$DEST" ]; then
+    for d in viejo nuevo; do if [ -f "$DEST/.actualizacion/$d/archivos.txt" ]; then cat "$DEST/.actualizacion/$d/archivos.txt" >> "$DEST/archivos.txt" || return 1; fi; done      # lo de las dos versiones
+    [ -f "$DEST/desinstalar.sh" ] || cp "$NUEVA/desinstalar.sh" "$DEST/" || return 1
     sh "$DEST/desinstalar.sh" --para-actualizar || return 1
     if [ -d "$DEST" ]; then { cp -Rn "$DEST/." "$NUEVA/" && rm -rf "$DEST"; } || mv "$DEST" "$DEST-anterior-$$" || return 1; fi      # lo que alguien agregó, como musica/, sigue
   fi
@@ -75,7 +78,7 @@ Exec="$ruta/7k-moderno"
 Icon=$DEST/icono.png
 Categories=Game;StrategyGame;
 Keywords=seven;kingdoms;7kaa;estrategia;strategy;
-StartupWMClass=7k-moderno
+StartupWMClass=7K Reborn
 Terminal=false
 Actions=quitar;
 

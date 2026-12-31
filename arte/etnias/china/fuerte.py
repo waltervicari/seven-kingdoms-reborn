@@ -1000,5 +1000,10 @@ def bandera():
 
 
 if __name__ == "__main__":
-    taller.sacar("china_fuerte", armar, (1024, 1024), 6, extras=bandera, salida=etnia.carpeta(D))
+    import fuerte_obra
+    # la bandera cae con su palo; las llamas se apagan apenas se mueve lo suyo
+    fuerte_obra.PRENDIDOS = lambda: {"bandera": (LUGARES["bandera"], True), **{n: (LUGARES[n], False) for n in ("Almenara", "Antorcha1", "Antorcha2")}}
+    obras = taller.con_obra({"fuerte": fuerte_obra}, sys.modules[__name__], S, O, ob)
+    ARMAS[:] = [(globals()[f.__name__], *q) for f, *q in ARMAS]      # la lista tenía las de antes de que la obra las envolviera
+    taller.sacar("china_fuerte", armar, (1024, 1024), 6, extras=bandera, salida=etnia.carpeta(D), obras=obras)
     taller.anotar("edificios/edificio5_etnia6.tscn", {k: v for k, v in LUGARES.items() if k != "bandera"})

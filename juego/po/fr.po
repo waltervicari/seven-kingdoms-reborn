@@ -1911,9 +1911,9 @@ msgid ""
 "worth the result? When sliced and diced, Karrotten do make a fine addition "
 "to Pfith stew."
 msgstr ""
-"L'expérience ratée d'un sorcier. La quête de plus grosses carottes "
-"valait-elle vraiment ce résultat ? Coupés en tranches et en dés, les "
-"Karrotten relèvent fort bien un ragoût de Pfith."
+"L'expérience ratée d'un sorcier. La quête de plus grosses carottes valait-"
+"elle vraiment ce résultat ? Coupés en tranches et en dés, les Karrotten "
+"relèvent fort bien un ragoût de Pfith."
 
 # data/RESOURCE/STD/00005-UNIT.dbf
 #: src/OENCYTXT.cpp:382 src/OENCYTXT.cpp:413
@@ -4010,7 +4010,7 @@ msgstr "Votre Fabrique près de %s a été détruite par des Rebelles."
 #: src/ONEWSENG.cpp:572
 #, c-format
 msgid "Your Inn near %s has been destroyed by Rebels."
-msgstr "Votre Taverne près de %s a été détruit par des Rebelles."
+msgstr "Votre Taverne près de %s a été détruite par des Rebelles."
 
 #: src/ONEWSENG.cpp:573
 #, c-format
@@ -4035,7 +4035,7 @@ msgstr "Votre Tour du Savoir près de %s a été détruite par des Rebelles."
 #: src/ONEWSENG.cpp:577
 #, c-format
 msgid "Your War Factroy near %s has been destroyed by Rebels."
-msgstr "Votre Manufacture d'Armes près de %s a été détruit par des Rebelles."
+msgstr "Votre Manufacture d'Armes près de %s a été détruite par des Rebelles."
 
 #: src/ONEWSENG.cpp:578
 #, c-format
@@ -4051,7 +4051,7 @@ msgstr "Votre Temple du Pouvoir près de %s a été détruit par des Fryhtans."
 #: src/ONEWSENG.cpp:585
 #, c-format
 msgid "Your Factory near %s has been destroyed by Fryhtans."
-msgstr "Votre Fabrique près de %s a été détruit par des Fryhtans."
+msgstr "Votre Fabrique près de %s a été détruite par des Fryhtans."
 
 #: src/ONEWSENG.cpp:586
 #, c-format
@@ -4081,7 +4081,7 @@ msgstr "Votre Tour du Savoir près de %s a été détruite par des Fryhtans."
 #: src/ONEWSENG.cpp:591
 #, c-format
 msgid "Your War Factory near %s has been destroyed by Fryhtans."
-msgstr "Votre Manufacture d'Armes près de %s a été détruits par des Fryhtans."
+msgstr "Votre Manufacture d'Armes près de %s a été détruite par des Fryhtans."
 
 #: src/ONEWSENG.cpp:592
 #, c-format
@@ -4097,7 +4097,7 @@ msgstr "Votre Temple du Pouvoir près de %s a été détruit."
 #: src/ONEWSENG.cpp:599
 #, c-format
 msgid "Your Factory near %s has been destroyed."
-msgstr "Votre Fabrique près de %s a été détruit."
+msgstr "Votre Fabrique près de %s a été détruite."
 
 #: src/ONEWSENG.cpp:600
 #, c-format
@@ -4501,8 +4501,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Seat of Power "
 "near %s in %s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à un Temple du "
-"Pouvoir près de %s du royaume de %s %s."
+"Votre espion a été démasqué et exécuté dans un Temple du Pouvoir près de %s, "
+"Royaume de %s %s."
 
 #: src/ONEWSENG.cpp:959
 #, c-format
@@ -4510,8 +4510,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Factory near %s "
 "in %s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à une Fabrique près "
-"de %s du royaume de %s %s."
+"Votre espion a été démasqué et exécuté dans une Fabrique près de %s, Royaume "
+"de %s %s."
 
 #: src/ONEWSENG.cpp:960
 #, c-format
@@ -4519,8 +4519,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Inn near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à une Taverne près "
-"de %s du royaume de %s %s."
+"Votre espion a été démasqué et exécuté dans une Taverne près de %s, Royaume "
+"de %s %s."
 
 #: src/ONEWSENG.cpp:961
 #, c-format
@@ -4528,8 +4528,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Market near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à un Marché près de "
-"%s du royaume de %s %s."
+"Votre espion a été démasqué et exécuté dans un Marché près de %s, Royaume de "
+"%s %s."
 
 #: src/ONEWSENG.cpp:962
 #, c-format
@@ -4537,8 +4537,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fort near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à un Fort près de "
-"%s du royaume de %s %s."
+"Votre espion a été démasqué et exécuté dans un Fort près de %s, Royaume de "
+"%s %s."
 
 #: src/ONEWSENG.cpp:963
 #, c-format
@@ -4546,8 +4546,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Mine near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à une Mine près de "
-"%s du royaume de %s %s."
+"Votre espion a été démasqué et exécuté dans une Mine près de %s, Royaume de "
+"%s %s."
 
 #: src/ONEWSENG.cpp:964
 #, c-format
@@ -4555,8 +4555,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Tower of Science "
 "near %s in %s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à une Tour du "
-"Savoir près de %s du royaume de %s %s."
+"Votre espion a été démasqué et exécuté dans une Tour du Savoir près de %s, "
+"Royaume de %s %s."
 
 #: src/ONEWSENG.cpp:965
 #, c-format
@@ -4564,8 +4564,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a War Factory near "
 "%s in %s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à une Manufacture "
-"d'Armes près de %s du royaume de %s %s."
+"Votre espion a été pris et exécuté dans une Manufacture d'Armes près de %s, "
+"Royaume de %s%s."
 
 #: src/ONEWSENG.cpp:966
 #, c-format
@@ -4573,8 +4573,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Harbor near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à un Port près de "
-"%s du royaume de %s %s."
+"Votre espion a été démasqué et exécuté dans un Port près de %s, Royaume de "
+"%s %s."
 
 #: src/ONEWSENG.cpp:967
 #, c-format
@@ -4582,8 +4582,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fryhtan Lair near "
 "%s in %s's Kingdom%s."
 msgstr ""
-"Votre espion a été démasqué et exécuté durant sa mission à un Antre de "
-"Fryhtan près de %s du royaume de %s %s."
+"Votre espion a été démasqué et exécuté dans un Antre de Fryhtan près de %s, "
+"Royaume de %s %s."
 
 #. TRANSLATORS: Your spy has been exposed and executed on his mission to a <Firm> near <Town>.
 #: src/ONEWSENG.cpp:972
@@ -4698,7 +4698,7 @@ msgstr ""
 #: src/ONEWSENG.cpp:1044
 #, c-format
 msgid "Your spy %s has been exposed and executed on his mission."
-msgstr "Votre espion %s a été démasqué et exécuté durant sa mission ."
+msgstr "Votre espion %s a été démasqué et exécuté durant sa mission."
 
 #. TRANSLATORS: A spy from <King>'s Kingdom<Color> has been uncovered and executed in your <Firm> near <Town>.
 #: src/ONEWSENG.cpp:1054
@@ -4707,8 +4707,8 @@ msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Seat of "
 "Power near %s."
 msgstr ""
-"Un espion du Royaume de %s %s a été démasqué et exécuté dans votre Temple du "
-"Pouvoir près de %s."
+"Un espion du Royaume de %s %s a été exécuté dans votre Temple du Pouvoir "
+"près de %s."
 
 #: src/ONEWSENG.cpp:1055
 #, c-format
@@ -4770,8 +4770,8 @@ msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your War "
 "Factory near %s."
 msgstr ""
-"Un espion du Royaume de %s %s a été démasqué et exécuté dans votre "
-"Manufacture d'Armement près de %s."
+"Un espion du Royaume de %s %s a été exécuté dans votre Manufacture d'Armes "
+"près de %s."
 
 #: src/ONEWSENG.cpp:1062
 #, c-format
@@ -4789,7 +4789,7 @@ msgid ""
 "Lair near %s."
 msgstr ""
 "Un espion du Royaume de %s %s a été démasqué et exécuté dans votre Antre de "
-"Fyhtan près de %s."
+"Fryhtan près de %s."
 
 #. TRANSLATORS: A spy from <King>'s Kingdom<Color> has been uncovered and executed in your village of <Town>.
 #: src/ONEWSENG.cpp:1099
@@ -5073,7 +5073,7 @@ msgstr "Votre Fabrique a été détruite par la foudre."
 
 #: src/ONEWSENG.cpp:1384
 msgid "Your Inn has been destroyed by lightning."
-msgstr "Votre Auberge a été détruite par la foudre."
+msgstr "Votre Taverne a été détruite par la foudre."
 
 #: src/ONEWSENG.cpp:1385
 msgid "Your Market has been destroyed by lightning."
@@ -5399,7 +5399,7 @@ msgid ""
 "Your War Factory near %s has fallen into disrepair due to the lack of "
 "maintenance funds."
 msgstr ""
-"Votre Manufacture d'armes près de %s s'est dégradée en raison du manque de "
+"Votre Manufacture d'Armes près de %s s'est dégradée en raison du manque de "
 "fonds d’entretien."
 
 #: src/ONEWSENG.cpp:1693
@@ -6302,7 +6302,7 @@ msgstr "Marchés"
 
 #: src/OR_TRADE.cpp:1043 ../frente3d/puente/sim/reportes.cpp:515
 msgid "Factories"
-msgstr "Manufactures"
+msgstr "Fabriques"
 
 #: src/OR_TRADE.cpp:1047 ../frente3d/puente/sim/reportes.cpp:516
 msgid "Mines"
@@ -7669,8 +7669,8 @@ msgstr "Vous refusez d'envoyer une aide militaire au Royaume de %s %s."
 msgid ""
 "You request %s's Kingdom%s to join an embargo on trade with %s's Kingdom%s."
 msgstr ""
-"Vous demandez au Royaume de %s %s de se joindre à un embargo à l'encontre du "
-"Royaume de %s %s."
+"Vous demandez au Royaume de %s %s de rejoindre un embargo contre celui de %s "
+"%s."
 
 #. TRANSLATORS: <King 1>'s Kingdom<Color> requests you to join an embargo on trade with <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:1209
@@ -7678,24 +7678,22 @@ msgstr ""
 msgid ""
 "%s's Kingdom%s requests you to join an embargo on trade with %s's Kingdom%s."
 msgstr ""
-"Le Royaume de %s %s vous demande de vous joindre à un embargo à l'encontre "
-"du Royaume de %s %s."
+"Le Royaume de %s %s vous demande de rejoindre un embargo contre celui de %s "
+"%s."
 
 #. TRANSLATORS: <King 1>'s Kingdom<Color> agrees to join an embargo on trade with <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:1218
 #, c-format
 msgid "%s's Kingdom%s agrees to join an embargo on trade with %s's Kingdom%s."
 msgstr ""
-"Le Royaume de %s %s accepte de se joindre à un embargo à l'encontre du "
-"Royaume de %s %s."
+"Le Royaume de %s %s accepte de rejoindre un embargo contre celui de %s %s."
 
 #. TRANSLATORS: <King 1>'s Kingdom<Color> refuses to join an embargo on trade with <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:1221
 #, c-format
 msgid "%s's Kingdom%s refuses to join an embargo on trade with %s's Kingdom%s."
 msgstr ""
-"Le Royaume de %s %s refuse de se joindre à un embargo à l'encontre du "
-"Royaume de %s %s."
+"Le Royaume de %s %s refuse de rejoindre un embargo contre celui de %s %s."
 
 #. TRANSLATORS: You agree to join an embargo on trade with <King 1>'s Kingdom<Kingdom color> as requested by <King 2>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:1227
@@ -8598,7 +8596,7 @@ msgid ""
 "do, the Mercenary will exit the Inn and wait for your further commands."
 msgstr ""
 "Si vous choisissez d'engager un mercenaire en particulier, il suffit de "
-"cliquer sur lui. Le mercenaire sortira alors de l'auberge et attendra vos "
+"cliquer sur lui. Le mercenaire sortira alors de la taverne et attendra vos "
 "ordres."
 
 #: ../frente3d/puente/sim/aprender.cpp:419
@@ -8685,7 +8683,7 @@ msgid ""
 "do not need to select the enemy target as the commander is the only possible "
 "one."
 msgstr ""
-"Un espion dans un fort ou un siège de pouvoir pourra tenter d'assassiner le "
+"Un espion dans un fort ou un Temple du Pouvoir pourra tenter d'assassiner le "
 "commandant ennemi, qu'il soit général ou roi. Pour ce faire, cliquez sur le "
 "bâtiment, puis sur le bouton Menu d'actions, puis sur le bouton Assassiner. "
 "Vous n'avez pas besoin de sélectionner la cible, car le commandant est la "
@@ -9123,6 +9121,10 @@ msgid ""
 msgstr ""
 "La plus fluide : moins d'herbe, des ombres et une eau plus simples. Pour les "
 "PC plus anciens."
+
+#: ../frente3d/puente/sim/textos.cpp:97
+msgid "Preparing the graphics for your PC..."
+msgstr "Préparation des graphismes pour votre PC..."
 
 #: ../frente3d/puente/sim/textos.cpp:97
 msgid "Measuring your PC to choose the graphics quality..."
@@ -9928,8 +9930,8 @@ msgid ""
 "There is nothing to sell. A linked mine or factory, or a caravan, has to "
 "bring goods."
 msgstr ""
-"Il n'y a rien à vendre. Une mine ou une usine reliée, ou une caravane, doit "
-"apporter des marchandises."
+"Il n'y a rien à vendre. Une mine ou une Fabrique reliée, ou une caravane, "
+"doit apporter des marchandises."
 
 #: ../frente3d/puente/sim/textos.cpp:775
 msgid ""
@@ -10185,7 +10187,7 @@ msgid ""
 "the Porcupine. "
 msgstr ""
 "Dans cette leçon, vous apprendrez à utiliser vos recherches sur les armes en "
-"construisant des Fabriques de guerre et en produisant des armes. Vous "
+"construisant des Manufactures d'Armes et en produisant des armes. Vous "
 "apprendrez également à contrôler ces armes sur le terrain et à maximiser "
 "leur efficacité. Une attention particulière sera accordée à l'arme la plus "
 "inhabituelle, le porc-épic. "
@@ -10209,7 +10211,7 @@ msgid ""
 "Mercenaries from the world over. You will also learn how to evaluate their "
 "skills and then how to hire them to work for your Kingdom. "
 msgstr ""
-"Dans cette leçon, vous apprendrez à construire une auberge, à l'utiliser "
+"Dans cette leçon, vous apprendrez à construire une taverne, à l'utiliser "
 "pour attirer des mercenaires du monde entier. Vous apprendrez également à "
 "évaluer leurs compétences, puis à les embaucher pour travailler pour votre "
 "Royaume. "
@@ -10232,8 +10234,8 @@ msgid ""
 "In this lesson you will learn how to build a Tower of Science and then use "
 "it to conduct research into advanced Weaponry and Ships. "
 msgstr ""
-"Dans cette leçon, vous apprendrez à construire une tour de la science, puis "
-"à l'utiliser pour mener des recherches sur les armes et les navires avancés. "
+"Dans cette leçon, vous apprendrez à construire une Tour du Savoir, puis à "
+"l'utiliser pour mener des recherches sur les armes et les navires avancés. "
 
 # data/RESOURCE/TUT_INTR/00009-2B_TRADE.TXT:1
 msgid ""
@@ -10283,7 +10285,7 @@ msgid ""
 "one Tower of Science. "
 msgstr ""
 "Pour mener des recherches sur les armes et les navires, votre royaume doit "
-"posséder au moins une tour de la science. "
+"posséder au moins une Tour du Savoir. "
 
 # data/RESOURCE/TUT_TEXT/00000-3RESEARC.TXT:5
 msgid ""
@@ -10299,7 +10301,7 @@ msgid ""
 "build a Tower of Science, within Linking distance of the Village. "
 msgstr ""
 "Lorsque le nouveau chercheur a quitté votre village, sélectionnez-le et "
-"ordonnez-lui de construire une tour de la science, à proximité du village. "
+"ordonnez-lui de construire une Tour du Savoir, à proximité du village. "
 
 # data/RESOURCE/TUT_TEXT/00000-3RESEARC.TXT:10
 msgid ""
@@ -10316,7 +10318,7 @@ msgid ""
 "To begin a research project, select the Tower of Science and Click on the "
 "Research Tile. "
 msgstr ""
-"Pour commencer un projet de recherche, sélectionnez la Tour de la Science et "
+"Pour commencer un projet de recherche, sélectionnez la Tour du Savoir et "
 "cliquez sur la tuile Recherche. "
 
 # data/RESOURCE/TUT_TEXT/00000-3RESEARC.TXT:16
@@ -10372,7 +10374,7 @@ msgid ""
 "projects any time you wish. "
 msgstr ""
 "Une fois qu'un projet de niveau Mark III est terminé, vous devez retourner à "
-"vos Tours de la Science et désigner un nouveau projet. Vous pouvez, bien "
+"vos Tours du Savoir et désigner un nouveau projet. Vous pouvez, bien "
 "entendu, changer de projet à tout moment. "
 
 # data/RESOURCE/TUT_TEXT/00000-3RESEARC.TXT:33
@@ -10743,7 +10745,7 @@ msgid ""
 msgstr ""
 "Pourquoi alors les dérangeriez-vous? Les repaires de Fryhtan détiennent une "
 "grande richesse en or, ainsi que d'anciens parchemins de pouvoir; ce dernier "
-"vous donnera la possibilité de construire vos sièges de puissance. "
+"vous donnera la possibilité de construire vos Temples du Pouvoir. "
 
 # data/RESOURCE/TUT_TEXT/00003-8FRYHTAN.TXT:11
 msgid ""
@@ -10800,9 +10802,9 @@ msgid ""
 "an Inn, you should use a Construction Worker. Inns, unlike other buildings, "
 "need not be placed within Linking distance of any other structure. "
 msgstr ""
-"Les mercenaires sont embauchés dans des auberges, donc pour commencer, nous "
-"devons d'abord en construire une. Pour construire une auberge, vous devez "
-"utiliser un Bâtisseur. Les auberges, contrairement aux autres bâtiments, "
+"Les mercenaires sont embauchés dans des tavernes, donc pour commencer, nous "
+"devons d'abord en construire une. Pour construire une taverne, vous devez "
+"utiliser un Bâtisseur. Les tavernes, contrairement aux autres bâtiments, "
 "n'ont pas besoin d'être placées à distance de liaison de toute autre "
 "structure. "
 
@@ -10812,8 +10814,8 @@ msgid ""
 "the Inn will display the people present inside. These people will leave "
 "after a while, to be replaced by new faces. "
 msgstr ""
-"Une fois votre auberge construite, les mercenaires commenceront à arriver. "
-"Cliquez sur l'auberge pour afficher les personnes présentes à l'intérieur. "
+"Une fois votre taverne construite, les mercenaires commenceront à arriver. "
+"Cliquez sur la taverne pour afficher les personnes présentes à l'intérieur. "
 "Ces personnes partiront au bout d'un moment, pour être remplacées par de "
 "nouveaux visages. "
 
@@ -10834,7 +10836,7 @@ msgid ""
 msgstr ""
 "Si vous choisissez d'embaucher un mercenaire en particulier, cliquez sur son "
 "image, puis sur la tuile Embaucher. Lorsque vous le faites, le mercenaire "
-"sortira de l'auberge et attendra vos autres commandes. "
+"sortira de la taverne et attendra vos autres commandes. "
 
 # data/RESOURCE/TUT_TEXT/00005-10CAPTUR.TXT:3
 msgid ""
@@ -11764,8 +11766,8 @@ msgid ""
 "To build a Factory, Click on the Factory Button. "
 msgstr ""
 "Vous verrez que les Ouvriers ne peuvent construire que des Fabriques ou des "
-"manufactures d'armes. Pour construire une Fabrique, cliquez sur le bouton "
-"Usine. "
+"Manufactures d'Armes. Pour construire une Fabrique, cliquez sur le bouton "
+"Fabrique. "
 
 # data/RESOURCE/TUT_TEXT/00008-2BAS_ECO.TXT:56
 msgid ""
@@ -12178,7 +12180,7 @@ msgid ""
 "so that they may gather in prayer and Invoke the Greater Being who helped "
 "the people in ages past. "
 msgstr ""
-"Pour que le Siège du Pouvoir soit utile, il doit ouvrir ses portes aux "
+"Pour que le Temple du Pouvoir soit utile, il doit ouvrir ses portes aux "
 "fidèles, afin qu'ils puissent se rassembler dans la prière et Invoquer le "
 "Grand Être qui a aidé les gens dans les siècles passés. "
 
@@ -12189,7 +12191,7 @@ msgid ""
 "Power, to lead the people in prayer. As they pray, you will see your units "
 "slowly increasing the efficacy of their prayer. "
 msgstr ""
-"Pour rassembler les gens, envoyez jusqu'à huit paysans au siège du pouvoir "
+"Pour rassembler les gens, envoyez jusqu'à huit paysans au Temple du Pouvoir "
 "avec un clic droit. Vous devez également affecter un général ou un roi à un "
 "Temple du Pouvoir, pour diriger le peuple dans la prière. Pendant qu'ils "
 "prient, vous verrez vos unités augmenter lentement l'efficacité de leur "
@@ -12585,9 +12587,9 @@ msgid ""
 "Caravan to move the Raw Material from the Mine to the Factory. "
 msgstr ""
 "Les caravanes sont également une nécessité si vous travaillez actuellement "
-"sur une mine au-delà de la distance de liaison directe avec une usine. Dans "
-"ce cas, vous devrez utiliser une caravane pour déplacer la matière première "
-"de la mine à l'usine. "
+"sur une mine au-delà de la distance de liaison directe avec une Fabrique. "
+"Dans ce cas, vous devrez utiliser une caravane pour déplacer la matière "
+"première de la mine à la Fabrique. "
 
 # data/RESOURCE/TUT_TEXT/00011-2B_TRADE.TXT:105
 msgid "To do so, first hire a Caravan in one of your Markets. "
@@ -12601,7 +12603,7 @@ msgid ""
 msgstr ""
 "Le premier arrêt par défaut de cette caravane est désormais le marché où "
 "vous l'avez louée. Vous devriez changer le premier arrêt, car vous voudrez "
-"que la caravane aille directement de la mine à l'usine. "
+"que la caravane aille directement de la mine à la Fabrique. "
 
 # data/RESOURCE/TUT_TEXT/00011-2B_TRADE.TXT:110
 msgid ""
@@ -12621,11 +12623,11 @@ msgid ""
 "up any Finished Goods from the Factory by checking that the small Finished "
 "Goods Icon is not pressed in. "
 msgstr ""
-"Vous devez maintenant définir l'usine comme deuxième arrêt. Cliquez sur le "
-"bouton Fixer dans la deuxième ligne, puis cliquez sur l'usine où vous avez "
-"l'intention de traiter les matières premières de la mine. Assurez-vous que "
-"la caravane ne ramassera pas de produits finis de l'usine en vérifiant que "
-"la petite icône de produits finis n'est pas enfoncée. "
+"Vous devez maintenant définir la Fabrique comme deuxième arrêt. Cliquez sur "
+"le bouton Fixer dans la deuxième ligne, puis cliquez sur la Fabrique où vous "
+"avez l'intention de traiter les matières premières de la mine. Assurez-vous "
+"que la caravane ne ramassera pas de produits finis de la Fabrique en "
+"vérifiant que la petite icône de produits finis n'est pas enfoncée. "
 
 # data/RESOURCE/TUT_TEXT/00011-2B_TRADE.TXT:118
 msgid ""
@@ -12634,11 +12636,11 @@ msgid ""
 "Materials.  Do this by Clicking on the Change Production Tile until the "
 "Factory's production matches the incoming Raw Material. "
 msgstr ""
-"Étant donné que l'usine est au-delà de la distance de liaison directe avec "
-"la mine, vous devrez peut-être y définir la production manuellement, pour "
-"qu'elle corresponde aux matières premières de la mine. Pour ce faire, "
+"Étant donné que la Fabrique est au-delà de la distance de liaison directe "
+"avec la mine, vous devrez peut-être y définir la production manuellement, "
+"pour qu'elle corresponde aux matières premières de la mine. Pour ce faire, "
 "cliquez sur la tuile Modifier la production jusqu'à ce que la production de "
-"l'usine corresponde à la matière première entrante. "
+"la Fabrique corresponde à la matière première entrante. "
 
 # data/RESOURCE/TUT_TEXT/00011-2B_TRADE.TXT:121
 msgid ""
@@ -12677,7 +12679,7 @@ msgid ""
 msgstr ""
 "Les espions sont entraînés en sélectionnant un village, en cliquant sur la "
 "tuile Train puis en cliquant sur l'option Espionnage. Des espions peuvent "
-"également être embauchés dans des auberges, avec d'autres mercenaires. "
+"également être embauchés dans des tavernes, avec d'autres mercenaires. "
 
 # data/RESOURCE/TUT_TEXT/00012-SPYING.TXT:8
 msgid ""
@@ -12808,9 +12810,9 @@ msgid ""
 "To infiltrate an enemy Building, such as a Mine, Factory, War Factory or "
 "Tower of Science, Right-Click on the Building with your Spy selected. "
 msgstr ""
-"Pour infiltrer un bâtiment ennemi, tel qu'une mine, une usine, une usine de "
-"guerre ou une tour des sciences, faites un clic droit sur le bâtiment avec "
-"votre espion sélectionné. "
+"Pour infiltrer un bâtiment ennemi, tel qu'une mine, une Fabrique, une "
+"Manufacture d'Armes ou une Tour du Savoir, faites un clic droit sur le "
+"bâtiment avec votre espion sélectionné. "
 
 # data/RESOURCE/TUT_TEXT/00012-SPYING.TXT:50
 msgid ""
@@ -12843,8 +12845,8 @@ msgid ""
 msgstr ""
 "Si vous choisissez Sabotage, le Spy fera de son mieux pour ralentir la "
 "production dans le bâtiment. Dans une mine, il ralentira l'extraction de la "
-"matière première, dans une usine ou une usine de guerre, il ralentira la "
-"production de marchandises et d'armes, et dans une tour de la science, il "
+"matière première, dans une Fabrique ou une Manufacture d'Armes, il ralentira "
+"la production de marchandises et d'armes, et dans une Tour du Savoir, il "
 "ralentira la recherche. "
 
 # data/RESOURCE/TUT_TEXT/00012-SPYING.TXT:59
@@ -12930,7 +12932,7 @@ msgid ""
 "building and then on the Assassinate Button. You do not need to select the "
 "enemy target as the commander is the only possible one. "
 msgstr ""
-"Un espion dans un fort ou un siège de pouvoir pourra tenter d'assassiner le "
+"Un espion dans un fort ou un Temple du Pouvoir pourra tenter d'assassiner le "
 "commandant ennemi, qu'il soit général ou roi. Pour ce faire, cliquez sur le "
 "bâtiment puis sur le bouton Assassiner. Vous n'avez pas besoin de "
 "sélectionner la cible ennemie car le commandant est le seul possible. "
@@ -14130,7 +14132,7 @@ msgid ""
 "Power. For each honor, the unit's loyalty increases by 10 points. This is "
 "disabled for the King. "
 msgstr ""
-"Honore au général sélectionné ou au prieur dans cette Tour du Pouvoir. Pour "
+"Honore au général sélectionné ou au prieur dans ce Temple du Pouvoir. Pour "
 "chaque honneur, la loyauté de l'unité augmente de 10 points. Ceci est "
 "désactivé pour le roi. "
 

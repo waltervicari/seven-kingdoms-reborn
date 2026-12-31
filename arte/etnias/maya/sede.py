@@ -596,5 +596,8 @@ def bandera():
 
 
 if __name__ == "__main__":
-    taller.sacar("maya_sede", armar, (1024, 1024), 3, extras=bandera, salida=etnia.carpeta(D))
-    taller.anotar("edificios/edificio1_2.tscn", {k: v for k, v in LUGARES.items() if k != "asta"})
+    import sede_obra
+    # la bandera cae con su asta; las llamas se apagan apenas se mueve lo suyo
+    sede_obra.PRENDIDOS = lambda: {"bandera": (LUGARES["asta"] + ARRIBA * 1.13, True), **{n: (LUGARES[n], False) for n in ("Antorcha1", "Antorcha2")}}
+    taller.sacar("maya_sede", armar, (1024, 1024), 3, extras=bandera, salida=etnia.carpeta(D), huella=(4, 4), obras=taller.con_obra({"sede": sede_obra}, sys.modules[__name__], F, Y, O, ob))
+    taller.anotar("edificios/edificio1_2.tscn", {k: v for k, v in LUGARES.items() if k != "asta" and not k.startswith("fuego_")})

@@ -128,6 +128,20 @@ func foto(u: PackedInt32Array, proyectiles: PackedInt32Array, efectos: PackedInt
 	_caen.clear()
 
 
+## Lo licenció un jugador: cae con la herida, la salpicadura y el charco del que matan de un golpe.
+func licenciado(s: Entidades3D.Ser) -> void:
+	s.vida_vista = 0
+	s.falta = 1.0 if s.clase == 72 else 0.0
+	if not Tropa.con_sangre or not (sangra(s.clase, s.tipo) or _seco(s)):
+		return
+	s.perdio = 1.0
+	if not _seco(s):
+		s.sangro = true
+		s.herido_en = reloj
+		_caidos.append(s)
+	_esperan.append({"ser": s, "va": -Vector2(sin(s.rumbo_ahora), cos(s.rumbo_ahora)), "fuerza": 1.0, "en": 0.0, "numero": _numero})
+
+
 # Una persona en ese casillero, haya perdido un punto entero de vida o menos; o un monstruo que sangró
 func _hay_alguien(u: PackedInt32Array, p: Vector2) -> bool:
 	for g in _esperan:

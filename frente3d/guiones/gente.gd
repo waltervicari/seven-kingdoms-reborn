@@ -49,10 +49,13 @@ func _leer(archivo: String) -> void:
 
 ## Cuál de los ocho, según una fila de Simulacion.unidades() que empieza en f.
 static func aspecto(u: PackedInt32Array, f: int) -> int:
-	match u[f + Simulacion.UNIDAD_RANGO]:
-		2: return 2
-		1: return 1
-	return ASPECTOS.find(DE_OFICIO.get(u[f + Simulacion.UNIDAD_OFICIO], "aldeano"))
+	return cargo(u[f + Simulacion.UNIDAD_RANGO], u[f + Simulacion.UNIDAD_OFICIO])
+
+
+## El mismo, para quien no está en el mapa: el que trabaja adentro, va a bordo o espera en una posada. De acá salen el modelo y la miniatura del panel, así que siempre coinciden:
+## la de un espía es la de lo que finge ser.
+static func cargo(rango: int, oficio: int) -> int:
+	return rango if rango in [1, 2] else ASPECTOS.find(DE_OFICIO.get(oficio, "aldeano"))
 
 
 static func tira(raza: int, ataque: int) -> bool:

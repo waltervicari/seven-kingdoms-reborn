@@ -31,13 +31,19 @@ SIM_CPP := $(wildcard sim/*.cpp)
 #   -mno-ms-bitfields     las estructuras, como en Linux
 #   __USE_MINGW_ANSI_STDIO     printf redondea y escribe como en Linux
 OPC_REGLAS = -g -O1 -fsigned-char -mfpmath=387 -ffloat-store -fwrapv -ffunction-sections -fdata-sections -MD -MP \
-             -include windows/config.h -include windows/forzado.h -Iwindows -Iwindows/compat -I$(JUEGO)/include -DHAVE_CONFIG_H \
+             -include windows/config.h -include windows/forzado.h -Iwindows -Iwindows/compat -Iwindows/enet -I$(JUEGO)/include -DHAVE_CONFIG_H \
              -DPACKAGE_DATA_DIR='"/no-instalado"' -DLOCALE_DIR='"/no-instalado"'
 OPC_WIN    = -mno-ms-bitfields -D__USE_MINGW_ANSI_STDIO=1 -D_WIN32_WINNT=0x0A00
 PRINTF     = -Wl,--wrap=__mingw_vsnprintf -Wl,--wrap=__mingw_vsprintf
 ESTATICO   = -static -static-libgcc -static-libstdc++
+ENET      := $(wildcard windows/enet/*.c)      # la de jugar en red, 1.3.17, sin tocar: la misma versión que usa Linux, que del Windows no viene
+LIBS_ENET  = -lws2_32 -lwinmm
 
-OBJ_SIM = $(patsubst %.cpp,$(O)/juego/%.o,$(FUENTES)) $(patsubst sim/%.cpp,$(O)/sim/%.o,$(SIM_CPP)) $(O)/sistema.o $(O)/memoria.o $(O)/iconv.o $(O)/printf.o
+OBJ_SIM = $(patsubst %.cpp,$(O)/juego/%.o,$(FUENTES)) $(patsubst sim/%.cpp,$(O)/sim/%.o,$(SIM_CPP)) $(O)/sistema.o $(O)/memoria.o $(O)/iconv.o $(O)/printf.o $(patsubst windows/enet/%.c,$(O)/enet/%.o,$(ENET))
+
+$(O)/enet/%.o: windows/enet/%.c windows.mk
+	@mkdir -p $(@D)
+	@$(MINGW)gcc-posix -g -O2 -w -D_WIN32_WINNT=0x0A00 -Iwindows/enet -c $< -o $@
 
 $(O)/ausentes.o: windows/ausentes.py $(OBJ_SIM)
 	@python3 windows/ausentes.py $(MINGW) $(O)/ausentes.s $(OBJ_SIM)
@@ -46,7 +52,7 @@ $(O)/ausentes.o: windows/ausentes.py $(OBJ_SIM)
 $(SIM): $(OBJ_SIM) $(O)/ausentes.o windows.mk
 	@mkdir -p $(@D)
 	@echo "enlazando $(@F)"
-	@$(CXX_WIN) -shared $(ESTATICO) -Wl,--gc-sections -Wl,--exclude-all-symbols -Wl,--wrap=atexit $(PRINTF) -o $@.nuevo $(OBJ_SIM) $(O)/ausentes.o
+	@$(CXX_WIN) -shared $(ESTATICO) -Wl,--gc-sections -Wl,--exclude-all-symbols -Wl,--wrap=atexit $(PRINTF) -o $@.nuevo $(OBJ_SIM) $(O)/ausentes.o $(LIBS_ENET)
 	@mv $@.nuevo $@
 
 $(O)/juego/%.o: $(JUEGO)/src/%.cpp windows.mk
@@ -105,7 +111,7 @@ $(O)/puente/%.o: src/%.cpp windows.mk
 # ------------------------------------------------------------------ el ensayo, en Linux
 
 OBJ_E = $(patsubst %.cpp,$(E)/juego/%.o,$(FUENTES)) $(patsubst sim/%.cpp,$(E)/sim/%.o,$(SIM_CPP)) $(E)/sistema_posix.o $(E)/memoria.o $(E)/iconv.o
-OPC_E = $(OPC_REGLAS) -isystem windows/ensayo/incluir -fPIC -fvisibility=hidden
+OPC_E = -DSIN_RED $(OPC_REGLAS) -isystem windows/ensayo/incluir -fPIC -fvisibility=hidden
 
 ensayo: $(E)/7ksim.so
 	g++ -std=c++17 -fsyntax-only -Wall -Iwindows -isystem windows/ensayo/incluir windows/sistema.cpp

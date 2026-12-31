@@ -1,0 +1,2146 @@
+{
+ "pide": "Living portrait, locked static camera, no zoom. QUIEN is alive and breathing deeply: with every breath the chest and the shoulders clearly rise and fall and the neck moves. CABEZA MUEVE. The expression stays serious and the same, the mouth keeps its shape and never talks. Natural, calm, continuous movement. The background and the light do not change. Photorealistic, sharp, highly detailed.",
+ "pide_quieto": "Living portrait, locked static camera, no zoom. QUIEN keeps exactly the same pose and the same serious expression, only breathing slowly and deeply: the chest, the shoulders and the head rise and fall gently with each breath. MUEVE. The mouth keeps its shape and never talks. Everything is calm, natural and very subtle. The background and the light do not change. Photorealistic, sharp, highly detailed.",
+ "evita": "talking, smiling, turning the head, camera movement, zoom, changing light, morphing face, blurry, flicker, text",
+ "semilla": 7,
+ "cada_uno": {
+  "unidad1_rey": {
+   "quien": "the old king with a white beard, a golden crown and an ermine collar",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the white hair and the beard stir, the rigid golden crown keeps its shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the white hair and the beard stir faintly, the rigid golden crown keeps its shape"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad1_general": {
+   "quien": "the general with a dark moustache in a steel helmet with a crest",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the crest bristles stir, the steel helmet is rigid metal that never bends or changes shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the crest bristles stir faintly, the steel helmet is rigid metal that never bends or changes shape",
+     "parpadeos": [
+      [
+       8,
+       29
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad1": {
+   "quien": "the knight inside a closed steel helmet with a visor",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, only the eyes inside the helmet opening move, the closed steel visor and the helmet are rigid metal that never open, bend or change shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, only the eyes inside the helmet opening move, the closed steel visor and the helmet are rigid metal that never open, bend or change shape"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad1_aldeano": {
+   "quien": "the villager with short dark hair",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad1_constructor": {
+   "quien": "the young carpenter with a white cloth coif",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad1_minero": {
+   "quien": "the young miner with a grey hood, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still"
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad1_obrero": {
+   "quien": "the workman with a leather cap and a leather apron",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "hasta": 11,
+     "ritmo": 0.34
+    }
+   ]
+  },
+  "unidad1_cientifico": {
+   "quien": "the old scholar with a black velvet hat and a fur collar",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the fur collar stirs with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the fur collar stirs faintly with the breath",
+     "parpadeos": [
+      [
+       8,
+       31
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad2_rey": {
+   "quien": "the Maya king with a great headdress of green feathers",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the green feathers sway, the golden mask of the headdress is a rigid ornament that never moves by itself",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the green feathers sway faintly, the golden mask of the headdress is a rigid ornament that never moves by itself",
+     "parpadeos": [
+      [
+       21,
+       40
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad2_general": {
+   "quien": "the Maya general with a headdress of dark green and white feathers",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the feathers sway",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the feathers sway faintly",
+     "parpadeos": [
+      [
+       30,
+       42
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad2": {
+   "quien": "the young Maya warrior with a white beaded headband",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the hanging ornaments sway",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the hanging ornaments sway faintly",
+     "parpadeos": [
+      [
+       5,
+       19
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 9
+    }
+   ]
+  },
+  "unidad2_aldeano": {
+   "quien": "the Maya villager with a red headband",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the green ear ornament sways, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the green ear ornament sways faintly, the cloth of the shirt moves with the breath",
+     "parpadeos": [
+      [
+       5,
+       28
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "hasta": 9,
+     "ritmo": 0.28
+    }
+   ]
+  },
+  "unidad2_constructor": {
+   "quien": "the young Maya carpenter with a white cap",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still",
+     "parpadeos": [
+      [
+       11,
+       24
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8,
+     "hasta": 8,
+     "ritmo": 0.25
+    }
+   ]
+  },
+  "unidad2_minero": {
+   "quien": "the Maya miner with a brown cap, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still",
+     "parpadeos": [
+      [
+       5,
+       29
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad2_obrero": {
+   "quien": "the Maya workman with a white headband and a pleated collar",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the dark hair and the collar stir",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the dark hair and the collar stir"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad2_cientifico": {
+   "quien": "the old Maya scholar with a tall white hat and grey hair",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the grey hair and the jade beads stir",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the grey hair and the jade beads stir",
+     "parpadeos": [
+      [
+       7,
+       28
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad3_rey": {
+   "quien": "the old Greek king with a grey beard and a golden crown with a dark crest",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the grey beard and the crest hair stir, the rigid golden crown keeps its shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the grey beard and the crest hair stir faintly, the rigid golden crown keeps its shape",
+     "parpadeos": [
+      [
+       9,
+       22
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad3_general": {
+   "quien": "the bearded Greek general in a helmet with a wide fan crest",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the fan crest sways slightly as one piece, the helmet is rigid metal",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the fan crest sways faintly slightly as one piece, the helmet is rigid metal",
+     "parpadeos": [
+      [
+       9,
+       27
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad3": {
+   "quien": "the Greek soldier inside a closed bronze helmet",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, only the dark eyes inside the helmet move, the bronze helmet is rigid metal that never bends or changes shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, only the dark eyes inside the helmet move, the crest bristles stir faintly, the helmet moves very slightly with the breath",
+     "parpadeos": [
+      [
+       3,
+       27
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad3_aldeano": {
+   "quien": "the young Greek villager with short curly hair",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath",
+     "parpadeos": [
+      [
+       2,
+       19
+      ],
+      [
+       30,
+       42
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "hasta": 11,
+     "ritmo": 0.34
+    }
+   ]
+  },
+  "unidad3_constructor": {
+   "quien": "the young Greek carpenter with a felt cap",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still",
+     "parpadeos": [
+      [
+       10,
+       25
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "hasta": 7,
+     "ritmo": 0.22
+    }
+   ]
+  },
+  "unidad3_minero": {
+   "quien": "the Greek miner with a leather cap, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still"
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad3_obrero": {
+   "quien": "the bearded Greek workman with a white headband",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad3_cientifico": {
+   "quien": "the old Greek philosopher with a laurel wreath and a grey beard",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the laurel leaves and the grey beard stir",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the laurel leaves and the grey beard stir",
+     "parpadeos": [
+      [
+       4,
+       21
+      ],
+      [
+       28,
+       42
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad4_rey": {
+   "quien": "the old Viking king with a long white beard and a golden horned helmet",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the long white beard and the white fur stir, the horned helmet is rigid metal",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the long white beard and the white fur stir faintly, the horned helmet is rigid metal"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad4_general": {
+   "quien": "the Viking general with a red beard and a black horned helmet",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the red beard and the brown fur stir, the horned helmet is rigid metal",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the red beard and the brown fur stir faintly, the horned helmet is rigid metal",
+     "semilla": 8
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad4": {
+   "quien": "the Viking warrior with a blond beard and a horned helmet with a golden nose guard",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the fur collar stirs, the horned helmet is rigid metal",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the fur collar stirs faintly, the horned helmet is rigid metal"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad4_aldeano": {
+   "quien": "the Viking villager with a red beard, braids and a brown cap",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the red beard and the braids stir",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the red beard and the braids stir"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad4_constructor": {
+   "quien": "the young Viking carpenter with a fur cap",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8,
+     "hasta": 6,
+     "ritmo": 0.2
+    }
+   ]
+  },
+  "unidad4_minero": {
+   "quien": "the blond Viking miner with a brown hood, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still",
+     "parpadeos": [
+      [
+       4,
+       26
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad4_obrero": {
+   "quien": "the Viking workman with a red beard and braids",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the braids stir, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the braids stir faintly, the cloth of the shirt moves with the breath",
+     "parpadeos": [
+      [
+       5,
+       23
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad4_cientifico": {
+   "quien": "the old Viking wise man with a fur hat and a long grey beard",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the long grey beard and the fur hat stir",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the long grey beard and the fur hat stir",
+     "parpadeos": [
+      [
+       5,
+       25
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad5_rey": {
+   "quien": "the Persian king with a black beard and a golden crown",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the black beard stirs, the rigid golden crown keeps its shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the black beard stirs faintly, the rigid golden crown keeps its shape"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "hasta": 9,
+     "ritmo": 0.28
+    }
+   ]
+  },
+  "unidad5_general": {
+   "quien": "the Persian general with a black beard and a tall pale turban",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the black beard and the hanging cloth of the turban stir",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the black beard and the hanging cloth of the turban stir"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad5": {
+   "quien": "the young Persian archer with a cloth headband",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth moves with the breath, the arrows on the back stay still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth moves with the breath, the arrows on the back stay still",
+     "parpadeos": [
+      [
+       7,
+       26
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad5_aldeano": {
+   "quien": "the Persian villager with a long black beard and a felt cap",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the long black beard stirs",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the long black beard stirs faintly"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad5_constructor": {
+   "quien": "the bearded Persian carpenter with a white turban",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "hasta": 11,
+     "ritmo": 0.34
+    }
+   ]
+  },
+  "unidad5_minero": {
+   "quien": "the bearded Persian miner with a grey hood, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still",
+     "parpadeos": [
+      [
+       4,
+       18
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad5_obrero": {
+   "quien": "the Persian workman with a long black beard and a red turban",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the black beard stirs, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the black beard stirs faintly, the cloth of the shirt moves with the breath",
+     "parpadeos": [
+      [
+       8,
+       28
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad5_cientifico": {
+   "quien": "the old Persian astronomer with a grey beard and a tall hat with golden stars",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the grey beard stirs, the tall hat stays rigid",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the grey beard stirs faintly, the tall hat stays rigid"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad6_rey": {
+   "quien": "the Chinese emperor with a flat red crown with hanging golden beads and a thin beard",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the hanging golden beads sway slightly, the thin beard stirs",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the hanging golden beads sway faintly slightly, the thin beard stirs faintly",
+     "parpadeos": [
+      [
+       6,
+       23
+      ],
+      [
+       27,
+       43
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad6_general": {
+   "quien": "the Chinese general with a moustache in a helmet with a golden brim",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the white scarf stirs, the helmet is rigid metal",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the white scarf stirs faintly, the helmet is rigid metal"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad6": {
+   "quien": "the Chinese soldier in a steel helmet and a white scarf",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the white scarf stirs, the helmet is rigid metal",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the white scarf and the helmet ornaments stir faintly"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad6_aldeano": {
+   "quien": "the old Chinese farmer with a wide straw hat",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath, the straw hat keeps its shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath, the straw hat keeps its shape",
+     "parpadeos": [
+      [
+       4,
+       18
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad6_constructor": {
+   "quien": "the Chinese carpenter with a white cap",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still",
+     "parpadeos": [
+      [
+       7,
+       28
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "hasta": 7,
+     "ritmo": 0.22
+    }
+   ]
+  },
+  "unidad6_minero": {
+   "quien": "the Chinese miner with a grey turban, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still",
+     "parpadeos": [
+      [
+       7,
+       23
+      ],
+      [
+       26,
+       41
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad6_obrero": {
+   "quien": "the Chinese workman with a white headband",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 13,
+     "hasta": 7,
+     "ritmo": 0.22
+    }
+   ]
+  },
+  "unidad6_cientifico": {
+   "quien": "the old Chinese scholar with a black winged hat and a thin white beard",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the white beard stirs, the wings of the hat tremble slightly",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the white beard stirs faintly, the wings of the hat tremble slightly",
+     "parpadeos": [
+      [
+       7,
+       28
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad7_rey": {
+   "quien": "the samurai lord in a golden horned helmet and an iron mask",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, only the eyes above the mask move, the rigid iron mask and the helmet never bend or change shape, the white scarf stirs",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, only the eyes above the mask move, the rigid iron mask and the helmet never bend or change shape, the white scarf stirs faintly",
+     "parpadeos": [
+      [
+       30,
+       44
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad7_general": {
+   "quien": "the samurai general in a green helmet with golden horns",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the dark scarf stirs, the helmet is rigid metal",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the dark scarf stirs faintly, the helmet is rigid metal",
+     "parpadeos": [
+      [
+       9,
+       35
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad7": {
+   "quien": "the young samurai warrior in a horned steel helmet",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the dark scarf stirs, the helmet is rigid metal",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the dark scarf stirs faintly, the helmet is rigid metal"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad7_aldeano": {
+   "quien": "the Japanese farmer with a wide straw hat",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath, the straw hat keeps its shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath, the straw hat keeps its shape"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 10,
+     "hasta": 9,
+     "ritmo": 0.28
+    }
+   ]
+  },
+  "unidad7_constructor": {
+   "quien": "the young Japanese carpenter with a white headband",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still",
+     "parpadeos": [
+      [
+       28,
+       40
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8,
+     "hasta": 7,
+     "ritmo": 0.22
+    }
+   ]
+  },
+  "unidad7_minero": {
+   "quien": "the Japanese miner with a blue grey hood, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still",
+     "semilla": 9
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad7_obrero": {
+   "quien": "the Japanese workman with a dark cloth cap",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath",
+     "parpadeos": [
+      [
+       4,
+       24
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "hasta": 13,
+     "ritmo": 0.41
+    }
+   ]
+  },
+  "unidad7_cientifico": {
+   "quien": "the old Japanese scholar with a tall black hat",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath, the tall hat stays rigid",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath, the tall hat stays rigid",
+     "parpadeos": [
+      [
+       5,
+       27
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 9,
+     "hasta": 4,
+     "ritmo": 0.2
+    }
+   ]
+  },
+  "unidad38_rey": {
+   "quien": "the mature Egyptian pharaoh with a tall white and blue crown and a striped false beard",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the hanging cloth and the bead necklaces stir, the tall crown and the striped false beard are rigid",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the hanging cloth and the bead necklaces stir faintly, the tall crown and the striped false beard are rigid",
+     "parpadeos": [
+      [
+       6,
+       30
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad38_general": {
+   "quien": "the Egyptian general with a golden headdress and a green feather",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the green feather and the golden ear ornaments sway",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the green feather and the golden ear ornaments sway faintly",
+     "parpadeos": [
+      [
+       7,
+       23
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 9
+    }
+   ]
+  },
+  "unidad38": {
+   "quien": "the young Egyptian soldier with a tall grey and golden helmet",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the tall helmet stays rigid, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the tall helmet stays rigid, the cloth of the shirt moves with the breath",
+     "semilla": 8,
+     "parpadeos": [
+      [
+       12,
+       25
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 11,
+     "hasta": 5,
+     "ritmo": 0.2
+    }
+   ]
+  },
+  "unidad38_aldeano": {
+   "quien": "the Egyptian villager with a pale cap and a turquoise collar",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the dark hair stirs, the collar rises with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the dark hair stirs faintly, the collar rises with the breath",
+     "parpadeos": [
+      [
+       9,
+       21
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8,
+     "hasta": 8,
+     "ritmo": 0.25
+    }
+   ]
+  },
+  "unidad38_constructor": {
+   "quien": "the young Egyptian carpenter with a white headcloth",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still, the white headcloth stirs",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still, the white headcloth stirs faintly",
+     "parpadeos": [
+      [
+       5,
+       19
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 9,
+     "hasta": 8,
+     "ritmo": 0.25
+    }
+   ]
+  },
+  "unidad38_minero": {
+   "quien": "the Egyptian miner with a grey headcloth, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still, the headcloth stirs",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still, the headcloth stirs faintly",
+     "parpadeos": [
+      [
+       5,
+       18
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33,
+     "semilla": 9,
+     "hasta": 8,
+     "ritmo": 0.25
+    }
+   ]
+  },
+  "unidad38_obrero": {
+   "quien": "the Egyptian workman with a white cap and a beaded collar",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the beaded collar rises with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the beaded collar rises with the breath",
+     "parpadeos": [
+      [
+       6,
+       27
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8,
+     "hasta": 10,
+     "ritmo": 0.31
+    }
+   ]
+  },
+  "unidad38_cientifico": {
+   "quien": "the old Egyptian priest with a grey cap and a leopard skin",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the golden collar rises with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the golden collar rises with the breath"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad39_rey": {
+   "quien": "the Mughal emperor with a dark beard and a black turban with a white feather and a ruby",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the white feather sways, the beard stirs",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the white feather sways faintly, the beard stirs faintly",
+     "semilla": 9
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33,
+     "semilla": 8,
+     "hasta": 9,
+     "ritmo": 0.38
+    }
+   ]
+  },
+  "unidad39_general": {
+   "quien": "the Mughal general with a black beard and a green and brown turban with a white feather",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the white feather sways",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the white feather sways faintly"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad39": {
+   "quien": "the Mughal soldier with a moustache and a white turban",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath",
+     "parpadeos": [
+      [
+       7,
+       27
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "hasta": 7,
+     "ritmo": 0.22
+    }
+   ]
+  },
+  "unidad39_aldeano": {
+   "quien": "the bearded Indian villager with a cream turban",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the shawl moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the shawl moves with the breath"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad39_constructor": {
+   "quien": "the Indian carpenter with a moustache and a yellow turban",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unidad39_minero": {
+   "quien": "the Indian miner with a moustache and a grey turban, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still",
+     "parpadeos": [
+      [
+       5,
+       31
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33,
+     "semilla": 9,
+     "hasta": 10,
+     "ritmo": 0.31
+    }
+   ]
+  },
+  "unidad39_obrero": {
+   "quien": "the bearded Indian workman with a red turban",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the cloth of the shirt moves with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the cloth of the shirt moves with the breath",
+     "parpadeos": [
+      [
+       6,
+       30
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad39_cientifico": {
+   "quien": "the old Indian scholar with a white beard and a big white turban",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the white beard stirs",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the white beard stirs faintly"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad40_rey": {
+   "quien": "the old Zulu king with a headdress of blue and white feathers and a leopard skin",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the feathers and the hanging beads sway",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the feathers and the hanging beads sway faintly"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad40_general": {
+   "quien": "the Zulu general with a leopard hat and blue feathers",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the blue feathers sway",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the blue feathers sway faintly",
+     "parpadeos": [
+      [
+       5,
+       21
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 9
+    }
+   ]
+  },
+  "unidad40": {
+   "quien": "the young Zulu warrior with a fur headband and braids",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the braids and the white feathers of the collar stir",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the braids and the white feathers of the collar stir",
+     "parpadeos": [
+      [
+       6,
+       27
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 9,
+     "hasta": 7,
+     "ritmo": 0.22
+    }
+   ]
+  },
+  "unidad40_aldeano": {
+   "quien": "the Zulu villager with long dark braids and white bead necklaces",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the braids and the fur stir",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the braids and the fur stir",
+     "parpadeos": [
+      [
+       8,
+       24
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad40_constructor": {
+   "quien": "the Zulu carpenter with a straw hat",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the wooden beams on the shoulder stay rigid and still, the straw hat keeps its shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the wooden beams on the shoulder stay rigid and still, the straw hat keeps its shape",
+     "semilla": 9,
+     "parpadeos": [
+      [
+       8,
+       33
+      ],
+      [
+       35,
+       47
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8,
+     "hasta": 6,
+     "ritmo": 0.2
+    }
+   ]
+  },
+  "unidad40_minero": {
+   "quien": "the Zulu miner with a leather cap, looking to the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pickaxe stays rigid and still",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pickaxe stays rigid and still"
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "unidad40_obrero": {
+   "quien": "the Zulu workman with a white headband and braids",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the braids stir, the collar rises with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the braids stir faintly, the collar rises with the breath",
+     "parpadeos": [
+      [
+       5,
+       23
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 9,
+     "hasta": 11,
+     "ritmo": 0.34
+    }
+   ]
+  },
+  "unidad40_cientifico": {
+   "quien": "the old Zulu healer with a horned fur hat and a grey beard",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the hanging beads and braids sway, the horns are rigid",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the hanging beads and braids sway faintly, the horns are rigid",
+     "parpadeos": [
+      [
+       10,
+       30
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 9
+    }
+   ]
+  },
+  "caravana": {
+   "quien": "the brown camel with a rope halter",
+   "mueve": "the big eye blinks once, the small ear flicks once, the nostril opens and closes with the breath, the woolly fur moves gently in the breeze, the mouth stays closed",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the long neck and the furry chest swell and sink with each breath, the head nods slightly, the big eye blinks once, the ear flicks once, the woolly fur moves in the breeze, the mouth stays closed",
+     "semilla": 8
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33,
+     "hasta": 12
+    }
+   ]
+  },
+  "dragon": {
+   "quien": "the red dragon seen from the side",
+   "mueve": "The scaly neck swells and sinks strongly with each deep breath, the lower jaw opens a little more and returns as it snorts, the nostrils flare, the eye looks around and blinks twice quickly, no fire",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "mueve": "the scaly neck swells and sinks with each deep breath, the eye blinks once quickly, the nostrils flare, the jaw keeps its opening, no fire, no smoke",
+     "parpadeos": [
+      [
+       17,
+       50
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira_perfil",
+     "hasta": 20,
+     "ritmo": 0.6
+    }
+   ]
+  },
+  "jing_nung": {
+   "quien": "the golden Chinese dragon",
+   "mueve": "The scaly neck swells and sinks strongly with each deep breath, the head rises and lowers slightly, the lower jaw opens a little more and returns as it snorts, the eye blinks twice quickly, the green mane and the whiskers sway in the breeze, no fire",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the scaly neck swells and sinks with each deep breath, the eye blinks once quickly, the green mane and the whiskers sway faintly, the jaw keeps its opening, no fire",
+     "parpadeos": [
+      [
+       8,
+       30
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "kukulcan": {
+   "quien": "the feathered serpent god with turquoise scales",
+   "mueve": "The neck swells and sinks strongly with each deep breath, the lower jaw opens a little more and returns, the eye blinks twice quickly, the yellow and blue feathers sway in the breeze",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the neck swells and sinks with each deep breath, the eye blinks once quickly, the yellow and blue feathers sway faintly, the jaw keeps its opening",
+     "parpadeos": [
+      [
+       10,
+       27
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33
+    }
+   ]
+  },
+  "fenix": {
+   "quien": "the phoenix with flame colored feathers",
+   "mueve": "the red eye blinks twice quickly like a bird, the feathers ruffle and settle gently in the breeze with each breath, the beak stays closed",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the red eye blinks once quickly like a bird, the feathers ruffle and settle faintly with each breath, the beak stays closed",
+     "parpadeos": [
+      [
+       9,
+       34
+      ]
+     ]
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33
+    }
+   ]
+  },
+  "gran_sanador": {
+   "quien": "the old winged healer with a golden helmet and a long grey beard, seen from the side",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the long beard and the grey wing feathers move gently in the breeze",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the long beard and the grey wing feathers stir faintly",
+     "parpadeos": [
+      [
+       14,
+       28
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "thor": {
+   "quien": "the old god Thor with a winged helmet and long white hair",
+   "mueve": "The eyes glance aside for a moment and look back, and blink with one quick clear blink, the small red light in the eyes stays dim and constant, no fire, no flames, the long white hair and the beard sway gently in the breeze",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the eyes look steadily ahead and blink only once with one quick natural blink, the small red light in the eyes stays dim and constant, no fire, no flames, the long white hair and the beard sway faintly",
+     "semilla": 8
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33,
+     "semilla": 8
+    }
+   ]
+  },
+  "dominamentes": {
+   "quien": "the pale blue ghostly old man",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the thin white hair floats gently in the breeze",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the thin white hair floats faintly"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "isis": {
+   "quien": "the Egyptian goddess with black hair and a golden headdress",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the golden earrings swing slightly, the black hair moves gently in the breeze",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the golden earrings swing very slightly, the black hair stirs faintly",
+     "parpadeos": [
+      [
+       26,
+       61
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "genio": {
+   "quien": "the green genie with tusks and pointed ears",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pointed ears twitch slightly, the golden earrings sway, the snarling mouth keeps exactly the same shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pointed ears twitch very slightly, the golden earrings sway, the snarling mouth keeps exactly the same shape",
+     "parpadeos": [
+      [
+       20,
+       38
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "unkulunkulu": {
+   "quien": "the old African god with a leopard headdress and a white beard",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the white beard moves gently in the breeze, the leopard head of the headdress is a dead rigid ornament that never moves by itself",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the white beard stirs faintly, the leopard head of the headdress is a dead rigid ornament that never moves by itself",
+     "parpadeos": [
+      [
+       10,
+       30
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "broosken": {
+   "quien": "the huge hairy beast with red eyes",
+   "mueve": "the red eyes blink twice quickly, the long hair of the body sways gently in the breeze, the mouth keeps its shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the red eyes blink once quickly, the long hair of the body sways faintly, the mouth keeps its shape",
+     "parpadeos": [
+      [
+       1,
+       17
+      ],
+      [
+       25,
+       40
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "deezboanz": {
+   "quien": "the undead blue skeleton with glowing red eyes, its skull is rigid bone without eyelids",
+   "mueve": "the red glow of the eyes pulses softly, brighter and dimmer, the skull tilts slightly and returns, the jaw does not move, it never blinks",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the red glow of the eyes pulses softly, brighter and dimmer, the skull tilts very slightly and returns, the jaw does not move, it never blinks"
+    },
+    {
+     "cabeza": "respira_hueso",
+     "cuadros": 33,
+     "semilla": 8,
+     "mueve": "the red glow in the eye sockets stays lit, steady and constant, it never dims and never goes out, the bones of the neck move, the jaw does not move"
+    }
+   ]
+  },
+  "pfith": {
+   "quien": "the undead skull with a golden crown and glowing red eyes, a rigid skull of bone without eyelids",
+   "mueve": "the red glow of the eyes pulses softly, brighter and dimmer, the skull tilts slightly and returns, the dark braids sway gently in the breeze, the jaw does not move, it never blinks",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the red glow in the eye sockets stays lit, steady and constant, it never dims and never goes out, the skull tilts very slightly and returns, the dark braids sway faintly, the jaw does not move",
+     "semilla": 8
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "doink": {
+   "quien": "the bald ogre with green eyes and pointed ears",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the pointed ears twitch slightly, the nostrils widen with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the pointed ears twitch very slightly, the nostrils widen with the breath"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "droog": {
+   "quien": "the hyena beast seen from the side",
+   "mueve": "the eye blinks twice quickly, the ear flicks once, the nostrils widen with the breath, the mane moves gently in the breeze, the mouth stays closed",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the eye blinks once quickly, the ear flicks once, the nostrils widen with the breath, the mane stirs faintly, the mouth stays closed",
+     "parpadeos": [
+      [
+       3,
+       16
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "haubudam": {
+   "quien": "the two headed ogre",
+   "mueve": "each head blinks twice at a different moment, the nostrils widen with the breath, both mouths keep their shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "mueve": "each head blinks once at a different moment, the nostrils widen with the breath, both mouths keep their shape",
+     "semilla": 8
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "holgh": {
+   "quien": "the pale monster with a round toothed mouth and yellow tusks",
+   "mueve": "the whole fleshy body swells and sinks slowly with each breath, the yellow tentacles on its back sway gently in the breeze, the mouth keeps its opening",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the whole fleshy body swells and sinks slowly with each breath, the yellow tentacles on its back sway faintly, the mouth keeps its opening"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "ick": {
+   "quien": "the old goblin with a red cap and big ears",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the big ears twitch slightly, the nostrils widen with the breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the big ears twitch very slightly, the nostrils widen with the breath"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "karrotten": {
+   "quien": "the pale green undead man",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the neck tendons tense with every breath",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the neck tendons tense faintly with the breath"
+    },
+    {
+     "cabeza": "gira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "rattus": {
+   "quien": "the big black rat with an orange eye",
+   "mueve": "the nose and the whiskers twitch softly as it sniffs, the eye blinks twice quickly, the ear flicks slightly, the mouth stays closed",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the nose and the whiskers twitch softly as it sniffs, the eye blinks once quickly, the ear flicks slightly, the mouth stays closed"
+    },
+    {
+     "cabeza": "gira_perfil",
+     "cuadros": 33
+    }
+   ]
+  },
+  "rokken": {
+   "quien": "the giant made of cracked brown rock",
+   "mueve": "The eyes glance aside for a moment and look back, and blink twice with quick clear blinks, the rock plates of the shoulders shift slightly with the breath, the stone keeps its shape",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the open eyes look steadily ahead and blink only once with one quick natural blink, the rock plates of the shoulders shift very slightly with the breath, the stone keeps its shape"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "sauroid": {
+   "quien": "the green reptile seen from the side",
+   "mueve": "the eye blinks twice quickly, the scaly throat swells and sinks with the breath, the jaw stays closed",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the eye blinks once quickly, the scaly throat swells and sinks with the breath, the jaw stays closed"
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  },
+  "wyrm": {
+   "quien": "the orange horned demon dragon",
+   "mueve": "The nostrils flare as it snorts, the head rises and lowers slightly, the lower jaw opens a little more and returns, the yellow eyes blink twice quickly, the neck and the wings move with every breath, no fire",
+   "partes": [
+    {
+     "cabeza": "quieta",
+     "vuelve": true,
+     "cuadros": 49,
+     "mueve": "the yellow eyes blink once quickly, the nostrils flare, the neck and the wings move very slightly with the breath, the jaw keeps its opening, no fire",
+     "parpadeos": [
+      [
+       22,
+       38
+      ]
+     ]
+    },
+    {
+     "cabeza": "respira",
+     "cuadros": 33
+    }
+   ]
+  }
+ },
+ "cabeza": {
+  "calma": "The head sways and tilts slightly and comes back.",
+  "respira": "A deep slow breath in and out: the chest swells, the shoulders and the head rise clearly and sink back with every breath. The eyes stay open and alert between very quick blinks. The lips stay sealed.",
+  "gira": "The head slowly and smoothly turns about fifteen degrees to one side, as if looking at something there, and stays looking there. The lips stay sealed.",
+  "gira_perfil": "The head slowly and smoothly turns a little toward the camera and rises slightly, as if it noticed something, and stays there. The jaw does not open.",
+  "respira_hueso": "A deep slow breath in and out: the ribs swell, the shoulders and the skull rise clearly and sink back with every breath."
+ }
+}

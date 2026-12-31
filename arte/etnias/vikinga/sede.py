@@ -545,5 +545,8 @@ def bandera():
 
 
 if __name__ == "__main__":
-    taller.sacar("vikinga_sede", armar, (1024, 1024), 8, extras=bandera, salida=etnia.carpeta(D), huella=(4, 4))
-    taller.anotar("edificios/edificio1_4.tscn", {k: v for k, v in LUGARES.items() if k != "bandera"})
+    import sede_obra
+    # la bandera cae con su palo; las llamas se apagan apenas se mueve lo suyo
+    sede_obra.PRENDIDOS = lambda: {"bandera": (LUGARES["bandera"], True), "Hogar": (LUGARES["Hogar"], False)}
+    taller.sacar("vikinga_sede", armar, (1024, 1024), 8, extras=bandera, salida=etnia.carpeta(D), huella=(4, 4), obras=taller.con_obra({"sede": sede_obra}, sys.modules[__name__], Q, S, C, O, ob))
+    taller.anotar("edificios/edificio1_4.tscn", {k: v for k, v in LUGARES.items() if k != "bandera" and not k.startswith("fuego_")})

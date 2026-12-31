@@ -66,7 +66,7 @@ def torre(m, c, r, alto, piel, pliegues, inclina=(0, 0), sem=0.0, tapa=None, cin
     largo = max(1, round(alto * 1.45 / 1.64))
     n += (-n) % (largo * 2)                                     # que los pedazos de piel empalmen en un anillo
     pliegues = n // 4
-    manto(m, f, n, k * 4, "escama", largo, k, tono, dentro=lambda u, v: c + ix * u ** 1.6 + ARRIBA * (alto * min(.93, u)), cerrado=True)
+    manto(m, f, n, k * 4, "escama", largo, k, tono, dentro=lambda u, v: c + ix * u ** 1.6 + ARRIBA * (alto * min(.93, u)), cerrado=True, gajos=(max(3, round(alto / .42)), 3))
     if tapa:
         zt, ang, rt = tapa
         g = math.radians(ang)
@@ -205,4 +205,7 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("guarida_droog", armar, (1024, 1024), 24, salida=taller.COMUNES)
+    import guarida_droog_obra
+    import guaridas_formas
+    taller.sacar("guarida_droog", armar, (1024, 1024), 24, salida=taller.COMUNES,
+                 obras=taller.con_obra({"guarida_droog": guarida_droog_obra}, sys.modules[__name__], guaridas_formas, O))

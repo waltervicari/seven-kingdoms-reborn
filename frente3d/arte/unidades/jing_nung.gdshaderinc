@@ -4,6 +4,7 @@
 // Y tres cosas suyas: respira, el fuego le sube por el cuello entre las escamas antes de salir, y el pelo tiene raíz oscura y punta clara.
 // GPL-3.0-or-later. Parte de 7k-moderno.
 #include "../normandos/huesos.gdshaderinc"
+#include "../../sombreadores/dios_contra_la_camara.gdshaderinc"
 
 uniform sampler2D propio : source_color, FILTRO, repeat_disable;
 uniform sampler2D suyo_normal : hint_normal, FILTRO, repeat_disable;
@@ -38,6 +39,7 @@ float del_cuello(vec2 uv) {
 }
 
 void vertex() {
+	se_deja_ver = dios_se_deja_ver(MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	mat4 m = piel(floor(CUSTOM0 * 255.0 + 0.5), CUSTOM1, INSTANCE_CUSTOM);
 	enciende = hueso_mezclado(0.0, INSTANCE_CUSTOM)[3].xy;
 	en_reposo = VERTEX;
@@ -57,6 +59,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (contra_la_camara(FRAGCOORD.xy)) { discard; }
 	vec2 en = UV * vec2(textureSize(propio, 0));
 	float chico = max(0.5 * log2(max(dot(dFdx(en), dFdx(en)), dot(dFdy(en), dFdy(en)))), 0.0);      // de lejos, las hebras no se afinan
 	vec4 c = texture(propio, UV, -0.5);

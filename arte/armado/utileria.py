@@ -67,7 +67,7 @@ class Utileria:
             Q = np.array([tuple(q) for q in s.m.P[p.extra[0]:p.extra[1]]])
             f = V((p.c.x, p.c.y, 0))
             a = math.atan2(f.y, f.x) + r.uniform(-.5, .5)
-            caida(p, Q, r, (math.cos(a), math.sin(a)), s.hacia.get(p.id))
+            caida(p, Q, r, (math.cos(a), math.sin(a)), s.hacia.get(p.id), piso=s.ed.piso)
         for p in s.piezas:
             if p.sigue:
                 alto, esp = p.cae["alto"], p.sigue.cae["espera"]
@@ -261,6 +261,9 @@ class Utileria:
         """Función z -> turno en que esa parte del edificio llega a la altura z."""
         ps = sorted((p.hi.z, p.turno) for p in s.ed.piezas if p.parte in (parte if isinstance(parte, (list, tuple)) and isinstance(parte[0], tuple) else (parte,)) and p.mat in ("piedra", "revoque", "madera"))
 
+        if not ps:
+            return None
+
         def f(z):
             t = [q for h, q in ps if h <= z + .02]
             return max(t) if t else ps[0][1]
@@ -274,6 +277,8 @@ class Utileria:
         m, r = s.m, s.r
         cx, cy, w, d = caja
         cuando = s.altura_en(parte)
+        if cuando is None:
+            return print(f"  sin andamio: esta variante no tiene {parte}", flush=True)
         niveles = max(1, round((alto - .1) / nivel))
         nivel = (alto - .1) / niveles
         R = Matrix.Rotation(giro, 3, 'Z')

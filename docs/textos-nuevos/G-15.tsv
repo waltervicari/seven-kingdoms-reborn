@@ -8,9 +8,9 @@ msgctxt	msgid	español	alemán	dónde se ve
 	Independent	Independiente	Unabhängig	panel del 3D: un pueblo o una persona sin reino, 300 px
 	This Village Only	Solo este pueblo	Nur dieses Dorf	panel del 3D, impuesto automático, botón de 150 px
 	All Your Villages	Todos tus pueblos	Alle deine Dörfer	panel del 3D, impuesto automático, botón de 150 px
-	Days left to reply: %d	Días para contestar: %d	Tage bis zur Antwort: %d	propuesta de otro reino en el 3D
+	Days left to reply: %d	Días para responder: %d	Tage zum Antworten: %d	propuesta de otro reino en el 3D
 	Right-click to cancel.	Clic derecho para cancelar.	Rechtsklick zum Abbrechen.	aviso del 3D al elegir un lugar
-	Left-click or drag to select. Right-click to give an order.	Clic izquierdo o arrastrar: elegir. Clic derecho: dar una orden.	Linksklick oder Ziehen: auswählen. Rechtsklick: Befehl geben.	ayuda al pie de la partida en 3D, un renglón de 900 px
+	Left-click or drag to select. Right-click to give an order.	Clic izquierdo o arrastrar: seleccionar. Clic derecho: dar una orden.	Linksklick oder Ziehen: auswählen. Rechtsklick: Befehl geben.	ayuda al pie de la partida en 3D, un renglón de 900 px
 	Move the mouse to the edge of the screen to look around. Use the wheel to zoom.	Lleva el mouse al borde de la pantalla para recorrer el mapa. La rueda acerca y aleja.	Bewege die Maus an den Bildschirmrand, um dich umzusehen. Mit dem Mausrad zoomst du.	ayuda al pie de la partida en 3D, un renglón de 900 px
 	You no longer rule a kingdom.	Ya no gobiernas ningún reino.	Du regierst kein Königreich mehr.	por qué no se puede: botón apagado o aviso, dos renglones de 280 px (éste y los que siguen)
 	That cannot be done.	Eso no se puede hacer.	Das ist nicht möglich.	por qué no se puede
@@ -26,19 +26,19 @@ msgctxt	msgid	español	alemán	dónde se ve
 	Loyalty is too low.	La lealtad es demasiado baja.	Die Loyalität ist zu niedrig.	por qué no se puede
 	It needs one of your forts nearby, with a General.	Hace falta un fuerte tuyo cerca, con un general.	Dafür brauchst du ein eigenes Fort mit einem General in der Nähe.	por qué no se puede
 	There is no idle Construction Worker.	No hay ningún constructor libre.	Kein Bauarbeiter ist frei.	por qué no se puede
-	There is no room for more.	No entra nadie más.	Es ist voll.	por qué no se puede
+	There is no room for more.	No cabe nadie más.	Es ist voll.	por qué no se puede
 	They are too far from each other.	Están demasiado lejos entre sí.	Sie sind zu weit voneinander entfernt.	por qué no se puede
 	Your units are not allowed to attack this kingdom.	Tus unidades no tienen permiso para atacar a este reino.	Deine Einheiten dürfen dieses Königreich nicht angreifen.	por qué no se puede
 	You have not met this kingdom yet.	Todavía no conoces a este reino.	Du kennst dieses Königreich noch nicht.	por qué no se puede
-	This kingdom has not replied to your previous messages.	Este reino todavía no contestó tus mensajes anteriores.	Dieses Königreich hat auf deine früheren Nachrichten noch nicht geantwortet.	por qué no se puede
-	A recorded game is being played back.	Se está repitiendo una partida grabada.	Eine aufgezeichnete Partie wird wiedergegeben.	por qué no se puede
+	This kingdom has not replied to your previous messages.	Este reino todavía no ha respondido a tus mensajes anteriores.	Dieses Königreich hat auf deine früheren Nachrichten noch nicht geantwortet.	por qué no se puede
+	A recorded game is being played back.	Se está repitiendo una partida grabada.	Eine Aufzeichnung wird wiedergegeben.	por qué no se puede
 	Stop	Detenerse	Anhalten	panel de una unidad en 3D, botón de 150 px
-	The selected units stop what they are doing.	Las unidades elegidas dejan lo que están haciendo.	Die ausgewählten Einheiten brechen ab, was sie gerade tun.	ayuda del botón anterior
+	The selected units stop what they are doing.	Las unidades seleccionadas dejan lo que están haciendo.	Die ausgewählten Einheiten brechen ab, was sie gerade tun.	ayuda del botón anterior
 	Attack on Sight	Atacar al ver enemigos	Feinde sofort angreifen	panel de una unidad en 3D, botón de 150 px que se prende y apaga
 	Send Out	Hacer salir	Hinausschicken	panel de un edificio en 3D, botón de 150 px
-	The selected person leaves the building.	La persona elegida sale del edificio.	Die ausgewählte Person verlässt das Gebäude.	ayuda del botón anterior
+	The selected person leaves the building.	La persona seleccionada sale del edificio.	Die ausgewählte Person verlässt das Gebäude.	ayuda del botón anterior
 	Follow the Trade Route	Seguir la ruta comercial	Der Handelsroute folgen	panel de un barco en 3D, botón de 150 px que se prende y apaga
-	The ship sails between its stops by itself.	El barco navega solo entre sus paradas.	Das Schiff fährt von selbst zwischen seinen Halten hin und her.	ayuda del botón anterior
+	The ship sails between its stops by itself.	El barco navega solo entre sus paradas.	Das Schiff fährt von selbst zwischen seinen Stationen hin und her.	ayuda del botón anterior
 	Request Repairs	Pedir reparación	Reparatur anfordern	panel de un edificio en 3D, botón de 150 px
 	The nearest idle Construction Worker comes to repair this building.	El constructor libre más cercano viene a reparar este edificio.	Der nächste freie Bauarbeiter kommt, um dieses Gebäude zu reparieren.	ayuda del botón anterior
 	Send Builder Out	Hacer salir al constructor	Bauarbeiter hinausschicken	panel de un edificio en 3D, botón de 150 px

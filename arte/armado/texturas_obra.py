@@ -10,8 +10,8 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "terreno"))
-from comun import guardar_png  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
+from armado.guardar import guardar_png  # noqa: E402
 
 SALIDA = pathlib.Path(__file__).parents[2] / "frente3d/arte/obra"
 G = np.random.default_rng(77)

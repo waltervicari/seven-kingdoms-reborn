@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/griega/griega_guerra.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/griega/griega_guerra_lejos.glb" id="3"]
+[ext_resource type="Material" path="res://arte/normandos/llama.tres" id="4"]
+[ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://arte/edificios/banderin.glb" id="banderin"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="piezas_guion"]
+[ext_resource type="Material" path="res://arte/etnias/griega/griega_guerra_piezas.tres" id="piezas_material"]
+
+[sub_resource type="QuadMesh" id="llama_baja"]
+material = ExtResource("4")
+size = Vector2(0.34, 0.60)
+center_offset = Vector3(0, 0.26, 0)
+
+[sub_resource type="QuadMesh" id="llama_alta"]
+material = ExtResource("4")
+size = Vector2(0.42, 0.78)
+center_offset = Vector3(0, 0.34, 0)
+
+[node name="GuerraGriega" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("3")
+alto = 2.0
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Banderin" parent="Modelo" instance=ExtResource("banderin")]
+position = Vector3(0.984, 2.550, 0.085)
+
+[node name="Trabajando" type="Node3D" parent="."]
+
+[node name="Fuego_oeste" type="MeshInstance3D" parent="Trabajando"]
+position = Vector3(-0.969, 0.150, 0.344)
+cast_shadow = 0
+mesh = SubResource("llama_baja")
+
+[node name="Fuego_sur" type="MeshInstance3D" parent="Trabajando"]
+position = Vector3(0.525, 0.150, 0.887)
+cast_shadow = 0
+mesh = SubResource("llama_baja")
+
+[node name="Fuego_este" type="MeshInstance3D" parent="Trabajando"]
+position = Vector3(0.984, 0.150, 0.204)
+cast_shadow = 0
+mesh = SubResource("llama_alta")
+
+[node name="Fuego_norte" type="MeshInstance3D" parent="Trabajando"]
+position = Vector3(-0.767, 0.150, -0.454)
+cast_shadow = 0
+mesh = SubResource("llama_alta")
+
+[node name="Luz_oeste" type="OmniLight3D" parent="Trabajando"]
+position = Vector3(-0.969, 0.400, 0.247)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 1.8
+light_specular = 0.3
+omni_range = 0.75
+omni_attenuation = 1.0
+
+[node name="Luz_sur" type="OmniLight3D" parent="Trabajando"]
+position = Vector3(0.525, 0.400, 0.791)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 1.8
+light_specular = 0.3
+omni_range = 0.75
+omni_attenuation = 1.0
+
+[node name="Humo_este" parent="Trabajando" instance=ExtResource("5")]
+position = Vector3(0.984, 2.880, 0.085)
+
+[node name="Humo_norte" parent="Trabajando" instance=ExtResource("5")]
+position = Vector3(-0.767, 2.720, -0.573)
+
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("piezas_guion")
+datos = "res://arte/etnias/griega/griega_guerra_piezas"
+material = ExtResource("piezas_material")

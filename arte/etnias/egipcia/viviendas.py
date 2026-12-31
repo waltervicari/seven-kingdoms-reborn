@@ -440,4 +440,6 @@ def sicomoro(m):
 COSAS = {f.__name__: f for f in (huerta, mastil, estanque_loto, cigonal, ladrillar, palmera, sicomoro)}
 
 if __name__ == "__main__":
-    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.05, h=.42, reg="insignia", cola=.10))
+    import taller  # primero: es el que deja a mano el paquete armado
+    import casas_obra
+    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.05, h=.42, reg="insignia", cola=.10), obras=taller.con_casas("egipcia_pueblo", casas_obra, sys.modules[__name__], E, C, O, ob))

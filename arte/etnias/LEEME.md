@@ -55,4 +55,4 @@ if __name__ == "__main__":
 `construir.sh vikinga fabrica`, y la escena se copia de la del neutro, con sus dos `.glb`. Se mira con `./sk godot revisar_edificio --nombre x --tamano 1920x1500 -- --cual=fabrica --etnia=4 --hoja`. Mismo contrato y mismos límites que el neutro (`guia.md`). La construcción se hace sola.
 
 ## Memoria
-12 MB por atlas de 2048 x 2048 y 2,7 por el mapa del pueblo. `python3 arte/normandos/memoria.py` lleva la cuenta: con las nueve ya hechas quedan 269 MB de 1.024.
+12 MB por atlas de 2048 x 2048 y 2,7 por el mapa del pueblo. `python3 arte/normandos/memoria.py` lleva la cuenta (ver `arte/normandos/LEEME.md`).

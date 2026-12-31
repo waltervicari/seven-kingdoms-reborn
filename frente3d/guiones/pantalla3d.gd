@@ -15,8 +15,8 @@ func _init(partida: Partida3D) -> void:
 
 
 func _ready() -> void:
-	if Instalado.si():             # con window.title, Godot le agrega «(DEBUG)». Y al rato, porque al terminar de abrir pone el suyo
-		get_tree().create_timer(0.5).timeout.connect(func() -> void: DisplayServer.window_set_title("Seven Kingdoms"))
+	# con window.title, Godot le agrega «(DEBUG)». Y al rato, porque al terminar de abrir pone el suyo
+	get_tree().create_timer(0.5).timeout.connect(func() -> void: DisplayServer.window_set_title(MenuPortada.VENTANA))
 	get_window().size_changed.connect(func() -> void: p.interfaz.menu.armar())      # también la puede cambiar el escritorio
 	var c := ConfigFile.new()
 	if p.automatica or c.load(Interfaz3D.AJUSTES) != OK or not c.get_value("pantalla", "completa", false):

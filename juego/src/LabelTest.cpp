@@ -68,7 +68,7 @@
 #include <gettext.h>
 
 #define MAX_TEST_LABEL	300
-#define MAX_TEST_LANG	8
+#define MAX_TEST_LANG	9
 #define MAX_TEST_SLOT	100
 #define MAX_TEST_FILE	1000000
 
@@ -346,7 +346,7 @@ static const char* tab_all[] = { "Basic Options", "Advanced Options I", "Advance
 //
 static void build_all_languages()
 {
-	enum { ROW_HEIGHT=62, TOP=20, SCROLL_X=50, SWORD_X=131, GOLD_X=384, SAVE_X=562, FIRM_X=680 };
+	enum { ROW_HEIGHT=57, TOP=2, SCROLL_X=50, SWORD_X=131, GOLD_X=384, SAVE_X=562, FIRM_X=680 };
 
 	for( int row=0 ; row<=MAX_TEST_LANG ; row++ )
 	{
@@ -801,7 +801,7 @@ static void disp_page(int page, int lang, FILE* report)
 	if( page == 0 )
 	{
 		for( i=0 ; i<MAX_TEST_LANG ; i++ )
-			font_san.put(2, 20+(i+1)*62+6+24, label_array[0][i]);
+			font_san.put(2, 2+(i+1)*57+6+24, label_array[0][i]);
 	}
 	else if( page == PAGE_LIMITS )
 		font_san.put(400, 2, "limits");

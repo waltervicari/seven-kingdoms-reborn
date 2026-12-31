@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import guaridas1_piezas as G  # noqa: E402
+import guarida_hobglob_obra  # noqa: E402
 import malla  # noqa: E402
 from guaridas1_piezas import Malla, V, hoja, lugar, mezcla, pieza, por, ruido, suave  # noqa: E402
 
@@ -35,7 +36,7 @@ def sombrero(m, q, sem):
         r = (r + sale) * (1 + .045 * ruido((math.cos(a) * 1.5, math.sin(a) * 1.5, y), 1.2, sem))
         return c + V((r * math.cos(a), r * math.sin(a), y + sale * .6 * max(0, math.cos(g)) + .05 * ruido((math.cos(a), math.sin(a), 0), 1.4, sem + 3) * s))
     # lo de abajo, oscuro: lo que se ve entre las hojas
-    G.piel(m, lambda s, t: bajo(2 * math.pi * t, .02 + s * 1.0, -.045), 7, 18, "tabla", R * 1.6, R * 5, (.34, .22, .15), medio=c + V((0, 0, z0)))
+    G.piel(m, lambda s, t: bajo(2 * math.pi * t, .02 + s * 1.0, -.045), 7, 18, "tabla", R * 1.6, R * 5, (.34, .22, .15), medio=c + V((0, 0, z0)), gajos=(2, 6))
     for capa, (s0, s1, cuantas, sale, ancho) in enumerate(((.10, 1.20, n, .0, 1.16), (.045, .70, round(n * .72), .035, 1.10))):
         for i in range(cuantas):
             a = 2 * math.pi * (i + (.5 if capa else 0) + m.r.uniform(-.18, .18)) / cuantas
@@ -68,7 +69,7 @@ def cuerpo(m, q, sem):
     c = lugar(x, z)
     radio = lambda a, y: (r * (1.10 - .16 * suave(0, .5, y / z0) + .10 * suave(.5, 1.0, y / z0))) * (1 + .05 * ruido((math.cos(a) * 1.6, math.sin(a) * 1.6, y * .7), 1.3, sem))
     en = lambda a, y, e=0.0: c + V((math.cos(a) * (radio(a, y) + e), math.sin(a) * (radio(a, y) + e), y))
-    G.piel(m, lambda s, t: en(2 * math.pi * t, z0 * 1.12 * s - .03, -.05), 3, 18, "tabla", z0, 2 * math.pi * r, (.30, .22, .17), medio=c + V((0, 0, z0 / 2)))
+    G.piel(m, lambda s, t: en(2 * math.pi * t, z0 * 1.12 * s - .03, -.05), 3, 18, "tabla", z0, 2 * math.pi * r, (.30, .22, .17), medio=c + V((0, 0, z0 / 2)), gajos=(2, 6))
     cuantas = round(n * .86)
     for i in range(cuantas):
         a = 2 * math.pi * (i + m.r.uniform(-.15, .15)) / cuantas
@@ -128,6 +129,6 @@ def armar():
 
 
 if __name__ == "__main__":
-    G.sacar("hobglob", armar, 33)
+    G.sacar("hobglob", armar, 33, guarida_hobglob_obra, sys.modules[__name__])
     a, b, c = HONGOS
     G.escena("hobglob", 1.2, [lugar(c[0], c[1], c[4]), lugar(a[0], a[1] + .3, a[4] - .1), lugar(b[0], b[1], b[4])])

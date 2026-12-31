@@ -305,14 +305,18 @@ TRAMOS = (
                  submenu("entrenar", "entrenar", clic(661, 489), tocar("pueblo")),
                  submenu("impuesto-automatico", "impuesto automático", clic(713, 489, 3), tocar("pueblo")),
                  submenu("subvencion-automatica", "subvención automática", clic(765, 489, 3), tocar("pueblo"))),
-        enlazado("pueblo-independiente", "pueblo independiente", "pueblo_independiente"),
         enlazado("pueblo-con-espia", "pueblo ajeno con un espía nuestro", "pueblo_con_espia",
-                 submenu("espias-en-pueblo", "nuestros espías en un pueblo", clic(610, 491), tocar("pueblo_con_espia"))),
+                 # el ojo cambia la tarea del espía, y otra vez la deja como estaba. Se vuelve sin reabrir el panel a propósito:
+                 # si el juego no borrara entero el nombre anterior, la vuelta no quedaría igual. No va último: la última vuelta de un tramo no se mira
+                 P("panel-espias-en-pueblo", "nuestros espías en un pueblo", (clic(610, 491),), (tocar("pueblo_con_espia"),),
+                   (submenu("espia-discordia", "un espía sembrando discordia", clic(713, 468), clic(713, 468)),))),
+        enlazado("pueblo-independiente", "pueblo independiente", "pueblo_independiente"),
     )),
     Tramo("edificios", con_neutro(
         enlazado("fuerte", "fuerte propio", "fuerte"),
         enlazado("fuerte-con-espia", "fuerte ajeno con un espía nuestro", "fuerte_con_espia",
-                 submenu("espias-en-fuerte", "nuestros espías en un fuerte", clic(610, 527), clic(660, 542)),
+                 P("panel-espias-en-fuerte", "nuestros espías en un fuerte", (clic(610, 527),), (clic(660, 542),),
+                   (submenu("espia-en-fuerte-otra-tarea", "el espía del fuerte con otra tarea", clic(713, 494), clic(713, 494)),)),
                  submenu("soborno", "sobornar", clic(661, 527), clic(690, 470))),
         enlazado("mina", "mina", "mina"),
         enlazado("fabrica", "fábrica", "fabrica"),

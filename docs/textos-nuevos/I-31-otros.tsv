@@ -15,7 +15,7 @@ fr		Your Worker has been trained in %s.	Votre Ouvrier a été formé à %s.
 fr		Your Scientist has been trained in %s.	Votre Scientifique a été formé à %s.
 fr		Your Spy has been trained in %s.	Votre Espion a été formé à %s.
 fr		Your Catapult %s has been built near %s.	Votre Catapulte %s a été construite près de %s.
-fr		Your Ballista %s has been built near %s.	Votre Balliste %s a été construite près de %s.
+fr		Your Ballista %s has been built near %s.	Votre Baliste %s a été construite près de %s.
 fr		Your Spitfire %s has been built near %s.	Votre Crache-feu %s a été construit près de %s.
 fr		Your Cannon %s has been built near %s.	Votre Canon %s a été construit près de %s.
 fr		Your Porcupine %s has been built near %s.	Votre Porc-épic %s a été construit près de %s.
@@ -77,7 +77,7 @@ ru		Your Catapult %s has been built near %s.	Ваша Катапульта %s п
 ru		Your Ballista %s has been built near %s.	Ваша Баллиста %s построена около деревни %s.
 ru		Your Spitfire %s has been built near %s.	Ваш Огнемёт %s построен около деревни %s.
 ru		Your Cannon %s has been built near %s.	Ваша Пушка %s построена около деревни %s.
-ru		Your Porcupine %s has been built near %s.	Ваш Поркупайн %s построен около деревни %s.
+ru		Your Porcupine %s has been built near %s.	Ваш Дикобраз %s построен около деревни %s.
 ru		Your Unicorn %s has been built near %s.	Ваш Единорог %s построен около деревни %s.
 ru		Your Trader has been built.	Ваш Торговец построен.
 ru		Your Transport has been built.	Ваш Транспорт построен.
@@ -87,8 +87,8 @@ ru		Your King has been struck and killed by lightning.	Ваш Король бы�
 ru		Your King has been struck and injured by lightning.	Ваш Король был поражен и ранен молнией.
 ru		Mind Turner	Повелитель Умов
 ru		When you Click on this tile, your cursor will change into a large white circle. Place this circle over your target and Click again. Repeat until the Mind Turner's power has been depleted. 	Когда вы нажмёте на эту кнопку, курсор превратится в большой белый круг. Наведите его на цель и щёлкните ещё раз. Повторяйте, пока сила Повелителя Умов не иссякнет. 
-ru		Deezboanz General	Генерал Дизбонсов
-ru		Deezboanz King	Король Дизбонсов
+ru		Deezboanz General	Генерал Дизбонзов
+ru		Deezboanz King	Король Дизбонзов
 ru		Rattus General	Генерал Раттусов
 ru		Rattus King	Король Раттусов
 ru		Broosken General	Генерал Брускенов
@@ -99,23 +99,23 @@ ru		Pfith General	Генерал Пифов
 ru		Pfith King	Король Пифов
 ru		Rokken General	Генерал Роккенов
 ru		Rokken King	Король Роккенов
-ru		Doink General	Генерал Доинкей
-ru		Doink King	Король Доинкей
+ru		Doink General	Генерал Доинков
+ru		Doink King	Король Доинков
 ru		Wyrm General	Генерал Вирмов
 ru		Wyrm King	Король Вирмов
-ru		Droog General	Генерал Друкей
-ru		Droog King	Король Друкей
-ru		Ick General	Генерал Икей
-ru		Ick King	Король Икей
+ru		Droog General	Генерал Друков
+ru		Droog King	Король Друков
+ru		Ick General	Генерал Иков
+ru		Ick King	Король Иков
 ru		Sauroid General	Генерал Сауродинов
 ru		Sauroid King	Король Сауродинов
 ru		Karrotten General	Генерал Каротенов
 ru		Karrotten King	Король Каротенов
-ru		Holgh General	Генерал Холгей
-ru		Holgh King	Король Холгей
-ru		Your spy has been exposed and executed on his mission to a Fryhtan Lair near %s in %s's Kingdom%s.	Ваш шпион был раскрыт и казнен во время миссии в Логове фрихтнов около %s из %s%s.
-ru		Your spy has been exposed and executed on his mission to a Fryhtan Lair near %s.	Ваш шпион был раскрыт и казнен во время миссии в Логове фрихтнов около %s.
-ru		A spy from %s's Kingdom%s has been uncovered and executed in your Fryhtan Lair near %s.	Шпион из %s%s был раскрыт и казнен в вашем Логове фрихтнов около %s.
+ru		Holgh General	Генерал Холгов
+ru		Holgh King	Король Холгов
+ru		Your spy has been exposed and executed on his mission to a Fryhtan Lair near %s in %s's Kingdom%s.	Ваш шпион раскрыт и казнен во время миссии в Логове фрихтанов около %s в королевстве %s%s.
+ru		Your spy has been exposed and executed on his mission to a Fryhtan Lair near %s.	Ваш шпион раскрыт и казнен во время миссии в Логове фрихтанов около %s.
+ru		A spy from %s's Kingdom%s has been uncovered and executed in your Fryhtan Lair near %s.	Шпион из королевства %s%s был раскрыт и казнен в вашем Логове фрихтанов около %s.
 eo		Your Seat of Power has been built.	Via Seĝo de Povo estis konstruita.
 eo		Your Factory has been built.	Via Fabriko estis konstruita.
 eo		Your Inn has been built.	Via Gastejo estis konstruita.

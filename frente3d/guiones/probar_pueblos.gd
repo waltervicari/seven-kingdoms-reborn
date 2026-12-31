@@ -741,6 +741,10 @@ func _con_sus_cuadros(r: Dictionary) -> void:
 	var o: Dictionary = e._obras[id]
 	var n: Pueblo3D = o.nodo
 	await cuadros.call(Entidades3D.ENSAYO + 6)
+	for k in 3000:                       # los edificios que llegan de fondo arman los suyos: que no se cuenten como del pueblo
+		if not e.leyendo():
+			break
+		await p.get_tree().process_frame
 	if e._ensayo:
 		falla.call("lo que se ensaya bajo tierra sigue ahí")
 	var al_llegar: int = programas.call()

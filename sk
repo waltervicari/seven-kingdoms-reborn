@@ -70,7 +70,7 @@ FORMATO_GUARDADO, SUMAS_GUARDADOS = GUARDADOS / "formato.txt", GUARDADOS / "suma
 ANCHO, ALTO = 800, 600
 BASE = "original-2.15.7"            # etiqueta de la versión original de la que partimos
 
-IDIOMAS = ("en", "es", "de", "fr", "pl", "pt_BR", "ru", "eo")   # nombres de los catálogos de juego/po
+IDIOMAS = ("en", "es", "de", "fr", "pl", "pt_BR", "ru", "eo", "it")   # nombres de los catálogos de juego/po
 
 
 def morir(msg, codigo=1):
@@ -1829,7 +1829,7 @@ def prueba_puente():
         return ok, f"por qué está parado un edificio, por qué baja la lealtad y por qué no se entrega un pueblo ajeno: {'mientras se dice es cierto, y no hay ninguno parado ni ninguna que baje que no lo diga' if ok else texto[-2500:]}"
 
     def objetivos():
-        """El objetivo de los 38 escenarios, en F8, con el año, entero y en los ocho idiomas."""
+        """El objetivo de los 38 escenarios, en F8, con el año, entero y en los nueve idiomas."""
         d = base / "objetivos"
         d.mkdir()
         with turno():
@@ -1985,7 +1985,7 @@ def prueba_puente():
 
     trabajos = [
         *((lambda c=c: igual_que_el_2d(*c, repetir_en_godot if c[0] == "campana" else repetir)) for c in MANOS_ORDENES),
-        guion_de_ordenes, por_que, objetivos, prueba_paneles, prueba_teclas, prueba_reportes, lambda: prueba_partidas_nuevas(base), lambda: prueba_finales(base), lambda: prueba_aprender(base), lambda: prueba_sin_traducir(base), lambda: prueba_poderes(base), prueba_creditos, sin_pantalla,
+        guion_de_ordenes, por_que, objetivos, prueba_paneles, prueba_teclas, prueba_reportes, lambda: prueba_partidas_nuevas(base), lambda: prueba_finales(base), lambda: prueba_aprender(base), lambda: prueba_sin_traducir(base), lambda: prueba_huecos(base), lambda: prueba_poderes(base), prueba_creditos, sin_pantalla,
         lambda: en_godot("semilla 1234", "3-reinos-1234", {"semilla": 1234}, 30000, "simulacion-1234.jsonl"),
         lambda: en_godot("7 reinos", "7-reinos-dificil-42", {"semilla": 42, "dificultad": 4, "reinos": 7}, 20000),
         con_niebla, dos_seguidas, guardar_sola, derrota, falta_un_archivo, en_godot_errores,
@@ -2108,7 +2108,7 @@ def lo_que_ensena(archivo):
     """{idioma: {encabezado: [renglones]}} de lo que escriben pruebas/puente/aprender.cpp y "aprender=" de probar_sim."""
     todo = {}
     for l in archivo.read_text(encoding="utf-8").split("\n"):
-        if l.startswith("I "):
+        if l.startswith("I ") and l[2:] in IDIOMAS:      # en italiano hay renglones que empiezan así: «I tuoi...»
             idioma = todo.setdefault(l[2:], {})
         elif re.match(r"(M|[CLESTP]( \d+)+|F .*)$", l):
             suyos = idioma.setdefault(l, [])
@@ -2118,7 +2118,7 @@ def lo_que_ensena(archivo):
 
 
 # Cuántos textos del 3D salen en inglés, por idioma: ver prueba_sin_traducir. En portugués, las noticias y los mensajes que esperan a I-27
-EN_INGLES = {"es": 0, "de": 0, "fr": 0, "pl": 0, "ru": 0, "eo": 0, "pt_BR": 441}
+EN_INGLES = {"es": 0, "de": 0, "fr": 0, "pl": 0, "ru": 0, "eo": 0, "pt_BR": 441, "it": 0}
 
 
 def prueba_sin_traducir(base):
@@ -2168,6 +2168,23 @@ def prueba_sin_traducir(base):
     return not mal, "textos del 3D, sin la Enciclopedia, los escenarios ni las lecciones: " + ("\n      ".join(mal) if mal else f"de {len(interfaz | avisos)} ({cuantos}), salen en inglés: {', '.join(dice)}")
 
 
+def prueba_huecos(base):
+    """En las noticias, los mensajes y la diplomacia, donde el 2D pinta el color de un reino no sobra ningún espacio, en ningún idioma: unos catálogos ponen uno
+    antes del color, y otros no. Lo mira probar_sim, en la partida con una noticia de cada tipo."""
+    todas, error = partida_con_de_todo()
+    if error:
+        return False, f"espacios de más: {error}"
+    d, catalogos, mal = base / "huecos", idiomas_del_3d(), []
+    d.mkdir()
+    for idioma in IDIOMAS:
+        with turno():
+            r = correr([str(FRENTE3D / "puente/obj/probar_sim"), str(FRENTE3D / "bin/lib7ksim.so"), f"datos={DATOS}", f"config={d}", "modo=2", f"partida={todas.with_name('AVISOS.SAV')}",
+                        "pasos=210", "consultas=1", "huecos=1", "foto=0", f"idiomas={catalogos}", f"idioma={idioma}"], env=dict(os.environ, **MEMORIA_EN_CERO), timeout=60)
+        if r.returncode:
+            mal.append(f"{idioma}: {r.stderr[-400:]}")
+    return not mal, "espacios de más donde iba el color de un reino: " + ("; ".join(mal) if mal else f"ninguno, en los {len(IDIOMAS)} idiomas")
+
+
 def prueba_poderes(base):
     """El botón de cada poder divino dice algo, con su ayuda, y en cada idioma lo suyo. Qué dioses tienen uno lo dice la tabla GOD del juego."""
     sys.path.insert(0, str(RAIZ / "herramientas"))
@@ -2191,7 +2208,7 @@ def prueba_poderes(base):
 
 
 def prueba_aprender(base):
-    """La Enciclopedia, los escenarios y las lecciones, contra el 2D: lo que dicen, en los ocho idiomas, y cómo empieza y sigue cada partida."""
+    """La Enciclopedia, los escenarios y las lecciones, contra el 2D: lo que dicen, en los nueve idiomas, y cómo empieza y sigue cada partida."""
     bin_, error = enlazar_sonda(RAIZ / "pruebas" / "puente" / "aprender.cpp", SALIDA / "7kaa-aprender")
     if error:
         return False, f"aprender: no se pudo armar la sonda: {error}"
@@ -2211,7 +2228,7 @@ PANTALLA_VIEJA = re.compile(r"(Hand|Golden Arrow|Arrow|Nail) Cursor|Arrow Icon|f
 def textos_para_aprender(base, bin_):
     """Cada lámina de la Enciclopedia dice en el 3D lo que el 2D escribe en ella, con el mismo nombre y en el mismo lugar de la lista, y con la misma foto; y
     los escenarios, en el mismo orden, con su dificultad, sus puntos, de qué se trata y su cartel; y las lecciones, y cada página de ellas. Es lo mismo antes de que haya una partida, en medio de una
-    y al terminarla. Las páginas que en el 3D dicen otra cosa, porque hablan de la pantalla, traen también lo del 2D, están en los ocho idiomas, y ninguna nombra
+    y al terminarla. Las páginas que en el 3D dicen otra cosa, porque hablan de la pantalla, traen también lo del 2D, están en los nueve idiomas, y ninguna nombra
     algo de la pantalla vieja. (Si está bien, {letra: [archivos]}, qué decir)"""
     d = base / "aprender"
     d.mkdir()
@@ -2935,6 +2952,10 @@ def prueba_unidades():
     # la que tiene de todo; y una con guaridas de Fryhtan
     casos = [("con de todo", {"partida": str(todas)}, ("--pasos=400", "--exige=caravana,caravana: caminar")),
              ("con guaridas", {"semilla": 42, "reinos": 4, "dificultad": 4}, ("--hasta=600", "--pasos=60"))]
+    r = correr(["bash", str(RAIZ / "pruebas/unidades/dioses_humo.sh")], timeout=120)      # y el poder del genio, con gente de tres reinos alrededor
+    if r.returncode:
+        return False, [f"no se pudo armar la partida del genio: {r.stderr[-600:]}"]
+    casos.append(("el poder del genio", {"partida": str(SALIDA / "dioses/PODER_HUMO.SAV")}, ("--genio",)))
 
     def caso(que):
         nombre, sim, extra = que
@@ -2948,7 +2969,8 @@ def prueba_unidades():
         res = list(hilos.map(caso, casos))
     if malos := [q for m, q in res if not m]:
         return False, malos
-    d, detalle, fallas = [m for m, _ in res], [], []
+    genio = res.pop()[0]["genio"]
+    d, detalle, fallas = [m for m, _ in res], [f"el genio marca a los {genio['marcados']} que le pierden lealtad, y no a {genio['perdonados']} de un reino que se mandó no atacar ni a {genio['propios']} propios"], []
     sys.path.insert(0, str(RAIZ / "arte/unidades"))
     from original import Cosa, PASO           # lo que dicen las tablas del juego de cada una
     for n, v in d[0]["modelos"]["cada_uno"].items():
@@ -2979,6 +3001,27 @@ def propios_de(nombre):
     """Los movimientos que trae el .glb de arte/unidades, sin los que Tropa le presta."""
     d = (FRENTE3D / f"arte/unidades/{nombre}.glb").read_bytes()
     return {a["name"].removesuffix("-loop") for a in json.loads(d[20:20 + struct.unpack_from("<I", d, 12)[0]]).get("animations", [])}
+
+
+def prueba_actualizacion():
+    """Una versión instalada se actualiza a otra, con un juego de mentira y sin tocar nada de esta PC. Si no, sin tocar el juego: pruebas/actualizador/probar.py"""
+    r = subprocess.run([sys.executable, str(RAIZ / "pruebas/actualizador/probar.py")], text=True, capture_output=True)
+    casos = [l for l in r.stdout.splitlines() if l.startswith(("bien ", "MAL "))]
+    malos = [l for l in casos if l.startswith("MAL ")]
+    if r.returncode and not malos:
+        malos = (r.stdout + r.stderr).splitlines()[-12:]
+    return r.returncode == 0, malos or [f"{len(casos)} casos: queda igual a la publicada, y con una descarga cortada o dañada queda la de antes"]
+
+
+def prueba_actualizacion_windows():
+    """Lo mismo, con el programa de Windows en Wine, desde la versión publicada y desde ésta: pruebas/actualizador/en_windows.py"""
+    r = subprocess.run([sys.executable, str(RAIZ / "pruebas/actualizador/en_windows.py")], text=True, capture_output=True)
+    renglones = r.stdout.splitlines()
+    casos = [l for l in renglones if l.startswith(("bien ", "MAL ", "NO SE PROBÓ"))]
+    malos = [l for l in casos if not l.startswith("bien ")]
+    if r.returncode and not malos:
+        malos = (r.stdout + r.stderr).splitlines()[-12:]
+    return r.returncode == 0, malos or [f"{len(casos)} casos: cambiándose abierto y cortado en cada paso, queda entero"]
 
 
 def prueba_rapido():
@@ -3054,7 +3097,7 @@ def prueba_partida3d():
                                "res://escenas/partida3d.tscn", "--", f"--sim={json.dumps(sim)}", f"--prueba={prueba}", *extra],
                               1280, 720, 150, entorno)
         medida = next((json.loads(l[7:]) for l in texto.splitlines() if l.startswith("PRUEBA ")), None)
-        malos = [l for l in texto.splitlines() if l.startswith("FALLA ") or "SCRIPT ERROR" in l]
+        malos = errores_de_godot(texto) + [l for l in texto.splitlines() if l.startswith("FALLA ")]
         if rc or malos or not medida:
             return medida, f"{prueba} {sim}: salió con {rc}\n      " + "\n      ".join(malos[:8] or texto.splitlines()[-8:])
         return medida, None
@@ -3103,9 +3146,11 @@ def prueba_partida3d():
         cae, error = correr3d("obra", {"semilla": 42, "reinos": 7, "dificultad": 4}, "--hasta=12030", "--fuerte=188,19", fijo=fijo)
         atacan, error = (None, error) if error else correr3d("obra", {"semilla": 5, "reinos": 7, "dificultad": 4}, "--hasta=12540", "--atacada=104,36", "--velocidad=12", fijo=fijo)
         hace, error = (None, error) if error else correr3d("obra", {"modo": "nueva", "semilla": 777, "dificultad": 1, "reinos": 3}, "--velocidad=12", fijo=fijo)
+        llegan, error = (None, error) if error else correr3d("obra", {"modo": "nueva", "semilla": 42, "dificultad": 1, "reinos": 7}, "--hasta=6000", "--velocidad=12", "--etnias", fijo=fijo)
         return not error, error or (f"por piezas, con sus cuadros: un fuerte dañado cae en {cae['segundos']} s y suenan {cae['golpes']} golpes; la primera obra y la primera caída no arman nada en la placa; "
                                     f"en una obra atacada hasta destruirla no se borra ni salta nada, con {atacan['nudos']} nudos; "
-                                    f"pausar, guardar a la mitad, cancelar (se va en {hace['cancelada']} s), vender y construir encima andan; con un vecino pegado se elige el que se toca, y en la niebla no asoma nada")
+                                    f"pausar, guardar a la mitad, cancelar (se va en {hace['cancelada']} s), vender y construir encima andan; con un vecino pegado se elige el que se toca, y en la niebla no asoma nada; "
+                                    f"al empezar se leen {llegan['de_entrada']} modelos de etnias o sedes, jugando llegan {llegan['llegaron_jugando']} más, y mientras tanto el peor cuadro es de {llegan['peor_cuadro_ms']['mientras_llega']} ms")
 
     def pueblos():
         etnias = ("", "normandas", "mayas", "griegas", "vikingas", "persas", "chinas", "japonesas", "egipcias", "mogolas", "zulúes")      # por race_id
@@ -3157,6 +3202,16 @@ def prueba_partida3d():
                                     f"número por número: alturas, tierra, pasto, charcos, caminos, tiras aradas y {m['guardada']['adornos']} grupos de plantas y piedras; "
                                     f"{m['danadas']['cuantas']} veces se carga una que no sirve, y la que se jugaba sigue igual (probar antes agrega {m['danadas']['ms_probar'] + m['danadas']['ms_apartar']:.0f} ms)")
 
+    def suelo():
+        with turno():
+            rc, texto = godot_sin_ventana("--script", "res://guiones/probar_suelo.gd")
+        m = next((json.loads(l[7:]) for l in texto.splitlines() if l.startswith("PRUEBA ")), None)
+        malos = errores_de_godot(texto) + [l for l in texto.splitlines() if l.startswith("FALLA ")]
+        if rc or malos or not m:
+            return False, "suelo:\n      " + "\n      ".join(malos[:8] or [f"salió con {rc}"])
+        return True, (f"el suelo que se rehace de a pedazos, {m['vueltas']} veces con edificios que aparecen y se van, es el mismo que sale de una vez; "
+                      "y el camino que tapaba una ruina aparece cuando ella se va")
+
     def terrenos():
         m, error = correr3d("terrenos", {"semilla": 42, "reinos": 2})
         if error:
@@ -3205,7 +3260,7 @@ def prueba_partida3d():
         return ok, "leído de la escena 3D, " + que
 
     trabajos = [
-        lambda: terreno(777, 3000, 13, 16), lambda: terreno(42, 12000, 7, 39), explorar, saltos, *((lambda s=s: orilla(s)) for s in (777, 42, 344, 7)), costuras, apuro, edificios, obra, pueblos, mercaderia, campo, terrenos,
+        lambda: terreno(777, 3000, 13, 16), lambda: terreno(42, 12000, 7, 39), explorar, saltos, *((lambda s=s: orilla(s)) for s in (777, 42, 344, 7)), costuras, apuro, edificios, obra, pueblos, mercaderia, campo, suelo, terrenos,
         lambda: entera("sin nadie", "demo", "7-reinos-dificil-42", 20000),
         lambda: entera("con una persona y niebla", "nueva", "persona-dificil-1234", 9000, {"noticias"}),
         lambda: minimapa("sin niebla", ["-demo", "-rnd", "777", "-testgame", "3:7"]),
@@ -3218,7 +3273,65 @@ def prueba_partida3d():
 
 
 # Las partes de probar_niveles.gd: las que no miden cuánto tarda la placa van a la vez; "niveles", sola y al final
-NIVELES_JUNTAS = ("renglones", "mas renglones", "copos,multitud", "tapados,interfaz")
+NIVELES_JUNTAS = ("renglones", "mas renglones", "copos,tormenta,multitud", "tapados,interfaz")
+
+
+def prueba_memoria_al_cargar():
+    """La misma partida cargada nueve veces en el mismo juego: el programa no ocupa cada vez más, y de la partida anterior no queda nada vivo. Sin ventana, medio minuto."""
+    if not MOTOR.exists() or not GODOT_CPP_LIB.exists():
+        return True, ["NO SE PROBÓ: falta Godot o godot-cpp (./sk motor)"]
+    exigir_puente()
+    exigir_recursos()
+    d = SALIDA / "prueba-memoria"
+    shutil.rmtree(d, ignore_errors=True)
+    d.mkdir(parents=True)
+    with turno():
+        rc, texto = godot_sin_ventana("res://escenas/partida3d.tscn", "--", f"--sim={json.dumps({'partida': str(partida_de_ejemplo(d / 'ELENA.SAV'))})}", "--prueba=memoria", limite=240)
+    m = next((json.loads(l[7:]) for l in texto.splitlines() if l.startswith("PRUEBA ")), None)
+    malos = [l for l in texto.splitlines() if l.startswith("FALLA ") or "SCRIPT ERROR" in l or "leaked at exit" in l]
+    if rc or malos or not m:
+        return False, [f"salió con {rc}", *(malos[:12] or texto.splitlines()[-12:])]
+    return True, [f"{m['cargas']} cargas de la misma partida, con {m['unidades']} unidades a la vista y {'las cuentas en Rust' if m['rust'] else 'SIN la biblioteca de Rust'}: el programa ocupa {', '.join(f'{x:.0f}' for x in m['mb'])} MB; al final, {m['crece']:.0f} más por carga"]
+
+
+def prueba_aguante3d():
+    """Cargar y salir muchas veces, en cualquier momento, y jugar a toda velocidad con edificios que nacen, cambian de dueño y caen: no se cuelga, no se cae, no queda nada
+    tomado y nunca se ve un bloque donde hay un modelo. Unos seis minutos. Necesita la placa."""
+    if not MOTOR.exists() or not GODOT_CPP_LIB.exists():
+        return True, ["NO SE PROBÓ: falta Godot o godot-cpp (./sk motor)"]
+    exigir_puente()
+    exigir_recursos()
+
+    def parte(que):
+        titulo, sim, extra, limite = que
+        with turno():
+            try:
+                rc, texto = godot(["--rendering-method", "forward_plus", "--resolution", "1280x720", "--disable-vsync", "res://escenas/partida3d.tscn", "--",
+                                   f"--sim={json.dumps(sim)}", "--prueba=aguante", *extra], 1280, 720, limite)
+            except subprocess.TimeoutExpired:
+                return {}, [f"{titulo}: se colgó"]
+        medida = next((json.loads(l[7:]) for l in texto.splitlines() if l.startswith("PRUEBA ")), None)
+        malos = errores_de_godot(texto) + [l for l in texto.splitlines() if l.startswith("FALLA ")]
+        if medida:                      # al cerrar, una de cada diez veces quedan cinco objetos sin soltar: no hace nada, y se cuenta
+            medida["sin_soltar"] = "leaked at exit" in texto
+        if rc or not medida:
+            malos = [f"salió con {rc}", *(malos or texto.splitlines()[-8:])]
+        return medida or {}, [f"{titulo}: {q}" for q in malos]
+
+    # abrir, jugar unos cuadros y cerrar el programa, con lo que se lee a la mitad en lugares distintos; una de cada dos, con la X de la ventana
+    salidas = [(f"salir a los {n} cuadros{', con la X' if k % 2 else ''}", {"modo": "nueva", "semilla": 42 + k, "dificultad": 1, "reinos": 7}, (f"--cuadros={n}", *(["--equis"] if k % 2 else [])), 120)
+               for k, n in enumerate((0, 1, 2, 3, 5, 7, 9, 12, 15, 18, 22, 26, 31, 37, 44, 52, 61, 72, 85, 100, 120, 150, 190, 240))]
+    with ThreadPoolExecutor(3) as hilos:
+        cortas = list(hilos.map(parte, salidas))
+    m, malos = parte(("cargar y jugar", {"modo": "nueva", "semilla": 42, "dificultad": 1, "reinos": 7}, ("--hasta=3000",), 900))
+    malos = [q for x in cortas for q in x[1]] + malos
+    if malos:
+        return False, malos[:16]
+    v = m["a_toda_velocidad"]
+    return True, [f"se abrió y se cerró {len(salidas)} veces, {sum(x[0]['leyendo'] for x in cortas)} con un edificio a medio leer y {sum(x[0]["sin_soltar"] for x in cortas)} con algún objeto sin soltar al final; en el mismo juego, {m['vueltas']} partidas una encima de otra o desde el menú, "
+                  f"{m['cortadas_a_medio_leer']} cortadas a medio leer, y la misma partida ocupa casi lo mismo cada vez (se suman las etnias que van apareciendo): {', '.join(str(q['texturas_mb']) for q in m['medidas'])} MB de texturas y {', '.join(str(q['memoria_mb']) for q in m['medidas'])} de memoria",
+                  f"a toda velocidad, {v['pasos']} pasos: {v['nacen']} edificios nacen, {v['cambian']} cambian de dueño y {v['caen']} caen ({v['caen_a_la_vista']} a la vista), sin un bloque; las tablas de las piezas están en la placa "
+                  f"sólo mientras alguien las usa, y subirlas tarda {max(m['subir_ms'].values()):.1f} ms como mucho"]
 
 
 def prueba_niveles3d(la_placa_libre=None):
@@ -3243,7 +3356,7 @@ def prueba_niveles3d(la_placa_libre=None):
         tardo = f"{solo}: {time.time() - t:.0f} s" + (f", después de esperar {espero:.0f}" if espero > 5 else "") + " (" + "; ".join(
             l[6:] for l in texto.splitlines() if l.startswith("PARTE ")) + ")"
         medida = next((json.loads(l[7:]) for l in texto.splitlines() if l.startswith("PRUEBA ")), None)
-        malos = [l for l in texto.splitlines() if l.startswith("FALLA ") or "SCRIPT ERROR" in l]
+        malos = errores_de_godot(texto) + [l for l in texto.splitlines() if l.startswith("FALLA ")]
         if rc or not medida:
             malos = [f"{solo}: salió con {rc}", *(malos or texto.splitlines()[-8:])]
         return medida or {}, malos, tardo
@@ -3271,9 +3384,7 @@ def leer_jugada(nombre, rc, texto, controlador):
     """Lo que imprime probar_mouse.gd: (si anduvo, qué decir)."""
     m = next((json.loads(l[6:]) for l in texto.splitlines() if l.startswith("JUGAR ")), None)
     logros = [l.strip() for l in texto.splitlines() if l.startswith("  ") and not l.startswith("   ")]
-    # dos que no son fallas: la primera vez, dos partidas crean a la vez esa carpeta; y un aviso del sonido con ALSA a ninguna parte (G-35)
-    malos = [l for l in logros if l.startswith("NO: ")] + [l for l in texto.splitlines() if "SCRIPT ERROR" in l or re.match(r"\s*ERROR:", l)
-                                                           and "shader cache directory" not in l and "playback stream counter underflowed" not in l]
+    malos = errores_de_godot(texto) + [l for l in logros if l.startswith("NO: ")]
     if m and m["sonido"] != controlador:        # si no lo puede abrir, Godot sigue con el mudo
         malos.append(f"el sonido salió por {m['sonido']} y tenía que salir por {controlador}")
     if rc or not m or malos:
@@ -3317,7 +3428,7 @@ def sin_tocar_el_salon_2d(res, igual):
 
 def prueba_paneles3d():
     """La caída de G-29: un panel que se acomoda sin fin llena la cola de mensajes de Godot, y el programa se cae. Abre todos los paneles, el menú, los
-    reportes, los informes robados y los carteles en los ocho idiomas, y primero, con un clic, un edificio propio en obra. Y que se lea de qué etnia es cada persona. En la partida de ejemplo y en la
+    reportes, los informes robados y los carteles en los nueve idiomas, y primero, con un clic, un edificio propio en obra. Y que se lea de qué etnia es cada persona. En la partida de ejemplo y en la
     que arma todas.cpp, sin rey. Con el sonido de ALSA, mudo. No usa la placa ni la pantalla."""
     if not MOTOR.exists() or not GODOT_CPP_LIB.exists():
         return True, ["NO SE PROBÓ: falta Godot o godot-cpp (./sk motor)"]
@@ -3339,7 +3450,7 @@ def prueba_paneles3d():
         igual = poner_salon_2d(d)
         with turno():
             rc, texto = godot_sin_ventana("res://escenas/partida3d.tscn", "--", f"--sim={json.dumps(sim)}", "--prueba=paneles", "--idioma=es", f"--idiomas={idiomas}", *extra,
-                                          limite=240, entorno=dict(alsa_mudo(), SKCONFIG=str(d)), controlador="ALSA")
+                                          limite=360, entorno=dict(alsa_mudo(), SKCONFIG=str(d)), controlador="ALSA")      # «con de todo» tarda 233 s en casa y hasta 271 en la oficina (30-12-2026)
         return sin_tocar_el_salon_2d(leer_jugada(nombre, rc, texto, "ALSA"), igual)
 
     with ThreadPoolExecutor(max_workers=3) as hilos:
@@ -3422,6 +3533,7 @@ def prueba_jugar3d(de_todo=False):
         casos = [("con de todo", 1280, 720, "es", "de_todo", "Dummy", {"partida": str(todas), "cada": 1}),
                  ("cambiar de dueño", 1280, 720, "es", "de_todo", "Dummy", {"partida": str(todas), "cada": 1}, "--solo=dueno", "--sin=pasto,arboles,sombras"),
                  ("lo que se va", 0, 0, "es", "de_todo", "Dummy", {"partida": str(todas), "cada": 1}, "--solo=desaparecen"),
+                 ("la tecla Suprimir", 1280, 720, "es", "de_todo", "Dummy", {"partida": str(todas), "cada": 1}, "--solo=suprimir"),
                  ("las teclas en los paneles", 0, 0, "es", "de_todo", "Dummy", {"partida": str(todas), "cada": 1}, "--solo=desaparecen", "--teclas")]
     with ThreadPoolExecutor(max_workers=2) as hilos:
         res = list(hilos.map(jugar, casos))
@@ -3458,7 +3570,7 @@ case $modo in
   otro) for k in 1 2; do       # otro 3D, como lo abre quien juega. En la segunda, el número del primero ya es de otro programa
       [ $k = 2 ] && sed -i -E 's/^(frente [0-9]+) .*/\\1 1/' "$2/IDA.TXT"
       SKCONFIG="{carpeta}" {otro} > "otro-$k.txt" 2>&1 & v3d=$!
-      suya() {{ xdotool search --pid $v3d --name 7k-moderno; }}
+      suya() {{ xdotool search --pid $v3d --name '7K Reborn'; }}
       hasta suya; sleep 12; import -window root "otro-$k.png"
       echo "$k $(xprop -id $(suya | tail -1) WM_STATE | grep -c Iconic) $(grep -c "^frente $v3d " "$2/IDA.TXT")" >> otro-dice
       kill -9 $v3d; wait $v3d 2>/dev/null
@@ -3557,7 +3669,7 @@ def prueba_clasica():
                 dict(MEMORIA_EN_CERO, SKCONFIG=str(d), SK_CLASICO=str(guion), SK_IDIOMAS=str(idiomas)), con_gestor=True)
         (d / "salida.txt").write_text(texto)
         m = next((json.loads(l[8:]) for l in texto.splitlines() if l.startswith("CLASICA ")), None)
-        malos = [l.strip() for l in texto.splitlines() if l.startswith("  NO: ") or "SCRIPT ERROR" in l]
+        malos = errores_de_godot(texto) + [l.strip() for l in texto.splitlines() if l.startswith("  NO: ")]
         if rc or malos or not m:
             return False, [f"con ventanas, en {idioma}: salió con {rc}", *(malos[:8] or texto.splitlines()[-8:])]
         _, fin = biblioteca(d / "fin", ["modo=2", f"partida={d / 'FIN.SAV'}"], 0)
@@ -3611,7 +3723,7 @@ def prueba_pantalla3d():
 
     def ventana():
         """[x, y, ancho, alto] de la del juego, y si está entera o maximizada."""
-        cual = (en("xdotool", "search", "--onlyvisible", "--name", "7k-moderno").split() or [""])[-1]
+        cual = (en("xdotool", "search", "--onlyvisible", "--name", "7K Reborn").split() or [""])[-1]
         donde = dict(re.findall(r"(Absolute upper-left [XY]|Width|Height): +(-?\d+)", en("xwininfo", "-id", cual))) if cual else {}      # xdotool cuenta dos veces el borde
         estado = en("xprop", "-id", cual, "_NET_WM_STATE") if cual else ""
         return cual, [int(donde.get(k, -1)) for k in ("Absolute upper-left X", "Absolute upper-left Y", "Width", "Height")], "entera" if "FULLSCREEN" in estado else "maximizada" if "MAXIMIZED_VERT" in estado else "ventana" if cual else "no está"
@@ -3731,6 +3843,7 @@ OIDAS = {
 }
 CLASES_DE_SONIDO = {"pelea": r"\w\w_A\d|ARR_HIT|CANNON|MATCH", "obra": "BUILT|NEWSHIP|.*_FIN", "aviso": "GONG|DECL_WAR|SPY_DIE|GET_TOWN", "pájaro": r"BIRDS\d\d",
                     "trueno": "THUNDER", "lluvia": "~RAIN", "viento": "~WIND", "fuego": "~FIRE"}
+AL_CAER = r"DEATH\w*|\w+_DIE\w*|SINK|EXPLODE"       # lo que dice la tabla de sonidos del juego para "DIE" de las unidades y los edificios
 
 
 def leer_sonidos(archivo):
@@ -3847,17 +3960,29 @@ def prueba_sonido3d():
         if error:
             return False, f"{guion}: {error}"
         en3d = leer_sonidos(d / "en-3d.txt")
+        # Lo único que el 3D agrega: lo que se licencia, se vende o se deja en obra cae a la vista, y suena (29-12). Sólo justo cuando se dio una de esas órdenes
+        cayeron = {}
         for paso in range(1, pasos + 1):
             a, b = sorted(en2d[paso]), sorted(en3d[paso])
-            if a != b:
+            de_mas = collections.Counter(b) - collections.Counter(a)
+            if de_mas and not collections.Counter(a) - collections.Counter(b) and all(re.fullmatch(AL_CAER, n) for n, *_ in de_mas):
+                cayeron[paso] = de_mas
+            elif a != b:
                 return False, f"{guion}: en el paso {paso} el 2D pide {[x for x in a if x not in b] or 'menos'} y Godot {[x for x in b if x not in a] or 'menos'}"
+        mandadas = {int(l.split()[0]) for l in renglones(d / "ordenes.txt") if re.match(r"\d+ \w+ (desbandar|vender|cancelar_obra)\b", l)} if cual else set()
+        # la computadora también vende y deja obras, sin orden: a lo sumo dos edificios en toda la partida. Una unidad, nunca
+        sueltos = min(([paso for paso in cayeron if paso + corre not in mandadas] for corre in {m - paso for m in mandadas for paso in cayeron}), key=len, default=list(cayeron))
+        if len(sueltos) > 2 or any(n != "FIRM_DIE" for paso in sueltos for n, *_ in cayeron[paso]):
+            return False, f"{guion}: Godot hace sonar caídas en los pasos {sueltos}, y no es cuando se licenció, se vendió o se dejó una obra: {sorted(mandadas)}"
+        if guion == "todas" and not cayeron:
+            return False, f"{guion}: se licencia y se vende, y no se oye caer a nadie"
         todos = [nombre for l in en2d.values() for nombre, *_ in l]
         hay = {c: sum(bool(re.fullmatch(patron, n)) for n in todos) for c, patron in CLASES_DE_SONIDO.items()}
         poco = [f"{c} ({hay[c]})" for c, n in hacen_falta.items() if hay[c] < n]
         if poco:
             return False, f"{guion}: la partida ya no tiene bastante de {', '.join(poco)}: así no se prueba nada"
         return True, (f"{guion}: en {pasos} pasos Godot pide lo mismo que el 2D, {sum(n[0] != '~' for n in todos)} sonidos ("
-                      + ", ".join(f"{c} {n}" for c, n in hay.items() if n and c not in ("lluvia", "viento", "fuego")) + ") y "
+                      + ", ".join(f"{c} {n}" for c, n in hay.items() if n and c not in ("lluvia", "viento", "fuego")) + f"{', y sólo en el 3D ' + str(sum(map(len, cayeron.values()))) + ' de lo que cae al suprimirlo' if cayeron else ''}) y "
                       + ", ".join(f"{c} en {hay[c]}" for c in ("lluvia", "viento", "fuego")))
 
     def se_oye():
@@ -4041,6 +4166,7 @@ def medir_partida3d(tamano=None, metodo="forward_plus", barrer=False):
     exigir_recursos()
     sim, hasta = PARTIDA_LLENA
     r, bien, juzgada = [], True, False
+    placas = {}                     # lugar -> calidad -> lo que tarda la placa, si la PC estaba tranquila
 
     def medir(titulo, tam, *extra, prueba="costo", limite=600):
         nonlocal bien, juzgada
@@ -4066,10 +4192,8 @@ def medir_partida3d(tamano=None, metodo="forward_plus", barrer=False):
             r.append(f"  ancho {ancho}: {d['lugares']} lugares, placa {d['placa_mediana']} ms de mediana y {d['placa_p95']} en el 95 %; los peores: "
                      + "; ".join(f"{x['camara']} ({x['placa']} ms)" for x in d["peores"][:3]))
         for lugar, d in m.get("lugares", {}).items():
-            if sirve and tam == "1920x1080" and "baja" in d["medidas"]:      # G-74: la baja, la mitad que la media o menos. Es lo que tarda la placa: los guiones son los mismos
-                comun, baja = (d["medidas"][q]["placa"][0] for q in ("comun", "baja"))
-                bien = bien and baja <= comun / 2
-                r.append(f"  {lugar}: en la baja la placa tarda {baja / comun:.0%} de lo que en la media{'' if baja <= comun / 2 else ', y tenía que ser la mitad'}")
+            if sirve and tam == "1920x1080" and "--lo_que_falta" not in extra:
+                placas.setdefault(lugar, {}).update({q: x["placa"][0] for q, x in d["medidas"].items()})
             for modo, x in d["medidas"].items():
                 pasa = x["entero"][1] > LIMITE_MS
                 hay = x.get("hay", d["hay"])
@@ -4088,8 +4212,15 @@ def medir_partida3d(tamano=None, metodo="forward_plus", barrer=False):
     if barrer:
         medir("los lugares más caros del mapa", tamano or "1920x1080", "--lo_que_falta", "--anchos=24,62,16.5,9", "--cada=14", prueba="barrido", limite=1500)
     else:
-        medir("lo que hay", tamano or "1920x1080", "--maxima=bosque,ciudad de lejos", "--partes=ciudad de lejos", "--cuadros=300", lugares,
-              "--modos=comun;baja=calidad:baja;alta=calidad:alta;maxima=calidad:maxima", limite=1200)
+        # cada calidad en su propia corrida, como se juega, y así la memoria de cada una es la suya
+        medir("lo que hay", tamano or "1920x1080", "--maxima=bosque,ciudad de lejos", "--partes=ciudad de lejos", "--cuadros=300", lugares, limite=1200)
+        for cual in ("baja", "alta", "maxima"):
+            medir(f"lo que hay, en {cual}", tamano or "1920x1080", f"--calidad={cual}", "--cuadros=300", lugares, f"--modos={cual}=calidad:{cual}", limite=1200)
+        for lugar, d in placas.items():      # G-74: la baja, la mitad que la media o menos. Es lo que tarda la placa: los guiones son los mismos
+            if "comun" in d and "baja" in d:
+                bien = bien and d["baja"] <= d["comun"] / 2
+                r.append(f"  {lugar}: en la baja la placa tarda {d['baja'] / d['comun']:.0%} de lo que en la media{'' if d['baja'] <= d['comun'] / 2 else ', y tenía que ser la mitad'}")
+        r += [f"  {lugar}: en la baja no se comparó con la media, la PC no estaba tranquila las dos veces" for lugar, d in placas.items() if not {"comun", "baja"} <= set(d)]
         medir("y con lo que falta, estimado con copias", tamano or "1920x1080", "--lo_que_falta", "--cuadros=300", lugares)
         if not tamano:
             medir("lo que hay", "3840x2160", "--cuadros=300", lugares, "--modos=comun;baja=calidad:baja")
@@ -4306,6 +4437,22 @@ def prueba_invariantes(anios=12, casos=tuple((d, sem) for d in range(5) for sem 
     return ok, detalle or [f"{len(res)} partidas de hasta {anios} años en 5 dificultades, ninguna regla violada"]
 
 
+def vigilar():
+    sys.path.insert(0, str(RAIZ / "herramientas"))
+    import vigilar
+    return vigilar
+
+
+def prueba_traza(completo=False, contra=None):
+    """Cada número al azar que pide la partida, y quién: dos corridas dan la misma lista, y si cambia una llamada se sabe cuál."""
+    return vigilar().prueba_traza(sys.modules[__name__], completo, contra)
+
+
+def prueba_sin_definir(completo=False):
+    """Las reglas con el detector de gcc (UBSan): ninguna cuenta sin definir que no esté explicada en pruebas/vigilar/conocidos.tsv."""
+    return vigilar().prueba_sin_definir(sys.modules[__name__], completo)
+
+
 def prueba_idioma_neutral(idiomas=("en", "es", "de", "ru", "pl"), cuadros=2500):
     """Cambiar de idioma no puede cambiar la partida. Va dibujando: sin dibujo no se traduce nada.
 
@@ -4451,6 +4598,14 @@ def prueba_idiomas():
         detalle.append('cómo se corrige: para cambiar el orden, el dato número N del original se escribe %N$s '
                        '(o %N$d), contando todos, también los %d, y numerándolos todos. '
                        'Si el original es "%d %s %s", va "%1$d %3$s %2$s"')
+    import sumar_textos
+    distintos = sumar_textos.diferencias()
+    for idioma, archivo, n, dice, catalogo, explicacion in distintos:
+        ok = False
+        detalle.append(f"docs/textos-nuevos/{archivo}:{n}: en {idioma} dice {dice[:90]!r}, y el catálogo {catalogo[:90]!r}. El 3D muestra el primero y el 2D el segundo: "
+                       f"dejá un solo texto en los dos o, si la fila corrige al catálogo, agregá en la última columna «{explicacion}por qué»")
+    if not distintos:
+        detalle.append("docs/textos-nuevos: ninguna fila tapa sin explicación lo que dice el catálogo")
     for fuente in (JUEGO / "po" / "POTFILES.in").read_text().splitlines():
         if fuente and not fuente.startswith("#") and not (JUEGO / fuente).exists():
             ok = False  # con uno solo que falte, tools/update-pot deja la plantilla vacía y no avisa
@@ -4828,7 +4983,7 @@ def partes_aparte(texto):
 
 
 # Las partes que no usan el juego compilado: el resto falla si es más viejo que el código. La que se agregue y no esté acá, lo pide
-SIN_EL_JUEGO = {prueba_codificacion, prueba_imagenes, prueba_azar, prueba_gente, prueba_unidades, prueba_niveles3d, prueba_pantalla3d, prueba_rapido}
+SIN_EL_JUEGO = {prueba_codificacion, prueba_imagenes, prueba_azar, prueba_gente, prueba_unidades, prueba_niveles3d, prueba_pantalla3d, prueba_rapido, prueba_aguante3d, prueba_actualizacion, prueba_actualizacion_windows}
 
 
 def cmd_probar(a):
@@ -4841,6 +4996,8 @@ def cmd_probar(a):
         if not (a.motivo or "").strip():
             morir('para aceptar una simulación distinta hace falta --motivo "qué regla cambió y por qué". '
                   "Si no estabas cambiando reglas a propósito, lo que tenés es un error: buscalo")
+    if a.completo and a.que not in ("traza", "sin-definir"):
+        morir("--completo sólo va con: ./sk probar traza, o sin-definir")
     if a.frenado and a.que != "sonido3d":
         morir("--frenado sólo va con: ./sk probar sonido3d")
     if a.calidad:                       # la lee partida3d.gd, en una prueba y si no le dicen otra
@@ -4897,6 +5054,8 @@ def cmd_probar(a):
         pruebas.append(("lo que las reglas cuentan llega a la pantalla", lambda: prueba_eventos(a.contra and pathlib.Path(a.contra).resolve() / "juego")))
     if a.que in ("todo", "puente"):
         pruebas.append(("la simulación como biblioteca y adentro de Godot", prueba_puente))
+    if a.que in ("todo", "puente"):
+        pruebas.append(("cargar partidas no ocupa cada vez más memoria", prueba_memoria_al_cargar))
     if a.que in ("todo", "azar"):
         pruebas.append(("las partidas de ejemplo aguantan órdenes al azar", prueba_azar))
     if a.que == "costo3d":
@@ -4917,12 +5076,18 @@ def cmd_probar(a):
         pruebas.append(("comercio, barcos, dioses y espías en 3D, con el mouse", lambda: prueba_jugar3d(de_todo=True)))
     if a.que in ("todo", "puente", "red"):
         pruebas.append(("dos juegos conectados por la red: la misma partida en los dos", prueba_red))
+    if a.que == "aguante3d":
+        pruebas.append(("cargar, salir y jugar a toda velocidad, muchas veces", prueba_aguante3d))
     if a.que == "clasica":
         pruebas.append(("del 3D a los gráficos originales y vuelta, la misma partida", prueba_clasica))
     if a.que == "pantalla3d":
         pruebas.append(("la pantalla completa del 3D, con tres monitores", prueba_pantalla3d))
     if a.que == "rapido":
         pruebas.append(("lo que está en Rust da los mismos números que los guiones", prueba_rapido))
+    if a.que == "actualizacion":
+        pruebas.append(("una versión instalada pasa a la nueva, o queda como estaba", prueba_actualizacion))
+    if a.que == "actualizacion-windows":
+        pruebas.append(("en Windows (Wine), una versión instalada pasa a la nueva, y si se corta queda entera", prueba_actualizacion_windows))
     placa_libre = threading.Event()      # la de los niveles mide la placa: espera a que termine la otra
     if a.que == "partida3d":
         def la_partida():
@@ -4935,6 +5100,10 @@ def cmd_probar(a):
         pruebas.append(("cada nivel de calidad cambia el trabajo de la placa, y se juega igual en los cuatro", prueba_niveles3d if a.que == "niveles3d" else lambda: prueba_niveles3d(placa_libre)))
     if a.que in ("todo", "invariantes"):
         pruebas.append(("reglas del juego", prueba_invariantes))
+    if a.que in ("todo", "traza"):
+        pruebas.append(("cada número al azar, y quién lo pide", lambda: prueba_traza(a.completo, a.contra and pathlib.Path(a.contra).resolve() / "juego")))
+    if a.que in ("todo", "sin-definir"):
+        pruebas.append(("cuentas que C++ deja sin definir", lambda: prueba_sin_definir(a.completo)))
     if a.que in ("todo", "idiomas"):
         pruebas.append(("el idioma no cambia la partida", prueba_idioma_neutral))
     if a.que in ("todo", "pantallas", "idiomas"):
@@ -5147,7 +5316,7 @@ def exigir_recursos():
 
 
 def importar_recursos():
-    rc, texto = godot(["--import"], 640, 480)
+    rc, texto = godot(["--import"], 640, 480, limite=1800)      # con todo por importar son varios minutos; cuando no hay nada nuevo, segundos
     if rc:
         print(texto[-3000:])
         morir(f"falló la importación de recursos ({rc})")
@@ -5178,11 +5347,34 @@ def alsa_mudo():
 
 
 COLA_LLENA = "Message queue out of memory"
+CUPO_LLENO = "Too many instances using shader instance variables"
 
 
 def como_salio(rc, texto):
-    """El código de salida, o qué pasó. A la cola llena Godot no la llama ERROR, y a veces sigue andando sobre memoria ya liberada."""
-    return "la cola de mensajes de Godot llena: algo se acomoda sin fin (G-29)" if COLA_LLENA in texto else rc
+    """El código de salida, o qué pasó. A la cola llena Godot no la llama ERROR, y a veces sigue andando sobre memoria ya liberada. Con el cupo lleno sale con 0,
+    pero dibuja mal: lo del reino, negro, y las telas estiradas por toda la pantalla."""
+    if COLA_LLENA in texto:
+        return "la cola de mensajes de Godot llena: algo se acomoda sin fin (G-29)"
+    return f"{texto.count(CUPO_LLENO)} avisos de que no hay más lugar para las variables por instancia (rendering/limits/global_shader_variables/buffer_size)" if CUPO_LLENO in texto else rc
+
+
+# Los «ERROR:» de Godot que no son fallas. Uno nuevo se agrega sólo sabiendo por qué sale, y diciéndolo
+NO_ES_FALLA = (
+    "shader cache directory",                   # la primera vez, dos partidas crean a la vez esa carpeta
+    "playback stream counter underflowed",      # el sonido con ALSA a ninguna parte (G-35)
+    "/MALA.SAV: ",                              # la prueba del campo carga partidas dañadas a propósito: tiene que rechazarlas, y lo dice
+)
+
+
+def errores_de_godot(texto):
+    """Los «ERROR:», «SCRIPT ERROR:» y «SHADER ERROR:» que son fallas: cada uno una vez, con cuántas veces salió y dónde."""
+    lineas, cuantos = texto.splitlines(), {}
+    for i, l in enumerate(lineas):
+        if re.search(r"^\s*([A-Z]+ )?ERROR:|SCRIPT ERROR|SHADER ERROR", l) and not any(q in l for q in NO_ES_FALLA):
+            donde = lineas[i + 1].strip() if i + 1 < len(lineas) and lineas[i + 1].strip().startswith("at:") else ""
+            q = f"{l.strip()} {donde}".strip()
+            cuantos[q] = cuantos.get(q, 0) + 1
+    return [f"{n} veces: {q}" if n > 1 else q for q, n in cuantos.items()]
 
 
 def gestor_de_ventanas(display):
@@ -5269,13 +5461,13 @@ def cmd_godot(a):
     os.environ["SK_IDIOMAS"] = str(idiomas_del_3d())
     if a.escena:
         args.append(a.escena if a.escena.startswith("res://") else f"res://escenas/{a.escena}.tscn")
-    rc, texto = godot([*args, "--", f"--captura={png}", f"--cuadros={a.cuadros}", *a.extra], ancho, alto)
+    rc, texto = godot([*args, "--", f"--captura={png}", f"--cuadros={a.cuadros}", *a.extra], ancho, alto, limite=a.limite)
     problemas = [l for l in texto.splitlines() if re.search(r"\b(SCRIPT )?ERROR\b|WARNING", l)]
     medida = next((json.loads(l[5:]) for l in texto.splitlines() if l.startswith("SK3D ")), None)
     if problemas:
         print("Mensajes de Godot:", *problemas[:15], sep="\n  ")
     if rc or not medida or not png.exists():
-        print(texto[-2500:])
+        print(*[l for l in texto[:-2500].splitlines() if l.startswith("FALLA")], texto[-2500:], sep="\n")
         morir(f"Godot terminó con {rc} y sin captura válida")
     print(json.dumps(medida, ensure_ascii=False))
     if "llvmpipe" in medida["placa"]:
@@ -5502,7 +5694,7 @@ def main():
     c.add_argument("-n", "--lineas", type=int, default=40)
     nuevo("cerrar", cmd_cerrar, "cierra la partida", True)
     c = nuevo("probar", cmd_probar, "pruebas automáticas; sale con error si algo falla")
-    c.add_argument("que", nargs="?", choices=["todo", "simulacion", "guardados", "repeticion", "frontera", "eventos", "puente", "azar", "partida3d", "rapido", "niveles3d", "jugar3d", "detodo3d", "paneles3d", "gente", "unidades", "sonido3d", "costo3d", "pantalla3d", "clasica", "invariantes", "pantallas", "idiomas", "etiquetas", "cortes", "atajos", "campos", "imagenes", "codificacion", "red", "windows"], default="todo")
+    c.add_argument("que", nargs="?", choices=["todo", "simulacion", "guardados", "repeticion", "frontera", "eventos", "puente", "azar", "partida3d", "rapido", "niveles3d", "aguante3d", "jugar3d", "detodo3d", "paneles3d", "gente", "unidades", "sonido3d", "costo3d", "pantalla3d", "clasica", "invariantes", "pantallas", "idiomas", "etiquetas", "cortes", "atajos", "campos", "imagenes", "codificacion", "red", "windows", "traza", "sin-definir", "actualizacion", "actualizacion-windows"], default="todo")
     c.add_argument("--idiomas", help="lista separada por comas para las pruebas de pantallas y de cortes")
     c.add_argument("--actualizar-referencia", action="store_true",
                    help="acepta el nuevo comportamiento de la simulación (sólo si el cambio de reglas es a propósito)")
@@ -5516,6 +5708,7 @@ def main():
     c.add_argument("--frenado", action="store_true", help="con «sonido3d»: sólo que no se cierre si el hilo del sonido se atrasa (G-35; minuto y medio, carga la PC)")
     c.add_argument("--contra", metavar="CARPETA",
                    help="con «eventos»: otra copia del repo, ya compilada. Juega lo mismo en las dos y compara pantalla y sonidos cuadro por cuadro")
+    c.add_argument("--completo", action="store_true", help="con «traza» o «sin-definir»: las 9 partidas de referencia, enteras. «traza» también acepta --contra: dice cuál es la primera llamada al azar que cambió")
     nuevo("crear-referencia", cmd_crear_referencia,
           "crea lo que falte en pruebas/referencia-ampliada y pruebas/guardados; nunca pisa lo que ya está")
     c = nuevo("recorrer", cmd_recorrer, "visita todas las pantallas de un jugador, guarda una captura de cada una y arma láminas")
@@ -5530,7 +5723,7 @@ def main():
     c.add_argument("--sesiones", type=int, default=6, help="juegos abiertos a la vez, como mucho")
     c.add_argument("--rehacer-partida", action="store_true",
                    help="vuelve a generar la partida de ejemplo (sólo si cambió el formato de las partidas guardadas)")
-    c = nuevo("etiquetas", cmd_etiquetas, "pantalla de prueba de los textos que reemplazan al inglés de las imágenes, en 8 idiomas", True)
+    c = nuevo("etiquetas", cmd_etiquetas, "pantalla de prueba de los textos que reemplazan al inglés de las imágenes, en 9 idiomas", True)
     c.add_argument("--idioma", choices=list(IDIOMAS), default="es", help="idioma de la sesión, para la página que usa los catálogos")
     c.add_argument("--rectangulos", action="store_true", help="marca en rojo el rectángulo de cada texto")
     c.add_argument("--dejar-abierta", action="store_true", help="no la cierra al terminar")
@@ -5543,6 +5736,7 @@ def main():
     c.add_argument("--tamano", default="1920x1080")
     c.add_argument("--cuadros", type=int, default=150, help="cuadros a dibujar antes de la captura")
     c.add_argument("--importar", action="store_true", help="reimporta recursos (después de agregar modelos o texturas)")
+    c.add_argument("--limite", type=int, default=90, metavar="S", help="cuántos segundos se lo espera")
     c.add_argument("--fijo", type=int, default=0, metavar="N", help="cada cuadro dura 1/N de segundo, tarde lo que tarde: dos corridas "
                    "tienen el viento y el agua en el mismo instante y se pueden comparar píxel a píxel")
     c.epilog = "Todo lo que va después de -- le llega a la escena: ./sk godot prueba_simulacion -- --hasta=9000"

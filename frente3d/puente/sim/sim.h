@@ -22,7 +22,7 @@
 extern "C" {
 #endif
 
-#define SIM_VERSION 19		/* cambia con cualquier cosa de este archivo */
+#define SIM_VERSION 23		/* cambia con cualquier cosa de este archivo */
 
 enum { SIM_MAPA = 200, SIM_PARCHE = 8, SIM_PARCHES = SIM_MAPA / SIM_PARCHE };	/* el mapa es siempre de 200x200 */
 
@@ -93,7 +93,7 @@ typedef struct {
 	const char *partes;
 	int32_t cada;
 	int32_t cuadros;
-	int32_t velocidad;		/* SIM_CARGAR: a cuál queda (SimEstado). 0 = la que pone el 2D al cargar */
+	int32_t velocidad;		/* SIM_CARGAR: a cuál queda (SimEstado). 0 = la que pone el 2D al cargar desde el menú principal; -1 = con la que se guardó, como el 2D adentro de una partida: puede ser 0, en pausa */
 	int32_t voces;			/* con qué azar se elige, de las voces de una unidad, cuál suena. 0 = según la hora, como en el 2D */
 } SimOpciones;
 
@@ -122,6 +122,7 @@ enum { SIM_EN_CURSO, SIM_GANO, SIM_PERDIO, SIM_GANO_OTRO, SIM_SE_RETIRO, SIM_SIN
 	X(viento_dir)		/* grados */ \
 	X(nieve_suelo)		/* 0 a 0x1800 */ \
 	X(rayo)				/* 110 a 105 destello, hasta 101 se apaga, 100 o menos nada */ \
+	X(truena)			/* 1 si hay tormenta eléctrica, también entre un rayo y otro */ \
 	X(temblor) X(temblor_x) X(temblor_y) \
 	X(toca_guardar)		/* 1 en el paso en el que el 2D guarda solo: el día 1 de un mes de cada dos, si hay una persona jugando */ \
 	X(minimapa)			/* 0 el terreno, 1 de quién es cada lugar, 2 liso: el del 2D, que se guarda con la partida. Una nueva empieza en 0 */ \
@@ -259,6 +260,14 @@ enum {
 	X(id) X(recno) \
 	X(motivo)			/* SIM_BAJA_* */
 
+/* Una unidad que estaba a la vista en la foto anterior y ya no existe porque un jugador la licenció: para las reglas se va, y en pantalla cae como si la mataran. */
+#define SIM_CAMPOS_LICENCIADA(X) \
+	X(id) X(recno)
+
+/* A esa unidad, el poder del genio le sacó lealtad desde la foto anterior. Sólo si el genio o ella son del jugador. */
+#define SIM_CAMPOS_ASUSTADA(X) \
+	X(id) X(dios)		/* los dos, como en unidades */
+
 #define SIM_CAMPOS_REINO(X) \
 	X(recno) \
 	X(esquema)			/* color_scheme_id, 1 a 7 */ \
@@ -281,6 +290,8 @@ enum {
 	L(rocas, Roca, ROCA) \
 	L(ruinas, Ruina, RUINA) \
 	L(bajas, Baja, BAJA) \
+	L(licenciadas, Licenciada, LICENCIADA) \
+	L(asustadas, Asustada, ASUSTADA) \
 	L(reinos, Reino, REINO)
 
 #define SIM_CAMPO(nombre) int32_t nombre;
@@ -295,6 +306,8 @@ typedef struct { SIM_CAMPOS_SITIO(SIM_CAMPO) } SimSitio;
 typedef struct { SIM_CAMPOS_ROCA(SIM_CAMPO) } SimRoca;
 typedef struct { SIM_CAMPOS_RUINA(SIM_CAMPO) } SimRuina;
 typedef struct { SIM_CAMPOS_BAJA(SIM_CAMPO) } SimBaja;
+typedef struct { SIM_CAMPOS_LICENCIADA(SIM_CAMPO) } SimLicenciada;
+typedef struct { SIM_CAMPOS_ASUSTADA(SIM_CAMPO) } SimAsustada;
 typedef struct { SIM_CAMPOS_REINO(SIM_CAMPO) } SimReino;
 #undef SIM_CAMPO
 
@@ -543,7 +556,9 @@ enum { SIM_MOTIVOS(SIM_MOTIVO) SIM_CANTIDAD_MOTIVOS };
 
 #define SIM_CAMPOS_TRAMO(X)			/* por dónde va a ir una unidad: lo que el 2D dibuja en el minimapa cuando está elegida. Sin nada si no es del jugador o eligió no verlo */ \
 	X(x1) X(y1) X(x2) X(y2)	/* casilleros */ \
-	X(de_paso)			/* 1 si es de los puntos que marcó con Alt, y no del camino que ya está haciendo */
+	X(de_paso)			/* 1 si es de los puntos que marcó con Alt, y no del camino que ya está haciendo */ \
+	X(orden)			/* unit_group_id: el mismo en todas las que recibieron la orden juntas */ \
+	X(ataca)			/* 1 si va a atacar, porque se lo mandaron o por su cuenta: is_action_attack() */
 
 #define SIM_CAMPOS_ABORDO(X)		/* la gente de un barco, o los barcos de un puerto */ \
 	X(cual) X(recno) X(tipo) X(raza) X(rango) X(oficio) X(nivel) X(combate) X(vida) X(vida_max) X(lealtad)
@@ -682,7 +697,9 @@ enum {
 enum { SIM_ACTUALIZADO, SIM_CAMBIADO, SIM_RENOVADO, SIM_BORRADO, SIM_ESCONDIDO, SIM_LLEGO, SIM_TRABAJADORES, SIM_SE_FUE_UNO,
 	SIM_SE_FUERON_DE_LA_POSADA,
 	SIM_SOBORNADO,		/* un espía de cualquier reino lo intentó ahí. dato1: 1 salió bien; 2 no, y lo mataron */
-	SIM_ASESINADO };	/* un espía del jugador intentó matar al jefe. dato1: 0 no pudo, y lo mataron; 1 pudo y escapó; 2 pudo, y lo mataron */
+	SIM_ASESINADO,		/* un espía del jugador intentó matar al jefe. dato1: 0 no pudo, y lo mataron; 1 pudo y escapó; 2 pudo, y lo mataron */
+	SIM_LICENCIADO,		/* un jugador licenció a esa unidad; enseguida viene SIM_BORRADO */
+	SIM_ASUSTADO };		/* el poder del genio le sacó lealtad. dato1: recno del genio */
 
 #define SIM_CAMPOS_EVENTO(X) \
 	X(tipo) X(clase) X(recno) X(cambio) X(dato1) X(dato2) \
@@ -839,7 +856,7 @@ typedef struct {
 	/* El edificio en el que está esa caravana o ese barco del jugador, de paso por una de sus paradas; si no, 0. Mientras tanto no figura en
 	   la foto ni recibe órdenes, pero el 2D lo deja elegido (deinit_sprite(1)): paradas() y datos() contestan igual */
 	int32_t (*de_paso)(int32_t recno);
-	int32_t (*vista)(int32_t *x, int32_t *y);		/* a qué casillero miraba quien guardó la partida cargada. SIM_ERROR si es una nueva */
+	int32_t (*vista)(int32_t *x, int32_t *y);		/* a qué casillero miraba quien guardó la partida, ésta o la que se cargó. SIM_ERROR si es una nueva y no se guardó */
 
 	/* Los grupos del 2D, 1 a 9: esas unidades pasan a ser el grupo, y las que estaban dejan de serlo. Cada una está en uno solo. Lo pierde al entrar a
 	   un edificio o cambiar de reino. No es una orden, como en el 2D: las reglas no lo miran y no va a la grabación. Se guarda con la partida,
@@ -892,6 +909,9 @@ typedef struct {
 	/* La tropa de esa unidad del jugador: las suyas a la vista que salieron con ella del mismo fuerte, o que se armaron juntas, con ella. Primero la que
 	   manda. Una suelta es la única de la suya. Es lo que en el 2D elige el clic derecho en un soldado */
 	const int32_t *(*tropa_de)(int32_t recno, int32_t *cantidad);
+	/* Las guaridas de monstruos que hay, también las que el jugador no descubrió: de cada una su modelo y el casillero x, y. Es sólo para ir leyendo sus
+	   dibujos: no mostrarlo ni decirlo. cantidad: cuántos números */
+	const int32_t *(*guaridas)(int32_t *cantidad);
 	/* 1 si el juego falló, o si una partida se cargó por la mitad: lo que quedó en la memoria no sirve, y esta biblioteca ya no hace nada. Para seguir
 	   hay que abrir otra copia, desde otro archivo: ver Simulacion::renovar() */
 	int32_t (*muerta)(void);
@@ -918,7 +938,7 @@ typedef struct {
 	   alguien se va, sigue la computadora, y lo dice una noticia */
 	const char *(*red_aviso)(void);
 	int32_t (*red_hay)(void);		/* 0 si esta biblioteca se compiló sin la red (SIN_RED): el resto contesta que no se puede */
-	int32_t (*red_velocidad)(int32_t velocidad);		/* para todos: 0, en pausa. Al revés, la que ponga otro sale en estado() */
+	int32_t (*red_velocidad)(int32_t velocidad);		/* para todos: 0, en pausa. Al revés, la que ponga otro sale en estado(). Sin red, es la que lleva la partida que se guarda, y no cambia nada más */
 } SimApi;
 
 const SimApi *sim_api(void);				/* el único símbolo que exporta la biblioteca */

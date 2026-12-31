@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import guaridas1_piezas as G  # noqa: E402
+import guarida_giantet_obra  # noqa: E402
 import malla  # noqa: E402
 from guaridas1_piezas import ARRIBA, Malla, Matrix, V, hoja, lugar, mezcla, pieza, por, ruido, suave, uvr  # noqa: E402
 
@@ -259,5 +260,5 @@ def armar():
 
 
 if __name__ == "__main__":
-    G.sacar("giantet", armar, 36)
+    G.sacar("giantet", armar, 36, guarida_giantet_obra, sys.modules[__name__])
     G.escena("giantet", 1.2, [lugar(-.1, .2, 2.2), lugar(.34, 1.0, 1.4), lugar(1.5, .0, 1.9)])

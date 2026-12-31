@@ -77,7 +77,7 @@ static func preparar(cuales: String) -> Dictionary:
 	for n: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		adentro[String(n.name)] = n.mesh
 	s.free()
-	_juegos[cuales] = {"material": m, "piezas": j.piezas, "adentro": adentro}
+	_juegos[cuales] = {"material": m, "suyo": Piezas3D.el_suyo(cuales + ".tres", m), "piezas": j.piezas, "adentro": adentro}
 	return _juegos[cuales]
 
 
@@ -235,7 +235,7 @@ func _vestir() -> void:
 
 
 func _poner_malla(g: MeshInstance3D, caja: AABB, cual: int) -> void:
-	g.material_override = _d.material
+	Piezas3D.cubrir(g, _d.material, _d.suyo)
 	g.custom_aabb = caja
 	g.lod_bias = 100.0               # lo que simplifica Godot junta vértices de piezas distintas
 	g.set_instance_shader_parameter("pz_malla", cual)      # PZ_EDIFICIO o PZ_ADENTRO
@@ -271,10 +271,12 @@ func _desvestir() -> void:
 	se_mueve = false
 	for g in _mallas:
 		if g != _adentro:
-			g.material_override = null
+			Piezas3D.descubrir(g)
 			g.custom_aabb = AABB()
 			g.lod_bias = 1.0
 	_mallas.clear()
+	if _adentro:                     # si no, Godot lo deja anotado en el modelo de lejos después de borrarlo, y es un error cuando a ése le cambia el dibujo
+		_adentro.visibility_parent = NodePath()
 	for n: Node in [_adentro, _nubes]:
 		if n:
 			remove_child(n)

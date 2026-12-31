@@ -455,4 +455,6 @@ def ramon(m):
 COSAS = {f.__name__: f for f in (huerta, mastil, chultun, colmenar, estela, guano, ramon)}
 
 if __name__ == "__main__":
-    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.10, h=.44, reg="insignia", cola=.0))
+    import taller  # primero: es el que deja a mano el paquete armado
+    import casas_obra
+    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.10, h=.44, reg="insignia", cola=.0), obras=taller.con_casas("maya_pueblo", casas_obra, sys.modules[__name__], Y, C, ob))

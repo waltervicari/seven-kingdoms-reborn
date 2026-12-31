@@ -60,7 +60,7 @@ def _escamas(p, n, u, v):
 def serpiente(m):
     c = SERPIENTE
     late = lambda u, v: .012 * ruido((u * 46, math.sin(6.283 * v) * .8, math.cos(6.283 * v) * .8), 1.0, 2) + .010 * math.sin(u * 230) * suave(NACE, 1, u) * suave(.30, .10, min(v, 1 - v))
-    cuerpo(m, c, "escama", 8, 14, 4, _escamas, late, minimo=.07, lejos=.5)
+    cuerpo(m, c, "escama", 8, 14, 4, _escamas, late, minimo=.07, lejos=.5, gajos=(.55, 4))
     # las placas del lomo: van creciendo hacia la nuca y son las que recortan el cuello contra el suelo
     x, i = NACE + .035, 0
     while x < .978:
@@ -161,7 +161,7 @@ def viboras(m):
         m.sembrar(f"vibora{i}")
         c = Camino([(*p, r * k) for p, r in zip(q, (.105, .095, .085, .080, .074))])
         ap = q[-1]
-        cuerpo(m, c, "escama", 2, 8, 5, lambda p, n, u, v: por(mez(ORO, QUEMADO, suave(.2, .9, -math.cos(2 * math.pi * v) + .5 * ruido(p, 6, i))), 1.1), minimo=.07)
+        cuerpo(m, c, "escama", 2, 8, 5, lambda p, n, u, v: por(mez(ORO, QUEMADO, suave(.2, .9, -math.cos(2 * math.pi * v) + .5 * ruido(p, 6, i))), 1.1), minimo=.07, gajos=(.40, 1))
         cabeza(m, S(*ap) - (S(*punta) - S(*ap)).normalized() * .09, S(*punta), .36 * k, chica=True)
 
 
@@ -229,4 +229,7 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("guarida_wyrm", armar, (1024, 1024), 25, salida=taller.COMUNES)
+    import guarida_wyrm_obra
+    import guaridas_formas
+    taller.sacar("guarida_wyrm", armar, (1024, 1024), 25, salida=taller.COMUNES,
+                 obras=taller.con_obra({"guarida_wyrm": guarida_wyrm_obra}, sys.modules[__name__], guaridas_formas, O))

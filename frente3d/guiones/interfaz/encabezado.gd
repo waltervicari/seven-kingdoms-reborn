@@ -11,6 +11,7 @@ var al_lado: PiezasInterfaz          # abajo del nombre, a la derecha de la cara
 var _color := ColorRect.new()
 var _marco := MarginContainer.new()
 var _retrato := RetratoInterfaz.new()
+var _vivo := RetratoVivo.new(_retrato)
 var _nombre := TemaInterfaz.letrero("", TemaInterfaz.GRANDE, TemaInterfaz.LETRA, true)
 var _que := TemaInterfaz.letrero("", TemaInterfaz.NORMAL, TemaInterfaz.LETRA_SUAVE)
 
@@ -28,6 +29,7 @@ func _init() -> void:
 	for lado in ["left", "top", "right", "bottom"]:
 		_marco.add_theme_constant_override("margin_" + lado, int(RetratoInterfaz.MARCO))
 	_marco.add_child(_retrato)
+	_retrato.add_child(_vivo)
 	add_child(_marco)
 	var v := VBoxContainer.new()
 	v.mouse_filter = MOUSE_FILTER_IGNORE
@@ -53,12 +55,14 @@ func con_cara() -> bool:
 	return _marco.visible and _retrato.enmarcado
 
 
-func poner(nombre: String, que: String, color: Color, dibujo: Texture2D) -> void:
+## vivo: el video del retrato, si tiene. Se mueve sólo acá: en las listas y en los informes, los mismos retratos están quietos.
+func poner(nombre: String, que: String, color: Color, dibujo: Texture2D, vivo := "") -> void:
 	_nombre.text = nombre
 	_que.text = que
 	_que.visible = que != ""
 	_color.color = color
 	_retrato.texture = dibujo
+	_vivo.poner(vivo)
 	_marco.visible = dibujo != null
 	al_lado.empezar()
 	if dibujo:

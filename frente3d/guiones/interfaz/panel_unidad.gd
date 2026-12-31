@@ -16,13 +16,14 @@ static func armar(n: PanelInterfaz, p: PiezasInterfaz) -> void:
 	var f := i.indice.fila(id)
 	var recno := i.indice.recno(id)
 	var reino := u[f + Simulacion.UNIDAD_REINO]
-	var retrato := n.retrato(u[f + Simulacion.UNIDAD_TIPO], u[f + Simulacion.UNIDAD_RANGO])
+	var retrato := n.retrato(u[f + Simulacion.UNIDAD_TIPO], Gente.aspecto(u, f))
 	var que := i.sim.nombre("k", recno)
 
 	if n.submenu == "construir" and n.acciones.has(Simulacion.ORDEN_CONSTRUIR):
 		return _construir(n, p, id)
 
-	n.encabezar(p, i.sim.nombre("U", recno) if que else i.sim.nombre("u", recno), GenteInterfaz.de_unidad(i, f), reino, retrato)
+	n.encabezar(p, i.sim.nombre("U", recno) if que else i.sim.nombre("u", recno), GenteInterfaz.de_unidad(i, f), reino, retrato,
+			RetratosInterfaz.vivo(u[f + Simulacion.UNIDAD_TIPO], Gente.aspecto(u, f)))
 	n.vida(p, u[f + Simulacion.UNIDAD_VIDA], u[f + Simulacion.UNIDAD_VIDA_MAX])
 	var arriba := p.reserva("arriba")      # como en el 2D, antes de los botones
 	n.datos(arriba, "u", recno, [Simulacion.ROTULO_CARGA])
@@ -78,7 +79,8 @@ static func armar(n: PanelInterfaz, p: PiezasInterfaz) -> void:
 static func de_paso(n: PanelInterfaz, p: PiezasInterfaz, u: PackedInt32Array) -> void:
 	var i := n.i
 	var recno := u[Simulacion.UNIDAD_RECNO]
-	n.encabezar(p, i.sim.nombre("u", recno), "", u[Simulacion.UNIDAD_REINO], n.retrato(u[Simulacion.UNIDAD_TIPO], u[Simulacion.UNIDAD_RANGO]))
+	n.encabezar(p, i.sim.nombre("u", recno), "", u[Simulacion.UNIDAD_REINO], n.retrato(u[Simulacion.UNIDAD_TIPO], Gente.aspecto(u, 0)),
+			RetratosInterfaz.vivo(u[Simulacion.UNIDAD_TIPO], Gente.aspecto(u, 0)))
 	n.vida(p, u[Simulacion.UNIDAD_VIDA], u[Simulacion.UNIDAD_VIDA_MAX])
 	p.texto("de_paso", i.sim.texto("de_paso"), TemaInterfaz.NORMAL, TemaInterfaz.ORO)
 	var hechas := i.sim.paradas(recno)
@@ -231,7 +233,7 @@ static func _a_bordo(n: PanelInterfaz, p: PiezasInterfaz, recno: int) -> void:
 	var g := p.grupo("gente", 4)
 	for f: PackedInt32Array in n.acciones.get(Simulacion.ORDEN_DESEMBARCAR_A_UNO, []):
 		var k := (f[Simulacion.ACCION_DATO2] - 1) * Simulacion.ABORDO_CAMPOS
-		n.de_accion(g, f, {"dibujo": n.retrato(l[k + Simulacion.ABORDO_TIPO], l[k + Simulacion.ABORDO_RANGO]), "lado": Vector2(34, 28),
+		n.de_accion(g, f, {"dibujo": n.retrato(l[k + Simulacion.ABORDO_TIPO], Gente.cargo(l[k + Simulacion.ABORDO_RANGO], l[k + Simulacion.ABORDO_OFICIO])), "lado": Vector2(34, 28),
 				"ayuda": "%s\n%s %d\n%s %d" % [_pasajero(i, l, k), i.sim.texto("vida"), l[k + Simulacion.ABORDO_VIDA],
 				i.sim.rotulo(Simulacion.ROTULO_COMBATE, 0), l[k + Simulacion.ABORDO_COMBATE]], "motivo_a_la_vista": false,
 				"motivo": i.sim.texto("a_la_costa") if f[Simulacion.ACCION_MOTIVO] == Simulacion.MOTIVO_NO_CORRESPONDE else n.motivo_de(Simulacion.ORDEN_DESEMBARCAR_A_UNO, f[Simulacion.ACCION_MOTIVO])}

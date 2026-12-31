@@ -7,7 +7,7 @@
 #   --lugares=...     "nombre=x,z,ancho,inclinación,giro;..." en casilleros. Si no, los de siempre
 #                     "junta" al principio del nombre trae a ese lugar a todas las unidades del mapa: la batalla más grande posible
 #   --modos=...       "nombre=opción,opción;..." cambia cómo se dibuja: calidad:baja fsr1:0.67 fsr2:0.67 escala:0.67 msaa:0 msaa:4 smaa fxaa
-#                     nieve:1 (el suelo lleno y nevando con toda la fuerza; en pausa, que si no manda la simulación; nieve:0, ninguna) sombra:1024 cascadas:1 triangulos:3 dorada, y lo que entiende _aplicar()
+#                     nieve:1 (el suelo lleno y nevando con toda la fuerza; en pausa, que si no manda la simulación; nieve:0, ninguna) lluvia:12 (la más fuerte, con el suelo mojado; lluvia:0, ninguna) sombra:1024 cascadas:1 triangulos:3 dorada, y lo que entiende _aplicar()
 #   --partes=...      además, qué parte cuesta cuánto, en esos lugares (por su nombre, separados por comas)
 #   --dios=thor       en vez de lo demás, cuánto cuesta ese dios con sus efectos en el primer lugar, segundo por segundo, mientras la partida corre: con
 #                     las partidas de pruebas/unidades/dioses.sh. "todos", los diez; "thor:modelo", "thor:efectos" o "thor:luces", una parte. --cuadros=500
@@ -43,6 +43,12 @@ func medir(que: String) -> Dictionary:
 	var r := {"hay": p.entidades.cuantas(), "vestir_ms": Time.get_ticks_msec() - t}
 	r.hay.erase("cuerpos")
 	_prestar_atencion()
+	for k in 1500:                       # los edificios que llegan con la partida empezada, primero: ver Entidades3D.leyendo()
+		if not p.entidades.leyendo():
+			break
+		await get_tree().process_frame
+	if p.entidades.leyendo():
+		push_error("se mide con edificios sin leer")
 	match que:
 		"procesador": r["procesador_us"] = {"a velocidad normal": await _procesador(_lugar("pelea")[0]), "a toda velocidad": await _procesador(_lugar("pelea")[0], Partida3D.SIN_LIMITE, 200)}
 		"barrido": r["barrido"] = await _barrido()
@@ -147,18 +153,35 @@ func _aplicar(opcion: String) -> void:
 		"triangulos": vp.mesh_lod_threshold = v
 		"dorada": p.poner_luz("dorada")
 		"nieve": p.nieve.a_mano(v, v)
+		"lluvia": p.interfaz.lluvia.a_mano(v)
 		"elegidas": p.interfaz.eleccion.elegir("u", Array(p.entidades._seres.keys().slice(0, 40), TYPE_INT, "", null))      # con su panel
+		"elegida":                                    # una sola, con su retrato que respira; elegida:0, la misma con el retrato quieto
+			if v == 0.0:
+				get_tree().node_added.connect(_que_no_respire)
+			var todas := p.sim.unidades()
+			for k in range(0, todas.size(), Simulacion.UNIDAD_CAMPOS):
+				if p.interfaz.indice.esta(todas[k + Simulacion.UNIDAD_ID]) and RetratosInterfaz.vivo(todas[k + Simulacion.UNIDAD_TIPO], Gente.aspecto(todas, k)) != "":
+					p.interfaz.eleccion.elegir("u", [todas[k + Simulacion.UNIDAD_ID]] as Array[int])
+					break
 		"noche": Antorcha.noche = 1.0                  # sólo por las luces de las antorchas: una luz de noche todavía no hay
 		_: _prender(opcion.trim_prefix("sin_"), false)
 
 
+func _que_no_respire(n: Node) -> void:
+	if n is RetratoVivo:
+		n.process_mode = PROCESS_MODE_DISABLED
+
+
 func _como_siempre() -> void:
+	if get_tree().node_added.is_connected(_que_no_respire):
+		get_tree().node_added.disconnect(_que_no_respire)
 	var vp := get_viewport()
 	p.nitidez._sombras_puestas = []                # _aplicar() las cambia sin avisarle
 	p.nitidez.elegir(p.argumentos.get("calidad", "automatica"), false)
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	Antorcha.noche = 0.0
 	p.nieve.foto(p.sim, true)
+	p.interfaz.lluvia.a_mano(-1.0)
 	p.interfaz.eleccion.elegir("", [])
 	p.poner_luz(p.argumentos.get("luz", "mediodia"))
 

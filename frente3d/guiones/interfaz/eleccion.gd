@@ -224,7 +224,7 @@ func volumen(id: int) -> AABB:
 		var f := i.indice.fila(id)
 		var tipo := i.indice.edificios[f + Simulacion.EDIFICIO_TIPO]
 		var en_obra := i.indice.edificios[f + Simulacion.EDIFICIO_EN_OBRA] == 1
-		var suya := i.entidades.ficha(tipo, i.indice.edificios[f + Simulacion.EDIFICIO_MODELO], i.entidades.etnia_de(id, i.indice.edificios[f + Simulacion.EDIFICIO_REINO]))
+		var suya := i.entidades.la_que_hay(tipo, i.indice.edificios[f + Simulacion.EDIFICIO_MODELO], i.entidades.etnia_de(id, i.indice.edificios[f + Simulacion.EDIFICIO_REINO]))
 		if suya:
 			alto = suya.alto_obra if en_obra else suya.alto
 		else:

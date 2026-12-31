@@ -64,6 +64,21 @@ func _borrar() -> void:
 	_nodo.visible = false
 
 
+## Para guardarlas con la partida (caidos3d.gd). Nada si no hay ninguna.
+func guardar() -> Array:
+	return [_hora, _va, _nodo.multimesh.buffer] if _nodo.visible else []
+
+
+## Después de empezar(). Con otra calidad entran otras tantas, y ésas no se ponen.
+func recordar(q: Array, hace := 0.0) -> void:
+	if q.size() != 3 or q[2].size() != _nodo.multimesh.instance_count * POR_UNO:
+		return
+	_hora = q[0] + hace
+	_va = q[1]
+	_nodo.multimesh.buffer = q[2]
+	_nodo.visible = true
+
+
 ## Después de cada foto.
 func foto(sim: Simulacion, nieve: float) -> void:
 	_numero += 1

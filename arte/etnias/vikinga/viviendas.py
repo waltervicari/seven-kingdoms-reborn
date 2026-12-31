@@ -477,4 +477,6 @@ def bandera(l=.86, h=.52):
 
 
 if __name__ == "__main__":
-    etnia.sacar_pueblo(D, CASAS, COSAS, bandera())
+    import taller  # primero: es el que deja a mano el paquete armado
+    import casas_obra
+    etnia.sacar_pueblo(D, CASAS, COSAS, bandera(), obras=taller.con_casas("vikinga_pueblo", casas_obra, sys.modules[__name__], Q, C, ob))

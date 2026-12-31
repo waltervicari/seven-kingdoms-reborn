@@ -44,11 +44,18 @@ def curva(t, q):
     return [.5 * (2 * q1 + (q2 - q0) * f + (2 * q0 - 5 * q1 + 4 * q2 - q3) * f * f + (3 * q1 - q0 - 3 * q2 + q3) * f ** 3) for q0, q1, q2, q3 in zip(a, b, c, d)]
 
 
-def manto(m, f, us, nv, reg, tu=1, tv=1, tono=1.0, dentro=None, parte=(1, 1), corre=None, afuera=1, cerrado=False, lejos=.5):
+def gajo(m, tris):
+    """Un pedazo de un manto(): su nombre, en PARTES de la obra, hace que caiga por su cuenta. Ver gajos, en manto()."""
+    for t in tris:
+        m.tri(*t)
+
+
+def manto(m, f, us, nv, reg, tu=1, tv=1, tono=1.0, dentro=None, parte=(1, 1), corre=None, afuera=1, cerrado=False, lejos=.5, gajos=None):
     """La superficie f(u, v), con u y v de 0 a 1. us = cuántos tramos en u, o la lista de anillos; nv = cuántos en v. tu y tv = en cuántos pedazos de franja se
     reparte cada lado (nu y nv, múltiplos). u corre a lo largo de la franja. parte = qué parte de la franja usa cada pedazo, y corre, desde dónde (si no, al
     azar). dentro(u, v) = un punto de adentro, para saber cuál es la cara de afuera; si no se dice, el medio de todo. Se decide una vez para toda la superficie,
-    así lo que se mete para adentro (la cuenca de un ojo) queda bien. afuera = -1 da vuelta la cara. lejos = qué parte de los tramos queda en la de lejos."""
+    así lo que se mete para adentro (la cuenca de un ojo) queda bien. afuera = -1 da vuelta la cara. lejos = qué parte de los tramos queda en la de lejos.
+    gajos = (a lo largo, alrededor): en cuántos pedazos se parte al derrumbarse. Los puntos y los triángulos son los mismos; sólo cambia en qué orden se escriben."""
     if isinstance(us, int):
         us = [i / us for i in range(us + 1)]
     n0, nv0 = len(us) - 1, nv
@@ -92,6 +99,7 @@ def manto(m, f, us, nv, reg, tu=1, tv=1, tono=1.0, dentro=None, parte=(1, 1), co
         pts.append(fila)
     da = afuera if lado_ > 0 else -afuera
     pts = [[(p, n * da, terna(tono(p, n * da, u, v) if callable(tono) else tono)) for p, n, u, v in fila] for fila in pts]
+    montones = {}
     for iu in range(tu):
         for iv in range(tv):
             ids = []
@@ -107,12 +115,14 @@ def manto(m, f, us, nv, reg, tu=1, tv=1, tono=1.0, dentro=None, parte=(1, 1), co
             for i in range(qu):
                 for j in range(qv):
                     a, b, c, d = ids[i][j], ids[i + 1][j], ids[i + 1][j + 1], ids[i][j + 1]
-                    if (i + j) % 2:                      # la diagonal, alternada: si no, lo redondo se ve torcido
-                        m.tri(a, b, d)
-                        m.tri(b, c, d)
-                    else:
-                        m.tri(a, b, c)
-                        m.tri(a, c, d)
+                    dos = ((a, b, d), (b, c, d)) if (i + j) % 2 else ((a, b, c), (a, c, d))      # la diagonal, alternada: si no, lo redondo se ve torcido
+                    if gajos:
+                        montones.setdefault(((iu * qu + i) * gajos[0] // nu, (iv * qv + j) * gajos[1] // nv), []).extend(dos)
+                        continue
+                    for t in dos:
+                        m.tri(*t)
+    for k in sorted(montones):
+        gajo(m, montones[k])
 
 
 class Camino:
@@ -155,9 +165,9 @@ class Camino:
         return p + c * (math.sin(g) * (r + mas)) - a * (math.cos(g) * (r * k + mas))
 
 
-def cuerpo(m, cam, reg, vueltas, cada, lados, tono=1.0, bulto=None, parte=(1, 1), estira=1.0, desde=0.0, hasta=1.0, minimo=.05, lejos=.5):
+def cuerpo(m, cam, reg, vueltas, cada, lados, tono=1.0, bulto=None, parte=(1, 1), estira=1.0, desde=0.0, hasta=1.0, minimo=.05, lejos=.5, gajos=None):
     """Un tubo que sigue un Camino: vueltas = cuántos pedazos de franja alrededor; cada = cuántos anillos por pedazo a lo largo; lados = tramos por pedazo alrededor. Los
-    anillos se juntan donde el cuerpo se afina, así el dibujo no se estira. bulto(u, v) = cuánto sale de más. estira = por cuánto se alarga el dibujo."""
+    anillos se juntan donde el cuerpo se afina, así el dibujo no se estira. bulto(u, v) = cuánto sale de más. estira = por cuánto se alarga el dibujo. gajos = (largo de cada uno, cuántos alrededor)."""
     if reg in PEDAZO:
         w, h = PEDAZO[reg][2:]
     else:
@@ -175,7 +185,8 @@ def cuerpo(m, cam, reg, vueltas, cada, lados, tono=1.0, bulto=None, parte=(1, 1)
         i = min(max(bisect.bisect_right(suma, x) - 1, 0), N - 1)
         us.append(desde + (hasta - desde) * (i + (x - suma[i]) / max(1e-9, suma[i + 1] - suma[i])) / N)
     f = (lambda u, v: cam.piel(u, v, bulto(u, v))) if bulto else cam.piel
-    manto(m, f, us, vueltas * lados, reg, tu, vueltas, tono, dentro=lambda u, v: cam.en(u)[0], parte=parte, cerrado=True, lejos=lejos)
+    manto(m, f, us, vueltas * lados, reg, tu, vueltas, tono, dentro=lambda u, v: cam.en(u)[0], parte=parte, cerrado=True, lejos=lejos,
+          gajos=gajos and (max(1, round(cam.largo * (hasta - desde) / gajos[0])), gajos[1]))
 
 
 def de_perfil(perfil, centro=(0, 0, 0), eje=ARRIBA, frente=(0, -1, 0), deforma=None):
@@ -196,7 +207,7 @@ def de_perfil(perfil, centro=(0, 0, 0), eje=ARRIBA, frente=(0, -1, 0), deforma=N
 
 
 @pieza
-def rama(m, claves, reg="veta", tono=(.62, .43, .29), lados=8, nudos=.12, estira=1.6, cada=8):
+def rama(m, claves, reg="veta", tono=(.62, .43, .29), lados=8, nudos=.12, estira=1.6, cada=8, gajos=(.5, 1)):
     """Una rama o una raíz seca: torcida, con nudos y la corteza a lo largo. claves = las de Camino, del pie a la punta."""
     cam = Camino(claves)
     sem = m.r.uniform(0, 90)
@@ -204,7 +215,7 @@ def rama(m, claves, reg="veta", tono=(.62, .43, .29), lados=8, nudos=.12, estira
         return cam
     r = lambda u: cam.en(u)[4]
     t = lambda p, n, u, v: por(tono, 1.0 + .22 * ruido((u * 5, v * 6, sem), 1.0) + .16 * n.z)
-    cuerpo(m, cam, reg, 1, cada, lados, t, lambda u, v: r(u) * nudos * (1.6 * ruido((u * cam.largo * 4.5, math.sin(6.283 * v), math.cos(6.283 * v) + sem), 1.0) + .5 * math.sin(6.283 * v * 3 + sem)), estira=estira, minimo=.03)
+    cuerpo(m, cam, reg, 1, cada, lados, t, lambda u, v: r(u) * nudos * (1.6 * ruido((u * cam.largo * 4.5, math.sin(6.283 * v), math.cos(6.283 * v) + sem), 1.0) + .5 * math.sin(6.283 * v * 3 + sem)), estira=estira, minimo=.03, gajos=gajos)
     return cam
 
 

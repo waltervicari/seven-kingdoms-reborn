@@ -9,7 +9,7 @@
 Deja NOMBRE.glb y NOMBRE_lejos.glb, NOMBRE_propio.png (que a_webp.py convierte) y NOMBRE.tres, el material del edificio: las dos versiones usan el
 mismo. Si el modelo lleva franjas del atlas de su etnia (atlas.sumar), además NOMBRE_suyo.tres: ese atlas, con el mismo mapa propio.
 Con obras=, además lo que hace falta para construirlo y derrumbarlo pieza por pieza (docs/obra-y-derrumbe.md): NODO_piezas* por cada nodo que
-tenga su obra, y NOMBRE_piezas.tres, el mismo material con cada pieza que se mueve. GPL-3.0-or-later. Parte de 7k-moderno.
+tenga su obra, y NOMBRE_piezas.tres, el mismo material con cada pieza que se mueve (y NOMBRE_piezas_suyo.tres, el del atlas de su etnia). GPL-3.0-or-later. Parte de 7k-moderno.
 """
 import os
 import pathlib
@@ -53,19 +53,27 @@ def godot(p):
     return (p[0], p[2], -p[1])
 
 
+def _atlas():
+    """Lo que hay que saber de los dos atlas para partir un modelo en piezas."""
+    from armado.suyas import PALOS, de_la_etnia
+    from atlas import ALTO, ANCHO, APARTE, CLASE, PX, REG, SUYO
+    r = dict(franjas={n: q for n, q in REG.items() if n not in CLASE}, lado=ANCHO, alto=ALTO, px=PX)
+    if SUYO:
+        r["suyas"] = dict(franjas={n: REG[n] for n in CLASE}, material=de_la_etnia(SUYO[0], CLASE), palos=PALOS.get(SUYO[0], "").split(), lado=SUYO[1], alto=SUYO[2], aparte=APARTE)
+    return r
+
+
 def con_obra(de, *modulos):
     """Para sacar(..., obras=): de = {nodo: módulo NOMBRE_obra.py, o lo que tenga sus nombres}; modulos = el del modelo y los que usa, donde están las
     funciones que nombran PARTES y JUNTAS. Hay que llamarla antes de armar nada: las envuelve, y así sabe qué hizo cada una."""
     from armado.taller import Obras
-    from atlas import ALTO, ANCHO, PX, REG
-    return Obras(de, modulos, franjas=REG, lado=ANCHO, alto=ALTO, px=PX)
+    return Obras(de, modulos, **_atlas())
 
 
 def con_casas(nombre, datos, *modulos):
     """Lo mismo para muchas cosas chicas en un solo archivo, como las casas de un pueblo: una sola tabla para todas y nada simulado (arte/armado/casas.py)."""
     from armado.casas import Casas
-    from atlas import ALTO, ANCHO, PX, REG
-    return Casas(nombre, datos, modulos, franjas=REG, lado=ANCHO, alto=ALTO, px=PX)
+    return Casas(nombre, datos, modulos, **_atlas())
 
 
 def sacar(nombre, armar, tam, sem=0.0, lugares=None, extras=None, salida=SALIDA, huella=(3, 3), rayos=30, obras=None, extras_lejos=None):
@@ -76,10 +84,12 @@ def sacar(nombre, armar, tam, sem=0.0, lugares=None, extras=None, salida=SALIDA,
     donde = lambda n: (*lugares.get(n, (0, 0)), 0)[:3]
     M = lambda n: Matrix.Translation(donde(n))
     niveles = []
+    if obras:
+        obras.llamarse(nombre)
     for bajo in (False, True):
         limpiar()
         malla.BAJO = bajo
-        niveles.append(armar())
+        niveles.append(obras.juntar(armar()) if obras else armar())
         if obras and os.environ.get("OBRA_SOLO"):      # arte/armado/simular.sh: un proceso que sólo simula lo que le toca
             obras.simular(niveles[0], os.environ["OBRA_SOLO"])
             raise SystemExit(0)
@@ -122,8 +132,13 @@ def sacar(nombre, armar, tam, sem=0.0, lugares=None, extras=None, salida=SALIDA,
         else:
             (salida / archivo).unlink(missing_ok=True)
     if obras:
-        assert True not in hay, "la obra por piezas todavía lleva un solo material: el del atlas de base"
-        (salida / f"{nombre}_piezas.tres").write_text(TRES % (7, "sombreadores/edificio_piezas", propio, *GRIETAS))
+        # el de base va siempre: los andamios y los cantos salen de ahí. El segundo lo encuentra el juego por el nombre: Piezas3D.el_suyo()
+        tres = TRES % (7, "sombreadores/edificio_piezas", propio, *GRIETAS)
+        (salida / f"{nombre}_piezas.tres").write_text(tres)
+        if True in hay:
+            (salida / f"{nombre}_piezas_suyo.tres").write_text(suyos(tres, atlas.SUYO[0]))
+        else:
+            (salida / f"{nombre}_piezas_suyo.tres").unlink(missing_ok=True)
         obras.guardar(salida)
     print(f"{nombre}:{'':14} cerca   lejos   alto   ancho y fondo al pie / arriba")
     for n in cerca:

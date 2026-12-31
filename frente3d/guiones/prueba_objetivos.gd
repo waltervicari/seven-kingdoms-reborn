@@ -1,10 +1,10 @@
-# El objetivo de cada escenario, en F8, en los ocho idiomas y en la columna más angosta: entra entero, con el año hasta el que hay tiempo. Los textos son los
+# El objetivo de cada escenario, en F8, en los nueve idiomas y en la columna más angosta: entra entero, con el año hasta el que hay tiempo. Los textos son los
 # del 2D (OR_RANK.cpp), que ahí tienen toda la pantalla de ancho. La usa ./sk probar puente. GPL-3.0-or-later.
 #
 #   godot --path frente3d --headless --script res://guiones/prueba_objetivos.gd -- --config=CARPETA
 extends SceneTree
 
-const IDIOMAS := ["en", "es", "fr", "de", "pt_BR", "pl", "ru", "eo"]
+const IDIOMAS := ["en", "es", "fr", "de", "pt_BR", "pl", "ru", "eo", "it"]
 
 
 func _initialize() -> void:

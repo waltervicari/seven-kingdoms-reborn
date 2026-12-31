@@ -89,7 +89,9 @@ public:
 	// Clase de cada casillero, como la entendió
 	godot::PackedByteArray celdas() const;
 	// Qué adornos lleva el suelo, de los que no están en el juego original (mapa3d.gd los elige). Antes del primer actualizar()
-	void llevar(bool caminos, bool tiras) {
+	// nevado: contra las paredes el viento arrima nieve
+	void llevar(bool caminos, bool tiras, bool nevado) {
+		con_nieve = nevado;
 		con_caminos = caminos;
 		con_tiras = tiras;
 	}
@@ -177,7 +179,7 @@ private:
 	void poner_huellas(const godot::PackedInt32Array &lista);
 	void poner_arboles(const godot::PackedFloat32Array &lista);
 	void suavizar_costa();
-	void trazar_sendas();
+	void trazar_sendas(const std::vector<Huella> &habia);
 	std::vector<Senda> caminos_en_orden() const;
 	void arar();
 	void trazar_senderos();
@@ -195,6 +197,8 @@ private:
 	float muestra(const std::vector<float> &v, float x, float z) const;		// de muestras, bilineal
 	void marcar_yacimientos(const std::vector<Huella> &unos, const std::vector<Huella> &otros);
 	float a_huella(float x, float z, const std::vector<const Huella *> &cuales) const;
+	void pisar(float x, float z, const std::vector<const Huella *> &cerca, float senda, float &pisado, float &andado) const;
+	float arrimada(float x, float z, const std::vector<const Huella *> &cerca, float andado) const;
 	std::vector<const Huella *> huellas_cerca(float x1, float z1, float x2, float z2, float margen) const;
 	std::vector<const Rampa *> rampas_cerca(float x1, float z1, float x2, float z2, float margen) const;
 	void marcar(int x1, int z1, int x2, int z2, int que = 2);
@@ -231,7 +235,7 @@ private:
 	std::map<std::array<int, 4>, std::vector<Besana>> campos;		// las tiras de cada pueblo, por su huella
 	std::vector<uint8_t> agua_antes;		// si no cambió, la costa tampoco: son 15 ms
 	bool otro_terreno = true;		// los caminos hay que volver a buscarlos
-	bool con_caminos = true, con_tiras = true;
+	bool con_caminos = true, con_tiras = true, con_nieve = false;
 	// por muestra
 	std::vector<float> alto, linde, costa, rampa;
 	std::vector<uint8_t> labio, macizo;		// 0 a 255: los costados de las rampas; y dónde habría meseta si la rampa no la mordiera

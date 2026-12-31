@@ -5,7 +5,7 @@
 
 1. Regenera juego/po/7kaa.pot sobre una copia (tools/genpot escribe dentro de data/), con los textos del juego y los del
    puente con Godot (frente3d/puente/sim).
-2. Suma a es.po y de.po cada fila de los .tsv y pasa msgmerge a los siete idiomas.
+2. Suma a es.po y de.po cada fila de los .tsv y pasa msgmerge a los ocho idiomas.
 3. Lista lo que quedó difuso o sin traducir en español y alemán, y las filas que no
    corresponden a ningún mensaje de la plantilla (texto cambiado o nunca usado).
 
@@ -14,9 +14,14 @@ escriben \\n. En los plurales, singular y plural van separados por " || " en las
 CODIGO-otros.tsv lleva las traducciones de los demás idiomas, una por fila, para que ninguno pierda
 textos cuando cambia el inglés: idioma <TAB> msgctxt <TAB> msgid <TAB> traducción (en ruso y polaco,
 las tres formas del plural separadas por " || ").
+
+Hasta que se suman, lo de los .tsv es lo que muestra el 3D, por encima del catálogo: si uno dice algo distinto que el otro, `./sk probar
+idiomas` falla (ver diferencias()). O se igualan, o la última columna explica la corrección como lo pide la prueba.
 """
 import argparse
+import hashlib
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -86,6 +91,30 @@ def mini_po(filas, destino):
         partes.append("\n")
     destino.write_text("".join(partes), encoding="utf-8")
     return set(vistos)
+
+
+def diferencias():
+    """[(idioma, archivo, renglón, lo que dice, lo que dice el catálogo, explicación)] de los .tsv que esperan y dicen algo distinto que juego/po, sin que esté
+    explicado. Cuenta la última fila de cada texto, que es la que vale. La explicación lleva la suma del texto que corrige: si después el catálogo cambia, ya no
+    sirve. Así una fila vieja no tapa en el 3D, ni deshace al sumarla, una corrección hecha después en el catálogo."""
+    sys.path.insert(0, str(RAIZ / "herramientas"))
+    from leer_po import load
+    limpio = lambda s: s.replace("\\n", "\n").replace('\\"', '"')
+    tsvs = sorted((RAIZ / "docs/textos-nuevos").glob("*.tsv"))
+    renglones = {f.name: f.read_text(encoding="utf-8").splitlines() for f in tsvs}
+    mal = []
+    for idioma, filas in leer(tsvs).items():
+        valen = {(ctx, limpio(mid)): (archivo, n, limpio(texto)) for archivo, n, ctx, mid, texto in filas if texto.strip() not in ("", "—")}
+        for e in load(str(PO / f"{idioma}.po")):
+            clave = (e.get("msgctxt", ""), " || ".join([e["msgid"], *([e["msgid_plural"]] if "msgid_plural" in e else [])]))
+            formas = [e[k] for k in sorted(e) if k.startswith("msgstr")]
+            if clave not in valen or e["fuzzy"] or not all(formas):
+                continue
+            (archivo, n, dice), catalogo = valen[clave], " || ".join(formas)
+            explicacion = f"corrige {idioma} {hashlib.sha1(catalogo.encode()).hexdigest()[:8]}: "
+            if dice != catalogo and not re.search(re.escape(explicacion) + r"\S", renglones[archivo][n-1].split("\t", 4)[-1]):
+                mal.append((idioma, archivo, n, dice, catalogo, explicacion))
+    return mal
 
 
 def regenerar_plantilla():

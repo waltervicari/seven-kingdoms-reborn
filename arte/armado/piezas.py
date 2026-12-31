@@ -26,7 +26,8 @@ from mathutils.geometry import convex_hull_2d  # noqa: F401  (deja el módulo li
 V = Vector
 ARRIBA = V((0, 0, 1))
 
-# Cómo se comporta cada franja del atlas (arte/normandos/atlas.py). Una nueva se agrega acá: la que no está va como piedra, y avisa.
+# Cómo se comporta cada franja del atlas (arte/normandos/atlas.py). Una nueva se agrega acá: la que no está va como piedra, y avisa. Las del atlas de cada etnia,
+# en suyas.py
 MATERIAL = {
     "piedra": "piedra", "sillar": "piedra", "mampo": "piedra", "ladrillo": "piedra", "roca": "piedra", "revoque": "revoque",
     "viga": "madera", "tabla": "madera", "tablon": "madera", "pintura": "madera", "testa": "madera", "soga": "madera", "cuerda": "madera",
@@ -39,7 +40,12 @@ MATERIAL = {
     "veta": "piedra", "mena": "piedra",                                                                    # mina
     "alfombra": "tela", "granos": "tierra", "cobre": "metal", "liquido": "hueco", "ceramica": "piedra",    # mercado
 }
-CODIGO = {"piedra": 0, "revoque": 0, "madera": 1, "teja": 2, "metal": 3, "tela": 4, "planta": 5, "tierra": 6, "hueco": 7}
+# Las de las guaridas de los monstruos: cada obra las pide con FRANJAS = GUARIDAS. En la tabla de arriba no van: un fuerte y un mercado que ya están hechos usan
+# alguna suelta, y se cortarían de otra manera
+GUARIDAS = {"hueso": "hueso", "dedos": "barro", "pellejo": "cuero", "nieve": "nieve", "brasa": "piedra", "plata": "metal", "granos": "piedra", "escama": "cuero"}
+CODIGO = {"piedra": 0, "revoque": 0, "madera": 1, "teja": 2, "metal": 3, "tela": 4, "planta": 5, "tierra": 6, "hueco": 7, "hueso": 0, "barro": 0, "nieve": 0, "cuero": 0}
+MACIZOS = ("piedra", "revoque", "hueso", "barro", "nieve")      # lo que se parte en trozos con espesor
+SU_CANTO = {"hueso": "hueso", "barro": "dedos", "nieve": "nieve", "cuero": "pellejo"}      # con qué franja se dibujan el dorso y el canto que no existían
 
 # En qué orden se arma una parte: primero la piedra, después lo que para, lo que cruza, lo que cierra, el techo y los adornos.
 PIEDRA, POSTE, VIGA, PARED, FALDON, TECHO, ADORNO, PLANTA = range(8)
@@ -60,15 +66,21 @@ class Marcas:
     'juntas' son las que arman un objeto entero (un barril, un escudo): va como una sola pieza.
     Cada malla lleva su cuenta: en un pueblo, de(m) da lo de una casa y nada de las demás."""
 
-    def __init__(s, *modulos, partes=(), juntas=()):
+    def __init__(s, *modulos, partes=(), juntas=(), es=None, tolera=False):
+        """es = {función: el nombre con que queda}, y tolera = lo que no existe avisa y no corta: ver variante.py."""
+        es = es or {}
         s.mallas, s.llamadas = {}, collections.Counter()       # id -> (la malla, para que nadie reuse el número; sus marcas; cuántas llamadas van)
         s.nombres = list(dict.fromkeys([*partes, *juntas]))
-        for n in s.nombres:
+        for n in [*s.nombres, *es]:
             hay = [mod for mod in modulos if hasattr(mod, n)]
+            if not hay and tolera:
+                if n not in es.values():
+                    print(f"  OJO, «{n}» no existe en esta variante: se saltea. Si tiene otro nombre, va en es={{...}}", flush=True)
+                continue
             if not hay:
                 raise SystemExit(f"PARTES o JUNTAS nombra «{n}», y no hay ninguna función que se llame así en {', '.join(mod.__name__ for mod in modulos)}")
             for mod in hay:
-                setattr(mod, n, s._envolver(getattr(mod, n), n, n in juntas))
+                setattr(mod, n, s._envolver(getattr(mod, n), es.get(n, n), es.get(n, n) in juntas))
 
     def _envolver(s, f, nombre, junta):
         @functools.wraps(f)
@@ -82,6 +94,15 @@ class Marcas:
             return r
         return g
 
+    def mudar(s, m, a):
+        """m se va a sumar entera al final de la malla a: sus marcas también."""
+        s.mallas.setdefault(id(a), (a, [], collections.Counter()))
+        b, cuenta = len(a.T), s.mallas[id(a)][2]
+        van = s.de(m)
+        for t0, t1, nombre, q, junta in van:
+            s.mallas[id(a)][1].append((t0 + b, t1 + b, nombre, q + cuenta[nombre], junta))
+        cuenta.update(nombre for _, _, nombre, _, _ in van)
+
     def de(s, m):
         return s.mallas[id(m)][1] if id(m) in s.mallas else []
 
@@ -89,11 +110,16 @@ class Marcas:
         """Las que nadie llamó: si el modelo cambió, su nombre quedó viejo y lo suyo está cayendo en el plan de "*"."""
         return [n for n in s.nombres if not s.llamadas[n]]
 
+    @staticmethod
+    def sin_nombrar(modulo, nombres):
+        """Las funciones de dibujo de ese módulo que nadie nombra: lo suyo cae en el plan de "*". Las que dibujan llevan todas @pieza."""
+        return [n for n, f in vars(modulo).items() if callable(f) and hasattr(f, "__wrapped__") and getattr(f, "__module__", "") == modulo.__name__ and n not in nombres]
+
 
 class Pieza:
     __slots__ = ("id", "tris", "mat", "rango", "parte", "c", "lo", "hi", "eje", "largo", "ancho", "fino", "ids", "n", "area", "hoja", "junta",
                  "turno", "dura", "modo", "pivote", "desde", "giro", "dano", "sale", "cuerpo", "azar", "fila", "extra", "grupo", "cae", "sigue",
-                 "espera", "tarda", "viaje", "ladea", "hacia")
+                 "espera", "tarda", "viaje", "ladea", "hacia", "fondo")
 
     def __init__(s, **k):
         s.turno, s.dura, s.modo, s.dano, s.sale, s.cuerpo, s.extra, s.grupo = 0.0, .5, CAE, 9.0, 9.0, -1, None, 0
@@ -103,6 +129,7 @@ class Pieza:
         s.tarda = 0.0                  # cuánto avance le lleva llegar: lo que se apoya en ella no va antes
         s.viaje = 0.0                  # IZA: a qué altura la lleva la grúa
         s.hacia = None                 # para dónde se tumba, si es un palo parado y cae solo: al desarmar, o si atacan la obra
+        s.fondo = None                 # la punta de adentro de una cáscara suelta: ver Edificio, fondo
         s.ladea = None                 # (con cuánta vida, eje por ángulo): con el daño se inclina sobre su pie, y no se cae
         for q, v in k.items():
             setattr(s, q, v)
@@ -115,13 +142,32 @@ class Pieza:
 class Edificio:
     """Las piezas de un modelo, en un nivel de detalle. s.quieta es el modelo como vino, que es el que se exporta; s.m, el que se corta en piezas."""
 
-    def __init__(s, m, marcas=(), franjas=None, lado=2048, px=448, trozo=(.20, .125), grueso=.075, semilla=5, alto=None, tablon=.16, losa=.23):
+    piso = 0.0            # a qué altura está el suelo: abajo del agua, en un puerto
+
+    def __init__(s, m, marcas=(), franjas=None, lado=2048, px=448, trozo=(.20, .125), grueso=.075, semilla=5, alto=None, tablon=.16, losa=.23, suyas=None, son=None, fondo=None, como=None, forro=False, de_a_pares=False, reves=None, franjas_de=None, gajos=()):
+        """forro = el entablado que va bajo las tablillas de un tejado() se va con ellas: ver _entablado.
+        reves = (r, g, b): el dorso de las tablas y de las tejas no baja de ese tono, y el de una ventana de una sola lámina es de tablas; y ningún lado de adentro lleva la mugre del frente: ver por_dentro.
+        de_a_pares = una cara de cuatro puntas que no hace falta cortar sigue siendo una sola: ver _partir_paneles.
+        franjas_de = {franja: material}: lo que en este edificio no es como dice MATERIAL, o no está ahí (GUARIDAS).
+        gajos = funciones que hacen, cada vez que se las llama, un pedazo de una superficie: va entero, como un trozo de pared, con el espesor de su parte en "grueso".
+        como = {función: {franja: material}}: lo que ahí no es de lo que dice la franja (una teja pintada con la de la tela del reino).
+        suyas = las franjas del segundo atlas, el de la etnia, si el modelo lo usa: {franjas, material: {franja: de qué es}, palos: las que son paredes de palos parados, lado, alto, aparte: cuánto más grande es
+        la V de un vértice suyo}. Lo arma arte/normandos/taller.py.
+        son = {junta: material}: un objeto entero que no se porta como lo que dice su dibujo: el corazón del cerro es de roca, y va como tierra: no se cae.
+        fondo = {junta: cuánto}: esos objetos vienen sin las caras que no se ven (los bloques del cerro). Sueltos serían una cáscara: se les cierra el dorso con una punta
+        a esa hondura desde su cara de afuera, y con ella caen."""
         s.quieta, s.marcas, s.px, s.lado, s.alto_atlas = m, list(marcas), px, lado, alto or lado
         s.franjas = franjas or {}
+        s.suyas, s.como = suyas, como or {}
+        s.material = {**MATERIAL, **(franjas_de or {}), **(suyas["material"] if suyas else {})}      # los nombres de los dos atlas no se repiten: ver atlas.sumar
+        s.sin_saber = set()
+        s._arbol = None
+        s.son, s.fondo, s.forro, s.de_a_pares = son or {}, fondo or {}, forro, de_a_pares
+        s.reves, s.gajos = reves, gajos
         s.trozo, s.tablon, s.losa = trozo, tablon, losa
         s.gruesos = grueso if isinstance(grueso, dict) else {"*": grueso}      # de los trozos de pared, por parte
         s.r = random.Random(semilla)
-        nuevas = [n for n in s.franjas if n not in MATERIAL]
+        nuevas = [n for n in s.franjas if n not in s.material]
         if nuevas:
             print("  OJO, franjas del atlas sin clasificar en armado/piezas.py (MATERIAL); van como piedra:", ", ".join(nuevas), flush=True)
         if not hasattr(m, "A"):
@@ -134,6 +180,8 @@ class Edificio:
         s.m.T, s.de = s._cerrar_vertices(s.m, s._de_quien())
         s._medir()
         s._numerar_quieta()
+        if s.sin_saber:
+            print("  OJO, franjas de la etnia sin clasificar en armado/suyas.py; van como piedra:", ", ".join(sorted(s.sin_saber)), flush=True)
 
     def _copia(s, m):
         c = type(m)(1)
@@ -181,8 +229,26 @@ class Edificio:
         return s.gruesos.get(p.parte, s.gruesos.get(p.parte[0] if p.parte else None, s.gruesos["*"]))
 
     # ---------- de triángulos a piezas
+    def _es_suyo(s, i):
+        """Si ese vértice es del atlas de la etnia."""
+        return s.suyas is not None and s.m.UV[i][1] > s.suyas["aparte"] / 2
+
+    def _de(s, region):
+        """De qué es una franja."""
+        return s.material.get(region, "piedra")
+
     def _region(s, t):
         m = s.m
+        if s._es_suyo(t[0]):
+            q = s.suyas
+            u = sum(m.UV[i][0] for i in t) / 3 * q["lado"] % q["lado"]
+            v = (1 + q["aparte"] - sum(m.UV[i][1] for i in t) / 3) * q["alto"]
+            for n, (x, y, w, h) in q["franjas"].items():
+                if x <= u < x + w and y - 1 <= v < y + h + 1:
+                    if n not in s.material:
+                        s.sin_saber.add(n)
+                    return n
+            return "piedra"
         u = sum(m.UV[i][0] for i in t) / 3 * s.lado % s.lado
         v = (1 - sum(m.UV[i][1] for i in t) / 3) * s.alto_atlas
         for n, (x, y, w, h) in s.franjas.items():
@@ -206,10 +272,10 @@ class Edificio:
                 l1, l2 = max((p[1] - p[0]).length, (p[2] - p[3]).length), max((p[3] - p[0]).length, (p[2] - p[1]).length)
                 area = ((p[1] - p[0]).cross(p[2] - p[0]).length + (p[2] - p[0]).cross(p[3] - p[0]).length) / 2
                 # ni la oscuridad de adentro ni el forro de abajo de un techo: no se ven caer
-                mat = MATERIAL.get(s._region(a), "piedra")
+                mat = s._de(s._region(a))
                 if mat in ("hueco", "tierra") or m.N[q[0]].z < -.3:
                     area = 0
-                losa = mat in ("piedra", "revoque")
+                losa = mat in MACIZOS
                 if area > (.03 if losa else minimo) and max(l1, l2) > .3 and (losa or min(l1, l2) > .13) and all(m.N[i].dot(m.N[q[0]]) > .99 for i in q):
                     if losa:
                         nu, nv = (max(1, round(l / s.losa)) for l in (l1, l2))
@@ -228,10 +294,12 @@ class Edificio:
                                     dueno.append((k, i, j))
                     k += 2
                     continue
-            for w in s._en_pedazos(a):
-                T.append(w)
-                dueno.append((k, -1, -1))
-            k += 1
+            # sin de_a_pares, después de una cara entera se miraba la mitad de ésta con la mitad de la que sigue, y una pared alabeada quedaba cortada en dientes
+            for t in (a, b) if q and s.de_a_pares else (a,):
+                for w in s._en_pedazos(t):
+                    T.append(w)
+                    dueno.append((k, -1, -1))
+                k += 1
         # las marcas hablan de los triángulos de antes
         s.origen, m.T = dueno, T
 
@@ -241,7 +309,7 @@ class Edificio:
         a, b, c = t
         l = sorted((((m.P[j] - m.P[i]).length, i, j, k) for i, j, k in ((a, b, c), (b, c, a), (c, a, b))), reverse=True)
         area = (m.P[b] - m.P[a]).cross(m.P[c] - m.P[a]).length / 2
-        if area < minimo or l[0][0] < lado * 1.5 or 2 * area / l[0][0] < .12 or MATERIAL.get(s._region(t), "piedra") in ("hueco", "tierra"):
+        if area < minimo or l[0][0] < lado * 1.5 or 2 * area / l[0][0] < .12 or s._de(s._region(t)) in ("hueco", "tierra"):
             return [t]
         _, i, j, k = l[0]
         e = s._mezcla((i, j, j, i), .5, 0)
@@ -314,21 +382,44 @@ class Edificio:
                 a, b, c = (m.P[i] for i in m.T[t])
                 cuenta[reg[t]] += (b - a).cross(c - a).length
             region = cuenta.most_common(1)[0][0]
-            mat = MATERIAL.get(region, "piedra")
-            hoja = s.origen[t0][1] >= 0 and mat in ("piedra", "revoque")      # una losa: tiene el espesor de su muro, no el de una lámina
+            mat = s.son.get(junta[t0] and junta[t0][0]) or next((s.como[q[0]][region] for q in (junta[t0], parte[t0]) if q and region in s.como.get(q[0], {})), None) or s._de(region)
+            hoja = s.origen[t0][1] >= 0 and mat in MACIZOS      # una losa: tiene el espesor de su muro, no el de una lámina
             if mat == "madera" and sum(cuenta.values()) / 2 > .04 and all(m.N[i].z < -.3 for t in ts for i in m.T[t]):
                 mat = "hueco"          # el forro de abajo de un techo: aparece y se va con él
-            if not junta[t0] and mat in ("piedra", "revoque", "teja") and max(tam) > .34 and len(ts) >= 12:
-                for sub in s._trozos(ts):
+            if s.forro and mat == "madera" and not junta[t0] and s._entablado(ts):
+                mat = "hueco"
+            if parte[t0] and parte[t0][0] in s.gajos and mat != "hueco":
+                s.piezas.append(Pieza(tris=ts, mat=mat, parte=parte[t0], hoja=True))
+                continue
+            techo = mat == "teja" and len(s.trozo) > 2          # con medida propia: una hoja de tejas que no la pasa queda entera
+            if not junta[t0] and mat in (*MACIZOS, "teja") and max(tam) > (s.trozo[2][0] if techo else .34) and len(ts) >= 12:
+                for sub in s._trozos(ts, techo=techo):
+                    s.piezas.append(Pieza(tris=sub, mat=mat, parte=parte[t0], hoja=True))
+                continue
+            if not junta[t0] and s.suyas and region in s.suyas["palos"] and max(tam) > .34 and len(ts) >= 12:
+                for sub in s._trozos(ts, (.14, 99)):
                     s.piezas.append(Pieza(tris=sub, mat=mat, parte=parte[t0], hoja=True))
                 continue
             s.piezas.append(Pieza(tris=ts, mat=mat, parte=parte[t0], hoja=hoja, junta=junta[t0] and junta[t0][0]))
 
-    def _trozos(s, ts):
+    def _entablado(s, ts):
+        """El entablado que Malla.tejado() pone bajo las tablillas: una lámina de cinco paños por dos, de punta a punta del techo, y enseguida la misma mirando para
+        abajo. Es una sola pieza, y al caer quedaba entera, colgada de un poste, o saltaba."""
+        m, k = s.m, len(ts)
+        if k != 20 or ts[-1] - ts[0] != k - 1 or ts[-1] + k >= len(m.T):
+            return False
+        n = lambda t: (m.P[m.T[t][1]] - m.P[m.T[t][0]]).cross(m.P[m.T[t][2]] - m.P[m.T[t][0]])
+        c = lambda t: sum((m.P[i] for i in m.T[t]), V((0, 0, 0))) / 3
+        a, b = (sum((n(t + j) for t in ts), V((0, 0, 0))) for j in (0, k))
+        d = sum((c(t) - c(t + k) for t in ts), V((0, 0, 0))) / k
+        return a.length > 1e-9 and a.normalized().z > .15 and a.normalized().dot(b.normalized()) < -.99 and d.length < .03
+
+    def _trozos(s, ts, trozo=None, techo=False):
         """Corta una superficie grande (un paño de pared, una muralla) en piedras por hiladas, trabadas como en un muro.
         Va por las líneas de la malla. A lo largo se guía por la U del atlas, que está a escala aunque la pared doble."""
         m = s.m
-        L, H = s.trozo
+        L, H = s.trozo[2] if techo else (trozo or s.trozo)[:2]
+        medio = sum((m.P[i] for t in ts for i in m.T[t]), V((0, 0, 0))) / (3 * len(ts))
         zmin = min(m.P[i].z for t in ts for i in m.T[t])
         r, k = collections.defaultdict(list), 0
         while k < len(ts):
@@ -337,10 +428,13 @@ class Edificio:
                 par.append(ts[k + 1])
             ii = [i for t in par for i in m.T[t]]
             c = sum((m.P[i] for i in ii), V((0, 0, 0))) / len(ii)
-            u = sum(m.UV[i][0] for i in ii) / len(ii) * s.lado / s.px
+            u = sum(m.UV[i][0] for i in ii) / len(ii) * (s.suyas["lado"] if s._es_suyo(ii[0]) else s.lado) / s.px
             n = sum((m.N[i] for i in ii), V((0, 0, 0))).normalized()
             fila = 99 if n.z > .75 else math.floor((c.z - zmin) / H + 1e-4)
-            r[fila, math.floor(u / L + (.5 if fila % 2 else 0)), round(math.atan2(n.y, n.x) / 1.2) if fila != 99 else 0].append(par)
+            hacia = n
+            if techo:                 # cada onda de una teja mira para otro lado, y cortar por ahí repite vértices de gusto: vale de qué lado del techo está
+                fila, hacia = math.floor((c.z - zmin) / H + 1e-4), c - medio
+            r[fila, math.floor(u / L + (.5 if fila % 2 else 0)), round(math.atan2(hacia.y, hacia.x) / 1.2) if fila != 99 else 0].append(par)
             k += len(par)
         # lo que quedó en un solo triángulo suelto se suma a un vecino de la misma hilada
         return [[t for par in g for t in par] for g in r.values()]
@@ -392,16 +486,20 @@ class Edificio:
             p.ids = ids
             p.azar = s.r.random()
             p.rango = s._rango(p)
+            if p.junta in s.fondo and n.length > 1e-9:
+                fuera = n.normalized()
+                h = [m.P[i].dot(fuera) for i in ids]
+                p.fondo = p.c + fuera * (min(min(h), max(h) - s.fondo[p.junta]) - p.c.dot(fuera))
 
     @staticmethod
     def _rango(p):
         if p.mat == "planta":
             return PLANTA
-        if p.junta or p.mat in ("metal", "tela"):
+        if p.junta or p.mat in ("metal", "tela", "cuero"):
             return ADORNO
         if p.mat == "teja":
             return TECHO
-        if p.mat in ("piedra", "revoque", "tierra"):
+        if p.mat in MACIZOS or p.mat == "tierra":
             return PIEDRA if p.mat != "revoque" else PARED
         if p.mat == "hueco":
             return PARED
@@ -472,7 +570,7 @@ class Edificio:
                 cola = [i]
 
     def en_el_piso(s, p, z=.03):
-        return p.lo.z < z
+        return p.lo.z < s.piso + z
 
     # ---------- el turno de cada una en la obra
     def ordenar(s, plan, hilada=.09, salto=.0015):
@@ -665,7 +763,7 @@ class Edificio:
         toca = getattr(s, "toca", None) or s.contactos()
         for p in s.piezas:
             p.dano = 9.0
-            d = min((p.c - V(f)).length for f in focos)
+            d = min(((p.c - V(f)).length for f in focos), default=9.0)
             cerca = max(0.0, 1 - d / (radio * 2))
             prob = {TECHO: .62, PARED: .26, FALDON: .22, VIGA: .06, PIEDRA: .05, ADORNO: .05}.get(p.rango, 0) * cuanto * 2 * (.18 + 1.3 * cerca ** 1.5)
             if p.mat in ("hueco", "planta") or p.lo.z < .25 or s.r.random() > prob:
@@ -697,6 +795,8 @@ class Edificio:
             setattr(D, n, [])
         resto = [n for n in s.capas if n not in ("P", "N", "UV", "C", "X", "A")]
         liso = (0.0, 1.0) if isinstance(m.X[0], tuple) else 0.0        # sin suciedad ni color de reino
+        # con reves, sin mugre ni sombra: la esquina neutra del mapa propio (normandos/mapa.py). Si no, toda la cara lleva la de una punta del frente, que suele ser un rincón negro
+        limpio = (min(e[0] for e in m.UV2), max(e[1] for e in m.UV2)) if s.reves and "UV2" in resto else None
         de = []
 
         def puntos(p, pts, uvs, n, c, x):
@@ -709,7 +809,7 @@ class Edificio:
                 D.X.append(x)
                 D.A.append(.62)
                 for e in resto:
-                    getattr(D, e).append(getattr(m, e)[p.ids[0]])
+                    getattr(D, e).append(limpio if limpio and e == "UV2" else getattr(m, e)[p.ids[0]])
                 de.append(p.id)
             return b
 
@@ -723,7 +823,7 @@ class Edificio:
             for i in range(1, len(pts) - 1):
                 tri(b, b + i, b + i + 1, n)
         for p in s.piezas:
-            if p.mat in ("hueco", "planta") or p.junta or solo_hojas and not (p.hoja and p.mat != "teja"):
+            if p.mat in ("hueco", "planta") or p.junta and not p.fondo or solo_hojas and not (p.hoja and p.mat != "teja"):
                 continue
             pos = lambda i: tuple(round(e / 2e-5) for e in m.P[i])
             bordes, rep = {}, {}
@@ -743,19 +843,29 @@ class Edificio:
             c = tuple(min(q, 1.4) * tono * 1.5 for q in med(m.C))
             x = liso
             suma = sum(((m.P[b] - m.P[a]).cross(m.P[q] - m.P[a]) / 2 for a, b, q in (m.T[t] for t in p.tris)), V((0, 0, 0))).length
-            if p.hoja or p.n.length > .5 and (len(p.tris) <= 4 or suma > .93 * p.area):      # una sola lámina, aunque esté vencida: el entablado de un techo
+            if p.hoja or not p.fondo and p.n.length > .5 and (len(p.tris) <= 4 or suma > .93 * p.area or s._con_hueco(bordes, pos, p)):      # una sola lámina, aunque esté vencida: el entablado de un techo
                 # una cáscara: dorso y, si es piedra, canto
                 e = s.grueso(p) if p.hoja and p.mat != "teja" else .012
+                if e == .012:
+                    otra = s._de_atras(p, e)
+                    if otra and otra[1]:
+                        continue                               # su revés ya está hecho, y cae con ella
+                    e = min(e, .4 * otra[0]) if otra else e
                 atras = lambda i: m.P[i] - (p.n * .7 + m.N[i] * .3).normalized() * e
                 dorso = tuple(max(q, .62 * k) for q, k in zip(c, (1.0, .96, .90))) if p.mat == "madera" else c
                 ids = sorted({i for t in p.tris for i in m.T[t]})
-                b0 = puntos(p, [atras(i) for i in ids], [m.UV[i] for i in ids], -p.n, dorso, m.X[ids[0]] if p.mat == "teja" else x)
+                uvs = [m.UV[i] for i in ids]
+                if s.reves and p.mat in ("madera", "teja", *SU_CANTO):       # caído, el dorso de lo que era un forro oscuro o un hueco pintado se veía negro
+                    dorso = tuple(max(q, k) for q, k in zip(dorso, s.reves))
+                    if p.mat == "madera" and len(p.tris) <= 2 and s._es_suyo(ids[0]):
+                        uvs = s._dorso([m.P[i] for i in ids], -p.n, p, "tabla")
+                b0 = puntos(p, [atras(i) for i in ids], uvs, -p.n, dorso, m.X[ids[0]] if p.mat == "teja" else x)
                 k = {i: b0 + j for j, i in enumerate(ids)}
                 for t in p.tris:
                     tri(*(k[i] for i in m.T[t]), -p.n)
                 tablon = p.mat == "madera" and p.n.z > -.3 and p.area > .01 and not solo_hojas
                 if p.hoja and p.mat != "teja" or tablon:       # el canto: de costado, una lámina sola se vería como una raya negra
-                    claro = tuple(max(q, k) for q, k in zip(c, (1.25, 1.18, 1.05))) if tablon else tuple(q * 1.25 for q in c)
+                    claro = tuple(max(q, k) for q, k in zip(c, (1.25, 1.18, 1.05))) if tablon else tuple(max(q * 1.25, k * 1.1) for q, k in zip(c, s.reves if s.reves and p.mat in SU_CANTO else (0, 0, 0)))
                     for a, b in bordes:
                         n = (m.P[b] - m.P[a]).cross(p.n)
                         if n.length < 1e-9:
@@ -781,7 +891,7 @@ class Edificio:
                     q = next((b for b, _ in sig[q] if b not in visto), None)
                 if len(aro) < 3:
                     continue
-                cen = sum((m.P[i] for i in aro), V((0, 0, 0))) / len(aro)
+                cen = p.fondo or sum((m.P[i] for i in aro), V((0, 0, 0))) / len(aro)
                 n = V((0, 0, 0))
                 for a, b in zip(aro, aro[1:] + aro[:1]):
                     n += (m.P[a] - cen).cross(m.P[b] - cen)
@@ -791,7 +901,19 @@ class Edificio:
                 mitad = (p.lo + p.hi) / 2
                 if n.dot(cen - mitad) < 0:
                     n = -n
-                b0 = puntos(p, [m.P[i] for i in aro] + [cen], [m.UV[i] for i in aro] + [m.UV[aro[0]]], n, c, x)
+                uvs = [m.UV[i] for i in aro] + [m.UV[aro[0]]]
+                if p.fondo:                 # un cono hacia adentro, con las normales redondeadas: plano, un bloque dado vuelta se vería negro
+                    pts, medio = [m.P[i] for i in aro] + [cen], (p.c + p.fondo) / 2
+                    b0 = puntos(p, pts, s._dorso(pts, n, p), n, tuple(q * 1.35 for q in c), x)
+                    for i, q in enumerate(pts):
+                        D.N[b0 + i] = (q - medio).normalized()
+                    for i in range(len(aro)):
+                        j = (i + 1) % len(aro)
+                        tri(b0 + i, b0 + j, b0 + len(aro), (pts[i] + pts[j] + cen) / 3 - medio)
+                    continue
+                if len({s._es_suyo(i) for i in aro}) > 1:      # el borde pasa de un atlas al otro, y una cara va en uno solo
+                    uvs = [m.UV[aro[0]]] * len(uvs)
+                b0 = puntos(p, [m.P[i] for i in aro] + [cen], uvs, n, c, x)
                 k = len(aro)
                 if k <= 8 and max(abs((m.P[i] - cen).dot(n)) for i in aro) < .004:       # plano: sin el punto del medio
                     for i in range(1, k - 1):
@@ -802,9 +924,77 @@ class Edificio:
         s.dentro, s.de_dentro = D, de
         return D
 
+    def _con_hueco(s, bordes, pos, p):
+        """Si esa lámina tiene un hueco que la pasa de lado a lado, como la chapa de un arco: un borde adentro de otro, mirándola de frente. Tapados con un abanico
+        cada uno, el hueco se veía como un cuadrado negro."""
+        m, sig = s.m, collections.defaultdict(list)
+        for a, b in bordes:
+            sig[pos(a)].append((pos(b), a))
+            sig[pos(b)].append((pos(a), b))
+        u = p.n.normalized().orthogonal().normalized()
+        w = p.n.normalized().cross(u)
+        aros, visto = [], set()
+        for ini in sig:
+            aro, q = [], ini
+            while q is not None and q not in visto:
+                visto.add(q)
+                aro.append(m.P[sig[q][0][1]])
+                q = next((b for b, _ in sig[q] if b not in visto), None)
+            if len(aro) > 2:
+                L = [(e.dot(u), e.dot(w)) for e in aro]
+                aros.append((abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(L, L[1:] + L[:1]))) / 2, L))
+        aros.sort(key=lambda e: -e[0])
+        if len(aros) < 2:
+            return False
+        L = aros[0][1]
+        for area, H in aros[1:]:
+            x, y = (sum(e[i] for e in H) / len(H) for i in (0, 1))
+            dentro = sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(L, L[1:] + L[:1])) % 2
+            if area > .002 and dentro:
+                return True
+        return False
+
+    def _de_atras(s, p, e):
+        """Si a menos de 'e' por detrás de esa lámina hay otra que mira para el otro lado, como las dos caras de un paño: (a cuánto está, si cae con ella).
+        Con el dorso más atrás que su otra cara, cada una tapaba a la otra: la tela se veía oscura toda la obra y cambiaba de golpe al terminar."""
+        m = s.m
+        if s._arbol is None:
+            s._arbol = BVHTree.FromPolygons([tuple(q) for q in m.P], [tuple(t) for t in m.T])
+            s._de_t = {t: q for q in getattr(s, "piezas_todas", s.piezas) for t in q.tris}
+        cerca, juntas = [], 0
+        for t in p.tris:
+            a, b, c = (m.P[i] for i in m.T[t])
+            n = (b - a).cross(c - a)
+            if n.length < 1e-10:
+                continue
+            n.normalize()
+            o, resta = (a + b + c) / 3 - n * 2e-4, e
+            while resta > 0:
+                _, nq, k, d = s._arbol.ray_cast(o, -n, resta)
+                if k is None:
+                    break
+                q = s._de_t.get(k)
+                if q is not None and q is not p and q.mat != "hueco" and nq.dot(n) < -.5:
+                    cerca.append(d)
+                    juntas += q.cuerpo is not None and q.cuerpo >= 0 and q.cuerpo == p.cuerpo
+                    break
+                o, resta = o - n * (d + 2e-4), resta - d - 2e-4
+        if len(cerca) < .5 * len(p.tris):
+            return None
+        return sorted(cerca)[len(cerca) // 10], juntas > .9 * len(p.tris)
+
+    def _dorso(s, pts, n, p, cual=None):
+        """UV para el dorso de una cáscara de roca: la piedra vista de frente, sin salirse de su franja. O de otra franja."""
+        x, y, w, h = s.franjas.get(cual or SU_CANTO.get(p.mat, "roca"), s.franjas.get("piedra", (0, 0, s.lado, s.alto_atlas)))
+        a = n.cross(ARRIBA if abs(n.z) < .8 else V((1, 0, 0))).normalized()
+        q = [(e.dot(a) * s.px, e.dot(n.cross(a)) * s.px) for e in pts]
+        u0, v0 = min(e[0] for e in q), min(e[1] for e in q)
+        k = min(1, .96 * w / max(1, max(e[0] for e in q) - u0), .96 * h / max(1, max(e[1] for e in q) - v0))
+        return [((x + .02 * w + (u - u0) * k) / s.lado, 1 - (y + .02 * h + (v - v0) * k) / s.alto_atlas) for u, v in q]
+
     def _canto(s, largo, alto, p):
         """UV para un lado que no existía: un pedazo de la franja de piedra lisa (o de viga), sin salirse."""
-        x, y, w, h = s.franjas.get("piedra" if p.mat in ("piedra", "revoque") else "viga", (0, 0, s.lado, s.alto_atlas))
+        x, y, w, h = s.franjas.get(SU_CANTO.get(p.mat) or ("piedra" if p.mat in ("piedra", "revoque") else "viga"), (0, 0, s.lado, s.alto_atlas))
         a, b = min(largo * s.px, w * .3), min(alto * s.px, h * .9)
         u, v = x + (p.azar * 7 % 1) * (w - a), y + h * .05
         q = lambda i, j: ((u + i * a) / s.lado, 1 - (v + j * b) / s.alto_atlas)
@@ -832,10 +1022,10 @@ class Edificio:
 G = 3.9               # el mismo peso que en el derrumbe y en el sombreador
 
 
-def caida(p, Q, r, fuera, hacia=None, borde=1.9):
+def caida(p, Q, r, fuera, hacia=None, borde=1.9, piso=0.0):
     """Cómo cae sola una pieza que no pasó por la simulación (un andamio, una estaca, una teja que se suelta, una piedra al desarmar) y
     cómo queda en el piso: acostada sobre su cara más grande y apoyada. Q, sus puntos; fuera, para dónde se va; hacia, para dónde se
-    tumba, si importa. Deja p.cae = corrimiento y giro finales, segundos hasta el piso, cuánto espera, alrededor de qué gira,
+    tumba, si importa; piso, a qué altura está el fondo. Deja p.cae = corrimiento y giro finales, segundos hasta el piso, cuánto espera, alrededor de qué gira,
     con cuánto impulso sale (-1: se tumba sobre su pie; -2, ídem, y justo hacia donde se le dijo) y su grosor tirada."""
     med = Q.mean(0)
     _, vec = np.linalg.eigh((Q - med).T @ (Q - med))
@@ -861,8 +1051,8 @@ def caida(p, Q, r, fuera, hacia=None, borde=1.9):
         while ang < 2.2 and toca(punta, ang) > toca(cola, ang):
             ang += .01
         q = Quaternion(eje, ang)
-        sube, seg = -1.0 if hacia is None else -2.0, max(.35 + .60 * math.sqrt(ext[2]), math.sqrt(2 * max(o.z, 0) / G) + .25)
-        lejos = d * min(.02 + .12 * max(o.z, 0), .25)
+        sube, seg = -1.0 if hacia is None else -2.0, max(.35 + .60 * math.sqrt(ext[2]), math.sqrt(2 * max(o.z - piso, 0) / G) + .25)
+        lejos = d * min(.02 + .12 * max(o.z - piso, 0), .25)
     else:
         # de las caras sobre las que puede quedar, la que ya está más cerca del piso
         n = max((e for e, x in zip(ejes, ext) if x < 1.5 * ext[0]), key=lambda e: abs(e.z))
@@ -870,7 +1060,7 @@ def caida(p, Q, r, fuera, hacia=None, borde=1.9):
         q = Quaternion(ARRIBA, r.uniform(-.5, .5) * (1 if ext[2] < .5 else .4)) @ q
         o = V((lo + hi) / 2)
         sube = r.uniform(.05, .30)
-        alto = max(0.0, lo[2])
+        alto = max(0.0, lo[2] - piso)
         seg = max(.12, (sube + math.sqrt(sube * sube + 2 * G * alto)) / G)
         lejos = f * min(r.uniform(.25, .80) * seg, .85) + V((-f.y, f.x, 0)) * r.uniform(-.12, .12) * seg
     e, a = q.to_axis_angle()
@@ -880,7 +1070,7 @@ def caida(p, Q, r, fuera, hacia=None, borde=1.9):
         a += math.tau if r.random() < .7 else -math.tau
     R = np.array(Quaternion(e, a).to_matrix())
     T = (Q - np.array(tuple(o))) @ R.T
-    fin = V((o.x + lejos.x, o.y + lejos.y, .003 - float(T[:, 2].min())))
+    fin = V((o.x + lejos.x, o.y + lejos.y, piso + .003 - float(T[:, 2].min())))
     if hacia is None:      # nada se va lejos: el lugar de al lado puede ser de otro
         for k in (0, 1):
             if abs(o[k]) < borde:

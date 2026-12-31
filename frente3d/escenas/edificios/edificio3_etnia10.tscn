@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+; La posada zulú: la llevan los reinos cuyo rey es de esa gente. Las llamas las acomoda arte/etnias/zulu/posada.py. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/zulu/zulu_posada.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/zulu/zulu_posada_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://escenas/antorcha.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://arte/edificios/banderin.glb" id="banderin"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="piezas_guion"]
+[ext_resource type="Material" path="res://arte/etnias/zulu/zulu_posada_piezas.tres" id="piezas_material"]
+
+[node name="Posada" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("3")
+alto = 1.8
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Banderin" parent="Modelo" instance=ExtResource("banderin")]
+position = Vector3(-0.020, 2.020, -0.300)
+
+[node name="Farol" parent="Modelo" instance=ExtResource("5")]
+position = Vector3(-0.423, 0.500, 0.714)
+
+[node name="LuzDeAdentro" type="OmniLight3D" parent="Modelo"]
+position = Vector3(0.300, 0.460, 0.572)
+light_color = Color(1, 0.58, 0.24, 1)
+light_energy = 1.2
+light_specular = 0.2
+omni_range = 0.55
+omni_attenuation = 0.9
+
+[node name="Humo" parent="Modelo" instance=ExtResource("4")]
+position = Vector3(-0.097, 2.720, -0.136)
+
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("piezas_guion")
+datos = "res://arte/etnias/zulu/zulu_posada_piezas"
+material = ExtResource("piezas_material")

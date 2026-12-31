@@ -38,6 +38,8 @@ static short opt_temp[3] = { 32, 25, 28 };		// tropical,temperate and both
 #define PLANT_ARRAY_SIZE 8
 
 //------------ Define inline function -------//
+// Draw y and then x, one after another: as arguments of the same call, C++ doesn't say
+// which one goes first, and another compiler would play another game
 inline int rand_inner_x()
 {
 	// can use misc.random(ZOOM_LOC_WIDTH) instead
@@ -178,8 +180,10 @@ void World::plant_reprod(int pReprod, int scanDensity)
 							 plant_res[basePlantId]->tera_type[2] == teraType) )
 						// #### end Gilbert 6/3 #######//
 						{
+							int innerY = rand_inner_y();		// see rand_inner_x()
+							int innerX = rand_inner_x();
 							newl->set_plant(plant_res[basePlantId]->first_bitmap
-								, rand_inner_x(), rand_inner_y() );
+								, innerX, innerY );
 
 							// ------- set flammability ---------
 							newl->set_fire_src(100);
@@ -251,7 +255,9 @@ void World::plant_spread(int pSpread)
 					if( plantBitmap)
 					{
 						l = get_loc(x,y);
-						l->set_plant( plantBitmap, rand_inner_x(), rand_inner_y() );
+						int innerY = rand_inner_y();		// see rand_inner_x()
+						int innerX = rand_inner_x();
+						l->set_plant( plantBitmap, innerX, innerY );
 						l->set_fire_src(100);
 						plant_count++;
 						//### begin alex 24/6 ###//
@@ -450,8 +456,10 @@ void World::plant_spray(short *plantArray, char strength, short x, short y)
 		 plant_res[basePlantId]->tera_type[1] == teraType ||
 		 plant_res[basePlantId]->tera_type[2] == teraType) )
 	{
+		int innerY = rand_inner_y();		// see rand_inner_x()
+		int innerX = rand_inner_x();
 		newl->set_plant(plant_res[basePlantId]->first_bitmap +plantSize
-			, rand_inner_x(), rand_inner_y() );
+			, innerX, innerY );
 		newl->set_fire_src(100);
 		plant_count++;
 		//### begin alex 24/6 ###//
@@ -473,8 +481,10 @@ void World::plant_spray(short *plantArray, char strength, short x, short y)
 	{
 		// same kind of plant, but smaller, override by a smaller one
 		newl->remove_plant();
+		int innerY = rand_inner_y();		// see rand_inner_x()
+		int innerX = rand_inner_x();
 		newl->set_plant(plant_res[basePlantId]->first_bitmap +plantSize
-			, rand_inner_x(), rand_inner_y() );
+			, innerX, innerY );
 		newl->set_fire_src(100);
 		//### begin alex 24/6 ###//
 		//newl->set_power_off();

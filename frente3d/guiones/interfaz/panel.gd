@@ -149,6 +149,7 @@ func mirar(delta: float) -> void:
 		return
 	_corre.custom_minimum_size.y = minf(pide, entra)
 	size.y = 0.0
+	modulate.a = 1.0
 
 
 func armar() -> void:
@@ -156,7 +157,10 @@ func armar() -> void:
 	_recien = true
 	_desde = 0.0
 	var e := i.eleccion
+	var estaba := visible
 	visible = not e.adentro.is_empty() or (e.clase != "" and i.indice.esta(e.ids[0]))
+	if visible and not estaba:     # todavía no tiene su alto: se veía un cuadro como una tira de pocos píxeles
+		modulate.a = 0.0
 	acciones.clear()
 	vive_en = 0
 	if not visible:
@@ -206,9 +210,9 @@ func _armar_sitio() -> void:
 # ---------- piezas comunes
 
 ## Color del reino, nombre, y abajo qué es. Tocarlo lleva la cámara ahí, como en el 2D.
-func encabezar(p: PiezasInterfaz, nombre: String, que: String, reino: int, retrato: Texture2D) -> void:
+func encabezar(p: PiezasInterfaz, nombre: String, que: String, reino: int, retrato: Texture2D, vivo := "") -> void:
 	var c := p.pieza("encabezado", func() -> Control: return EncabezadoInterfaz.new()) as EncabezadoInterfaz
-	c.poner(nombre, que, i.indice.color(reino), retrato)
+	c.poner(nombre, que, i.indice.color(reino), retrato, vivo)
 	c.tocar = func() -> void:
 		if i.eleccion.ids:
 			i.ir_a(i.eleccion.ids[0])
@@ -320,16 +324,16 @@ func volver(p: PiezasInterfaz) -> void:
 	suelto(p, "volver", i.sim.texto("volver"), func() -> void: abrir(""), {"dibujo": IconosInterfaz.de("volver", 20, i.escala), "lado": Vector2(20, 20)})
 
 
-## La cara de los de ese tipo: acá y en ningún otro lado. Puede ser una textura viva (ViewportTexture): quien la muestra no la copia ni la guarda, y la pide de nuevo
+## La cara de los de ese tipo y cargo (Gente.cargo): acá y en ningún otro lado. Puede ser una textura viva (ViewportTexture): quien la muestra no la copia ni la guarda, y la pide de nuevo
 ## cada vez que se arma. La marca "retrato" es la que le pone el marco de oro en un botón.
-func retrato(tipo: int, rango := 0) -> Texture2D:
-	var t := i.dibujo("t", tipo, rango)
+func retrato(tipo: int, cargo := 0) -> Texture2D:
+	var t := i.dibujo("t", tipo, cargo)
 	if t:
 		t.set_meta(&"retrato", true)
 	return t
 
 
-## La de la gente de un pueblo: la de su guerrero, como en el 2D.
+## La de la gente de un pueblo: la de su aldeano. En el 2D era la del guerrero, porque cada etnia tenía una sola.
 func cara_de(raza_de: int) -> Texture2D:
 	if not _guerreros.has(raza_de):
 		var se_llama := i.sim.nombre("z", raza_de)
@@ -338,7 +342,7 @@ func cara_de(raza_de: int) -> Texture2D:
 			if i.sim.nombre("t", tipo) == se_llama:
 				_guerreros[raza_de] = tipo
 				break
-	return retrato(_guerreros[raza_de]) if _guerreros[raza_de] else null
+	return retrato(_guerreros[raza_de], Gente.cargo(0, 0)) if _guerreros[raza_de] else null
 
 
 ## Si hay espías propios adentro, el botón que abre su lista, como en el 2D.

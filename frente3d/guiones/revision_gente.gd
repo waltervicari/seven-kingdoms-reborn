@@ -18,6 +18,7 @@
 #   --multitud=330           tantos del primero, en una grilla: para medir. aspectos=vieja:aldeano, los de antes
 #   --luz=mediodia          la luz: mediodia y dorada son las de la partida (luz3d.gd); taller, la que tenía antes esta escena, más débil
 #   --heridas=0,0.3,0.6,1    columnas de cuánta vida le falta, del primer aspecto; --herida=0.5, todos igual; --fresca=0 a 1, qué tan nueva es (1)
+#   --fondo=4a0c0a           sin pasto ni cielo, con ese color detrás: para los retratos (arte/interfaz/retratos/bustos.py)
 #   --tiempos=0,0.1,0.2      columnas de momentos de un mismo movimiento (--clip)
 # 7k-moderno. GPL-3.0-or-later.
 extends Node3D
@@ -35,11 +36,20 @@ func _ready() -> void:
 		if a.begins_with("--") and a.contains("="):
 			o[a.get_slice("=", 0).trim_prefix("--")] = a.get_slice("=", 1)
 	Nivel3D.poner(Nivel3D.NOMBRES.find(o.get("calidad", "maxima")))
+	Texturas3D.acomodar.call_deferred()      # cuando ya estén cargadas: al tamaño que van en la partida con esa calidad
 	if o.has("msaa"):
 		get_viewport().msaa_3d = {"0": Viewport.MSAA_DISABLED, "2": Viewport.MSAA_2X, "4": Viewport.MSAA_4X}[o.msaa]
 	if o.luz != "taller":
 		Luz3D.poner(o.luz, luces, $Ambiente, $Sol)
-	_piso()
+	if o.has("fondo"):
+		$Ambiente.environment = $Ambiente.environment.duplicate()
+		$Ambiente.environment.background_mode = Environment.BG_COLOR
+		$Ambiente.environment.background_color = Color(o.fondo)
+		$Ambiente.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY      # si no, el fondo tiñe los metales
+		$Ambiente.environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+		$Ambiente.environment.fog_enabled = false
+	else:
+		_piso()
 	add_child(gente)
 	var etnias: Array = Array(o.etnias.split(",", false)) if o.etnias else Gente.ETNIAS.slice(1)
 	var aspectos: Array = Array(o.aspectos.split(",", false)) if o.aspectos else Array(Gente.ASPECTOS)
@@ -68,7 +78,7 @@ func _ready() -> void:
 			puestos.append({"tropa": t, "pos": Vector3((c - (columnas.size() - 1) * 0.5) * separa, 0, (f - (etnias.size() - 1) * 0.5) * separa * 1.25),
 					"reino": Reino.COLORES[(f % 7 + 1) if o.reino == "todos" else int(o.reino)], "clip": columnas[c].get_slice("@", 0) if o.has("clips") else o.clip,
 					"herida": float(columnas[c]) if o.has("heridas") else float(o.get("herida", "0")),
-					"t": float(columnas[c]) if o.has("tiempos") else float(columnas[c].get_slice("@", 1)) if columnas[c].contains("@") else float(o.t) if o.has("t") else -1.0,
+					"t": float(columnas[c]) if o.has("tiempos") else float(str(columnas[c]).get_slice("@", 1)) if str(columnas[c]).contains("@") else float(o.t) if o.has("t") else -1.0,
 					"tono": fmod(0.13 + (f * 9 + c) * 0.61803, 1.0) if not o.has("tono") else float(o.tono)})
 	if o.has("multitud"):
 		var uno: Dictionary = puestos[0]

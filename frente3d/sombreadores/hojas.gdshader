@@ -1,7 +1,7 @@
 // Hojas en cartas: recorte por alfa, luz de volumen (las normales miran hacia afuera de la copa), algo de luz que
 // atraviesa, oclusión por vértice y viento. Color por instancia en INSTANCE_CUSTOM (tono, azar). GPL-3.0-or-later
 shader_type spatial;
-render_mode cull_disabled, specular_schlick_ggx, diffuse_lambert_wrap;
+render_mode cull_disabled, specular_schlick_ggx, diffuse_lambert_wrap, alpha_to_coverage;
 #include "mundo.gdshaderinc"
 
 uniform sampler2D lamina : source_color, filter_linear_mipmap, repeat_disable;
@@ -40,12 +40,14 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 c = texture(lamina, UV, -0.9);   // más nítida de lo que elegiría la placa: si no, las hojas se empastan
+	vec4 c = texture(lamina, UV, -0.45);   // algo más nítida de lo que elegiría la placa: si no, las hojas se empastan; con más, cada hoja es un punto suelto
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	// una lámina de perfil se ve como una raya: se deshace antes de quedar de canto
 	if (!IN_SHADOW_PASS) c.a *= smoothstep(0.10, 0.34, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), VIEW)));
 	ALPHA = c.a;
-	ALPHA_SCISSOR_THRESHOLD = recorte;
+	ALPHA_SCISSOR_THRESHOLD = IN_SHADOW_PASS ? recorte : recorte * 0.35;      // lo de en medio es el borde, que se reparte entre las muestras de cada píxel:
+	ALPHA_ANTIALIASING_EDGE = recorte;      // cortado de una, de cerca las hojas eran cuadraditos
+	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(lamina, 0));
 	vec3 k = c.rgb * tono.rgb;
 #ifdef NEVADO
 	k = mix(k, vec3(0.030, 0.062, 0.050) * tono.rgb, pelado * smoothstep(0.25, 0.60, c.g));      // a cada rama se le cayó una parte distinta de la nieve

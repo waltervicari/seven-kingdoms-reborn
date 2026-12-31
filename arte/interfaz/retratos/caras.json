@@ -1,364 +1,4 @@
 {
- "unidad1_rey": {
-  "icono": [
-   "KI",
-   "K_NORMAN"
-  ],
-  "pide": "photorealistic close-up portrait of a medieval Norman king, older stern man, thick curly brown hair, very full bushy brown beard and moustache, ornate gold crown low on the forehead, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad1_general": {
-  "icono": [
-   "GI",
-   "G_NORMAN"
-  ],
-  "pide": "photorealistic close-up portrait of a medieval Norman general, stern man with dark beard, grey steel helmet with heavy cheek guards covering the sides of the face, chainmail, three quarter view facing right, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 202,
-  "fuerza": 0.62,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad1": {
-  "icono": [
-   "LI",
-   "L_NORMAN"
-  ],
-  "pide": "photorealistic close-up portrait of a medieval Norman soldier wearing a closed grey steel great helm that covers the whole face, only a narrow eye opening showing fierce eyes, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad2_rey": {
-  "icono": [
-   "KI",
-   "K_MAYA"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Maya king, stern mature man with weathered brown skin, large headdress with green quetzal feathers and jade, jade ornaments at both sides of the face, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad2_general": {
-  "icono": [
-   "GI",
-   "G_MAYA"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Maya war leader, brown skin, dark long hair, headdress with green feathers, round jade ear spools and green jade bead necklace, serious, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad2": {
-  "icono": [
-   "LI",
-   "L_MAYA"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Maya warrior, brown skin, short brown cloth cap, round jade ear spool, bare shoulders, serious, wooden spear beside him, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad3_rey": {
-  "icono": [
-   "KI",
-   "K_GREEK"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Greek king in a grey bronze hoplite helmet with engraved dome and blue horsehair crest at the back, grey brown beard, stern, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad3_general": {
-  "icono": [
-   "GI",
-   "G_GREEK"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Greek general in a grey bronze hoplite helmet with engraved dome and orange red horsehair crest at the back, short beard, stern, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 202,
-  "fuerza": 0.62,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad3": {
-  "icono": [
-   "LI",
-   "L_GREEK"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Greek hoplite wearing a closed corinthian bronze and steel helmet covering the whole face, dark eye openings, dark horsehair crest at the back, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad4_rey": {
-  "icono": [
-   "KI",
-   "K_VIKING"
-  ],
-  "pide": "photorealistic close-up portrait of a Viking king, fierce man with brown beard, steel helmet with nose guard and two large pale horns, chainmail, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad4_general": {
-  "icono": [
-   "GI",
-   "G_VIKING"
-  ],
-  "pide": "photorealistic close-up portrait of a Viking warlord, grim man with short grey brown beard, steel helmet with brow guard and two large pale horns, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad4": {
-  "icono": [
-   "LI",
-   "L_VIKING"
-  ],
-  "pide": "photorealistic close-up portrait of a Viking warrior wearing a steel helmet with golden spectacle face guard, two large pale horns, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 202,
-  "fuerza": 0.62,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad5_rey": {
-  "icono": [
-   "KI",
-   "K_PERSIA"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Persian king, stern man with long curled dark brown beard, blue turban with headband, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad5_general": {
-  "icono": [
-   "GI",
-   "G_PERSIA"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Persian general, man with huge bushy auburn beard and long moustache, white and gold beaded headband, blue cloth headwear, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad5": {
-  "icono": [
-   "LI",
-   "L_PERSIA"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Persian soldier, man with long dark brown beard, blue turban, scale armor, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad6_rey": {
-  "icono": [
-   "KI",
-   "K_CHINES"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Chinese emperor, pale stern face, thin long black drooping moustache and long narrow goatee, black slanted eyebrows, red imperial hat, red robe, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad6_general": {
-  "icono": [
-   "GI",
-   "G_CHINES"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Chinese general, stern man with dark moustache and beard, light grey cloth covered wide brim helmet with neck cloth, white scarf, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad6": {
-  "icono": [
-   "LI",
-   "L_CHINES"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Chinese soldier, grey wide brim helmet shading the eyes, grey cloth neck guard and white scarf around the neck, face in shadow, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad7_rey": {
-  "icono": [
-   "KI",
-   "K_JAPANE"
-  ],
-  "pide": "photorealistic close-up portrait of a Japanese shogun in full samurai armor, kabuto helmet with golden horned crest and round violet jewel, silver armored face mask covering mouth, wide silver lamellar neck guards at both sides, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad7_general": {
-  "icono": [
-   "GI",
-   "G_JAPANE"
-  ],
-  "pide": "photorealistic close-up portrait of a Japanese samurai general, grim face in shadow, dark green and grey kabuto helmet with large grey lamellar neck guards framing the face, lavender cloth on the helmet, three quarter view facing right, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad7": {
-  "icono": [
-   "LI",
-   "L_JAPANE"
-  ],
-  "pide": "photorealistic close-up portrait of a Japanese samurai soldier, blue kabuto helmet with blue horns, large silver lamellar neck guard, grim face partly in shadow, three quarter view facing left, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad38_rey": {
-  "icono": [
-   "KI",
-   "K_EGYPTI"
-  ],
-  "pide": "photorealistic close-up portrait of a Egyptian pharaoh, stern intense gaze, dark kohl eyeliner, gold and black striped nemes headdress with golden cobra, clean shaven adult man with lean face, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 203,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad38_general": {
-  "icono": [
-   "GI",
-   "G_EGYPTI"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Egyptian general, clean shaven bronze skinned adult man, intense gaze, tall ornate golden headdress with red gems, gold collar, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad38": {
-  "icono": [
-   "LI",
-   "L_EGYPTI"
-  ],
-  "pide": "photorealistic close-up portrait of a ancient Egyptian soldier, clean shaven bronze skinned adult man, serious, long dark hair, golden diadem band on the forehead, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad39_rey": {
-  "icono": [
-   "KI",
-   "K_INDIAN"
-  ],
-  "pide": "photorealistic close-up portrait of a Turkic Mughal emperor, muslim sultan, stern man with thick black beard and moustache, dark brown silk turban with a gold band and one large ruby brooch high on the turban, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "bindi, tilaka, red dot, jewel hanging on forehead, pendant, earrings, pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 631,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad39_general": {
-  "icono": [
-   "GI",
-   "G_INDIAN"
-  ],
-  "pide": "photorealistic close-up portrait of a Turkic Mughal general, muslim commander, man with black moustache and short beard, dark teal green silk turban with plain golden band, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "bindi, tilaka, red dot, jewel hanging on forehead, pendant, earrings, pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 631,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad39": {
-  "icono": [
-   "LI",
-   "L_INDIAN"
-  ],
-  "pide": "photorealistic close-up portrait of a Mughal Indian soldier, man with black moustache and short beard, clear bare forehead, large grey white turban, blue tunic, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "bindi, tilaka, red dot on forehead, forehead jewel, forehead mark, pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 502,
-  "fuerza": 0.72,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad40_rey": {
-  "icono": [
-   "KI",
-   "K_ZULU"
-  ],
-  "pide": "photorealistic close-up portrait of a Zulu king, dignified mature black African man, grey fur headring, golden brown fur and feathers at both sides of the face, thick beard, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad40_general": {
-  "icono": [
-   "GI",
-   "G_ZULU"
-  ],
-  "pide": "photorealistic close-up portrait of a Zulu war general, stern black African man, brown fur headdress with thick headring, long golden brown fur strands hanging at both sides of the face, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 202,
-  "fuerza": 0.62,
-  "cfg": 2.0,
-  "pasos": 10
- },
- "unidad40": {
-  "icono": [
-   "LI",
-   "L_ZULU"
-  ],
-  "pide": "photorealistic close-up portrait of a Zulu warrior, serious black African man, blue and white headband, teal feather at the side, clean shaven, facing the viewer, plain dark red background, dramatic light, highly detailed, cinematic film still",
-  "evita": "pipe, object in mouth, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, young, deformed eyes, modern clothes, hands",
-  "semilla": 204,
-  "fuerza": 0.7,
-  "cfg": 2.0,
-  "pasos": 10
- },
  "deezboanz": {
   "icono": [
    "LI",
@@ -631,5 +271,727 @@
   "fuerza": 0.45,
   "cfg": 2.0,
   "pasos": 10
+ },
+ "unidad4_rey": {
+  "busto": "vikinga:rey",
+  "pide": "photorealistic close-up portrait of a old Viking king, long grey beard, conical steel helmet with a golden crown band, nose guard and two long upright golden horns, white fur mantle over the shoulders, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 301
+ },
+ "unidad4_general": {
+  "busto": "vikinga:general",
+  "pide": "photorealistic close-up portrait of a Viking warlord, man of forty with auburn red braided beard, conical iron and gold helmet with nose guard and two long upright black horns, brown fur mantle over the shoulders, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.53,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 312
+ },
+ "unidad4": {
+  "busto": "vikinga:soldado",
+  "pide": "photorealistic close-up portrait of a young Viking warrior, short blond beard, conical steel helmet with golden brow band, golden nose guard and two upright black horns, pale grey fur collar, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.52,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 321
+ },
+ "unidad4_aldeano": {
+  "busto": "vikinga:aldeano",
+  "pide": "photorealistic close-up portrait of a Viking farmer, middle aged man with auburn red beard and thin side braids, brown felt cap with rolled brim, no helmet, undyed pale grey linen tunic with embroidered neckline, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 331
+ },
+ "unidad4_constructor": {
+  "busto": "vikinga:constructor",
+  "pide": "photorealistic close-up portrait of a young Viking carpenter, blond short beard, pale grey wool cap with a thick rolled fur brim, no helmet, tan leather jerkin over undyed pale grey linen tunic, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 341
+ },
+ "unidad4_minero": {
+  "busto": "vikinga:minero",
+  "pide": "photorealistic close-up portrait of a young Viking miner, blond stubble, face dirty with dust, brown leather hood and shoulder cape, no helmet, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 351
+ },
+ "unidad4_obrero": {
+  "busto": "vikinga:obrero",
+  "pide": "photorealistic close-up portrait of a Viking blacksmith, strong middle aged man, auburn red beard with thin braids, narrow brown leather headband cap, sweaty sooty skin, thick dark brown leather apron covering the chest with leather shoulder straps over undyed pale grey linen tunic, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 360
+ },
+ "unidad4_cientifico": {
+  "busto": "vikinga:cientifico",
+  "pide": "photorealistic close-up portrait of a old wise Viking scholar, long grey beard, wrinkles, tall round dark brown fur hat, no helmet, pale fur collar over undyed pale grey linen tunic, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 370
+ },
+ "unidad1_rey": {
+  "busto": "normanda:rey",
+  "pide": "photorealistic close-up portrait of a old medieval Norman king, long grey hair and grey beard, golden crown with fleurons, white ermine fur collar with black spots, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 301
+ },
+ "unidad1_general": {
+  "busto": "normanda:general",
+  "pide": "photorealistic close-up portrait photo of a medieval Norman general, man of forty, clean shaven chin, thick brown moustache only, close fitting polished steel helmet with raised visor with small breathing holes, golden edges, tall pale grey horsehair plume on top, chainmail mantle with golden border, a golden heraldic rampant lion with mane and claws on a white surcoat, real worn metal, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still, 85mm photograph",
+  "evita": "3d render, video game, doll, plastic, cgi, painting, illustration, drawing, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, anime, smiling, deformed eyes, cross-eyed, modern clothes, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, blue metal, beard, gold beard, goatee, horse, hooves, griffin, wire, hook",
+  "semilla": 1076,
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad1": {
+  "busto": "normanda:soldado",
+  "pide": "photorealistic close-up portrait photo of a medieval knight in polished steel armour, close fitting steel helmet with lowered visor, wide eye opening showing his eyes, lower face covered by the steel visor with small breathing holes, layered steel gorget on the shoulders, steel breastplate with a golden heraldic rampant lion standing on its hind legs, lion head with mane, claws, raised embossed gold metal relief, pale grey sleeves, real worn metal, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still, 85mm photograph",
+  "evita": "3d render, video game, doll, plastic, cgi, painting, illustration, drawing, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, anime, smiling, deformed eyes, cross-eyed, modern clothes, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, blue metal, bare face, mouth, beard, flat drawing, painted lion, sticker, logo, horse, hooves, dragon, griffin",
+  "semilla": 1063,
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad1_aldeano": {
+  "busto": "normanda:aldeano",
+  "pide": "photorealistic close-up portrait of a medieval Norman peasant, brown haired man of forty, short stubble, bare head, pale grey wool hooded cape and brown tunic, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 330
+ },
+ "unidad1_constructor": {
+  "busto": "normanda:constructor",
+  "pide": "photorealistic close-up portrait of a young medieval Norman carpenter, clean shaven, white linen coif hood around the face, undyed pale grey linen tunic, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 341
+ },
+ "unidad1_minero": {
+  "busto": "normanda:minero",
+  "pide": "photorealistic close-up portrait of a young medieval Norman miner, clean shaven, face dirty with dust, pale grey wool hood and shoulder cape, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 350
+ },
+ "unidad1_obrero": {
+  "busto": "normanda:obrero",
+  "pide": "photorealistic close-up portrait of a medieval Norman blacksmith, strong man of forty with stubble, plain smooth rounded brown leather skullcap covering the top of the head, sweaty sooty skin, thick brown leather apron covering the chest with leather shoulder straps over undyed pale grey linen tunic, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, headband, buttons",
+  "fuerza": 0.52,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 360
+ },
+ "unidad1_cientifico": {
+  "busto": "normanda:cientifico",
+  "pide": "photorealistic close-up portrait of a old medieval Norman scholar, clean shaven wrinkled face, white hair, large flat black velvet beret, dark brown cape with cream fur trim, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 371
+ },
+ "unidad3_rey": {
+  "busto": "griega:rey",
+  "base": "rey_griego_base.webp",
+  "pide": "photorealistic close-up portrait photo of a old ancient Greek king, sixty years old, wrinkled face, full grey beard and grey moustache, golden crown with tall sharp points, tall clean brushed grey and black horsehair crest rising from behind the crown, steel helmet cheek guards, golden bronze cuirass, cream cloak with golden trim and brooches, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still, 85mm photograph",
+  "evita": "3d render, video game, doll, plastic, cgi, painting, illustration, drawing, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, anime, smiling, deformed eyes, cross-eyed, modern clothes, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, blue metal, black beard, young, black skin, very dark skin, round button on crest, hat",
+  "semilla": 821,
+  "fuerza": 0.35,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad3_general": {
+  "busto": "griega:general",
+  "pide": "photorealistic close-up portrait photo of a ancient Greek general, man of forty with short black beard and black moustache, small close fitting polished steel helmet with bronze brow band, transverse fan crest of grey and cream horsehair, bronze muscle cuirass, pale grey cloak with golden brooches, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still, 85mm photograph",
+  "evita": "3d render, video game, doll, plastic, cgi, painting, illustration, drawing, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, anime, smiling, deformed eyes, cross-eyed, modern clothes, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, blue metal, grey beard, crown",
+  "semilla": 713,
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad3": {
+  "busto": "griega:soldado",
+  "pide": "photorealistic close-up portrait photo of a young ancient Greek hoplite wearing a close fitting golden bronze Corinthian helmet, almond shaped eye openings, long nose guard, cheek guards almost touching, brown eyes clearly visible, narrow short grey horsehair crest on top, polished bronze cuirass, pale grey linen sleeves, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still, 85mm photograph",
+  "evita": "3d render, video game, doll, plastic, cgi, painting, illustration, drawing, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, anime, smiling, deformed eyes, cross-eyed, modern clothes, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, blue metal",
+  "semilla": 700,
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad3_aldeano": {
+  "busto": "griega:aldeano",
+  "pide": "photorealistic close-up portrait of a young ancient Greek farmer, clean shaven, short curly dark hair with a thin red ribbon headband, cream wool cloak with red border over a pale tunic, sun tanned, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 330
+ },
+ "unidad3_constructor": {
+  "busto": "griega:constructor",
+  "pide": "photorealistic close-up portrait of a young ancient Greek carpenter, clean shaven, curly brown hair, soft conical cream wool felt pilos hat, smooth fabric, undyed pale grey linen tunic, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, helmet, wood, pith helmet",
+  "fuerza": 0.54,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 342
+ },
+ "unidad3_minero": {
+  "busto": "griega:minero",
+  "pide": "photorealistic close-up portrait of a young ancient Greek miner, clean shaven, face dirty with dust, round brown leather cap, pale grey shoulder cape, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 351
+ },
+ "unidad3_obrero": {
+  "busto": "griega:obrero",
+  "pide": "photorealistic close-up portrait of a ancient Greek blacksmith, strong man of forty with thick black beard, white cloth headband, sweaty sooty skin, thick brown leather apron covering the chest with leather shoulder straps over undyed pale grey linen tunic, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 360
+ },
+ "unidad3_cientifico": {
+  "busto": "griega:cientifico",
+  "pide": "photorealistic close-up portrait of a old ancient Greek philosopher, grey beard, wrinkles, green laurel wreath on grey curly hair, white himation draped over one shoulder, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 370
+ },
+ "unidad38_rey": {
+  "busto": "egipcia:rey",
+  "base": "rey_egipcio_base.webp",
+  "pide": "photorealistic close-up portrait photo of a ancient Egyptian pharaoh, fifty five years old Egyptian man, light olive brown skin, aged wrinkled face, deep forehead lines, crow feet, deep lines around the mouth, sagging cheeks, shaved, tall white crown with golden band and golden cobra, gold and grey striped nemes headcloth, long straight tube shaped ceremonial false beard of the pharaoh hanging from the chin, with bold horizontal stripes of dark blue lapis lazuli and gold, broad collar of gold and turquoise beads, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still, 85mm photograph",
+  "evita": "3d render, video game, doll, plastic, cgi, painting, illustration, drawing, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, anime, smiling, deformed eyes, cross-eyed, modern clothes, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, young, teenager, boy, blue clothes, woman, real beard, hairy beard, grey beard, black skin, very dark skin",
+  "semilla": 931,
+  "fuerza": 0.35,
+  "cfg": 2.0,
+  "pasos": 10
+ },
+ "unidad38_general": {
+  "busto": "egipcia:general",
+  "pide": "photorealistic close-up portrait of a ancient Egyptian general, brown skinned man of forty, black ribbed cap with golden band, golden cobra and one tall green feather, pale cloak, broad golden bead collar, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 310
+ },
+ "unidad38": {
+  "busto": "egipcia:soldado",
+  "pide": "photorealistic close-up portrait of a young ancient Egyptian soldier, brown skin, clean shaven, tall flat topped grey cylindrical crown with golden band and golden cobra, white scale armour with golden neckline, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 320
+ },
+ "unidad38_aldeano": {
+  "busto": "egipcia:aldeano",
+  "pide": "photorealistic close-up portrait of a ancient Egyptian farmer, brown skinned man of forty, clean shaven, short black hair, simple close fitting pale grey cloth cap, bare shoulders, broad collar of white and turquoise beads, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 330
+ },
+ "unidad38_constructor": {
+  "busto": "egipcia:constructor",
+  "pide": "photorealistic close-up portrait of a young ancient Egyptian carpenter, brown skin, clean shaven, white striped linen headcloth falling at both sides, bare shoulders, white bead collar, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 341
+ },
+ "unidad38_minero": {
+  "busto": "egipcia:minero",
+  "pide": "photorealistic close-up portrait of a young ancient Egyptian miner, brown skin dirty with dust, clean shaven, pale grey striped linen headcloth with a brown leather headband, bare shoulders, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 351
+ },
+ "unidad38_obrero": {
+  "busto": "egipcia:obrero",
+  "pide": "photorealistic close-up portrait of a ancient Egyptian metalworker, strong brown skinned man of forty, clean shaven, wrapped cream linen cap, sweaty skin, bare shoulders, white bead collar, thick brown leather apron covering the chest with leather shoulder straps, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 360
+ },
+ "unidad38_cientifico": {
+  "busto": "egipcia:cientifico",
+  "pide": "photorealistic close-up portrait of a old ancient Egyptian scribe priest, brown wrinkled skin, clean shaven, close fitting pale grey cap with golden edge, leopard skin over the shoulders, broad golden bead collar, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 371
+ },
+ "unidad5_rey": {
+  "busto": "persa:rey",
+  "pide": "photorealistic close-up portrait of a ancient Persian king, mature man with thick black beard, tall golden crown with stepped battlements and jewels over a grey cloth band, white collar with golden pattern over a burgundy robe, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 301
+ },
+ "unidad5_general": {
+  "busto": "persa:general",
+  "pide": "photorealistic close-up portrait of a ancient Persian general, man of forty with long black beard, tall rounded pale grey cloth tiara with pleated white rim and jewelled golden band, cloth neck flap, golden scale armour, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 310
+ },
+ "unidad5": {
+  "busto": "persa:soldado",
+  "pide": "photorealistic close-up portrait of a young ancient Persian archer, short black beard, pale grey cloth headband on black hair, cream patterned robe, arrows in a quiver behind the shoulder, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 320
+ },
+ "unidad5_aldeano": {
+  "busto": "persa:aldeano",
+  "pide": "photorealistic close-up portrait of a ancient Persian farmer, man of forty with long black beard, rounded beige felt cap, undyed pale grey linen tunic with embroidered neckline, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 330
+ },
+ "unidad5_constructor": {
+  "busto": "persa:constructor",
+  "pide": "photorealistic close-up portrait of a young ancient Persian carpenter, short black beard, white wrapped turban, undyed pale grey linen tunic, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 341
+ },
+ "unidad5_minero": {
+  "busto": "persa:minero",
+  "pide": "photorealistic close-up portrait of a young ancient Persian miner, short black beard, face dirty with dust, pale grey cloth hood held by a twisted brown cord, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 350
+ },
+ "unidad5_obrero": {
+  "busto": "persa:obrero",
+  "pide": "photorealistic close-up portrait of a ancient Persian blacksmith, strong man of forty with long black beard, rust red wrapped turban, sweaty sooty skin, thick brown leather apron covering the chest with leather shoulder straps over undyed pale grey linen tunic, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 361
+ },
+ "unidad5_cientifico": {
+  "busto": "persa:cientifico",
+  "pide": "photorealistic close-up portrait of a old wise Persian astronomer, long grey beard, wrinkles, tall cylindrical pale grey hat with small golden stars and golden band, pale collar with golden stars, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 371
+ },
+ "unidad39_rey": {
+  "busto": "mogola:rey",
+  "pide": "photorealistic close-up portrait of a Mughal emperor of India, brown skinned mature man with black moustache and beard, large dark turban with golden bands, white feather and red jewel, red and golden brocade robe, pearl necklace, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, bindi, tilak, red mark on forehead",
+  "fuerza": 0.57,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 302
+ },
+ "unidad39_general": {
+  "busto": "mogola:general",
+  "pide": "photorealistic close-up portrait of a Mughal general of India, brown skinned man of forty with short black beard, dark green and brown striped turban with a white feather and golden brooch, polished steel plate armour shoulders, pale collar with golden trim, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, bindi, tilak, red mark on forehead, silk sleeves",
+  "fuerza": 0.53,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 311
+ },
+ "unidad39": {
+  "busto": "mogola:soldado",
+  "pide": "photorealistic close-up portrait of a young Mughal soldier of India, brown skin, black moustache, white wrapped turban, undyed pale grey linen tunic with a white sash across the chest, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 320
+ },
+ "unidad39_aldeano": {
+  "busto": "mogola:aldeano",
+  "pide": "photorealistic close-up portrait of a farmer of Mughal India, brown skinned man of forty with black beard, simple cream wrapped turban, undyed pale grey linen tunic with open neckline, cream and dark red striped shawl over one shoulder, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 330
+ },
+ "unidad39_constructor": {
+  "busto": "mogola:constructor",
+  "pide": "photorealistic close-up portrait of a young carpenter of Mughal India, brown skin, black moustache, bright saffron yellow wrapped turban, undyed pale grey linen tunic, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 340
+ },
+ "unidad39_minero": {
+  "busto": "mogola:minero",
+  "pide": "photorealistic close-up portrait of a young miner of Mughal India, brown skin dirty with dust, black moustache, pale grey wrapped turban, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 350
+ },
+ "unidad39_obrero": {
+  "busto": "mogola:obrero",
+  "pide": "photorealistic close-up portrait of a blacksmith of Mughal India, strong brown skinned man of forty with black beard, brick red wrapped turban, sweaty sooty skin, thick brown leather apron covering the chest with leather shoulder straps over undyed pale grey linen tunic, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 361
+ },
+ "unidad39_cientifico": {
+  "busto": "mogola:cientifico",
+  "pide": "photorealistic close-up portrait of a old wise scholar of Mughal India, brown wrinkled skin, white beard, very large white wrapped turban, cream robe with embroidered edge, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 370
+ },
+ "unidad6_rey": {
+  "busto": "china:rey",
+  "pide": "photorealistic close-up portrait of a ancient Chinese emperor, dignified man with long thin black moustache and pointed goatee, black mianguan crown with a flat rectangular golden board on top and strings of beads hanging, red silk collar with golden border, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 301
+ },
+ "unidad6_general": {
+  "busto": "china:general",
+  "pide": "photorealistic close-up portrait of a ancient Chinese general, man of forty with black moustache and goatee, steel and gold round helmet with golden brim, red plume on top and golden neck flaps, white scarf, cream lamellar armour, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 310
+ },
+ "unidad6": {
+  "busto": "china:soldado",
+  "pide": "photorealistic close-up portrait of a young ancient Chinese soldier, thin moustache, round steel helmet with cloth neck flaps, white scarf, brown leather lamellar armour, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 320
+ },
+ "unidad6_aldeano": {
+  "busto": "china:aldeano",
+  "pide": "photorealistic close-up portrait of a ancient Chinese farmer, man of forty with stubble, wide conical straw hat, undyed pale grey linen robe with dark crossed collar, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 330
+ },
+ "unidad6_constructor": {
+  "busto": "china:constructor",
+  "pide": "photorealistic close-up portrait of a young ancient Chinese carpenter, thin moustache, rounded white cloth cap, undyed pale grey robe with dark crossed collar, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 340
+ },
+ "unidad6_minero": {
+  "busto": "china:minero",
+  "pide": "photorealistic close-up portrait of a young ancient Chinese miner, thin moustache, face dirty with dust, pale grey wrapped turban, quilted pale vest, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 351
+ },
+ "unidad6_obrero": {
+  "busto": "china:obrero",
+  "pide": "photorealistic close-up portrait of a ancient Chinese blacksmith, strong man of forty with stubble, white cloth headband, black hair in a topknot, sweaty sooty skin, thick brown leather apron covering the chest with leather shoulder straps over a pale tunic, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 361
+ },
+ "unidad6_cientifico": {
+  "busto": "china:cientifico",
+  "pide": "photorealistic close-up portrait of a old wise ancient Chinese scholar official, long white goatee, wrinkles, black gauze futou hat with two long stiff horizontal wings, pale grey robe with black crossed collar, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 371
+ },
+ "unidad7_rey": {
+  "busto": "japonesa:rey",
+  "pide": "photorealistic close-up portrait of a Japanese shogun, golden samurai kabuto helmet with two huge golden horns and a silver jewel, black iron half mask covering nose and mouth, intense eyes, white scarf, gold and black lamellar armour, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 300
+ },
+ "unidad7_general": {
+  "busto": "japonesa:general",
+  "pide": "photorealistic close-up portrait of a Japanese samurai general, man of forty with stubble, dark green samurai kabuto helmet with two huge golden horns and a purple jewel, grey scarf, red and silver lamellar armour, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 311
+ },
+ "unidad7": {
+  "busto": "japonesa:soldado",
+  "pide": "photorealistic close-up portrait of a young Japanese samurai, clean shaven, steel samurai kabuto helmet with two tall dark steel horns and a golden boss, grey scarf, steel lamellar armour, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 321
+ },
+ "unidad7_aldeano": {
+  "busto": "japonesa:aldeano",
+  "pide": "photorealistic close-up portrait of a feudal Japanese farmer, man of forty with stubble, wide conical straw hat, pale grey cotton kimono with dark collar, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 331
+ },
+ "unidad7_constructor": {
+  "busto": "japonesa:constructor",
+  "pide": "photorealistic close-up portrait of a young feudal Japanese carpenter, clean shaven, shaved bare scalp on top of the head with a small black topknot, black hair at the sides, white cloth headband around the forehead, pale grey cotton work jacket with white collar, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, cap, hat, beanie",
+  "fuerza": 0.54,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 340
+ },
+ "unidad7_minero": {
+  "busto": "japonesa:minero",
+  "pide": "photorealistic close-up portrait of a young feudal Japanese miner, clean shaven, face dirty with dust, pale grey cloth tied around the head as a hood and knotted under the chin, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 351
+ },
+ "unidad7_obrero": {
+  "busto": "japonesa:obrero",
+  "pide": "photorealistic close-up portrait of a feudal Japanese swordsmith, strong man of forty with stubble, dark grey soft cloth eboshi cap, sweaty sooty skin, thick brown leather apron covering the chest with leather shoulder straps over a pale kimono, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 360
+ },
+ "unidad7_cientifico": {
+  "busto": "japonesa:cientifico",
+  "pide": "photorealistic close-up portrait of a old feudal Japanese court scholar, clean shaven wrinkled face, tall black lacquered eboshi hat, pale grey kimono with white collar, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 370
+ },
+ "unidad2_rey": {
+  "busto": "maya:rey",
+  "pide": "photorealistic close-up portrait of a ancient Maya king, dignified brown skinned man, large fan headdress of green quetzal feathers and pale grey feathers, golden and brown woven headband, big jade beads, green jade scale collar, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, face paint, mask, blindfold, black paint",
+  "fuerza": 0.55,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 300
+ },
+ "unidad2_general": {
+  "busto": "maya:general",
+  "pide": "photorealistic close-up portrait of a ancient Maya war leader, brown skinned man of forty, upright green feather headdress with white woven headband and pale feathers behind, big jade bead necklace, jaguar skin collar, cotton armour, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 311
+ },
+ "unidad2": {
+  "busto": "maya:soldado",
+  "pide": "photorealistic close-up portrait of a young ancient Maya warrior, brown skin, clean shaven, black hair, woven white and beige patterned headband, jade ear spools, wide pale grey pleated collar, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 321
+ },
+ "unidad2_aldeano": {
+  "busto": "maya:aldeano",
+  "pide": "photorealistic close-up portrait of a ancient Maya farmer, brown skinned man of forty, clean shaven, black hair, plain red cloth headband, jade ear spools, pale woven cotton cloak with geometric border knotted on one shoulder, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 330
+ },
+ "unidad2_constructor": {
+  "busto": "maya:constructor",
+  "pide": "photorealistic close-up portrait of a young ancient Maya carpenter, brown skin, clean shaven, black hair, white wrapped cotton cap, small jade ear spools, pale cotton collar, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 340
+ },
+ "unidad2_minero": {
+  "busto": "maya:minero",
+  "pide": "photorealistic close-up portrait of a ancient Maya miner, brown skin dirty with dust, clean shaven, black hair, brown leather cap, small round jade earring, short black hair, pale cape, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, headphones, ear muffs, goggles",
+  "fuerza": 0.53,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 351
+ },
+ "unidad2_obrero": {
+  "busto": "maya:obrero",
+  "pide": "photorealistic close-up portrait of a ancient Maya craftsman, strong brown skinned man of forty, clean shaven, black hair, pale grey cotton headband, jade ear spools, sweaty skin, pale woven collar, thick brown leather apron covering the chest with leather shoulder straps, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 360
+ },
+ "unidad2_cientifico": {
+  "busto": "maya:cientifico",
+  "pide": "photorealistic close-up portrait of a old wise ancient Maya astronomer priest, brown wrinkled skin, clean shaven, grey hair, tall flat topped cylindrical white cotton hat with grey and red bands, jade bead necklace, white woven collar with stepped pattern, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 370
+ },
+ "unidad40_rey": {
+  "busto": "zulu:rey",
+  "pide": "photorealistic close-up portrait of a old Zulu king, dignified black African man with short grey beard, grey fur headband cap with big fan of teal and white feathers, curved horn ornaments at both sides, leopard skin mantle, beads, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 301
+ },
+ "unidad40_general": {
+  "busto": "zulu:general",
+  "pide": "photorealistic close-up portrait of a Zulu general, dignified black African man of forty with short black beard, yellow woven headband with fur brim and big fan of teal and white feathers, leopard skin and pale fur collar, bead necklace, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 310
+ },
+ "unidad40": {
+  "busto": "zulu:soldado",
+  "pide": "photorealistic close-up portrait of a young Zulu warrior, dignified black African man, short beard, black and white fur headband, dark braids, collar of fur strips and orange beads, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 321
+ },
+ "unidad40_aldeano": {
+  "busto": "zulu:aldeano",
+  "pide": "photorealistic close-up portrait of a Zulu farmer, dignified black African man of forty with short beard, dark braided hair, bare head, brown and white cowhide fur cape with cream fringe, white and turquoise bead necklaces, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, green cloth, green, teal cloth",
+  "fuerza": 0.63,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 330
+ },
+ "unidad40_constructor": {
+  "busto": "zulu:constructor",
+  "pide": "photorealistic close-up portrait of a young Zulu carpenter, dignified black African man, simple hand woven straw hat with wide round brim, visible straw weave, face clearly lit, brown and white cowhide collar with fringe, bare arms, wooden planks carried on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, denim, blue shirt, cowboy hat, leather hat, hat band, grey shirt",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 340
+ },
+ "unidad40_minero": {
+  "busto": "zulu:minero",
+  "pide": "photorealistic close-up portrait of a young Zulu miner, dignified black African man, face dirty with dust, brown leather cap, dark braids, pale hide collar, leather straps, iron pickaxe resting on the shoulder behind him, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 350
+ },
+ "unidad40_obrero": {
+  "busto": "zulu:obrero",
+  "pide": "photorealistic close-up portrait of a Zulu blacksmith, strong dignified black African man of forty with short beard, white cloth headband, dark braids, sweaty skin, pale woven collar, thick brown leather apron covering the chest with leather shoulder straps, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue, shirt, vest",
+  "fuerza": 0.53,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 361
+ },
+ "unidad40_cientifico": {
+  "busto": "zulu:cientifico",
+  "pide": "photorealistic close-up portrait of a old wise Zulu healer, dignified black African man with grey beard, wrinkles, brown leather cap with grey fur brim and two small dark horns, bead necklaces, pale hide cape with white feathers, plain dark red background, dramatic light, natural skin texture, highly detailed, cinematic film still",
+  "evita": "3d render, video game, doll, plastic, cgi, extra eyes, pixelated, mosaic, blurry, frame, border, text, watermark, cartoon, painting, anime, smiling, deformed eyes, cross-eyed, modern clothes, blue metal, shirt buttons, suspenders, zipper, blood, hands, object in mouth, pipe, blue clothes, saturated blue",
+  "fuerza": 0.6,
+  "cfg": 2.0,
+  "pasos": 10,
+  "semilla": 370
  }
 }

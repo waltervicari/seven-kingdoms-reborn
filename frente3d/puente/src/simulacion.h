@@ -62,7 +62,7 @@ public:
 	godot::String red_charla() const;		// quién, qué
 	bool red_decir(const godot::String &texto);
 	void red_salir();
-	bool red_hay() const;		// la biblioteca trae la red. En Windows, todavía no
+	bool red_hay() const;		// la biblioteca trae la red
 	godot::String red_aviso() const;
 	bool red_velocidad(int velocidad);
 	// Seguir después de ganar o perder (estado().resultado): el que perdió queda mirando. Falso si no corresponde
@@ -158,6 +158,8 @@ public:
 	// Las unidades del jugador en un recuadro de casilleros, primero la que manda
 	godot::PackedInt32Array unidades_en(int x1, int y1, int x2, int y2) const;
 	godot::PackedInt32Array tropa_de(int recno) const;
+	// De cada guarida que hay, también las no descubiertas: modelo, x, y. Sólo para leer sus dibujos de antes
+	godot::PackedInt32Array guaridas() const;
 	// De varias, la que decide por todas y muestra el panel. Va primera al pedir acciones()
 	int la_que_manda(const godot::PackedInt32Array &unidades) const;
 	// Dónde se puede construir eso: una capa como las de la foto, por la esquina. tipo 0: fundar un pueblo

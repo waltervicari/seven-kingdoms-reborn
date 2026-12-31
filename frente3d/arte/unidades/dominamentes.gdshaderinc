@@ -5,6 +5,7 @@
 // cuánto flamea y qué es (0 común, 0,35 brilla solo, 1 se tiñe del reino). El hueso aaa_luz dice cuánto se enciende (x) y cuánto se deshizo (y).
 // GPL-3.0-or-later. Parte de 7k-moderno.
 #include "../normandos/huesos.gdshaderinc"
+#include "../../sombreadores/dios_contra_la_camara.gdshaderinc"
 
 uniform sampler2D propio : source_color, FILTRO, repeat_disable;
 uniform sampler2D suyo_normal : hint_normal, FILTRO, repeat_disable;
@@ -40,6 +41,7 @@ vec2 ondea(vec2 uv, float azar) {
 }
 
 void vertex() {
+	se_deja_ver = dios_se_deja_ver(MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	mat4 m = piel(floor(CUSTOM0 * 255.0 + 0.5), CUSTOM1, INSTANCE_CUSTOM);
 	enciende = hueso_mezclado(0.0, INSTANCE_CUSTOM)[3].xy;
 	en_reposo = VERTEX;
@@ -59,6 +61,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (contra_la_camara(FRAGCOORD.xy)) { discard; }
 	vec4 c = texture(propio, UV, -0.6);
 	float quema = 0.0;
 	if (enciende.y > 0.001) {                                   // se va en hilos parados, de los pies a la cabeza

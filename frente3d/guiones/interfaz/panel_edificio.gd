@@ -118,7 +118,7 @@ static func _gente(n: PanelInterfaz, p: PiezasInterfaz, recno: int, tipo: int) -
 	if jefe.is_empty() and tipo in [SEDE, FUERTE]:
 		p.boton("jefe", {"texto": "—", "alto": 60.0, "motivo": i.sim.nombre("v", Simulacion.MOTIVO_FALTA_JEFE), "motivo_a_la_vista": false})
 	elif jefe:
-		p.boton("jefe", {"alto": 60.0, "texto": _que_es(i, jefe) + "\n" + i.sim.nombre("j", recno), "extra": _de_cada_uno(i, n.estadistica, jefe) if n.estadistica else str(jefe[Simulacion.TRABAJADOR_NIVEL]), "vida": _vida(jefe), "dibujo": n.retrato(jefe[Simulacion.TRABAJADOR_TIPO], jefe[Simulacion.TRABAJADOR_RANGO]),
+		p.boton("jefe", {"alto": 60.0, "texto": _que_es(i, jefe) + "\n" + i.sim.nombre("j", recno), "extra": _de_cada_uno(i, n.estadistica, jefe) if n.estadistica else str(jefe[Simulacion.TRABAJADOR_NIVEL]), "vida": _vida(jefe), "dibujo": n.retrato(jefe[Simulacion.TRABAJADOR_TIPO], Gente.cargo(jefe[Simulacion.TRABAJADOR_RANGO], jefe[Simulacion.TRABAJADOR_OFICIO])),
 				"lado": Vector2(46, 38), "clave": "trabajador0", "prendido": n.trabajador == 0, "ayuda": _ayuda(i, jefe), "derecho": _sacar(n, Simulacion.ORDEN_SACAR_JEFE, 0),
 				"tocar": func() -> void:
 					n.trabajador = 0
@@ -133,7 +133,7 @@ static func _gente(n: PanelInterfaz, p: PiezasInterfaz, recno: int, tipo: int) -
 		var numero := {"texto": _de_cada_uno(i, n.estadistica, w), "letra": TemaInterfaz.CHICA, "sello": espia} if n.estadistica else {"marca": espia} if espia \
 				else GenteInterfaz.numero(w[Simulacion.TRABAJADOR_COMBATE if tipo == FUERTE else Simulacion.TRABAJADOR_NIVEL])
 		g.boton("trabajador%d" % cual, {
-				"dibujo": n.retrato(w[Simulacion.TRABAJADOR_TIPO], w[Simulacion.TRABAJADOR_RANGO]), "lado": Vector2(34, 28), "clave": "trabajador%d" % cual, "prendido": n.trabajador == cual,
+				"dibujo": n.retrato(w[Simulacion.TRABAJADOR_TIPO], Gente.cargo(w[Simulacion.TRABAJADOR_RANGO], w[Simulacion.TRABAJADOR_OFICIO])), "lado": Vector2(34, 28), "clave": "trabajador%d" % cual, "prendido": n.trabajador == cual,
 				"vida": _vida(w), "ayuda": _ayuda(i, w), "derecho": _sacar(n, Simulacion.ORDEN_SACAR_TRABAJADOR, cual),
 				"tocar": func() -> void:
 					n.trabajador = 0 if n.trabajador == cual else cual
@@ -292,7 +292,7 @@ static func _posada(n: PanelInterfaz, p: PiezasInterfaz, recno: int) -> void:
 	for w in gente:
 		var dice := GenteInterfaz.contratable(i, w[Simulacion.CONTRATABLE_RAZA], w[Simulacion.CONTRATABLE_OFICIO], w[Simulacion.CONTRATABLE_NIVEL], w[Simulacion.CONTRATABLE_COMBATE])
 		g.boton("%d %s %d" % [w[Simulacion.CONTRATABLE_TIPO], dice, w[Simulacion.CONTRATABLE_COSTO]], {"texto": dice, "extra": TemaInterfaz.plata(w[Simulacion.CONTRATABLE_COSTO]),
-				"dibujo": n.retrato(w[Simulacion.CONTRATABLE_TIPO]), "lado": Vector2(46, 38), "clave": "contratable%d" % w[Simulacion.CONTRATABLE_CUAL], "prendido": w == n.contratable,
+				"dibujo": n.retrato(w[Simulacion.CONTRATABLE_TIPO], Gente.cargo(0, w[Simulacion.CONTRATABLE_OFICIO])), "lado": Vector2(46, 38), "clave": "contratable%d" % w[Simulacion.CONTRATABLE_CUAL], "prendido": w == n.contratable,
 				"tocar": func() -> void:
 					n.contratable = w
 					n.ensuciar()})

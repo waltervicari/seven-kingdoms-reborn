@@ -6008,7 +6008,7 @@ msgstr "Dormir"
 
 #: src/OSPY.cpp:640
 msgid "Sow Dissent"
-msgstr "Semear discórdia"
+msgstr "Discórdia"
 
 #: src/OSPY.cpp:643
 msgid "Sabotage"
@@ -8486,6 +8486,10 @@ msgid ""
 msgstr ""
 "A mais fluida: menos grama, e sombras e água mais simples. Para PCs mais "
 "antigos."
+
+#: ../frente3d/puente/sim/textos.cpp:97
+msgid "Preparing the graphics for your PC..."
+msgstr "Preparando os gráficos para o seu PC..."
 
 #: ../frente3d/puente/sim/textos.cpp:97
 msgid "Measuring your PC to choose the graphics quality..."

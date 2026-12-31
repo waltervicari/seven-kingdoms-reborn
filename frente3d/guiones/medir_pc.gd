@@ -45,7 +45,7 @@ func _ready() -> void:
 	p.argumentos = {"captura": "", "sim": JSON.stringify(PARTIDA), "hasta": HASTA, "velocidad": "12", "calidad": "media"}
 	donde.add_child(p)
 	if not p.hay_partida:
-		get_tree().quit(1)
+		Entidades3D.salir(get_tree(), 1)
 		return
 	_costo = load("res://guiones/costo3d.gd").new()
 	_costo.p = p
@@ -61,14 +61,14 @@ func _ready() -> void:
 	var f := FileAccess.open(ruta, FileAccess.WRITE)
 	if f == null:
 		push_error("no se pudo escribir la medida: ", error_string(FileAccess.get_open_error()))
-		get_tree().quit(1)
+		Entidades3D.salir(get_tree(), 1)
 		return
 	f.store_string(_escrito(r))
 	f.close()
 	print("MEDIDA ", JSON.stringify(r))
 	if OS.has_feature("template"):         # en la PC de otro: que encuentre el archivo
 		OS.shell_show_in_file_manager(ruta)
-	get_tree().quit()
+	Entidades3D.salir(get_tree())
 
 
 # Al lado del programa, que es donde lo va a buscar quien lo abrió; si ahí no se puede escribir, en la de datos del juego

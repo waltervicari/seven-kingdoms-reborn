@@ -31,6 +31,10 @@ static func buscar(p: Partida3D, que: String) -> Vector2:
 						donde = Vector2(e[i + Simulacion.EDIFICIO_X1] + 1.5, e[i + Simulacion.EDIFICIO_Y1] + 1.5)
 			if mejor:
 				return donde
+		"posada", "torre", "guerra", "puerto":
+			for i in range(0, e.size(), Simulacion.EDIFICIO_CAMPOS):
+				if e[i + Simulacion.EDIFICIO_TIPO] == {"posada": 3, "torre": 7, "guerra": 8, "puerto": 9}.get(que) and not e[i + Simulacion.EDIFICIO_EN_OBRA]:
+					return Vector2(e[i + Simulacion.EDIFICIO_X1] + 1.5, e[i + Simulacion.EDIFICIO_Y1] + 1.5)
 		"pueblo":
 			var mejor := -1
 			for i in range(0, t.size(), Simulacion.PUEBLO_CAMPOS):
@@ -86,7 +90,7 @@ static func _amontonadas(u: PackedInt32Array, cumple: Callable) -> Vector2:
 	return Vector2(mejor) + Vector2(0.5, 0.5)
 
 
-# ---------- las pruebas: --prueba=mapa | saltos | entera | cenital | lugares | orilla | apuro | costuras | sonido | oido | frenado | pantalla | edificios | obra | pueblos | mercaderia | gente | unidades | campo | niveles | terrenos, y las de
+# ---------- las pruebas: --prueba=mapa | saltos | entera | cenital | lugares | orilla | apuro | costuras | sonido | oido | frenado | pantalla | edificios | obra | aguante | memoria | pueblos | mercaderia | gente | unidades | campo | niveles | terrenos, y las de
 # costo3d.gd: costo |
 # barrido | procesador
 
@@ -116,14 +120,18 @@ func _ready() -> void:
 		"frenado": r = await _frenado()
 		"pantalla": r = await load("res://guiones/probar_pantalla.gd").new(p).correr()
 		"pueblos": r = await load("res://guiones/probar_pueblos.gd").new(p, _falla).correr()
-		"edificios": r = load("res://guiones/probar_edificios.gd").new(p, _falla).correr()
+		"edificios": r = await load("res://guiones/probar_edificios.gd").new(p, _falla).correr()
 		"obra": r = await load("res://guiones/probar_obra.gd").new(p, _falla).correr()
+		"aguante": r = await load("res://guiones/probar_aguante.gd").new(p, _falla).correr()
+		"memoria": r = await load("res://guiones/probar_memoria.gd").new(p, _falla).correr()
 		"mercaderia": r = load("res://guiones/probar_mercaderia.gd").new(p, _falla).correr()
 		"gente": r = load("res://guiones/probar_gente.gd").new(p, _falla).correr()
 		"unidades": r = load("res://guiones/probar_unidades.gd").new(p, _falla).correr()
 		"pelea": r = load("res://guiones/probar_pelea.gd").new(p, _falla).correr()
 		"ver_pelea": r = await load("res://guiones/ver_pelea.gd").new(p, _falla).correr()
 		"mirar_restos": r = await load("res://guiones/mirar_restos.gd").new(p, _falla).correr()
+		"mirar_fuego": r = await load("res://guiones/mirar_fuego.gd").new(p, _falla).correr()
+		"batalla": r = await load("res://guiones/mirar_batalla.gd").new(p, _falla).correr()
 		"rapido": r = await load("res://guiones/probar_rapido.gd").new(p, _falla).correr()
 		"marcas": r = await load("res://guiones/probar_marcas.gd").new(p, _falla).correr()
 		"campo": r = await load("res://guiones/probar_campo.gd").new(p, _falla).correr()
@@ -137,7 +145,7 @@ func _ready() -> void:
 	var t := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t < 100:      # si se sale con algo sonando, Godot avisa que quedó memoria tomada
 		await get_tree().process_frame
-	get_tree().quit(1 if fallas or r.has("error") else 0)
+	Entidades3D.salir(get_tree(), 1 if fallas or r.has("error") else 0)
 
 
 func _falla(que: String) -> void:
@@ -283,11 +291,14 @@ void fragment() {
 	await RenderingServer.frame_post_draw
 	var foto := v.get_texture().get_image()
 	# y con la niebla de verdad sobre un fondo blanco: qué casilleros tapa
-	m.render_priority = 100
-	m.shader.code = """shader_type spatial;
+	var blanco := ShaderMaterial.new()      # otro, y no el mismo con otro código: si Godot todavía lo está compilando en otro hilo, lo suelta desde ahí, y no puede
+	blanco.render_priority = 100
+	blanco.shader = Shader.new()
+	blanco.shader.code = """shader_type spatial;
 render_mode unshaded, blend_mix, depth_test_disabled, depth_draw_never, cull_disabled, fog_disabled;
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
 void fragment() { ALBEDO = vec3(1.0); ALPHA = 1.0; }"""
+	q.material_override = blanco
 	var tapa := MeshInstance3D.new()
 	tapa.mesh = q.mesh
 	tapa.extra_cull_margin = 16384

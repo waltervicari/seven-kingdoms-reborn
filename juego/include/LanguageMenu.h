@@ -24,7 +24,7 @@
 class LanguageMenu
 {
 public:
-	enum { LANGUAGE_COUNT=8 };
+	enum { LANGUAGE_COUNT=9 };
 
 	// place of the button in the option menu, see disp_option(): the size of MENU-DWN
 	enum { OPTION_BUTTON_X1=392, OPTION_BUTTON_Y1=32, OPTION_BUTTON_X2=563, OPTION_BUTTON_Y2=65 };

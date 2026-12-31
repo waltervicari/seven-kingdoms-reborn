@@ -372,12 +372,22 @@ def pilar(m, x, y, z0, z1, w=.17, f=.24, vista=True, alto=None):
         for i in range(1, len(zs) - 1, 2):
             roseta(alto if alto and zs[i] > QUIEBRE else m, (x, y - f / 2 - .001, (zs[i] + zs[i + 1]) / 2), (0, -1, 0), .042, (.92, .60, .20))
     m.bloque((x, y, z0 + .05), (w + .06, f + .06, .10), "yeso", .013, tono=por(CLARA, .92), sin=("z-",))
+    arriba = []
     for a, b in zip(zs, zs[1:]):
-        q = alto if alto and a > QUIEBRE else m
-        q.bloque((x, y, (a + b) / 2), (w, f, b - a - cerca(.003, 0)), "yeso", .012 if vista else 0, jit=cerca(.003, 0), tono=por(CLARA, m.r.uniform(.90, 1.08)), sin=("z-", "z+") if malla.BAJO else ())
-    q = alto or m
-    q.bloque((x, y, z1 - .055), (w + .035, f + .035, .05), "yeso", .008, tono=por(CLARA, 1.05))
-    q.bloque((x, y, z1 - .010), (w + .075, f + .075, .045), "yeso", .010, tono=por(CLARA, 1.10))
+        q = (x, y, (a + b) / 2), (w, f, b - a - cerca(.003, 0)), "yeso", .012 if vista else 0
+        k = dict(jit=cerca(.003, 0), tono=por(CLARA, m.r.uniform(.90, 1.08)), sin=("z-", "z+") if malla.BAJO else ())
+        if alto and a > QUIEBRE:
+            arriba.append((q, k))
+        else:
+            m.bloque(*q, **k)
+    arriba += [(((x, y, z1 - .055), (w + .035, f + .035, .05), "yeso", .008), dict(tono=por(CLARA, 1.05))), (((x, y, z1 - .010), (w + .075, f + .075, .045), "yeso", .010), dict(tono=por(CLARA, 1.10)))]
+    punta_de_pilar(alto or m, arriba)
+
+
+def punta_de_pilar(m, piedras):
+    """Aparte, para que la obra sepa qué es también en la malla de lo que se cae."""
+    for q, k in piedras:
+        m.bloque(*q, **k)
 
 
 ZC = 1.62                                                  # donde termina el capitel
@@ -636,5 +646,6 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("persa_sede", armar, (1024, 1024), 7, salida=etnia.carpeta(D), huella=(4, 4))
+    import sede_obra
+    taller.sacar("persa_sede", armar, (1024, 1024), 7, salida=etnia.carpeta(D), huella=(4, 4), obras=taller.con_obra({"sede": sede_obra}, sys.modules[__name__], F, S, O, ob))
     taller.anotar("edificios/edificio1_5.tscn", LUGARES)

@@ -27,6 +27,7 @@ var sangre: Sangre3D                 # en la gente, en vez de las chispas de un 
 var sabios: DiosesSabios3D           # los que tiran o hacen algo propio: ver dioses_sabios3d.gd
 
 var _llamas := Estelas3D.nodo("res://sombreadores/dragon_llama.gdshader", {"lamina": "res://arte/unidades/dragon_llama.webp"}, _cartel(Vector3(0, 0.5, 0)))
+var quemado := Quemado3D.new()       # el suelo de donde arde, las brasas y el humo
 var _chorros := Estelas3D.nodo("res://sombreadores/llamarada.gdshader", {}, _cartel(Vector3(0, 0.5, 0)))
 var _nubes := Estelas3D.nodo("res://sombreadores/estallido.gdshader", {"humo": "res://arte/normandos/humo_color.webp"}, _cartel(Vector3.ZERO))
 var _chispas := Estelas3D.nodo("res://sombreadores/chispas.gdshader", {}, _cartel(Vector3.ZERO))
@@ -53,6 +54,8 @@ func _ready() -> void:
 		_cosas[nombre] = n
 	for n: Node in _todos():
 		add_child(n)
+	quemado.mapa = mapa
+	add_child(quemado)
 
 
 func _todos() -> Array:
@@ -159,11 +162,14 @@ func reventar(id: int, donde: Vector3, clase: String, azar: float) -> void:
 	_vistos[id] = _reloj
 
 
-# El fuego de cada casillero (de 0 a 100): tres llamas juntas, una grande y dos chicas, siempre en el mismo lugar, que prenden y se apagan de a poco. Las mece el sombreador, así que sólo se
+# El fuego de cada casillero (de 0 a 100): tres llamas juntas, una grande y dos chicas, siempre en el mismo lugar, que prenden y se apagan de a poco. Donde hay un árbol, dos van en la copa.
+# Lo que le hacen al suelo, las brasas y el humo, en quemado3d.gd. Las mece el sombreador, así que sólo se
 # vuelven a poner si cambió el fuego (cuando: en qué foto) o si la cámara se fue lejos. delta = 0 en pausa
 func fuegos(donde: Dictionary, cuando: int, medio: Vector2, radio: float, delta: float) -> void:
+	quemado.dibujar(_vivas, delta, false)
 	if _puestas == cuando and _quietas and _donde.distance_to(medio) + radio < _hasta:
 		return
+	var recien := _puestas < 0
 	_quietas = true
 	for c: int in donde:
 		var va := 0.45 + 0.55 * clampf(donde[c] / 100.0, 0.0, 1.0)
@@ -175,25 +181,40 @@ func fuegos(donde: Dictionary, cuando: int, medio: Vector2, radio: float, delta:
 			_quietas = false
 			if _vivas[c] == 0.0:
 				_vivas.erase(c)
+	if recien and _vivas:
+		quemado.dibujar(_vivas, delta, true)
 	_puestas = cuando
 	_donde = medio
 	_hasta = radio + 6.0
 	radio = _hasta
 	_llamas.set_meta("cuantos", 0)
+	var grandes: Array[Array] = []
 	for c: int in _vivas:
 		var p := Vector2(c % Simulacion.MAPA + 0.5 - Mapa3D.MITAD, c / Simulacion.MAPA + 0.5 - Mapa3D.MITAD)
 		if p.distance_squared_to(medio) > radio * radio:
 			continue
 		var fuerza: float = _vivas[c]
 		var fila := c / Simulacion.MAPA                # sin ella, la llama de un casillero caía igual que la del de abajo, y se veían en columnas
-		p += Vector2(fmod(c * 0.7549 + fila * 0.3819, 1.0) - 0.5, fmod(c * 0.5698 + fila * 0.2361, 1.0) - 0.5) * 0.95
+		p += Vector2(fmod(c * 0.7549 + fila * 0.3819, 1.0) - 0.5, fmod(c * 0.5698 + fila * 0.2361, 1.0) - 0.5) * 0.45      # con más, la llama quedaba al lado de su mancha
+		var arbol: Vector3 = mapa.vegetacion.arbol_en(c)      # con un árbol, dos de las tres van en la copa: abajo no se ven, y es él lo que arde
 		for k in POR_FUEGO:
 			var azar := fmod(c * 0.61803 + k * 0.381, 1.0)
 			var a := k * 2.1 + c * 1.7
 			var q := p + Vector2(cos(a), sin(a)) * 0.13 * k
-			var talla := (1.10 - 0.30 * k) * (0.72 + 0.56 * fmod(azar * 7.0, 1.0)) * fuerza * (0.62 + 0.62 * fmod(c * 0.3247, 1.0))
-			_poner(_llamas, Transform3D(Basis().scaled(Vector3(talla * 1.15, talla * 1.25, talla)), Vector3(q.x, mapa.altura(q.x, q.y) - 0.03, q.y)), Color.WHITE, Color(azar, fuerza, 0, 0))
+			var talla := (1.24 - 0.34 * k) * (0.72 + 0.56 * fmod(azar * 7.0, 1.0)) * fuerza * (0.62 + 0.62 * fmod(c * 0.3247, 1.0))
+			var sube := -0.03
+			var asoma := 0.0
+			if arbol and k < 2:
+				q = Vector2(arbol.x, arbol.z) + Vector2(cos(a), sin(a)) * arbol.y * (0.06 + 0.12 * k)
+				sube = arbol.y * (0.44 if k else 0.66)
+				asoma = arbol.y * 0.26
+				talla = maxf(talla, 0.62 * fuerza) * clampf(arbol.y * 0.55, 0.7, 1.25)
+			var lugar := Vector3(q.x, mapa.altura(q.x, q.y) + sube, q.y)
+			_poner(_llamas, Transform3D(Basis().scaled(Vector3(talla * 1.15, talla * 1.25, talla)), lugar), Color.WHITE, Color(azar, fuerza, asoma, 0))
+			if k == 0:
+				grandes.append([lugar, talla, azar])
 	Estelas3D.subir_uno(_llamas)
+	quemado.sueltan(grandes)
 
 
 ## Después de poner todo. delta = 0 en pausa.

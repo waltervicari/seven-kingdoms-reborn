@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/mogola/mogola_torre.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/mogola/mogola_torre_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://arte/edificios/banderin.glb" id="banderin"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="piezas_guion"]
+[ext_resource type="Material" path="res://arte/etnias/mogola/mogola_torre_piezas.tres" id="piezas_material"]
+
+[node name="Torre" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("3")
+alto = 1.6
+alto_obra = 0.6
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Banderin" parent="Modelo" instance=ExtResource("banderin")]
+position = Vector3(0.800, 1.200, 0.300)
+
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("piezas_guion")
+datos = "res://arte/etnias/mogola/mogola_torre_piezas"
+material = ExtResource("piezas_material")

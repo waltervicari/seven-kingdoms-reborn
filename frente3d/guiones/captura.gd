@@ -48,7 +48,7 @@ func _terminar() -> void:
 		"triangulos": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 		"captura": error == OK,
 	}))
-	get_tree().quit(0 if error == OK else 1)
+	Entidades3D.salir(get_tree(), 0 if error == OK else 1)
 
 
 func _percentil(v: Array[float], p: float) -> float:

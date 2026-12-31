@@ -2407,6 +2407,9 @@ void Unit::resign(int remoteAction)
 
 	//----------------------------------------------//
 
+	if( (remoteAction==COMMAND_PLAYER || remoteAction==COMMAND_REMOTE) && is_visible() )		// whoever shows the game may show how it falls
+		sim_events.object(SIM_UNIT, sprite_recno, SIM_RESIGNED);
+
 	if( rank_id == RANK_GENERAL )			// if this is a general, news_array.general_die() will be called, set news_add_flag to 0 to suppress the display of thew news
 		news_array.news_add_flag=0;
 

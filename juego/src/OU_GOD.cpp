@@ -31,6 +31,7 @@
 #include <OU_GOD.h>
 #include <OWEATHER.h>
 #include <OTORNADO.h>
+#include <SimEvent.h>
 
 //--------- Begin of function UnitGod::init_derived --------//
 void UnitGod::init_derived()
@@ -573,6 +574,7 @@ void UnitGod::indian_cast_power(int unitRecno, int divider)
 	if( unitPtr->is_visible() && nation_array.should_attack(nation_recno, unitPtr->nation_recno) )
 	{
 		unitPtr->change_loyalty(-30 + misc.random(11));
+		sim_events.object(SIM_UNIT, unitRecno, SIM_FRIGHTENED, sprite_recno);
 	}
 }
 //---------- End of function UnitGod::indian_cast_power ----------//

@@ -63,9 +63,10 @@ def cosa(semilla, amp=.006):
     return deco
 
 
-def sacar_pueblo(D, casas, cosas, bandera, sem=9):
+def sacar_pueblo(D, casas, cosas, bandera, sem=9, obras=None):
     """casas = {nombre: función}, con nombres que empiezan con chica_, media_ o alta_; cosas = {"huerta":, "mastil":, y las que haya: adornos y plantas}.
     Cada función devuelve su Malla terminada. bandera = la tela, una Malla que nace en el origen y crece hacia +X.
+    obras = taller.con_casas(f"{NOMBRE}_pueblo", casas_obra, ...): las casas se arman y se caen pieza por pieza (docs/obra-y-derrumbe.md).
     Deja NOMBRE_pueblo.glb y NOMBRE_pueblo_lejos.glb, su mapa y sus materiales, NOMBRE_bandera.glb, y la escena puebloRAZA.tscn entera."""
     import malla
     import taller
@@ -88,7 +89,7 @@ def sacar_pueblo(D, casas, cosas, bandera, sem=9):
     materiales(D)
     malla.limpiar()
     malla.exportar(s / f"{D.NOMBRE}_bandera.glb", [bandera.objeto("bandera", "normando_viento")])
-    cerca, lejos = taller.sacar(f"{D.NOMBRE}_pueblo", lambda: {n: f() for n, f in piezas.items()}, (2048, 1024), sem, lugares, salida=s)
+    cerca, lejos = taller.sacar(f"{D.NOMBRE}_pueblo", lambda: {n: f() for n, f in piezas.items()}, (2048, 1024), sem, lugares, salida=s, obras=obras)
     for n in casas:                    # lo que el juego puede acomodar: ver pueblo3d.gd
         p = [q for q in cerca[n].P if q.z > .45]
         ancho, fondo = (max(q[e] for q in p) - min(q[e] for q in p) for e in (0, 1))
@@ -99,13 +100,13 @@ def sacar_pueblo(D, casas, cosas, bandera, sem=9):
         if alto > D.MASTIL - .1:
             print(f"  OJO: {n} mide {alto:.2f}: el mástil ({D.MASTIL}) tiene que ser más alto")
     humos = {n: next(p for p, tipo, *_ in cerca[n].manchas if tipo == "hollin") for n in casas if any(q[1] == "hollin" for q in cerca[n].manchas)}
-    _escena(D, casas, humos)
+    _escena(D, casas, humos, obras is not None)
 
 
 DEL_MONTE = ("roble", "abedul", "abeto", "arbusto", "tronco", "junco", "helecho")      # las de vegetacion.gd que sirven de planta de pueblo
 
 
-def _escena(D, casas, humos):
+def _escena(D, casas, humos, por_piezas=False):
     """La escena del pueblo. Las listas de casas, que ordena revisar_pueblos.py --ordenar, se dejan como están mientras las casas sean las mismas."""
     import taller
     f = RAIZ / f"frente3d/escenas/pueblos/pueblo{D.RAZA}.tscn"
@@ -120,6 +121,7 @@ def _escena(D, casas, humos):
                 k = (mira - 1) % len(suyas)
                 listas[cifra * 10 + mira] = suyas[k:] + suyas[:k]
     ruta = f"res://arte/etnias/{D.NOMBRE}/{D.NOMBRE}"
+    obra = f'obra = "{ruta}_pueblo_piezas"\n' if por_piezas else ""
     cadenas = lambda q: "PackedStringArray(" + ", ".join(f'"{n}"' for n in q) + ")"
     casas_ = ",\n".join(f'{c}: "{",".join(q)}"' for c, q in sorted(listas.items()))
     humos_ = ",\n".join('"%s": Vector3(%.3f, %.3f, %.3f)' % (n, p[0], p[2] + .03, -p[1]) for n, p in sorted(humos.items()))
@@ -136,7 +138,7 @@ def _escena(D, casas, humos):
 script = ExtResource("1")
 piezas = ExtResource("2")
 piezas_lejos = ExtResource("3")
-casas = Dictionary[int, String]({{
+{obra}casas = Dictionary[int, String]({{
 {casas_}
 }})
 cultivo = "huerta"

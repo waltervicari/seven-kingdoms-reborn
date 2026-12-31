@@ -685,20 +685,22 @@ static void sacar_tramos(int, int recno)
 	Unit *u = unidad(recno);
 	if( !u || !(config.show_unit_path & 2) || !u->is_visible() || u->is_shealth() || !(config.show_ai_info || !jugador() || u->is_nation(jugador())) )
 		return;
+	const int32_t orden = (int32_t)u->unit_group_id;
+	const int32_t ataca = u->is_action_attack() ? 1 : 0;
 	if( u->result_node_count && u->result_node_recno <= u->result_node_count )
 	{
 		if( u->cur_x_loc() != u->go_x_loc() || u->cur_y_loc() != u->go_y_loc() )
-			tramos.push_back({ u->next_x_loc(), u->next_y_loc(), u->go_x_loc(), u->go_y_loc(), 0 });
+			tramos.push_back({ u->next_x_loc(), u->next_y_loc(), u->go_x_loc(), u->go_y_loc(), 0, orden, ataca });
 		for( int i = u->result_node_recno; i < u->result_node_count; i++ )
 		{
 			ResultNode *n = u->result_node_array + i;
-			tramos.push_back({ n[-1].node_x, n[-1].node_y, n[0].node_x, n[0].node_y, 0 });
+			tramos.push_back({ n[-1].node_x, n[-1].node_y, n[0].node_x, n[0].node_y, 0, orden, ataca });
 		}
 	}
 	for( int i = 1; i < u->way_point_count; i++ )
 	{
 		ResultNode *n = u->way_point_array + i;
-		tramos.push_back({ n[-1].node_x, n[-1].node_y, n[0].node_x, n[0].node_y, 1 });
+		tramos.push_back({ n[-1].node_x, n[-1].node_y, n[0].node_x, n[0].node_y, 1, orden, ataca });
 	}
 }
 
@@ -771,6 +773,19 @@ const int32_t *tropa_de(int recno, int32_t *cantidad)
 	return v.data();
 }
 
+// Con las que el jugador no descubrió: ver SimApi::guaridas
+const int32_t *las_guaridas(int32_t *cantidad)
+{
+	static std::vector<int32_t> v;
+
+	v.clear();
+	for( int i = 1; i <= firm_array.size(); i++ )
+		if( !firm_array.is_deleted(i) && firm_array[i]->firm_id == FIRM_MONSTER )
+			v.insert(v.end(), { firm_array[i]->firm_build_id, firm_array[i]->loc_x1, firm_array[i]->loc_y1 });
+	*cantidad = v.size();
+	return v.data();
+}
+
 int32_t la_que_manda(const int32_t *recnos, int cuantos)
 {
 	std::vector<int32_t> v;
@@ -807,6 +822,8 @@ std::string texto_limpio(const char *s)
 		bool antes = !i || t[i-1] == ' ' || t[i-1] == '\n';		// que no queden dos espacios, ni uno suelto antes de una coma
 		while( antes && t[i] == ' ' )
 			t.erase(i, 1);
+		while( i > 1 && t[i-1] == ' ' && t[i-2] == ' ' )		// la marca ya trae su espacio, y el catálogo puede poner otro
+			t.erase(--i, 1);
 		if( antes && i && (i == t.size() || strchr(",.;:!?)", t[i])) )
 			t.erase(i-1, 1);
 	}
@@ -814,6 +831,16 @@ std::string texto_limpio(const char *s)
 	t.resize(largo*2+2);
 	latin_to_utf8(&t[0], largo*2+1);
 	return t.c_str();
+}
+
+// Lo que dice otro reino: ahí el juego no pone la marca del color, y donde el catálogo la separa con un espacio quedan dos, o uno antes del punto
+std::string texto_de_reino(const char *s)
+{
+	std::string t = texto_limpio(s);
+	for( size_t i = 1; i < t.size(); i++ )
+		while( i < t.size() && t[i-1] == ' ' && strchr(" .,", t[i]) )
+			t.erase(i-1, 1);
+	return t;
 }
 
 std::string texto_de(int clase, int cual)
@@ -841,8 +868,8 @@ std::string texto_de(int clase, int cual)
 	{
 		if( !espera_respuesta(cual) )
 			return "";
-		std::string uno = texto_limpio(talk_res.get_talk_msg(cual)->msg_str(jugador()));		// los dos renglones de TalkRes::set_reply_choices
-		std::string dos = texto_limpio(talk_res.get_talk_msg(cual)->msg_str(jugador(), 0, 1));
+		std::string uno = texto_de_reino(talk_res.get_talk_msg(cual)->msg_str(jugador()));		// los dos renglones de TalkRes::set_reply_choices
+		std::string dos = texto_de_reino(talk_res.get_talk_msg(cual)->msg_str(jugador(), 0, 1));
 		return uno == dos ? uno : uno + "\n" + dos;
 	}
 	case 'n':
@@ -850,7 +877,7 @@ std::string texto_de(int clase, int cual)
 		if( cual < 1 || cual > news_array.size() )
 			return "";
 		News n = *news_array[cual];
-		return n.id == NEWS_DIPLOMACY && talk_res.is_talk_msg_deleted(n.short_para1) ? "" : texto_limpio(n.msg());
+		return n.id == NEWS_DIPLOMACY && talk_res.is_talk_msg_deleted(n.short_para1) ? "" : texto_de_reino(n.msg());
 	}
 	}
 	return "";
@@ -866,14 +893,14 @@ std::string texto_dialogo(int reino, int tema, int dato1)
 		falta = falta && ofrecida(dato1) && preparar_dialogo(reino, tema, dato1, 0);
 	if( !falta )
 		return "";
-	std::string s = texto_limpio(talk_res.choice_question);
+	std::string s = texto_de_reino(talk_res.choice_question);
 	if( talk_res.choice_question_second_line )
-		s += " " + texto_limpio(talk_res.choice_question_second_line);
+		s += " " + texto_de_reino(talk_res.choice_question_second_line);
 	for( int i = 0; i < talk_res.talk_choice_count; i++ )
 	{
 		TalkChoice &o = talk_res.talk_choice_array[i];
 		if( o.para && (tema || o.para != TALK_SURRENDER) )		// 0 es "Cancelar"
-			s += "\n" + std::to_string(o.para) + "\t" + texto_limpio(o.str);
+			s += "\n" + std::to_string(o.para) + "\t" + texto_de_reino(o.str);
 	}
 	return s;
 }

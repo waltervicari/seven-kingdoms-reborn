@@ -5,6 +5,7 @@
 // La luz de su lámina, que le cae de arriba, la pone este material: no hace falta ninguna lámpara. Nada se mueve por su cuenta: en pausa, todo quieto.
 // GPL-3.0-or-later. Parte de 7k-moderno.
 #include "../normandos/huesos.gdshaderinc"
+#include "../../sombreadores/dios_contra_la_camara.gdshaderinc"
 #include "../../sombreadores/ruido_fuego.gdshaderinc"
 
 uniform sampler2D atlas_color : source_color, FILTRO, repeat_disable;
@@ -27,6 +28,7 @@ varying float de_pelo;
 varying float de_hoja;
 
 void vertex() {
+	se_deja_ver = dios_se_deja_ver(MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	molde = VERTEX;
 	mat4 m = piel(floor(CUSTOM0 * 255.0 + 0.5), CUSTOM1, INSTANCE_CUSTOM);
 	VERTEX = (m * vec4(VERTEX, 1.0)).xyz;
@@ -43,6 +45,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (contra_la_camara(FRAGCOORD.xy)) { discard; }
 	vec4 c = texture(atlas_color, UV, -0.5);
 	vec3 orm = texture(atlas_orm, UV).rgb;
 	float claro = dot(c.rgb, PESO_LUZ), del_reino = clamp(2.0 * c.a - 1.0, 0.0, 1.0);

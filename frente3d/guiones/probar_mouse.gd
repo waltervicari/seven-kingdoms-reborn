@@ -39,6 +39,8 @@ var _cortados := []            # las hojas a las que les falta alto, y entraría
 var _estirones := []           # los paneles que por un cuadro fueron más altos que antes y que después
 var _de_tablas := {}           # lo que no entra en una tabla de un reporte -> dónde
 var _sin_motivo := {}          # los botones apagados que no dicen por qué -> dónde
+var _letras_chicas := {}       # lo que un botón dice con una letra demasiado chica, o con una palabra partida -> dónde
+var _botones_leidos := 0
 var _ayudas := {}              # ayuda -> cuánto mide su recuadro
 var _tapan := {}               # botón -> dónde su ayuda lo tapa, a él o al de al lado
 var _bajados := {}             # lo que no entraba y se bajó -> cuánto
@@ -82,6 +84,7 @@ func _ready() -> void:
 		await _calidades()
 	elif p.argumentos.get("solo", "") == "borrar":
 		await _borrar_con_intro()
+		await _cargar_en_pausa()
 	elif p.argumentos.get("solo", "") == "teclado":
 		await load("res://guiones/probar_teclado.gd").new(self).correr()
 	elif p.argumentos.get("solo", "") == "angulo":
@@ -94,6 +97,8 @@ func _ready() -> void:
 		await load("res://guiones/probar_arreglos.gd").new(self).correr()
 	elif p.argumentos.get("solo", "") == "desaparecen":      # abre varias partidas: no hay una sola que repetir
 		await load("res://guiones/probar_desaparecen.gd").new(self).correr()
+	elif p.argumentos.get("solo", "") == "suprimir":
+		await load("res://guiones/probar_suprimir.gd").new(self).correr()
 	elif p.argumentos.get("solo", "") == "aprender":
 		var aprender = load("res://guiones/probar_aprender.gd").new(self)
 		if p.argumentos.prueba == "paneles":      # para no esperar a los demás
@@ -135,7 +140,7 @@ func _ready() -> void:
 	if carpeta:                            # si sale bien, ./sk no muestra ninguna
 		FileAccess.open(carpeta.path_join("comprobado.txt"), FileAccess.WRITE).store_string("\n".join(hecho))
 	print("JUGAR ", JSON.stringify({"bien": bien, "clics": clics, "comprobadas": hecho.size(), "segundos": Time.get_ticks_msec() / 1000, "sonido": AudioServer.get_driver_name()}))
-	get_tree().quit(0 if bien else 1)
+	Entidades3D.salir(get_tree(), 0 if bien else 1)
 
 
 # Con lo que se dibujó en el cuadro anterior. En el primero de una partida partía el texto letra por letra, y era una franja de arriba a abajo
@@ -335,8 +340,21 @@ func en_pantalla(c: Vector2, alto := 0.0) -> Vector2:
 	return p.camara.unproject_position(Vector3(m.x, maxf(p.mapa.altura(m.x, m.y), Mapa3D.AGUA) + alto, m.y))
 
 
+## Dónde se ve una unidad. Si en este cuadro no se dibuja (lejos de la cámara, o recién salida de un edificio), dónde se la vería según la simulación.
 func de_unidad(id: int) -> Vector2:
+	if not p.entidades.lugares.has(id):
+		var f: int = i.indice.fila(id)
+		return en_pantalla(casillero(i.indice.unidades.slice(f, f + Simulacion.UNIDAD_CAMPOS)), 0.35)
 	return p.camara.unproject_position(p.entidades.lugares[id] + Vector3.UP * 0.35)
+
+
+func _sin_dibujar(id: int) -> void:
+	var se_ve := de_unidad(id)
+	var lugar: Vector3 = p.entidades.lugares[id]
+	p.entidades.lugares.erase(id)
+	var segun := de_unidad(id)
+	p.entidades.lugares[id] = lugar
+	comprobar(segun.distance_to(se_ve) < 12.0, "a una unidad que no se dibuja se la busca donde está: %s y %s" % [segun, se_ve])
 
 
 # ---------- mirar la simulación
@@ -435,6 +453,7 @@ func jugar() -> void:
 	var lugares := Rect2(de_unidad(propias(0)[0][Simulacion.UNIDAD_ID]), Vector2.ZERO)
 	for u: PackedInt32Array in propias(0):
 		lugares = lugares.expand(de_unidad(u[Simulacion.UNIDAD_ID]))
+	_sin_dibujar(propias(0)[0][Simulacion.UNIDAD_ID])
 	lugares = lugares.grow(30)
 	await arrastrar(lugares.position, lugares.end)
 	if not comprobar(i.eleccion.clase == "u" and i.eleccion.ids.size() == 5, "el recuadro elige a los cinco (%d)" % i.eleccion.ids.size()):
@@ -906,6 +925,40 @@ func _borrar_con_intro() -> void:
 		comprobar(i.menu.visible and i.menu.hoja == hoja and buscar("si") == null and era == [p.hay_partida, p.archivo, p.pasos], "%s: y nada más: sigue la lista, sin otra pregunta ni otra partida (%s)" % [caso, i.menu.hoja])
 
 
+## Como el 2D: cargada adentro de una partida, queda a la velocidad con la que se guardó, o en pausa, y al sacarla va a la de siempre al cargar. Desde el menú
+## principal, siempre en marcha.
+func _cargar_en_pausa() -> void:
+	var donde := OS.get_environment("SKCONFIG")
+	p.empezar({"partida": JSON.parse_string(p.argumentos.sim).partida}, 0)
+	i.menu.cerrar()
+	var suya: int = sim.estado().velocidad
+	p.poner_velocidad(18)
+	comprobar(p.guardar(donde.path_join("A18.SAV"), true), "guardada a 18")
+	await _pausa(true)
+	comprobar(p.guardar(donde.path_join("QUIETA.SAV"), true) and p.velocidad == 0 and sim.estado().velocidad == suya, "y en pausa; guardar no cambia la que se juega")
+	for caso: Array in [["QUIETA", 0, true], ["A18", 18, true], ["QUIETA", 0, true], ["QUIETA", Partida3D.AL_CARGAR, false]]:
+		if caso[2]:
+			i.menu.abrir()
+		else:
+			p.dejar()
+			await _cuadros(4)
+			await apretar("un_jugador", "un jugador")
+		await _cuadros(2)
+		await apretar("cargar", "cargar")
+		await apretar("archivo_" + donde.path_join(caso[0] + ".SAV"), caso[0])
+		await apretar("abrir", "abrirla")
+		if caso[2]:
+			await apretar("si", "que sí")
+		await _cuadros(4)
+		await esperar(func() -> bool: return not i.menu.visible and p.hay_partida, 200, "y se carga")
+		var van := p.pasos
+		await _cuadros(30)
+		comprobar(p.velocidad == caso[1] and (p.pasos == van) == (caso[1] == 0), "%s, %s: queda a %d, y tiene que ser %d; dio %d pasos" % [caso[0], "adentro de otra" if caso[2] else "desde el menú principal", p.velocidad, caso[1], p.pasos - van])
+		if caso[1] == 0:
+			await _pausa(false)
+			comprobar(p.velocidad == Partida3D.AL_CARGAR, "y al sacarle la pausa va a %d" % p.velocidad)
+
+
 ## Con la carpeta de sólo lectura, guardar a mano y el guardado de cada dos meses avisan, y la partida sigue. Empieza y termina en la primera hoja del menú.
 func _no_se_puede_guardar(ruta: String) -> void:
 	var donde := ruta.get_base_dir()
@@ -952,7 +1005,7 @@ func _calidades() -> void:
 		var avisa := func() -> bool: return sim.texto("preparando") in _textos(i.menu)
 		if otro:
 			comprobar(avisa.call(), "antes de armar todo de nuevo, avisa")
-		await esperar(func() -> bool: return p.nitidez.calidad == cual and not avisa.call(), 20, "calidad %s: está lista" % cual)
+		await esperar(func() -> bool: return p.nitidez.calidad == cual and not avisa.call() and not i.menu.empieza, 60, "calidad %s: está lista" % cual)
 		var es := [v.scaling_3d_scale, v.msaa_3d, p.sol.directional_shadow_mode]
 		comprobar(p.nitidez.calidad == cual and Nitidez3D.recordada() == cual, "calidad %s: se recuerda, y se dibuja con %s" % [cual, es])
 		if Nivel3D.actual != Nivel3D.MAXIMA and empezo != Nivel3D.MAXIMA:      # la alta y la máxima, en esto son iguales
@@ -1123,7 +1176,7 @@ func _segun_las_opciones() -> void:
 	await _cuadros(3)
 
 
-## Todo lo que se puede elegir o abrir, en los ocho idiomas y con la ventana grande y chica: ningún panel se acomoda sin fin. Primero, con un clic, un
+## Todo lo que se puede elegir o abrir, en los nueve idiomas y con la ventana grande y chica: ningún panel se acomoda sin fin. Primero, con un clic, un
 ## edificio propio en obra: en español, así se caía una partida (G-29).
 func paneles() -> void:
 	p.sonido.anotar = true
@@ -1149,6 +1202,7 @@ func paneles() -> void:
 			if not vistas.has(clase) and i.indice.esta(f[t[3]]):
 				vistas[clase] = true
 				cosas.append([t[0], f[t[3]]])
+	await _retratos_vivos()
 	var robos := []                        # [espía, reporte, de qué reino], y el lugar donde está ese espía
 	for t: Array in [["p", sim.pueblos(), Simulacion.PUEBLO_CAMPOS, Simulacion.PUEBLO_ID, Simulacion.PUEBLO_RECNO], ["e", sim.edificios(), Simulacion.EDIFICIO_CAMPOS, Simulacion.EDIFICIO_ID, Simulacion.EDIFICIO_RECNO]]:
 		for f: PackedInt32Array in filas(t[1], t[2]):
@@ -1231,10 +1285,11 @@ func paneles() -> void:
 			i.eleccion.vaciar()
 			cuantas += 25 + robos.size() + carteles.size()
 	await _la_barra()
+	await _sin_tira(cosas)
 	await _margenes()
 	await _datos_arriba()
 	await _vender()
-	comprobar(_mal_salio.is_empty(), "de un soborno o un asesinato, lo bueno va en verde y lo malo en rojo, en los ocho idiomas" + ("" if _mal_salio.is_empty() else ": %d no, como%s" % [_mal_salio.size(), "\n      ".join(_mal_salio.slice(0, 6))]))
+	comprobar(_mal_salio.is_empty(), "de un soborno o un asesinato, lo bueno va en verde y lo malo en rojo, en los nueve idiomas" + ("" if _mal_salio.is_empty() else ": %d no, como%s" % [_mal_salio.size(), "\n      ".join(_mal_salio.slice(0, 6))]))
 	await _con_un_fuerte_nuevo()
 	await _respuestas_quietas()
 	await _explicaciones()
@@ -1256,6 +1311,8 @@ func paneles() -> void:
 	comprobar(_se_vuelven.is_empty(), "un panel bajado se queda donde estaba, y también un reporte y las noticias: %d" % _bajados.size() + ("" if _se_vuelven.is_empty() else ": %d no, como%s" % [_se_vuelven.size(), "\n      ".join(_se_vuelven.slice(0, 6))]))
 	comprobar(_de_tablas.is_empty(), "nada de los reportes queda cortado" + ("" if _de_tablas.is_empty() else ": %d textos, como\n      %s" % [_de_tablas.size(), "\n      ".join(_de_tablas.keys().slice(0, 40).map(func(t: String) -> String: return "«%s»%s" % [t, _de_tablas[t]]))]))
 	comprobar(_sin_motivo.is_empty(), "un botón apagado dice por qué" + ("" if _sin_motivo.is_empty() else ": %d no, como\n      %s" % [_sin_motivo.size(), "\n      ".join(_sin_motivo.keys().slice(0, 60).map(func(t: String) -> String: return "%s%s" % [t, _sin_motivo[t]]))]))
+	comprobar(_botones_leidos > 1000 and _letras_chicas.is_empty(), "lo que dicen los botones se lee: ninguno de %d baja de %d, ni su motivo de %d, ni parte una palabra" % [_botones_leidos, TemaInterfaz.CHICA, BotonInterfaz.MOTIVO]
+			+ ("" if _letras_chicas.is_empty() else ". %d no, como: %s" % [_letras_chicas.size(), "; ".join(_letras_chicas.keys().slice(0, 40).map(func(k: String) -> String: return k + _letras_chicas[k]))]))
 	comprobar(_ayudas.size() > 100 and _tapan.is_empty(), "ninguna de las %d ayudas tapa su botón ni el de al lado" % _ayudas.size() + ("" if _tapan.is_empty() else ": %d sí, como\n      %s" % [_tapan.size(), "\n      ".join(_tapan.keys().slice(0, 6).map(func(k: String) -> String: return k + _tapan[k]))]))
 	comprobar(_estirones.is_empty(), "ningún panel se estira de más al abrirse" + ("" if _estirones.is_empty() else ": %d, como%s" % [_estirones.size(), _estirones[0]]))
 	comprobar(suenan > 0 or not sim.herederos().is_empty(), "y mientras tanto suena: %d sonidos" % suenan)
@@ -1313,7 +1370,7 @@ func _finales() -> void:
 						cortadas.append("%s: %s" % [codigo, f[k + 2]])
 	i.menu.cerrar()
 	_reglas_del_salon()
-	comprobar(celdas > 400 and cortadas.is_empty(), "el final y el salón de la fama se leen enteros en los ocho idiomas, %d celdas%s" % [celdas, "" if cortadas.is_empty() else ". Cortadas: " + "; ".join(cortadas.slice(0, 5))])
+	comprobar(celdas > 400 and cortadas.is_empty(), "el final y el salón de la fama se leen enteros en los nueve idiomas, %d celdas%s" % [celdas, "" if cortadas.is_empty() else ". Cortadas: " + "; ".join(cortadas.slice(0, 5))])
 
 
 ## Cuándo entra un puntaje en el salón de la fama: HallOfFame::add_hall_of_fame. Con la partida terminada.
@@ -1522,10 +1579,10 @@ func _jugar_en_red(creo: bool) -> void:
 			await get_tree().create_timer(2.0).timeout
 			m.red._red.red_elegir("empezar", 1)
 	print("JUEGO en_red=%s pasos=%d menu=%s terreno=%d" % [p.en_red, p.pasos, m.visible, m.nueva.ajustes.terreno])
-	get_tree().quit()
+	Entidades3D.salir(get_tree())
 
 
-## La barra de arriba: todo lo que dice entra en su lugar, en los ocho idiomas, de una pantalla de 4:3 a una bien ancha, y con los números más largos.
+## La barra de arriba: todo lo que dice entra en su lugar, en los nueve idiomas, de una pantalla de 4:3 a una bien ancha, y con los números más largos.
 func _la_barra() -> void:
 	const NOMBRE_LARGO := "Rajasthani-Ghassanzadeh"
 	var antes := get_window().size
@@ -1543,6 +1600,9 @@ func _la_barra() -> void:
 			b._valor("reputacion", -100, -100)
 			b._reino.poner(NOMBRE_LARGO, "renglon", 1, HORIZONTAL_ALIGNMENT_LEFT)
 			b._letras()
+			var letra: Font = b._valores.fecha.get_theme_font("font")
+			var fechas := range(365).map(func(k: int) -> String: return i.sim.nombre("c", k))      # la más ancha del año
+			b._poner_fecha(fechas.reduce(func(a: String, q: String) -> String: return q if letra.get_string_size(q).x > letra.get_string_size(a).x else a))
 			await _cuadros(1)
 			var letras: Array = b._reportes.map(func(q: BotonBarra) -> LetraMenu: return q.letra) + [b._menu.letra, b._reino]
 			for l: LetraMenu in letras:
@@ -1569,7 +1629,7 @@ func _la_barra() -> void:
 	b._desde = 1.0
 	b._visto = []
 	await _cuadros(2)
-	comprobar(mal.is_empty(), "la barra de arriba se lee entera en los ocho idiomas y en cinco pantallas" + ("" if mal.is_empty() else ": %d no, como\n      %s" % [mal.size(), "\n      ".join(mal.slice(0, 8))]))
+	comprobar(mal.is_empty(), "la barra de arriba se lee entera en los nueve idiomas y en cinco pantallas" + ("" if mal.is_empty() else ": %d no, como\n      %s" % [mal.size(), "\n      ".join(mal.slice(0, 8))]))
 
 
 ## Lo de adentro queda igual de lejos de los dos lados en el panel, los informes y las noticias; y cuando hace falta la barra para correrlo, no se mueve ni se angosta.
@@ -1649,7 +1709,7 @@ func _datos_arriba() -> void:
 	await _cuadros(4)
 
 
-## «Vender» no cambia de lugar: en cada tipo de edificio y en los ocho idiomas, con y sin cada uno de los botones que van y vienen, con «Demoler» en su lugar, y cuando la obra
+## «Vender» no cambia de lugar: en cada tipo de edificio y en los nueve idiomas, con y sin cada uno de los botones que van y vienen, con «Demoler» en su lugar, y cuando la obra
 ## termina con el edificio elegido, y con el nombre de pueblo más largo. Las órdenes que hay se le dan al panel a mano; lo demás lo arma él.
 ## Y «Cancelar obra» se lee del tamaño de los demás.
 func _vender() -> void:
@@ -1753,7 +1813,7 @@ func _como_salio(edificio: int) -> void:
 		i.callar()
 
 
-## Un botón de los que tienen su lugar fijo, apagado: con lo que la simulación puede contestar a cada orden, el motivo se lee en los ocho idiomas o en ninguno.
+## Un botón de los que tienen su lugar fijo, apagado: con lo que la simulación puede contestar a cada orden, el motivo se lee en los nueve idiomas, y nada se achica para que entre: crece el botón.
 func _motivos_iguales() -> void:
 	var tenia := get_window().size
 	await _motivos_a(tenia)
@@ -1763,6 +1823,26 @@ func _motivos_iguales() -> void:
 		await _motivos_a(chica)
 	get_window().size = tenia
 	await _cuadros(4)
+	await _crece_y_vuelve()
+
+
+## Un botón que creció para su motivo: cuando el motivo se va conserva el alto mientras el mouse está en el panel, y después vuelve al suyo.
+func _crece_y_vuelve() -> void:
+	var v := VBoxContainer.new()
+	i._raiz.add_child(v)
+	v.size.x = TemaInterfaz.CONTENIDO
+	i.poner_idioma("de", false)      # «Höheres Wesen beschwören», con su motivo, crece en cualquier ventana
+	var g := PiezasInterfaz.new(v).fijos("g")
+	var altos := []
+	for motivo: String in [i.panel.motivo_de(Simulacion.ORDEN_INVOCAR_DIOS, Simulacion.MOTIVO_YA_HAY_UNO), "", ""]:
+		var b := g.boton("uno", {"texto": sim.nombre("b", Simulacion.ORDEN_INVOCAR_DIOS).get_slice("\n", 0), "motivo": motivo})
+		g.boton("otro", {"texto": "—"})
+		for k in 2:
+			g.seguir_reservas(altos.size() == 2)
+			await _cuadros(1)
+		altos.append(b.size.y)
+	v.queue_free()
+	comprobar(altos[0] > BotonInterfaz.alto_fijo and altos[1] == altos[0] and altos[2] == BotonInterfaz.alto_fijo, "un botón que creció para su motivo no se achica con el mouse en el panel, y después vuelve a su alto: %s" % [altos])
 
 
 func _motivos_a(tamano: Vector2i) -> void:
@@ -1783,7 +1863,8 @@ func _motivos_a(tamano: Vector2i) -> void:
 	var g := PiezasInterfaz.new(v).fijos("g")
 	var letra := 99.0                      # la más chica de un motivo, en puntos de la pantalla
 	var chicos := {}
-	var se_lee := {}                       # [texto, motivo] en inglés -> los idiomas en los que se lee y en los que no
+	var mirados := 0
+	var mal := []
 	for codigo: String in MenuInterfaz.IDIOMAS:
 		i.poner_idioma(codigo, false)
 		for caso: Array in CASOS:
@@ -1794,21 +1875,19 @@ func _motivos_a(tamano: Vector2i) -> void:
 				v.size.x = TemaInterfaz.CONTENIDO
 				await _cuadros(1)
 				b._achicar()
-				(se_lee.get_or_add([caso[0], motivo], {}).get_or_add(b._porque.visible, []) as Array).append(codigo)
-				if b._porque.visible:
-					var suya := b._porque.get_theme_font_size("font_size") * i.escala
-					letra = minf(letra, suya)
-					if suya < BotonInterfaz.SE_LEE - 1.5:
-						(chicos.get_or_add("%s: %s" % [dice, b.motivo], []) as Array).append(codigo)
-				if b._porque.visible and (b._caja.get_combined_minimum_size().y > b.size.y - 2.0 or b.size.y != BotonInterfaz.alto_fijo):
-					_sin_motivo["«%s», «%s» no entra" % [dice, b.motivo]] = " (%s)" % codigo
+				await _cuadros(1)
+				mirados += 1
+				var suya := b._porque.get_theme_font_size("font_size") * i.escala
+				letra = minf(letra, suya)
+				if suya < BotonInterfaz.SE_LEE - 0.1:
+					(chicos.get_or_add("%s: %s" % [dice, b.motivo], []) as Array).append(codigo)
+				if not b._porque.visible or b._caja.get_combined_minimum_size().y > b.size.y - 2.0:
+					mal.append("«%s», «%s», en %s" % [dice, b.motivo, codigo])
+				_que_se_mira = " (apagado, en %s, con la ventana de %s)" % [codigo, tamano]
+				_mirar_letra(b)
 	v.queue_free()
-	i.poner_idioma("en", false)
-	var mal := se_lee.keys().filter(func(k: Array) -> bool: return se_lee[k].size() > 1).map(func(k: Array) -> String:
-		return "«%s», «%s»: no en %s" % [sim.nombre("b", k[0]).get_slice("\n", 0), i.panel.motivo_de(k[0], k[1]) if k[1] is int else sim.texto(k[1]), ", ".join(se_lee[k][false])])
-	var nunca := se_lee.keys().filter(func(k: Array) -> bool: return not se_lee[k].has(true)).size()
 	comprobar(chicos.is_empty(), "en %d x %d, la letra más chica de un motivo es de %.1f puntos" % [tamano.x, tamano.y, letra] + ("" if chicos.is_empty() else ". Demasiado chicos: %s" % chicos))
-	comprobar(mal.is_empty() and se_lee.size() > 20, "de %d botones apagados, el motivo se lee en el botón en los ocho idiomas, salvo %d, que en ninguno" % [se_lee.size(), nunca] + ("" if mal.is_empty() else ". Distinto en %d:\n      %s" % [mal.size(), "\n      ".join(mal)]))
+	comprobar(mal.is_empty() and mirados > 160, "de %d botones apagados, en los nueve idiomas, se lee entero el motivo" % mirados + ("" if mal.is_empty() else ". No en %d:\n      %s" % [mal.size(), "\n      ".join(mal)]))
 
 
 ## Diplomacia: mientras se elige qué decir, el otro contesta o cambia la relación. Lo que se puede decir cambia, y lo que ya estaba no se corre.
@@ -2153,10 +2232,59 @@ func _mostrar(que: String, hacer: Callable) -> void:
 		for b: Node in hoja.find_children("*", "Button", true, false):
 			if b is BotonInterfaz:
 				_mirar_ayuda(b)
+				_mirar_letra(b)
 			if b is BotonInterfaz and b.is_visible_in_tree() and b._con_motivo and not b._porque.visible:
 				_sin_motivo["«%s», «%s»" % [b._texto.text.replace("\n", " "), b.motivo]] = _que_se_mira
 		if falta > 0.0 and corre.get_global_rect().size.y < get_viewport().get_visible_rect().size.y * 0.55:
 			_cortados.append("%s: %s, le faltan %.1f de %.1f" % [_que_se_mira, hoja.get_script().get_global_name(), falta, corre.size.y])
+
+
+## Al elegir algo sin nada elegido, el panel no se ve hasta que tiene su alto, y eso es enseguida.
+func _sin_tira(cosas: Array) -> void:
+	var mal := []
+	var tardan := 0
+	for c: Array in cosas:
+		i.eleccion.vaciar()
+		for k in 3:
+			i.dibujar(PanelInterfaz.CADA)
+			await _cuadros(1)
+		i.eleccion.elegir(c[0], [c[1]] as Array[int])
+		var desde := -1
+		for k in 4:
+			i.dibujar(PanelInterfaz.CADA)
+			await _cuadros(1)
+			if not i.panel.visible or i.panel.modulate.a < 1.0:
+				continue
+			if desde < 0:
+				desde = k
+			var corre := i.panel._corre
+			var entra := i.panel.get_viewport_rect().size.y - i.panel.position.y - PanelInterfaz.ARRIBA - PanelInterfaz.ABAJO
+			if corre.size.y < minf((corre.get_child(0) as Control).size.y, entra) - 1.0:
+				mal.append("%s, en el cuadro %d: mide %.0f de %.0f" % [i.nombre_de(c[1]), k, corre.size.y, (corre.get_child(0) as Control).size.y])
+		tardan = maxi(tardan, desde if desde >= 0 else 99)
+	i.eleccion.vaciar()
+	comprobar(mal.is_empty() and tardan <= 1, "al elegir algo sin nada elegido, el panel aparece con su alto, a lo sumo %d cuadro después, en %d paneles" % [tardan, cosas.size()] + ("" if mal.is_empty() else ". %d no, como: %s" % [mal.size(), "; ".join(mal.slice(0, 5))]))
+
+
+## Lo que dice ese botón se lee: ni su letra ni la del motivo son demasiado chicas, ninguna palabra queda partida, y todo entra en su alto.
+func _mirar_letra(b: BotonInterfaz) -> void:
+	if not b.is_visible_in_tree() or b._texto.text == "":
+		return
+	_botones_leidos += 1
+	var mide := b._texto.get_theme_font_size("font_size")
+	var del_motivo := b._porque.get_theme_font_size("font_size")
+	var mal := []
+	if mide < TemaInterfaz.CHICA:
+		mal.append("a %d" % mide)
+	if b._con_motivo and del_motivo < BotonInterfaz.letra_motivo:
+		mal.append("el motivo a %d" % del_motivo)
+	if b._texto.autowrap_mode != TextServer.AUTOWRAP_OFF and not b._entra_entera(b._texto.size.x + 1.0, mide):
+		mal.append("con una palabra partida")
+	if b._fijo and b._caja.get_combined_minimum_size().y > b.size.y - 2.0:
+		mal.append("no entra en su alto")
+	if mal:
+		var dice := b._texto.text.replace("\n", " / ") + (" (%s)" % b.motivo if b.motivo else "")
+		_letras_chicas["%s: «%s» %s" % [i.idioma, dice, ", ".join(mal)]] = _que_se_mira
 
 
 ## El recuadro de ayuda de ese botón entra en la pantalla, y no tapa el botón ni a los que tiene al lado.
@@ -2456,6 +2584,7 @@ func _automaticos_al_lado() -> bool:
 
 ## Lo elegido cambió de dueño con el panel abierto: cada botón está donde va a estar la próxima vez que se lo elija.
 func _como_recien_elegido(que: String) -> void:
+	await mover(get_viewport().get_visible_rect().size / 2.0)      # con el mouse en el panel, el botón que creció con su motivo no se achica: lo mira _crece_y_vuelve()
 	await _cuadros(12)
 	var asi := _lugares()
 	var clase := i.eleccion.clase
@@ -2466,7 +2595,7 @@ func _como_recien_elegido(que: String) -> void:
 	await _cuadros(12)
 	var va := _lugares()
 	var corridos := va.keys().filter(func(k: String) -> bool: return asi.get(k) != va[k])
-	comprobar(va.size() > 2 and corridos.is_empty() and asi.size() == va.size(), "%s, sus %d botones están en su lugar%s" % [que, va.size(), "" if corridos.is_empty() else ", menos " + ", ".join(corridos)])
+	comprobar(va.size() > 2 and corridos.is_empty() and asi.size() == va.size(), "%s, sus %d botones están en su lugar%s" % [que, va.size(), "" if corridos.is_empty() else ", menos " + ", ".join(corridos.map(func(k: String) -> String: return "%s (%s, y va en %s)" % [k, asi.get(k, "no se ve"), va[k]]))])
 
 
 ## Un pueblo independiente se rinde con su panel abierto, a fuerza de subvenciones.
@@ -2519,6 +2648,63 @@ func _toma_un_espia() -> void:
 	await _como_recien_elegido("cuando se lo toma")
 	await _pausa(false)
 	p.poner_velocidad(Partida3D.SIN_LIMITE)
+
+
+## Con la partida en pausa, el retrato de quien está elegido se mueve igual, y ningún otro: ni en la lista de quien va con él, ni en los informes, ni cuando no hay nadie elegido
+func _retratos_vivos() -> void:
+	await _pausa(true)
+	var vivas := {}                        # video -> una unidad que lo lleva
+	var quieta := 0
+	for u in filas(sim.unidades(), Simulacion.UNIDAD_CAMPOS):
+		if i.indice.esta(u[Simulacion.UNIDAD_ID]):
+			var ruta := RetratosInterfaz.vivo(u[Simulacion.UNIDAD_TIPO], Gente.aspecto(u, 0))
+			if ruta:
+				vivas[ruta] = u[Simulacion.UNIDAD_ID]
+			else:
+				quieta = u[Simulacion.UNIDAD_ID]
+	if not comprobar(vivas.size() > 1, "hay gente de %d retratos distintos" % vivas.size()):
+		return
+	var andando := func() -> Array: return i.find_children("*", "VideoStreamPlayer", true, false).filter(func(v: Node) -> bool: return v.stream != null and not v.is_queued_for_deletion())
+	var mal := []
+	for ruta: String in vivas:
+		i.eleccion.elegir("u", [vivas[ruta]] as Array[int])
+		i.dibujar(PanelInterfaz.CADA)
+		if andando.call().any(func(v: RetratoVivo) -> bool: return v.ruta != ruta):
+			mal.append("%s: sigue el de antes" % ruta.get_file())
+		var limite := Time.get_ticks_msec() + 5000      # por reloj: sin ventana, 400 cuadros pueden ser menos que lo que tarda en asomar
+		while Time.get_ticks_msec() < limite and not (andando.call() and andando.call()[0]._donde.asoma == 1.0):
+			await _cuadros(1)
+		var hay: Array = andando.call()
+		if hay.size() != 1 or hay[0].ruta != ruta or not hay[0].is_playing() or hay[0]._donde.vivo == null or hay[0]._donde.asoma < 1.0:
+			mal.append("%s: %s" % [ruta.get_file(), hay.map(func(v: RetratoVivo) -> String: return "%s %s %.2f" % [v.ruta.get_file(), v.is_playing(), v._donde.asoma])] + " (está %s, elegidas %s)" % [i.indice.esta(vivas[ruta]), i.eleccion.ids])
+			continue
+		var iba: float = hay[0].stream_position
+		i.panel.ensuciar()                 # se arma de nuevo: tiene que seguir por donde iba
+		i.dibujar(PanelInterfaz.CADA)
+		limite = Time.get_ticks_msec() + 1000
+		await _cuadros(3)
+		while Time.get_ticks_msec() < limite and andando.call() == hay and hay[0].stream_position == iba:
+			await _cuadros(1)
+		if andando.call() != hay or hay[0].stream_position <= iba:
+			mal.append("%s: al armar el panel de nuevo volvió a empezar" % ruta.get_file())
+	comprobar(mal.is_empty(), "de los %d retratos vivos se mueve sólo el de quien está elegido%s" % [vivas.size(), "" if mal.is_empty() else ": no, como " + "; ".join(mal.slice(0, 8))])
+	i.eleccion.elegir("u", Array(vivas.values(), TYPE_INT, "", null))
+	i.dibujar(PanelInterfaz.CADA)
+	await _cuadros(60)
+	comprobar(andando.call().size() <= 1, "con varias elegidas se mueve uno solo")
+	if quieta:
+		i.eleccion.elegir("u", [quieta] as Array[int])
+		i.dibujar(PanelInterfaz.CADA)
+		await _cuadros(60)
+		comprobar(andando.call().is_empty(), "un arma o un barco, quieto")
+	i.eleccion.elegir("u", [vivas.values()[0]] as Array[int])
+	i.dibujar(PanelInterfaz.CADA)
+	await _cuadros(60)
+	i.eleccion.vaciar()
+	i.dibujar(PanelInterfaz.CADA)
+	await _cuadros(2)
+	comprobar(andando.call().is_empty(), "y sin nadie elegido no queda ninguno cargado")
+	await _pausa(false)
 
 
 ## Un barco con gente y ruta, con el panel bajado para ver lo que lleva: entra a un puerto, donde su panel es más corto, y al salir sigue bajado.
@@ -3497,6 +3683,13 @@ func _sucesion() -> void:
 	var con_etnia := i.avisos.quien_hereda(h) + GenteInterfaz.PUNTO + sim.texto("persona%d" % h[Simulacion.HEREDERO_RAZA])
 	comprobar(con_etnia in _textos(i.avisos), "y el cartel dice %s" % con_etnia)
 	var alto: float = i.avisos._corona.size.y
+	comprobar(i.avisos._corona_queda < AvisosInterfaz.CORONA_DURA and buscar("heredero0") != null, "el cartel grande cuenta el tiempo que le queda")
+	i.avisos._corona_queda = 0.2
+	await _cuadros(20)
+	comprobar(buscar("heredero0") == null and i.avisos._corona.visible, "si no se lo toca, a los 20 segundos se achica solo")
+	await apretar("achicar_corona", "abrirlo de nuevo")
+	await _cuadros(4)
+	comprobar(buscar("heredero0") != null and i.avisos._corona_queda == INF, "y abierto a mano ya no se achica solo")
 	await apretar("achicar_corona", "achicar el cartel")
 	await _cuadros(4)
 	if carpeta:
@@ -3975,6 +4168,13 @@ func _elegir(cosas: String) -> void:
 			i.panel.ensuciar()
 			await _cuadros(12)
 			continue
+		if que.begins_with("nace:"):           # nace:e12, los tres primeros cuadros del panel, sin nada elegido antes
+			i.eleccion.vaciar()
+			await _cuadros(12)
+			i.eleccion.elegir(que.substr(5, 1), [i.indice.id_de(que.substr(5, 1), int(que.substr(6)))] as Array[int])
+			for k in 3:
+				await _guardar("%s-%d" % [que.replace(":", "-"), k])
+			continue
 		if que == "registro":                  # todas las noticias, F9
 			i.avisos.abrir_registro()
 			await _cuadros(75)                 # se rehacen una vez por segundo
@@ -4014,4 +4214,4 @@ func _elegir(cosas: String) -> void:
 		if carpeta:
 			await _guardar(que.replace(":", "-"))
 	if carpeta:
-		get_tree().quit()
+		Entidades3D.salir(get_tree())

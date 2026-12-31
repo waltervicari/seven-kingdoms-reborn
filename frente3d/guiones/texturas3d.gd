@@ -6,7 +6,7 @@
 # interfaz (paneles, menús, láminas, retratos, fotos, cursor): se recorta con medidas fijas, y a la mitad los marcos quedan corridos y sin filete (G-108). Por eso
 # se nombran las carpetas que sí, las DEL_MUNDO: una nueva queda entera hasta que se la sume acá. Lo comprueba probar niveles3d.
 # Las de la gente (arte/personas) van aparte: con las diez etnias enteras, el juego pasaría de 1 GB. En la media van todas a la mitad (825 MB); en la alta,
-# enteras la piel, que son las caras, y el color de la ropa y del pelo (933).
+# entero sólo el color de la piel, la ropa y el pelo: el relieve y el brillo, a la mitad, no se distinguen ni de cerca.
 #
 # Lo llama nitidez3d.gd al cambiar el nivel, y cada tanto en la baja, por lo que se haya cargado después. GPL-3.0-or-later. Parte de 7k-moderno.
 class_name Texturas3D
@@ -28,7 +28,7 @@ static func a_la_mitad(ruta: String) -> bool:
 	if Nivel3D.de("texturas_a_la_mitad"):
 		return true
 	var cuales: int = Nivel3D.de("personas_a_la_mitad") if ruta.begins_with(PERSONAS) else 0
-	return cuales == 2 or cuales == 1 and not ("_piel" in ruta or "_color" in ruta)
+	return cuales == 2 or cuales == 1 and not "_color" in ruta
 
 
 static func es_del_mundo(ruta: String) -> bool:

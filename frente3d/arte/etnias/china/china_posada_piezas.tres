@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=7 format=3]
+
+[ext_resource type="Shader" path="res://sombreadores/edificio_piezas.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/normandos/normando_color.webp" id="2"]
+[ext_resource type="Texture2D" path="res://arte/normandos/normando_normal.webp" id="3"]
+[ext_resource type="Texture2D" path="res://arte/normandos/normando_orm.webp" id="4"]
+[ext_resource type="Texture2D" path="res://arte/etnias/china/china_posada_propio.webp" id="5"]
+[ext_resource type="Texture2D" path="res://arte/obra/grietas.png" id="6"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/atlas_color = ExtResource("2")
+shader_parameter/atlas_normal = ExtResource("3")
+shader_parameter/atlas_orm = ExtResource("4")
+shader_parameter/propio = ExtResource("5")
+shader_parameter/grietas = ExtResource("6")

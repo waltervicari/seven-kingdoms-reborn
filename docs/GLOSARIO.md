@@ -70,7 +70,7 @@ Español: neutro latinoamericano, de tú, sin voseo ni "vosotros". Alemán: con 
 | Tile / Button | Botón | Schaltfläche | para el jugador son lo mismo |
 | Troop / Commander | Tropa / Comandante | Trupp / Befehlshaber | |
 | Leader (de una unidad) | Líder | Anführer | en español, nunca "jefe". Si le falta Leadership: "tiene muy poco liderazgo", "die Führung … ist zu niedrig" |
-| Sortie / Withdraw / At Ease / Alert | Desplegar / Replegar / Descanso / Alerta | Ausrücken / Zurückziehen / Rührt euch / Alarmbereitschaft | |
+| Sortie / Withdraw / At Ease / Alert | Desplegar / Replegar / Descanso / Alerta | Ausrücken / Zurückziehen / Rührt euch / Alarmbereit | "Alarmbereitschaft" no entra en un botón con letra legible |
 | Promote / Demote / Disband | Ascender / Degradar / Licenciar | Befördern / Degradieren / Entlassen | |
 | Honor, Honors | Honores | Auszeichnen | |
 | Mercenary / Hire | Mercenario / Contratar | Söldner / Anwerben (caravanas: Anheuern) | |
@@ -142,6 +142,15 @@ Sólo los que faltaban en el catálogo, o decían otra cosa. En lo demás manda 
 | Maya (general, rey, pergamino) | ru | el pueblo detrás: Генерал майя, Свиток Власти майя | «майя» no se declina ni va delante |
 | Lightning Axe | ru | Топор молний | «молниеносный» es «rapidísimo» |
 | uNkulunkulu | ru | Ункулункулу | con mayúscula, como los demás dioses |
+| Factory / War Factory | ru | Завод / Военный завод | el nombre del botón; en las noticias y las lecciones decía también «фабрика» |
+| Inn | ru | Постоялый двор | el nombre del botón; decía también «гостиница» |
+| Tower of Science | ru | Башня знаний | el nombre del botón; decía también «Научный центр» y «Башня науки» |
+| Kingdom (en noticias y mensajes) | ru | королевство %s, declinando «королевство» | el nombre del rey no se declina: «захвачен королевством Haakon», no «захвачен Haakon» |
+| Doink / Droog / Ick / Holgh | ru | Доинков / Друков / Иков / Холгов en genitivo plural | terminan en consonante dura: -ов, no -ей |
+| Factory / War Factory / Inn / Tower of Science / Seat of Power | fr | Fabrique / Manufacture d'Armes / Taverne / Tour du Savoir / Temple du Pouvoir | los nombres de los botones; las lecciones decían también usine, auberge, tour de la science y siège du pouvoir |
+| Seat of Power | pl | Świątynia Bóstw | decía también «Świątynia Bóstwa» y «Siedziba Bóstwa» |
+| Research (habilidad) | ru | Наука | decía «Исследство», que no existe; «Исследование» no entra en la posada (91 px y hay 84) |
+| Sow Dissent (tarea del espía) | ru / pt_BR / eo | Раздор / Discórdia / Malkonsento | un sustantivo, como en español: con el verbo no entra en los 90 px del panel del pueblo |
 | Isis | pl | Isis, no «Izyda» | así dicen el botón y la Enciclopedia |
 
 ### La Enciclopedia
@@ -178,3 +187,68 @@ Las armas, los ataques y los títulos que se tradujeron para sus láminas.
 | Power Attack | Attaque puissante | Potężny atak | Мощная атака | Potenca Atako |
 | Berserker Attack | Attaque de berserker | Atak w szale | Атака берсерка | Berserka Atako |
 | Combat Level required | Niveau de combat requis | Wymagany poziom walki | Нужный боевой навык | Necesa Batala Nivelo |
+
+## Italiano
+
+Con «tu»; las acciones, en infinitivo o sustantivo, salvo las fórmulas cortas de siempre (Annulla, Continua, Accetta, Imposta).
+
+| Inglés | Italiano | Nota |
+|---|---|---|
+| Kingdom | Regno | |
+| Village | Villaggio | |
+| Peasants | Contadini | |
+| Loyalty | Lealtà | |
+| Resistance | Resistenza | |
+| Reputation | Reputazione | |
+| Fort | Forte | |
+| Seat of Power | Sede del Potere | |
+| Tower of Science | Torre della Scienza | |
+| War Factory | Fabbrica bellica | |
+| Inn | Locanda | |
+| Market | Mercato | |
+| Harbor | Porto | |
+| General / King / Soldier / Spy | Generale / Re / Soldato / Spia | |
+| Caravan | Carovana | |
+| Leadership | Comando | |
+| Clay / Copper / Iron | Argilla / Rame / Ferro | |
+| Scroll of Power | Pergamena del Potere | |
+| Greater Being | Essere Superiore | |
+| Fryhtan(s) | Fryhtan (sin plural) | |
+| Settle | Insediare | |
+| Recruit (acción) | Reclutare | |
+| Train | Addestrare | |
+| Collect Tax | Riscuotere tasse | |
+| Grant (dinero a un pueblo) | Sussidio | |
+| Trade Treaty | Trattato commerciale (abrev. Trattato comm.) | |
+| Hit Points | Punti ferita | |
+| Catapult / Ballista / Cannon | Catapulta / Balista / Cannone | |
+| Spitfire / Porcupine / Unicorn (armas) | Lanciafiamme / Porcospino / Unicorno | |
+| Skill | Abilità (abrev. Abil.) | |
+| Villagers | Abitanti | |
+| Factory / Mine / Lair | Fabbrica / Miniera / Tana | |
+| Combat | Combattimento (abrev. Combattim.) | la palabra entera no entra en los paneles |
+| Trader / Transport / Caravel / Galleon | Mercantile / Trasporto / Caravella / Galeone | |
+| Miner / Worker / Construction Worker / Scientist / Prayer | Minatore / Operaio / Costruttore / Scienziato / Fedele | "Prayer" es quien reza en la Sede del poder |
+| Mining / Manufacture / Construction / Research / Spying / Praying | Estrazione / Produzione / Costruzione / Ricerca / Spionaggio / Preghiera | habilidades |
+| Sleep / Sow Dissent / Counter-Spy | Dormiente / Sobillare / Controspia | tareas del espía |
+| Sortie / Withdraw | Sortita / Ritirata | |
+| Hire / Capture / Bribe / Honors | Ingaggiare / Conquistare / Tangente (acción: Corrompere, Offrire tangente) / Onorificenza | |
+| Friendly / Alliance treaty | Trattato di amicizia / di alleanza | |
+| War / Tense / Neutral / Friendly / Alliance | Guerra / Tensione / Neutrale / Amicizia / Alleanza | estado diplomático |
+| Raw Materials / Finished Goods | Materie prime / Prodotti finiti | |
+| Stop (caravanas y barcos) | Tappa | |
+| Lord of Healing / Mind Turner / Djini | Gran Guaritore / Dominamenti / Genio | cortos: el campo tiene 118 px; los demás Seres superiores quedan igual, salvo Dragón y Fénix (Drago, Fenice) |
+| All High X / X Ordo (Fryhtans) | Sommo X / Ordo X | |
+| Structure / Building | Edificio | una sola palabra para las dos |
+| Spy Cloak | Copertura | el color con que se hace pasar por otro reino |
+| Mark I, II, III | Mark I, II, III | no se traduce, tampoco en las lecciones |
+| Link / Linking distance | Collegamento / distanza di collegamento | cortar: tagliare |
+| Hall of Fame / Credits / Training / Scenario | Albo d'oro / Crediti / Lezioni / Scenari | menú principal |
+| Retire / Surrender | Lascia il trono (en las frases, ritirarsi) / Arrendersi | «Ritirata» es el botón de las tropas |
+| Clear (mercado) / Remove (parada) | Svuota / Elimina | |
+| Tile / Button | pulsante | |
+| Mouse / Shift / Enter / Del | mouse / Maiusc / Invio / Canc | |
+| Fog of War / Random Events | Nebbia di guerra / Eventi casuali | |
+| Norman / Maya / Greek / Viking / Persian / Chinese / Japanese / Egyptian / Mughul / Zulu | normanno / maya / greco / vichingo / persiano / cinese / giapponese / egizio / moghul / zulu | iniciales de los pergaminos: Gi (Giapponese) y Gr (Greco), Ma (Maya) y Mo (Moghul) |
+| Khopesh / Assegai / Scimitar / Broadsword / Crossbow | Khopesh / Zagaglia / Scimitarra / Spada larga / Balestra | Enciclopedia |
+| Kingdom of X | Regno di X | con mayúscula ante el nombre del rey; si no, regno. Re y Generale, siempre con mayúscula |

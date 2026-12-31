@@ -219,6 +219,33 @@ void foto_baja(int recno, int motivo)
 		se_fueron.push_back({ e->id, recno, motivo });
 }
 
+static std::vector<SimLicenciada> licenciaron;		// lo mismo, con las unidades
+
+const SimUnidad *foto_unidad(int recno)
+{
+	for( const SimUnidad &u : unidades )
+		if( u.recno == recno )
+			return &u;
+	return NULL;
+}
+
+void foto_licenciada(int recno)
+{
+	const SimUnidad *u = foto_unidad(recno);
+	if( u && std::none_of(licenciaron.begin(), licenciaron.end(), [=](const SimLicenciada &l) { return l.id == u->id; }) )
+		licenciaron.push_back({ u->id, recno });
+}
+
+static std::vector<SimAsustada> asustaron;
+
+// Lo que pasa entre dos reinos ajenos no se cuenta: el jugador no lo sabría
+void foto_asustada(int recno, int dios)
+{
+	const SimUnidad *u = foto_unidad(recno), *d = foto_unidad(dios);
+	if( u && d && (!jugador || u->reino == jugador || d->reino == jugador) )
+		asustaron.push_back({ u->id, d->id });
+}
+
 // ------------------------------------------------------------------ móviles
 
 // Qué cuadro de su animación muestra y cuántos tiene, como Sprite::cur_sprite_frame. Parada puede arrastrar un
@@ -803,6 +830,9 @@ void foto_empezar(bool alturaExacta)
 	leer_paleta();
 	edificios.clear();
 	se_fueron.clear();
+	unidades.clear();
+	licenciaron.clear();
+	asustaron.clear();
 	primera = true;
 }
 
@@ -821,6 +851,10 @@ const SimFoto *foto_sacar()
 	sacar_mapa();
 	bajas.swap(se_fueron);
 	se_fueron.clear();
+	licenciadas.swap(licenciaron);
+	licenciaron.clear();
+	asustadas.swap(asustaron);
+	asustaron.clear();
 	sacar_unidades();
 	sacar_edificios();
 	sacar_pueblos();

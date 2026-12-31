@@ -10,7 +10,11 @@ static func armar(menu: MenuInterfaz) -> void:
 	var h := menu.piedra
 	var i := menu.i
 	h.losa("tablero", TABLERO, {"radios": Vector2(1.5, 1.5), "canto": 3.6, "alto": 1.2, "filete": 1.2, "hilo": 5.6, "sombra": 6.0, "tono": Color(0.95, 0.925, 0.88)})
-	h.imagen("logo", Rect2(302, 109, 196, 76.5), "logo")
+	const LOGO := Rect2(310, 109, 180, 70.3)      # el de la portada, con su chapa en la misma punta: que no llegue al primer botón
+	const DE_LA_PORTADA := Rect2(168, 0, 466, 182)
+	const TALLA := 180.0 / 466.0
+	h.imagen("logo", LOGO, "logo")
+	h.imagen("apellido", Rect2(LOGO.position + (MenuPortada.CHAPA.position - DE_LA_PORTADA.position) * TALLA, MenuPortada.CHAPA.size * TALLA), "reborn")
 	var ctrl := menu._t("tecla_ctrl") + "+" if i.teclado.modo == "moderno" else ""
 	var manda: bool = i.indice.jugador > 0
 	var filas := [["opciones", "opciones", "O", menu.abrir.bind("opciones")], ["guardar", "guardar", ctrl + "S", menu.abrir.bind("guardar")], ["cargar", "cargar", "L", menu.abrir.bind("cargar")],
@@ -58,4 +62,4 @@ static func _al_menu(menu: MenuInterfaz) -> void:
 
 
 static func _salir(menu: MenuInterfaz) -> void:
-	menu.preguntar(menu._t("pregunta_salir"), func() -> void: menu.get_tree().quit(), menu.abrir)
+	menu.preguntar(menu._t("pregunta_salir"), func() -> void: Entidades3D.salir(menu.get_tree()), menu.abrir)

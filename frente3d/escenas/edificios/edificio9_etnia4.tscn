@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/vikinga/vikinga_puerto.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/vikinga/vikinga_puerto_lejos.glb" id="3"]
+[ext_resource type="Script" path="res://guiones/antorcha.gd" id="4"]
+[ext_resource type="Material" path="res://arte/normandos/llama.tres" id="5"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="piezas_guion"]
+[ext_resource type="Material" path="res://arte/etnias/vikinga/vikinga_puerto_piezas.tres" id="piezas_material"]
+
+[sub_resource type="QuadMesh" id="llama"]
+material = ExtResource("5")
+size = Vector2(0.56, 0.8)
+center_offset = Vector3(0, 0.33, 0)
+
+[sub_resource type="QuadMesh" id="lengua"]
+material = ExtResource("5")
+size = Vector2(0.42, 0.48)
+center_offset = Vector3(0, 0.19, 0)
+
+[node name="PuertoVikinga" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("3")
+alto = 0.95
+alto_obra = 0.35
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Trabajando" type="Node3D" parent="."]
+
+[node name="Fuego1" type="Node3D" parent="Trabajando"]
+position = Vector3(-0.675, 0.605, 1.085)
+script = ExtResource("4")
+energia = 1.3
+
+[node name="Llama" type="MeshInstance3D" parent="Trabajando/Fuego1"]
+sorting_offset = 100.0
+cast_shadow = 0
+mesh = SubResource("llama")
+
+[node name="Lengua" type="MeshInstance3D" parent="Trabajando/Fuego1"]
+position = Vector3(0.05, 0, 0.05)
+sorting_offset = 101.0
+cast_shadow = 0
+mesh = SubResource("lengua")
+
+[node name="Luz" type="OmniLight3D" parent="Trabajando/Fuego1"]
+position = Vector3(0, 0.22, 0)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 1.3
+light_specular = 0.3
+omni_range = 1.7
+omni_attenuation = 1.4
+
+[node name="Fuego2" type="Node3D" parent="Trabajando"]
+position = Vector3(0.675, 0.605, 1.085)
+script = ExtResource("4")
+energia = 1.3
+
+[node name="Llama" type="MeshInstance3D" parent="Trabajando/Fuego2"]
+sorting_offset = 100.0
+cast_shadow = 0
+mesh = SubResource("llama")
+
+[node name="Lengua" type="MeshInstance3D" parent="Trabajando/Fuego2"]
+position = Vector3(-0.05, 0, 0.05)
+sorting_offset = 101.0
+cast_shadow = 0
+mesh = SubResource("lengua")
+
+[node name="Luz" type="OmniLight3D" parent="Trabajando/Fuego2"]
+position = Vector3(0, 0.22, 0)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 1.3
+light_specular = 0.3
+omni_range = 1.7
+omni_attenuation = 1.4
+
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("piezas_guion")
+datos = "res://arte/etnias/vikinga/vikinga_puerto_piezas"
+material = ExtResource("piezas_material")

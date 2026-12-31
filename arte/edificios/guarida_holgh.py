@@ -308,4 +308,7 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("guarida_holgh", armar, (1024, 1024), 13, salida=taller.COMUNES)
+    import guarida_holgh_obra
+    import guaridas_formas
+    taller.sacar("guarida_holgh", armar, (1024, 1024), 13, salida=taller.COMUNES,
+                 obras=taller.con_obra({"guarida_holgh": guarida_holgh_obra}, sys.modules[__name__], guaridas_formas, O))

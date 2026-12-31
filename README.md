@@ -27,10 +27,12 @@ When a new version comes out, the main menu shows a button. If you accept, the g
 - Ten nations, each with its own houses, buildings, clothing and faces, plus their gods, the monsters and their lairs.
 - Buildings go up in stages and collapse when they are destroyed.
 - Every menu, panel, report and encyclopedia page, in the style of the original.
-- English, Spanish, German, French, Polish, Brazilian Portuguese, Russian and Esperanto.
+- English, Spanish, German, French, Italian, Polish, Brazilian Portuguese, Russian and Esperanto.
 - Opens saved games of the original 2.15.7.
 
-**Known limits of this version:** network play and the original 2D view (from the options menu) are only in the Linux version. The original music has a separate licence and is not included; if you have it, copy its `MUSIC` folder next to your saved games and the game will play it.
+- Local network games for up to seven people, with Windows and Linux together. Everyone needs the same version, and UDP ports 19255 and 19383 open.
+
+**Known limits of this version:** the original 2D view (from the options menu) is only in the Linux version. The original music has a separate licence and is not included; if you have it, copy its `MUSIC` folder next to your saved games and the game will play it.
 
 ## Build it
 

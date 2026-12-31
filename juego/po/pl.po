@@ -3951,7 +3951,7 @@ msgstr "%s zasiadł na tronie jako nowy władca Królestwa %s %s."
 #, c-format
 msgid "Your Seat of Power near %s has been destroyed by %s's Kingdom%s."
 msgstr ""
-"Twoja Świątynia Bóstwa blisko %s została zniszczona przez Królestwo %sa %s."
+"Twoja Świątynia Bóstw blisko %s została zniszczona przez Królestwo %sa %s."
 
 #: src/ONEWSENG.cpp:557
 #, c-format
@@ -3998,7 +3998,7 @@ msgstr "Twój Port blisko %s został zniszczony przez Królestwo %sa%s."
 #: src/ONEWSENG.cpp:570
 #, c-format
 msgid "Your Seat of Power near %s has been destroyed by Rebels."
-msgstr "Twoja Świątynia Bóstwa blisko %s została zniszczona przez Rebeliantów."
+msgstr "Twoja Świątynia Bóstw blisko %s została zniszczona przez Rebeliantów."
 
 #: src/ONEWSENG.cpp:571
 #, c-format
@@ -4044,7 +4044,7 @@ msgstr "Twój Port blisko %s został zniszczony przez Rebeliantów."
 #: src/ONEWSENG.cpp:584
 #, c-format
 msgid "Your Seat of Power near %s has been destroyed by Fryhtans."
-msgstr "Twoja Świątynia Bóstwa blisko %s została zniszczona przez Stwory."
+msgstr "Twoja Świątynia Bóstw blisko %s została zniszczona przez Stwory."
 
 #: src/ONEWSENG.cpp:585
 #, c-format
@@ -4090,7 +4090,7 @@ msgstr "Twój Port blisko %s został zniszczony przez Stwory."
 #: src/ONEWSENG.cpp:598
 #, c-format
 msgid "Your Seat of Power near %s has been destroyed."
-msgstr "Twoja Świątynia Bóstwa blisko %s została zniszczona."
+msgstr "Twoja Świątynia Bóstw blisko %s została zniszczona."
 
 #: src/ONEWSENG.cpp:599
 #, c-format
@@ -4138,7 +4138,7 @@ msgstr "Twój Port blisko %s został zniszczony."
 msgid ""
 "Your Seat of Power near %s has been captured by a spy from %s's Kingdom%s."
 msgstr ""
-"Twoja Świątynia Bóstwa blisko %s została przejęta przez szpiega z Królestwa "
+"Twoja Świątynia Bóstw blisko %s została przejęta przez szpiega z Królestwa "
 "%s %s."
 
 #: src/ONEWSENG.cpp:653
@@ -4194,7 +4194,7 @@ msgstr "Twój Port blisko %s został przejęty przez szpiega z Królestwa %s %s.
 #, c-format
 msgid "Your Seat of Power near %s has been captured by %s's Kingdom%s."
 msgstr ""
-"Twoja Świątynia Bóstwa blisko %s została przejęta przez Królestwo %sa%s."
+"Twoja Świątynia Bóstw blisko %s została przejęta przez Królestwo %sa%s."
 
 #: src/ONEWSENG.cpp:667
 #, c-format
@@ -4496,8 +4496,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Seat of Power "
 "near %s in %s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Świątyni Bóstwa "
-"blisko %s w Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Świątyni Bóstw blisko %s w "
+"Królestwie %sa%s."
 
 #: src/ONEWSENG.cpp:959
 #, c-format
@@ -4505,8 +4505,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Factory near %s "
 "in %s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Fabryce blisko %s "
-"w Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Fabryce blisko %s w Królestwie "
+"%sa%s."
 
 #: src/ONEWSENG.cpp:960
 #, c-format
@@ -4514,8 +4514,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Inn near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Gospodzie blisko "
-"%s w Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Gospodzie blisko %s w "
+"Królestwie %sa%s."
 
 #: src/ONEWSENG.cpp:961
 #, c-format
@@ -4523,8 +4523,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Market near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Rynku blisko %s w "
-"Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Rynku blisko %s w Królestwie "
+"%sa%s."
 
 #: src/ONEWSENG.cpp:962
 #, c-format
@@ -4532,8 +4532,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fort near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Forcie blisko %s "
-"w Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Forcie blisko %s w Królestwie "
+"%sa%s."
 
 #: src/ONEWSENG.cpp:963
 #, c-format
@@ -4541,8 +4541,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Mine near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Kopalni blisko %s "
-"w Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Kopalni blisko %s w Królestwie "
+"%sa%s."
 
 #: src/ONEWSENG.cpp:964
 #, c-format
@@ -4550,8 +4550,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Tower of Science "
 "near %s in %s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Wieży Nauki "
-"blisko %s w Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Wieży Nauki blisko %s w "
+"Królestwie %sa%s."
 
 #: src/ONEWSENG.cpp:965
 #, c-format
@@ -4559,8 +4559,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a War Factory near "
 "%s in %s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Fabryce Wojennej "
-"blisko %s w Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Fabryce Wojennej blisko %s w "
+"Królestwie %sa%s."
 
 #: src/ONEWSENG.cpp:966
 #, c-format
@@ -4568,8 +4568,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Harbor near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Porcie blisko %s "
-"w Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Porcie blisko %s w Królestwie "
+"%sa%s."
 
 #: src/ONEWSENG.cpp:967
 #, c-format
@@ -4577,8 +4577,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fryhtan Lair near "
 "%s in %s's Kingdom%s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Leżu Potworów "
-"blisko %s w Królestwie %sa%s."
+"Twój szpieg został zdemaskowany i stracony w Leżu Potworów blisko %s w "
+"Królestwie %sa%s."
 
 #. TRANSLATORS: Your spy has been exposed and executed on his mission to a <Firm> near <Town>.
 #: src/ONEWSENG.cpp:972
@@ -4587,7 +4587,7 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Seat of Power "
 "near %s."
 msgstr ""
-"Twój szpieg został zdemaskowany i stracony podczas misji w Świątyni Bóstwa "
+"Twój szpieg został zdemaskowany i stracony podczas misji w Świątyni Bóstw "
 "blisko %s."
 
 #: src/ONEWSENG.cpp:973
@@ -4697,7 +4697,7 @@ msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Seat of "
 "Power near %s."
 msgstr ""
-"Szpieg z Królestwa %sa%s został odkryty i stracony w Świątyni Bóstwa blisko "
+"Szpieg z Królestwa %sa%s został odkryty i stracony w Świątyni Bóstw blisko "
 "%s."
 
 #: src/ONEWSENG.cpp:1055
@@ -4948,7 +4948,7 @@ msgstr "Twoi Naukowcy zakończyli badania nad Jednorożcem."
 #: src/ONEWSENG.cpp:1354
 #, c-format
 msgid "Your Seat of Power near %s has been destroyed by lightning."
-msgstr "Twoja Świątynia Bóstwa blisko %s została zniszczona przez piorun."
+msgstr "Twoja Świątynia Bóstw blisko %s została zniszczona przez piorun."
 
 #: src/ONEWSENG.cpp:1355
 #, c-format
@@ -4994,7 +4994,7 @@ msgstr "Twój Port blisko %s został zniszczony przez piorun."
 #: src/ONEWSENG.cpp:1368
 #, c-format
 msgid "Your Seat of Power near %s has been struck by lightning."
-msgstr "Twoja Świątynia Bóstwa blisko %s została trafiona przez piorun."
+msgstr "Twoja Świątynia Bóstw blisko %s została trafiona przez piorun."
 
 #: src/ONEWSENG.cpp:1369
 #, c-format
@@ -5039,7 +5039,7 @@ msgstr "Twój Port blisko %s został trafiony przez piorun."
 #. TRANSLATORS: Your <Firm> has been destroyed by lightning.
 #: src/ONEWSENG.cpp:1382
 msgid "Your Seat of Power has been destroyed by lightning."
-msgstr "Twoja Świątynia Bóstwa została zniszczona przez piorun."
+msgstr "Twoja Świątynia Bóstw została zniszczona przez piorun."
 
 #: src/ONEWSENG.cpp:1383
 msgid "Your Factory has been destroyed by lightning."
@@ -5076,7 +5076,7 @@ msgstr "Twój Port został zniszczony przez piorun."
 #. TRANSLATORS: Your <Firm> has been struck by lightning.
 #: src/ONEWSENG.cpp:1396
 msgid "Your Seat of Power has been struck by lightning."
-msgstr "Twoja Świątynia Bóstwa została trafiona przez piorun."
+msgstr "Twoja Świątynia Bóstw została trafiona przez piorun."
 
 #: src/ONEWSENG.cpp:1397
 msgid "Your Factory has been struck by lightning."
@@ -5296,7 +5296,7 @@ msgid ""
 "Your Seat of Power near %s has fallen into disrepair due to the lack of "
 "maintenance funds."
 msgstr ""
-"Twoja Świątynia Bóstwa blisko %s uległa zniszczeniu z powodu braku funduszy "
+"Twoja Świątynia Bóstw blisko %s uległa zniszczeniu z powodu braku funduszy "
 "na utrzymanie."
 
 #: src/ONEWSENG.cpp:1686
@@ -7584,8 +7584,8 @@ msgid ""
 "You refuse to join an embargo on trade with %s's Kingdom%s as requested by "
 "%s's Kingdom%s."
 msgstr ""
-"Odmówiłeś przyłączenia się do embarga na towary z Królestwa %sa%s, o które "
-"prosiło Królestwo %sa%s."
+"Odmówiłeś przystąpienia do embarga wobec Królestwa %sa%s, o które prosiło "
+"Królestwo %sa%s."
 
 #. TRANSLATORS: You offer <Amount> for the throne of <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:1269
@@ -8530,7 +8530,7 @@ msgid ""
 "do not need to select the enemy target as the commander is the only possible "
 "one."
 msgstr ""
-"Szpieg w Forcie lub Świątyni Bóstwa będzie mógł dokonać zamachu na wrogiego "
+"Szpieg w Forcie lub Świątyni Bóstw będzie mógł dokonać zamachu na wrogiego "
 "dowódcę, czy to generała, czy króla. Aby to zrobić, kliknij budynek, "
 "następnie przycisk Menu Szpiega, a potem przycisk Zamach. Nie musisz "
 "wybierać celu, ponieważ może nim być tylko dowódca."
@@ -8946,6 +8946,10 @@ msgid ""
 msgstr ""
 "Najpłynniejsza: mniej trawy, prostsze cienie i woda. Dla starszych "
 "komputerów."
+
+#: ../frente3d/puente/sim/textos.cpp:97
+msgid "Preparing the graphics for your PC..."
+msgstr "Przygotowywanie grafiki dla twojego komputera..."
 
 #: ../frente3d/puente/sim/textos.cpp:97
 msgid "Measuring your PC to choose the graphics quality..."
@@ -10507,7 +10511,7 @@ msgid ""
 msgstr ""
 "Po co więc atakować Leże Stworów? Zgromadzone są w nich spore skarby, "
 "największym z nich jest Zwój Mocy dzięki któremu będziesz mógł zbudować "
-"Świątynie Bóstwa. "
+"Świątynie Bóstw. "
 
 # data/RESOURCE/TUT_TEXT/00003-8FRYHTAN.TXT:11
 msgid ""
@@ -11857,7 +11861,7 @@ msgid ""
 "so that they may gather in prayer and Invoke the Greater Being who helped "
 "the people in ages past. "
 msgstr ""
-"Aby Świątynia Bóstwa była używana, musi ona otworzyć swoje wrota dla "
+"Aby Świątynia Bóstw była używana, musi ona otworzyć swoje wrota dla "
 "wiernych, aby mogli gromadzić się w modlitwie i Wyznawać Bóstwo, która "
 "pomagało nacji w minionych epokach. "
 
@@ -12583,7 +12587,7 @@ msgid ""
 "building and then on the Assassinate Button. You do not need to select the "
 "enemy target as the commander is the only possible one. "
 msgstr ""
-"Szpieg w Forcie lub Świątyni Bóstwa będzie mógł dokonać zamachu na wrogiego "
+"Szpieg w Forcie lub Świątyni Bóstw będzie mógł dokonać zamachu na wrogiego "
 "dowódcę, czy to generała, czy króla. Aby to zrobić, kliknij na budynku, a "
 "następnie na przycisk Zamach. Nie musisz wybierać celu przeciwnika, ponieważ "
 "dowódca jest jedynym możliwym. "
@@ -13601,7 +13605,7 @@ msgid ""
 "This tile is disabled until you have enough praying points to make "
 "invocation possible. "
 msgstr ""
-"Przywołuje to Bóstwo, która pojawi się nad twoją Siedzibą Bóstwa. Ten "
+"Przywołuje to Bóstwo, która pojawi się nad twoją Świątynią Bóstw. Ten "
 "przycisk jest wyłączony, dopóki nie masz wystarczająco dużo punktów "
 "modlitwy. "
 
@@ -13743,8 +13747,8 @@ msgid ""
 "Power. For each honor, the unit's loyalty increases by 10 points. This is "
 "disabled for the King. "
 msgstr ""
-"To przyznaje odznaczenie wybranemu Dowódcy lub wyznawcy w Siedzibie Bóstwa. "
-"Z każdym odznaczeniem lojalność jednostki wzrasta o 10 punktów. "
+"To przyznaje odznaczenie wybranemu Dowódcy lub wyznawcy w Świątyni Bóstw. Z "
+"każdym odznaczeniem lojalność jednostki wzrasta o 10 punktów. "
 
 # data/RESOURCE/HELP.RES:177
 msgid "Sail out of Harbor"

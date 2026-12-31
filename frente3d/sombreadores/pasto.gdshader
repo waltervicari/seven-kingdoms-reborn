@@ -89,10 +89,12 @@ void vertex() {
 		vec3 p = INSTANCE_CUSTOM.x < 0.30 ? vec3(0.62, 0.60, 0.50) : (INSTANCE_CUSTOM.x < 0.75 ? vec3(0.66, 0.47, 0.05) : vec3(0.30, 0.20, 0.44));
 		c = mix(vec3(0.80, 0.55, 0.06), p, COLOR.r);
 	}
+	c = mix(c, c * vec3(0.66, 0.70, 0.68) + vec3(0.012, 0.014, 0.015) * COLOR.r, lluvia);      // mojado: más oscuro, y la punta brilla
 	if (nieve > 0.0) {      // con los mismos manchones que el suelo (terreno.gdshader): ahí se hunde, y lo que asoma queda blanco
-		float deja = se_junta(um), frio = nieve * deja, tapada = capa_de_nieve(deja, donde_nieva(o.xz, alt.z, zon.b));
+		float deja = se_junta(um), donde = donde_nieva(o.xz, alt.z, zon.b), tapada = capa_de_nieve(deja, donde);
 		POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(w.x, w.y - 0.07 * tapada * tapada * e, w.z, 1.0));
-		c = mix(c, mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))) * vec3(0.96, 1.0, 1.06), NIEVE, 0.24), 0.42 * frio);
+		c = invernar(c, min(nieve * 1.7, 1.0));
+		c = mix(c, NIEVE * 0.94, escarcha(deja, donde) * smoothstep(0.35, 1.0, COLOR.r + (a - 0.5) * 0.5) * 0.42 * smoothstep(-0.34, -0.20, alt.x));      // en las puntas; en lo que flota en el agua, no
 		c = mix(c, NIEVE * mix(0.80, 1.05, COLOR.r), smoothstep(0.35, 0.95, tapada + (a - 0.5) * 0.35) * (suelto ? 0.55 : 0.90));      // en el borde asoman las briznas
 	}
 	color = c;

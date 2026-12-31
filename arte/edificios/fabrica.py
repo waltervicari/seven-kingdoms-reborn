@@ -12,7 +12,7 @@ cuenta que lo mueven. En la fragua del fondo se calienta el hierro; la pluma, co
 
 Todo se arma derecho, con el frente al sur, y la matriz BASE lo gira y lo lleva a su lugar. Cada parte es una función de este módulo, con la malla
 primero, y cada piedra, viga, tabla y tablilla va suelta: así las reconocen la obra y el derrumbe (docs/obra-y-derrumbe.md).
-GPL-3.0-or-later. Parte de 7k-moderno.
+La obra y el derrumbe, en fabrica_obra.py. GPL-3.0-or-later. Parte de 7k-moderno.
 """
 import math
 import pathlib
@@ -1000,5 +1000,7 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("fabrica", armar, (1024, 1024), 4, lugares={"gira_z_rueda": tuple(BASE @ RUEDA)}, salida=taller.COMUNES)
+    import fabrica_obra
+    taller.sacar("fabrica", armar, (1024, 1024), 4, lugares={"gira_z_rueda": tuple(BASE @ RUEDA)}, salida=taller.COMUNES,
+                 obras=taller.con_obra({"fabrica": fabrica_obra}, sys.modules[__name__], O, ob))
     taller.anotar("edificios/edificio2.tscn", LUGARES)

@@ -25,6 +25,7 @@ var _adentro := Control.new()
 var _reino := LetraMenu.new()
 var _color := Control.new()
 var _valores := {}
+var _fecha_puesta := []        # qué dice, y en cuánto lugar
 var _cambios := {}
 var _cajas := {}               # los contenedores de cada cosa
 var _pausa: BotonBarra
@@ -238,6 +239,21 @@ func velocidad() -> void:
 			"tocar": func() -> void: i.p.poner_velocidad(0)})
 
 
+# En algunos idiomas, con el mes más largo, no entra en su columna: ésa, un poco más chica
+func _poner_fecha(dice: String) -> void:
+	var l: Label = _valores.fecha
+	var c: Control = _cajas.fecha
+	if _fecha_puesta == [dice, c.size.x]:
+		return
+	_fecha_puesta = [dice, c.size.x]
+	l.text = dice
+	var letra := GRANDE
+	l.add_theme_font_size_override("font_size", letra)
+	while letra > TemaInterfaz.CHICA and c.get_combined_minimum_size().x > c.size.x - 2.0:
+		letra -= 1
+		l.add_theme_font_size_override("font_size", letra)
+
+
 func mirar(delta: float) -> void:
 	for k in _globos.size():
 		_globos[k].hundido = i.minimapa.modo == k
@@ -251,7 +267,7 @@ func mirar(delta: float) -> void:
 	if _desde < 0.25:
 		return
 	_desde = 0.0
-	_valores.fecha.text = i.sim.nombre("c", 0)
+	_poner_fecha(i.sim.nombre("c", 0))
 	for k in _reportes.size():
 		_reportes[k].visible = i.reportes.se_puede(k + 1)
 		if _reportes[k].button_pressed != (i.reportes.cual == k + 1):

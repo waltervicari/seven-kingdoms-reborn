@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwt2i3g45fdjt"
-path.bptc="res://.godot/imported/edificio3_r6.webp-8261496ce33f10b0e2b04b64b2865bc3.bptc.ctex"
+uid="uid://buew3bwy2rsnf"
+path="res://.godot/imported/edificio3_r6.webp-8261496ce33f10b0e2b04b64b2865bc3.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://arte/interfaz/edificios/edificio3_r6.webp"
-dest_files=["res://.godot/imported/edificio3_r6.webp-8261496ce33f10b0e2b04b64b2865bc3.bptc.ctex"]
+dest_files=["res://.godot/imported/edificio3_r6.webp-8261496ce33f10b0e2b04b64b2865bc3.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=1
+compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

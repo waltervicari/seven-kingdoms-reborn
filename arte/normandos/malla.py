@@ -1012,6 +1012,13 @@ class Malla:
         if hasattr(otra, "A"):
             s.A = getattr(s, "A", []) + otra.A
 
+    def sumar(s, otra):
+        """Suma otra malla ya cerrada, con sus paños: queda como si se hubieran hecho juntas."""
+        b = len(s.P)
+        s.pegar(otra)
+        s.G += otra.G
+        s.paneles += [([(a + b, c + b, d + b) for a, c, d in ts], {i + b: p for i, p in q.items()}, w, h) for ts, q, w, h in otra.paneles]
+
     def deformar(s, amp=0.02, esc=1.6, sem=0.0, vertical=0.5, inclina=(0, 0)):
         """Tuerce todo junto con ruido suave: nada queda a escuadra y no se abren juntas."""
         for i, p in enumerate(s.P):

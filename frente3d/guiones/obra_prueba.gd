@@ -16,6 +16,7 @@
 #       pausa SEGUNDOS                en pausa; después sigue
 #       destruido | vendido | cancelado    y espera a que avise que terminó
 #       encima                        construyen encima: apura al que se va y empieza otro ahí mismo. "destruido;espera 1;encima;obra 0 .4 6"
+#   --agua=1    para el puerto: la orilla al fondo, el agua a -0,12 y el lecho a -0,87
 #   --mundo=1   en el paisaje de la propuesta, con relieve, pasto y tropa: usa el edificio que ya está ahí. --luz=mediodia o dorada
 #   --sinpolvo=1  para ver el derrumbe
 #   --costo=ARCHIVO.json   en vez de todo eso, mide cuánto cuesta: ver _costo(). Con --contra=ESCENA compara el edificio quieto con otro.
@@ -51,6 +52,8 @@ func _ready() -> void:
 		_al_mundo()
 	else:
 		_poner(int(_a.get("reino", "1")))
+	if _a.has("agua"):
+		_al_agua()
 	_escuchar()
 	for o: String in String(_a.get("guion", "obra 0 1 12")).split(";", false):
 		_cola.append(o.strip_edges().split(" ", false))
@@ -71,6 +74,23 @@ func _poner(reino: int) -> void:
 		for n: Node3D in edificio.find_children("*", "Node3D", true, false):
 			if n is Antorcha or n is GPUParticles3D or n.name == "bandera":
 				n.visible = false
+
+
+func _al_agua() -> void:
+	$Piso.position = Vector3(0, 0, -31.55)      # la tierra, hasta la orilla
+	for q: Array in [[-0.87, Color(0.55, 0.47, 0.33), 1.0], [-0.12, Color(0.10, 0.27, 0.36, 0.72), 0.15]]:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = q[1]
+		mat.roughness = q[2]
+		mat.metallic_specular = 0.05
+		if q[1].a < 1.0:
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var n := MeshInstance3D.new()
+		n.mesh = PlaneMesh.new()
+		n.mesh.size = Vector2(60, 60)
+		n.material_override = mat
+		n.position = Vector3(0, q[0], 28.3)
+		add_child(n)
 
 
 func _escuchar() -> void:

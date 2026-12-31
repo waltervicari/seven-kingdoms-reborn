@@ -59,6 +59,7 @@ static const LanguageInfo language_array[LanguageMenu::LANGUAGE_COUNT] =
 	{ "pt_BR", "Portugu\303\252s (Brasil)" },
 	{ "ru",    "\320\240\321\203\321\201\321\201\320\272\320\270\320\271" },
 	{ "eo",    "Esperanto" },
+	{ "it",    "Italiano" },
 };
 
 //------- Define constant -------//
@@ -72,6 +73,7 @@ enum { LIST_WIDTH=217,
 
 enum { ROW_X1=LIST_X1+(LIST_WIDTH-STONE_BUTTON_WIDTH)/2,
        ROW_TOP=48,				// from the top of the list
+       ROW_HEIGHT=(LIST_HEIGHT-ROW_TOP-9)/LanguageMenu::LANGUAGE_COUNT,		// 31: lower than a stone button, so that all of them fit
        ROW_X2=ROW_X1+STONE_BUTTON_WIDTH-1 };
 
 enum { GLOBE_SIZE=35 };
@@ -92,6 +94,8 @@ LanguageMenu language_menu;
 static const char*	current_name();
 static void		copy_back(int srcX1, int srcY1, int srcX2, int srcY2, int x, int y);
 static void		put_name(int x, int y, const char* name);
+static void		put_row(int x, int y);
+static void		put_row_frame(int x, int y);
 static void		put_globe(int x, int y);
 
 
@@ -197,10 +201,10 @@ void LanguageMenu::disp(int needRepaint)
 
 	for( int i=0 ; i<LANGUAGE_COUNT ; i++ )
 	{
-		int y1 = list_y1+ROW_TOP+i*STONE_BUTTON_HEIGHT, y2 = y1+STONE_BUTTON_HEIGHT-1;
+		int y1 = list_y1+ROW_TOP+i*ROW_HEIGHT, y2 = y1+ROW_HEIGHT-1;
 
-		put_stone_button(ROW_X1, y1);
-		put_name(ROW_X1, y1, language_array[i].name);
+		put_row(ROW_X1, y1);
+		label_text.put(ROW_X1+4, y1+2, ROW_X2-8, y2-4, language_array[i].name, LABEL_BUTTON);
 
 		if( !locale_res.has_language(language_array[i].code) )
 			vga_back.adjust_brightness(ROW_X1, y1, ROW_X2, y2, -8);
@@ -208,7 +212,7 @@ void LanguageMenu::disp(int needRepaint)
 		else if( pressed_id >= 0 ? i==pressed_id : !strcmp(language_array[i].code, locale_res.language) )
 		{
 			vga_back.adjust_brightness(ROW_X1, y1, ROW_X2, y2, -2);
-			image_interface.put_back(ROW_X1, y1, "MENU-DWN");
+			put_row_frame(ROW_X1, y1);
 		}
 	}
 
@@ -242,9 +246,9 @@ int LanguageMenu::detect()
 
 	for( int i=0 ; i<LANGUAGE_COUNT ; i++ )
 	{
-		int y1 = list_y1+ROW_TOP+i*STONE_BUTTON_HEIGHT;
+		int y1 = list_y1+ROW_TOP+i*ROW_HEIGHT;
 
-		if( mouse.single_click(ROW_X1, y1, ROW_X2, y1+STONE_BUTTON_HEIGHT-1)
+		if( mouse.single_click(ROW_X1, y1, ROW_X2, y1+ROW_HEIGHT-1)
 			&& locale_res.has_language(language_array[i].code) )
 		{
 			pressed_id = i;
@@ -420,6 +424,31 @@ static void copy_back(int srcX1, int srcY1, int srcX2, int srcY2, int x, int y)
 void put_stone_button(int x, int y)
 {
 	put_piece(image_interface, "GAMEMENU", 90, 229, 259, 262, x, y);
+}
+
+
+// The same button without some of the lines of its middle, to be as high as a row of the list.
+
+static void put_row(int x, int y)
+{
+	enum { TOP=ROW_HEIGHT/2, BOTTOM=ROW_HEIGHT-TOP };
+
+	put_piece(image_interface, "GAMEMENU", 90, 229, 259, 229+TOP-1, x, y);
+	put_piece(image_interface, "GAMEMENU", 90, 262-BOTTOM+1, 259, 262, x, y+TOP);
+}
+
+
+// The frame of a button that is pressed, cut in the same way.
+
+static void put_row_frame(int x, int y)
+{
+	enum { TOP=ROW_HEIGHT/2, BOTTOM=ROW_HEIGHT-TOP };
+
+	char* bitmap = image_interface.get_ptr("MENU-DWN");
+	int width = *(short*) bitmap, height = *((short*) bitmap + 1);
+
+	vga_back.put_bitmap_area_trans(x, y, bitmap, 0, 0, width-1, TOP-1);
+	vga_back.put_bitmap_area_trans(x, y+ROW_HEIGHT-height, bitmap, 0, height-BOTTOM, width-1, height-1);
 }
 
 

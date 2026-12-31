@@ -1,7 +1,7 @@
 // Jugar con otras personas. Es la red del 2D, sin sus pantallas: los mismos mensajes (MpLobbyMsg.h) y en el mismo orden que Game::multi_player_game() y
 // Game::mp_select_option() (OGAMEMP.cpp), y ya jugando, lo que hacen Sys::yield() y Sys::main_loop(). Cada PC corre la partida entera, y sólo viajan las órdenes.
 // GPL-3.0-or-later.
-// Con SIN_RED (Windows, que todavía no tiene enet) las funciones están pero dicen que no hay: al final.
+// Con SIN_RED (sin enet) las funciones están pero dicen que no hay: al final.
 
 #include "interno.h"
 

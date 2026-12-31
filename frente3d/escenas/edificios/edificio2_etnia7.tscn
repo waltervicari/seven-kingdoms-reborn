@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/japonesa/japonesa_fabrica.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/japonesa/japonesa_fabrica_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://escenas/antorcha.tscn" id="5"]
+[ext_resource type="Shader" path="res://sombreadores/fuego.gdshader" id="6"]
+[ext_resource type="Texture2D" path="res://arte/normandos/humo_color.webp" id="7"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="piezas_guion"]
+[ext_resource type="Material" path="res://arte/etnias/japonesa/japonesa_fabrica_piezas.tres" id="piezas_material"]
+
+[sub_resource type="Gradient" id="tono"]
+offsets = PackedFloat32Array(0, 0.1, 0.45, 1)
+colors = PackedColorArray(0.13, 0.12, 0.11, 0, 0.17, 0.16, 0.15, 0.62, 0.34, 0.33, 0.32, 0.34, 0.55, 0.54, 0.53, 0)
+
+[sub_resource type="GradientTexture1D" id="tono_tex"]
+gradient = SubResource("tono")
+
+[sub_resource type="Curve" id="crece"]
+_data = [Vector2(0, 0.24), 0.0, 1.2, 0, 0, Vector2(1, 1), 0.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="crece_tex"]
+curve = SubResource("crece")
+
+[sub_resource type="ParticleProcessMaterial" id="proceso"]
+emission_shape = 1
+emission_sphere_radius = 0.04
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0.22, 1, -0.1)
+spread = 8.0
+initial_velocity_min = 0.26
+initial_velocity_max = 0.36
+angular_velocity_min = -18.0
+angular_velocity_max = 18.0
+gravity = Vector3(0.07, 0.015, -0.03)
+scale_min = 0.8
+scale_max = 1.25
+scale_curve = SubResource("crece_tex")
+color_ramp = SubResource("tono_tex")
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("7")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="copo"]
+material = SubResource("mat")
+size = Vector2(0.72, 0.72)
+
+[sub_resource type="ShaderMaterial" id="fuego"]
+shader = ExtResource("6")
+
+[sub_resource type="QuadMesh" id="llamas"]
+material = SubResource("fuego")
+size = Vector2(0.26, 0.26)
+center_offset = Vector3(0, 0.1, 0)
+
+[node name="Fabrica" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("3")
+alto = 1.9
+vueltas = 0.14
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Trabajando" type="Node3D" parent="."]
+
+[node name="Humo1" parent="Trabajando" instance=ExtResource("4")]
+position = Vector3(-0.426, 2.420, 1.178)
+amount = 20
+process_material = SubResource("proceso")
+draw_pass_1 = SubResource("copo")
+
+[node name="Humo2" parent="Trabajando" instance=ExtResource("4")]
+position = Vector3(1.255, 2.000, 0.430)
+amount = 20
+process_material = SubResource("proceso")
+draw_pass_1 = SubResource("copo")
+
+[node name="Fragua" parent="Trabajando" instance=ExtResource("5")]
+position = Vector3(0.790, 0.315, -0.233)
+
+[node name="FuegoFragua" type="MeshInstance3D" parent="Trabajando"]
+position = Vector3(0.790, 0.315, -0.233)
+cast_shadow = 0
+mesh = SubResource("llamas")
+
+[node name="Horno" parent="Trabajando" instance=ExtResource("5")]
+position = Vector3(-1.122, 0.130, 0.623)
+
+[node name="FuegoHorno" type="MeshInstance3D" parent="Trabajando"]
+position = Vector3(-1.122, 0.130, 0.623)
+cast_shadow = 0
+mesh = SubResource("llamas")
+
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("piezas_guion")
+datos = "res://arte/etnias/japonesa/japonesa_fabrica_piezas"
+material = ExtResource("piezas_material")

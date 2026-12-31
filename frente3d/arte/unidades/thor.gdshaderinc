@@ -4,6 +4,7 @@
 // CUSTOM0 y CUSTOM1 = huesos y pesos; COLOR = el reino. INSTANCE_CUSTOM.w = cuánto se fue ya. reloj y golpe los pone thor3d.gd: así, en pausa, las runas también se detienen.
 // GPL-3.0-or-later. Parte de 7k-moderno.
 #include "../normandos/huesos.gdshaderinc"
+#include "../../sombreadores/dios_contra_la_camara.gdshaderinc"
 #include "../normandos/tintes.gdshaderinc"
 
 uniform sampler2D suyo_color : source_color, FILTRO, repeat_enable;
@@ -34,6 +35,7 @@ float ruido3(vec3 p) {
 }
 
 void vertex() {
+	se_deja_ver = dios_se_deja_ver(MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	quieto = VERTEX;
 	mat4 m = piel(floor(CUSTOM0 * 255.0 + 0.5), CUSTOM1, INSTANCE_CUSTOM);
 	VERTEX = (m * vec4(VERTEX, 1.0)).xyz;
@@ -49,6 +51,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (contra_la_camara(FRAGCOORD.xy)) { discard; }
 	vec4 p = texture(propio, UV);
 	cual = p.b;
 #ifdef SIN_NUBE

@@ -30,9 +30,9 @@ G = 3.9               # casilleros por segundo al cuadrado: algo menos que lo re
 TOLERA = .003         # casilleros: cuánto se puede apartar lo guardado de lo simulado. Con la cámara lo más cerca que va, menos de un píxel
 ANCHO = 1024          # puntos por renglón de la textura: PZ_ANCHO, en piezas.gdshaderinc
 RAPIDO = (2.4, 1.3)   # casilleros por segundo: de costado y para arriba
-DENSIDAD = {"piedra": 2.4, "revoque": 1.6, "madera": .7, "teja": 1.5, "metal": 5.0, "tela": .3, "tierra": 1.5, "hueco": .1, "planta": .1}
+DENSIDAD = {"piedra": 2.4, "revoque": 1.6, "madera": .7, "teja": 1.5, "metal": 5.0, "tela": .3, "tierra": 1.5, "hueco": .1, "planta": .1, "hueso": 1.5, "barro": 1.7, "nieve": .5, "cuero": .9}
 # cuánto aguanta una unión, en veces el peso de la pieza más pesada de las dos
-AGUANTE = {"piedra": 130.0, "revoque": 50.0, "madera": 420.0, "teja": 70.0, "metal": 400.0, "tela": 200.0, "tierra": 10.0}
+AGUANTE = {"piedra": 130.0, "revoque": 50.0, "madera": 420.0, "teja": 70.0, "metal": 400.0, "tela": 200.0, "tierra": 10.0, "hueso": 260.0, "barro": 60.0, "nieve": 35.0, "cuero": 220.0}
 
 
 def agrupar(ed, minimo=2.2e-4, tejas=(.24, .17)):
@@ -119,6 +119,8 @@ def _forma(ed, ps, achica=.86):
             q.append(m.P[i])
             if e:
                 q.append(m.P[i] - p.n * e)
+        if p.fondo:
+            q.append(p.fondo)
     lo = V([min(p[e] for p in q) for e in range(3)])
     hi = V([max(p[e] for p in q) for e in range(3)])
     c = sum(q, V((0, 0, 0))) / len(q)
@@ -146,10 +148,98 @@ def _casco(nombre, pts):
     return me, vol
 
 
+def _acostar(P):
+    """El giro más corto que deja acostado algo chato o largo: lo más fino, para arriba. Lo que es parejo queda como está."""
+    q = P - P.mean(0)
+    w, v = np.linalg.eigh(q.T @ q / len(q))
+    if w[0] > .25 * w[1]:
+        if w[1] > .25 * w[2]:
+            return Quaternion()
+        largo = V(v[:, 2])                         # un palo: el largo, al ras
+        return largo.rotation_difference(V((largo.x, largo.y, 0)).normalized()) if V((largo.x, largo.y)).length > .05 else Quaternion((1, 0, 0), math.pi / 2)
+    n = V(v[:, 0])
+    return n.rotation_difference(ARRIBA if n.z >= 0 else -ARRIBA)
+
+
+class Ruina:
+    """Cómo quedó todo, para saber qué está apoyado en qué. de = {cuál: (puntos, triángulos)}, en casilleros y con z para arriba."""
+
+    def __init__(s, de, piso=0.0, tol=.04):
+        s.piso, s.tol = piso, tol
+        s.P, s.T, s.Q, s.arbol = {}, {}, {}, {}
+        for k, (P, T) in de.items():
+            s.poner(k, P, T)
+
+    def poner(s, k, P, T):
+        s.P[k], s.T[k] = P, T
+        t = np.array(T)
+        lados = [(P[t[:, a]] + P[t[:, b]]) / 2 for a, b in ((0, 1), (1, 2), (2, 0))]
+        s.Q[k] = np.unique(np.round(np.concatenate([P, P[t].mean(1), *lados]), 3), axis=0)
+        s.arbol[k] = BVHTree.FromPolygons(P.tolist(), T, all_triangles=True)
+
+    def _toca(s, a, b):
+        """A qué altura se tocan, lo más abajo; None si no."""
+        z = []
+        for i, j in ((a, b), (b, a)):
+            q = s.Q[i]
+            q = q[np.all(q > s.P[j].min(0) - s.tol, axis=1) & np.all(q < s.P[j].max(0) + s.tol, axis=1)]
+            z += [p[2] for p in q.tolist() if s.arbol[j].find_nearest(p, s.tol)[0] is not None]
+        if not z:
+            z = [float(max(s.P[a][list(s.T[a][i])][:, 2].min(), s.P[b][list(s.T[b][j])][:, 2].min())) for i, j in s.arbol[a].overlap(s.arbol[b])]
+        return min(z) if z else None
+
+    def sueltos(s, firmes=()):
+        """{cuál: a qué altura del piso está su punto más bajo} de lo que no se apoya en nada que llegue al piso. Lo que toca sólo por arriba de su medio cuelga: no cuenta."""
+        ks = list(s.P)
+        lo, hi = np.array([s.P[k].min(0) for k in ks]) - s.tol, np.array([s.P[k].max(0) for k in ks]) + s.tol
+        medio = (lo + hi)[:, 2] / 2
+        lleva = collections.defaultdict(list)
+        for a in range(len(ks)):
+            for b in np.nonzero(np.all(lo[a + 1:] < hi[a], axis=1) & np.all(hi[a + 1:] > lo[a], axis=1))[0] + a + 1:
+                z = s._toca(ks[a], ks[b])
+                if z is not None:
+                    if z < medio[a] + .02:
+                        lleva[b].append(a)
+                    if z < medio[b] + .02:
+                        lleva[a].append(b)
+        cola = [a for a in range(len(ks)) if lo[a, 2] < s.piso or ks[a] in firmes]
+        ya = set(cola)
+        while cola:
+            for b in lleva[cola.pop()]:
+                if b not in ya:
+                    ya.add(b)
+                    cola.append(b)
+        return {ks[a]: float(lo[a, 2] + s.tol - s.piso) for a in range(len(ks)) if a not in ya}
+
+    def cuanto_baja(s, P, T, en):
+        """Cuánto cae derecho eso hasta tocar el piso o alguno de esos."""
+        s.poner(None, P, T)
+        Q, arbol = s.Q.pop(None), s.arbol.pop(None)
+        s.P.pop(None), s.T.pop(None)
+        lo, hi = P.min(0), P.max(0)
+        d = float(lo[2]) - s.piso
+        for k in en:
+            a, b = s.P[k].min(0), s.P[k].max(0)
+            if a[0] > hi[0] or a[1] > hi[1] or b[0] < lo[0] or b[1] < lo[1] or a[2] > hi[2]:
+                continue
+            if s.arbol[k].overlap(arbol):
+                return 0.0
+            for q, otro, abajo in ((Q, s.arbol[k], -1), (s.Q[k], arbol, 1)):
+                for p in q.tolist():
+                    if (e := otro.ray_cast(p, (0, 0, abajo))[3]) is not None:
+                        d = min(d, e)
+        return max(0.0, d)
+
+
 class Derrumbe:
-    def __init__(s, ed, dura=4.0, piso_firme=.10, hasta=None, corral=None):
+    def __init__(s, ed, dura=4.0, piso_firme=.10, hasta=None, corral=None, tolera=False, agua=None, apoya=False):
         """hasta = sólo lo que ya está con ese avance: para el derrumbe de una obra que recién empieza. corral = (este y oeste, sur y norte): hasta dónde
-        puede rodar una piedra o una teja, desde el medio. Lo largo (un poste, una tabla) lo cruza: apoyado en una pared que no se ve, se notaría."""
+        puede rodar una piedra o una teja, desde el medio. Lo largo (un poste, una tabla) lo cruza: apoyado en una pared que no se ve, se notaría. tolera = un «voltea» que no
+        encuentra su palo avisa y no corta: en una variante puede ser una columna de tambores. agua = a qué altura está, si lo que cae cae al agua: los golpes
+        son de donde la cruza. apoya = al final, nada queda en el aire: ver _apoyar()."""
+        s.apoya = apoya
+        s.agua, piso_firme = agua, piso_firme + ed.piso
+        s.tolera = tolera
         s.ed, s.dura, s.hasta, s.corral = ed, dura, hasta, corral
         s.cuadros = round(dura * CPS) + 1
         s.cuerpos = getattr(ed, "cuerpos", None) or agrupar(ed)
@@ -196,7 +286,7 @@ class Derrumbe:
         me.from_pydata([(x, y, z) for z in (3, -3) for x, y in ((-90, -90), (90, -90), (90, 90), (-90, 90))], [],
                        [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
         piso = bpy.data.objects.new("piso", me)
-        piso.location.z = -3       # la caja de choque va centrada en el origen del objeto
+        piso.location.z = -3 + s.ed.piso * ESC       # la caja de choque va centrada en el origen del objeto
         esc.collection.objects.link(piso)
         cercos = []
         for lado in range(8) if s.corral else ():        # ocho tablas en ronda: contra un cuadrado, los escombros harían un cuadrado
@@ -318,6 +408,9 @@ class Derrumbe:
                 d = math.hypot(pie.x - donde[0], pie.y - donde[1])
                 if mejor is None or d < mejor[0]:
                     mejor = d, k, V((pie.x, pie.y, lo))
+        if mejor is None and s.tolera:
+            print(f"  OJO, voltea: en «{parte}» no hay ningún palo de más de un casillero; cae solo", flush=True)
+            return None, None
         if mejor is None:
             raise SystemExit(f"voltea: en «{parte}» no hay ningún palo de más de un casillero")
         return mejor[1:]
@@ -331,8 +424,9 @@ class Derrumbe:
              "revienta" caja, desde, lejos, dura  lo de esa caja sale despedido hacia afuera de 'desde' y deja el hueco: es lo que hace que lo de arriba se vuelque
              "empuja"  donde, fuerza, alcance, dura       un soplo desde ese punto, para que lo cortado haga lugar
              "suelta"  altura, en, salvo          rompe todo lo que siga pegado por encima de esa altura, a lo largo de 'en' segundos. 'salvo', ídem
-             "voltea"  parte, donde, hacia, dura, angulo      un palo parado (una lanza, un poste) se inclina sobre su pie hacia ese lado, cada vez más rápido, y desde
+             "voltea"  parte, donde, hacia, dura, angulo, con      un palo parado (una lanza, un poste) se inclina sobre su pie hacia ese lado, cada vez más rápido, y desde
                        ahí cae solo. donde = (x, y): de los cuerpos altos de esa parte, o de esa junta, el que tenga el pie más cerca
+             "hunde"   parte, baja, dura, hacia, angulo       lo que no se cae (una loma, el corazón de un cerro) se hunde bajo lo que tiene encima, y de paso se ladea
            Devuelve (cuadros, cuerpos, 7): corrimiento y cuaternión, en ejes de Blender."""
         s.armar(semilla)
         r = random.Random(semilla * 7 + 1)
@@ -355,13 +449,30 @@ class Derrumbe:
         U = np.array([tuple(p) for p in s.lugar_u])
         floja = np.full(len(s.uniones), 1e9)       # a qué segundo se afloja cada una
         hasta = np.ones(len(s.uniones))
-        cortes, sale, volteados = [], {}, {}
+        cortes, sale, volteados, hunden = [], {}, {}, {}
         for t, que, d in guion:
             if que == "voltea":
                 k, pie = s._palo(d["parte"], d["donde"])
+                if k is None:
+                    continue
                 h = V((*d["hacia"], 0)).normalized()
                 volteados[k] = (t, t + d.get("dura", .7), pie, ARRIBA.cross(h), d.get("angulo", .32))
+                if d.get("con"):               # lo que lleva puesto: su punta de hierro. Suelta de golpe y sin que nada la toque, se quedaba en el aire
+                    for _, a, b in s.uniones:
+                        o = b if a == k else a if b == k else None
+                        if o is not None and o not in s.firmes and any(p.parte and p.parte[0] in d["con"] for p in s.cuerpos[o]):
+                            volteados[o] = volteados[k]
+                            cortes.append((t, np.array([i for i, (_, a2, b2) in enumerate(s.uniones) if o in (a2, b2)], dtype=int)))
                 cortes.append((t, np.array([i for i, (_, a, b) in enumerate(s.uniones) if k in (a, b)], dtype=int)))
+            elif que == "hunde":
+                ks = [k for k in s.firmes if any(d["parte"] in (p.parte, p.parte and p.parte[0], p.junta) for p in s.cuerpos[k])]
+                if not ks:
+                    print(f"  OJO, hunde: no hay nada firme que se llame «{d['parte']}»", flush=True)
+                for k in ks:
+                    if s.estan[k]:
+                        h = V((*d.get("hacia", (0, -1)), 0)).normalized()
+                        hunden[k] = (t, d.get("dura", 1.5), d["baja"], ARRIBA.cross(h), d.get("angulo", 0))
+                        s.obs[k].rigid_body.kinematic = True
             elif que == "revienta":
                 lo, hi, o = V(d["caja"][0]), V(d["caja"][1]), V(d["desde"])
                 fuera = [k for k, c in enumerate(s.centro) if all(lo[e] <= c[e] <= hi[e] for e in range(3)) and k not in s.firmes and s.estan[k]]
@@ -430,6 +541,11 @@ class Derrumbe:
                 q = Quaternion(eje, ang * ((t - ini) / (fin - ini)) ** 2)
                 ob.location = (pie + q @ (s.centro[k] - pie)) * ESC
                 ob.rotation_quaternion = q
+            for k, (ini, dura, baja, eje, ang) in hunden.items():
+                e = min(1, max(0, (t - ini) / dura))
+                e = e * e * (3 - 2 * e)
+                s.obs[k].location = (s.centro[k] - ARRIBA * baja * e) * ESC
+                s.obs[k].rotation_quaternion = Quaternion(eje, ang * e)
             esc.frame_set(f + 1)
             for k, ob in enumerate(s.obs):
                 w = ob.matrix_world
@@ -479,7 +595,72 @@ class Derrumbe:
             F[-n + i] = F[-n + i - 1] + v
         q = F[:, :, 3:]
         F[:, :, 3:] = q / np.linalg.norm(q, axis=2, keepdims=True)
+        if s.agua is not None:                     # después de frenar: si no, el freno se come lo último que bajan
+            F[:, :, 2] -= s._al_fondo(F)
+        elif s.apoya:
+            s._apoyar(F)
         return F
+
+    def _en_su_lugar(s, k, lugar):
+        """Los puntos y los triángulos de un cuerpo, corrido y girado así (7 números), en casilleros."""
+        m, c = s.ed.m, np.array(tuple(s.centro[k]))
+        q, t = [], []
+        for p in s.cuerpos[k]:
+            num = {i: len(q) + j for j, i in enumerate(p.ids)}
+            q += [tuple(m.P[i]) for i in p.ids]
+            t += [tuple(num[i] for i in m.T[w]) for w in p.tris]
+        return (np.array(q) - c) @ np.array(Quaternion(lugar[3:]).to_matrix()).T + c + lugar[:3], t
+
+    def _apoyar(s, M):
+        """Lo que terminó sin nada debajo cae hasta tocar algo, y se acuesta. Pasa por tres cosas: lo que todavía venía cayendo cuando se acaba el tiempo, lo que
+        Bullet durmió arriba de una forma de choque (que es convexa: un arco sostiene en su hueco) y lo que quedó pegado a algo que se fue. Cambia M."""
+        F, piso = M[-1], s.ed.piso
+        hay = [k for k in range(len(s.cuerpos)) if s.estan[k]]
+        ruina = Ruina({k: s._en_su_lugar(k, F[k]) for k in hay}, piso)
+        firmes = {k for k in s.firmes if s.centro[k].z < piso + .15}
+
+        def baja(k, en):
+            """Lo acuesta y lo baja hasta que toque algo de 'en'."""
+            antes, P = F[k].copy(), ruina.P[k]
+            gira = _acostar(P)
+            a = antes.copy()
+            a[3:] = gira @ Quaternion(antes[3:])
+            a[:3] += P.mean(0) - s._en_su_lugar(k, a)[0].mean(0)      # gira sobre su medio, no sobre el centro de su forma
+            cuanto = ruina.cuanto_baja(*s._en_su_lugar(k, a), en)
+            a[2] -= cuanto
+            ruina.poner(k, *s._en_su_lugar(k, a))
+            # desde que se quedó quieto, o antes si no le alcanza el tiempo
+            n, lejos = len(M), np.linalg.norm(M[:, k, :3] - antes[None, :3], axis=1) > .02
+            quieto = int(np.nonzero(lejos)[0][-1]) + 1 if lejos.any() else 0
+            cae = max(.25, math.sqrt(2 * cuanto / G)) * CPS
+            ini = max(0.0, min(quieto, n - 2 - cae))
+            for f in range(int(ini), n):
+                e = min(1.0, max(0.0, (f - ini) / cae)) ** 2
+                M[f, k, :3] += (a[:3] - antes[:3]) * e
+                M[f, k, 3:] = Quaternion().slerp(gira, e) @ Quaternion(M[f, k, 3:])
+                if f and np.dot(M[f, k, 3:], M[f - 1, k, 3:]) < 0:
+                    M[f, k, 3:] *= -1
+
+        sueltos = ruina.sueltos(firmes)
+        quedan = set(hay) - set(sueltos)
+        for k in sorted(sueltos, key=lambda k: float(ruina.P[k][:, 2].min())):
+            baja(k, quedan)
+            quedan.add(k)
+        print(f"  apoyados: {len(sueltos)} cuerpos de {len(hay)} quedaban en el aire, el peor a {max(sueltos.values(), default=0):.2f}; ahora, "
+              f"{sum(v > .05 for v in ruina.sueltos(firmes).values())}", flush=True)
+
+    def _al_fondo(s, M, tarda=1.3, tapa=.06):
+        """En el agua, cuánto más bajar cada cuerpo para que al final ninguno asome: lo que quedó encima de los demás parecería flotar."""
+        m, n = s.ed.m, len(s.cuerpos)
+        baja = np.zeros(n)
+        for k, ps in enumerate(s.cuerpos):
+            if s.estan[k]:
+                c = np.array(tuple(s.centro[k]))
+                q = (np.array([tuple(m.P[i]) for p in ps for i in p.ids]) - c) @ np.array(Quaternion(M[-1, k, 3:]).to_matrix()).T + c + M[-1, k, :3]
+                baja[k] = max(0.0, q[:, 2].max() - s.agua + tapa)
+        p = np.clip((np.arange(len(M)) - (len(M) - 1 - tarda * CPS)) / (tarda * CPS), 0, 1)
+        print(f"  al fondo: {int((baja > 0).sum())} cuerpos de {n} asomaban del agua; el que más baja, {baja.max():.2f}", flush=True)
+        return (p * p * (3 - 2 * p))[:, None] * baja[None]
 
     def _para_adentro(s, M, tarda=1.6, margen=.15):
         """Con corral, cuánto correr cada cuerpo en cada cuadro para que al final ninguna punta quede más afuera: una lanza de tres casilleros y medio
@@ -536,6 +717,10 @@ class Derrumbe:
         for f in range(1, len(v)):
             frena = np.maximum(0, np.linalg.norm(v[f - 1], axis=1) - np.linalg.norm(v[f], axis=1))
             e = frena * m ** .5
+            e[list(s.firmes)] = 0          # lo que se hunde no golpea
+            if s.agua is not None:         # al agua: la salpicadura es de donde la cruza, y abajo no se ve nada
+                cruza = (P[f, :, 2] > s.agua) & (P[f + 1, :, 2] <= s.agua)
+                e = np.where(cruza, np.linalg.norm(v[f], axis=1) * m ** .5, np.where(P[f, :, 2] < s.agua + .02, 0, e))
             grupos = collections.defaultdict(lambda: [0.0, V((0, 0, 0)), collections.Counter(), []])
             corrido = np.linalg.norm(M[f, :, :3], axis=1)       # acomodarse en el lugar no es un golpe
             for k in np.nonzero((e > .25) & (corrido > .10))[0].tolist():
@@ -547,7 +732,7 @@ class Derrumbe:
                 g[3].append(k)
             for g in grupos.values():
                 if g[0] > minimo:
-                    r.append([f / CPS, *(g[1] / g[0]), g[0], g[2].most_common(1)[0][0], s.cuando_hay(g[3], [e[k] for k in g[3]])])
+                    r.append([f / CPS, *(g[1] / g[0]), g[0], "agua" if s.agua is not None and (g[1] / g[0]).z < s.agua + .12 else g[2].most_common(1)[0][0], s.cuando_hay(g[3], [e[k] for k in g[3]])])
         return r
 
     def apoyos(s, M, tol=.035):
@@ -588,7 +773,7 @@ class Derrumbe:
         turno = [s.turno(k) for k in range(n)]
         mejor, cola = [9.0] * n, []
         for k in range(n):
-            if piso[k] < tol or k in s.firmes:
+            if piso[k] < s.ed.piso + tol or k in s.firmes:
                 mejor[k] = 0.0
                 heapq.heappush(cola, (0.0, k))
         while cola:
@@ -604,7 +789,7 @@ class Derrumbe:
         r = []
         for k in range(n):
             f = np.nonzero(lejos[:, k])[0]
-            r.append((0.0 if mejor[k] > 8 or mejor[k] <= turno[k] else mejor[k], max(0.0, piso[k] - .004), (f[-1] + 1) / CPS if len(f) else 0.0))
+            r.append((0.0 if mejor[k] > 8 or mejor[k] <= turno[k] else mejor[k], max(0.0, piso[k] - s.ed.piso - .004), (f[-1] + 1) / CPS if len(f) else 0.0))
         return r
 
     def radios(s):

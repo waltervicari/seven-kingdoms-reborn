@@ -4483,7 +4483,7 @@ msgid ""
 "near %s in %s's Kingdom%s."
 msgstr ""
 "Tu espía ha sido descubierto y ejecutado en una sede del poder cerca de %s, "
-"en el reino de %s%s."
+"reino de %s%s."
 
 #: src/ONEWSENG.cpp:959
 #, c-format
@@ -4491,8 +4491,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Factory near %s "
 "in %s's Kingdom%s."
 msgstr ""
-"Tu espía ha sido descubierto y ejecutado en una fábrica cerca de %s, en el "
-"reino de %s%s."
+"Tu espía ha sido descubierto y ejecutado en una fábrica cerca de %s, reino "
+"de %s%s."
 
 #: src/ONEWSENG.cpp:960
 #, c-format
@@ -4500,8 +4500,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Inn near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Tu espía ha sido descubierto y ejecutado en una posada cerca de %s, en el "
-"reino de %s%s."
+"Tu espía ha sido descubierto y ejecutado en una posada cerca de %s, reino de "
+"%s%s."
 
 #: src/ONEWSENG.cpp:961
 #, c-format
@@ -4509,8 +4509,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Market near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Tu espía ha sido descubierto y ejecutado en un mercado cerca de %s, en el "
-"reino de %s%s."
+"Tu espía ha sido descubierto y ejecutado en un mercado cerca de %s, reino de "
+"%s%s."
 
 #: src/ONEWSENG.cpp:962
 #, c-format
@@ -4518,8 +4518,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fort near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Tu espía ha sido descubierto y ejecutado en un fuerte cerca de %s, en el "
-"reino de %s%s."
+"Tu espía ha sido descubierto y ejecutado en un fuerte cerca de %s, reino de "
+"%s%s."
 
 #: src/ONEWSENG.cpp:963
 #, c-format
@@ -4527,8 +4527,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Mine near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Tu espía ha sido descubierto y ejecutado en una mina cerca de %s, en el "
-"reino de %s%s."
+"Tu espía ha sido descubierto y ejecutado en una mina cerca de %s, reino de "
+"%s%s."
 
 #: src/ONEWSENG.cpp:964
 #, c-format
@@ -4537,7 +4537,7 @@ msgid ""
 "near %s in %s's Kingdom%s."
 msgstr ""
 "Tu espía ha sido descubierto y ejecutado en una torre de la ciencia cerca de "
-"%s, en el reino de %s%s."
+"%s, reino de %s%s."
 
 #: src/ONEWSENG.cpp:965
 #, c-format
@@ -4546,7 +4546,7 @@ msgid ""
 "%s in %s's Kingdom%s."
 msgstr ""
 "Tu espía ha sido descubierto y ejecutado en una fábrica de guerra cerca de "
-"%s, en el reino de %s%s."
+"%s, reino de %s%s."
 
 #: src/ONEWSENG.cpp:966
 #, c-format
@@ -4554,8 +4554,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Harbor near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Tu espía ha sido descubierto y ejecutado en un puerto cerca de %s, en el "
-"reino de %s%s."
+"Tu espía ha sido descubierto y ejecutado en un puerto cerca de %s, reino de "
+"%s%s."
 
 #: src/ONEWSENG.cpp:967
 #, c-format
@@ -4564,7 +4564,7 @@ msgid ""
 "%s in %s's Kingdom%s."
 msgstr ""
 "Tu espía ha sido descubierto y ejecutado en una guarida de Fryhtans cerca de "
-"%s, en el reino de %s%s."
+"%s, reino de %s%s."
 
 #. TRANSLATORS: Your spy has been exposed and executed on his mission to a <Firm> near <Town>.
 #: src/ONEWSENG.cpp:972
@@ -8912,6 +8912,10 @@ msgid ""
 "The smoothest: less grass, and simpler shadows and water. For older PCs."
 msgstr ""
 "La más fluida: menos pasto, y sombras y agua más simples. Para PC más viejas."
+
+#: ../frente3d/puente/sim/textos.cpp:97
+msgid "Preparing the graphics for your PC..."
+msgstr "Preparando los gráficos para tu PC..."
 
 #: ../frente3d/puente/sim/textos.cpp:97
 msgid "Measuring your PC to choose the graphics quality..."

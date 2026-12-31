@@ -53,6 +53,7 @@ Los normandos (`ropa/normanda.py`) son el ejemplo terminado: el soldado, de chap
 Para que un grupo no sea la misma persona repetida, sin una orden de dibujo más:
 - El cuerpo y la ropa son uno solo; **la cabeza cambia de forma**. Los cuerpos de MakeHuman tienen todos los mismos puntos, así que cada punto de la malla guarda además dónde está en las otras dos caras, su normal y su oclusión (`armar.con_otras`, `glb.py`: van en las UV 3 a 6, y `hornear_tropa.gd` las pasa a `CUSTOM2` y `CUSTOM3`). Del cuello para abajo no cambia nada. El gorro, el yelmo o la capucha siguen a la cabeza que toca, suavizado.
 - La piel de las tres va en **una textura de 1024 x 3072**, una debajo de la otra, y las hebras en una de 512 x 1536.
+- **Un aspecto puede tener caras que no lleva nadie más**: `rostros="REYES"` en `ASPECTOS` y, en `rasgos/ETNIA.py`, esa lista de tres fichas enteras (el rey egipcio). Van tres porque la malla lleva tres: que sean parientes, y todas de la edad que pide el cargo. Su piel sale aparte, en `ETNIA_piel11_*`, `_piel21_*`… (8 MB más en máxima, 2 en media, por cada aspecto así), y el juego la encuentra solo por el nombre de la superficie. Las hebras son las de siempre: el mismo `tipo` que la cara de ese lugar, o la de otra con `hebras_de=1` (para que al de 50 no le vayan las canas del mayor).
 - El pelo, la barba y los adornos de cada una son geometría propia: clase 9, 10 y 11 (`DE_OTRO`), y el sombreador esconde las que no tocan. Por eso `armar.py` dice dos cuentas: los triángulos que se ven de cada uno, que son los del límite, y los que hay en la malla. Si con el pelo del que más tiene se pasa, achica la ropa y lo avisa («la ropa pide»).
 - **Quién es cada unidad** sale de su número, siempre igual: `cara_de` en `personas.gdshaderinc` y la misma cuenta en `tropa.gd`. El joven y el adulto, el 38 % cada uno; el mayor, el 24. Dos que nacen seguidos no se repiten.
 - Además, por individuo: la altura (de 0,96 a 1,04, por la `talla` de esa persona), la tez, cuatro colores de pelo, la tela del reino más clara o más oscura, y toda la ropa más nueva o más curtida (`usada`, en `persona_ropa.gdshaderinc`; no hay que pedirlo en la ropa).
@@ -143,13 +144,13 @@ Las mallas livianas salen de la grande sin mover las UV ni inventar normales (`m
 
 **Texturas.** Con la cámara más cerca y a 1080p una persona mide 240 píxeles y la ropa tiene unos 840 texeles por persona: sobra más del triple. Por eso en media alcanza la mitad.
 
-| Con las diez etnias, tres personas y ocho aspectos cada una | Piel | Ropa | Pelo | Total |
+| Con las diez etnias, tres personas y ocho aspectos cada una, y el rey egipcio con las suyas | Piel | Ropa | Pelo | Total |
 |---|---|---|---|---|
-| Máxima: todo entero | 80 MB | 267 | 20 | 367 |
-| Alta: la ropa, sólo el color entero | 80 | 107 | 12 | 199 |
-| Media: todo a la mitad | 20 | 67 | 5 | 92 |
+| Máxima: todo entero | 88 MB | 267 | 20 | 375 |
+| Alta: sólo el color entero | 39 | 107 | 12 | 158 |
+| Media: todo a la mitad | 22 | 67 | 5 | 94 |
 
-Con las diez etnias completas el juego entero suma 726 MB en media y 834 en alta, con tope de 1.024 (`python3 arte/normandos/memoria.py`). Las achica `Texturas3D` al cargar, según `personas_a_la_mitad` de `Nivel3D`: todas en baja y media, las que menos se ven en alta, ninguna en máxima.
+Con las diez etnias completas suman 94 MB en media y 158 en alta; el juego entero lo cuenta `python3 arte/normandos/memoria.py`, con tope de 1.024. Las achica `Texturas3D` al cargar, según `personas_a_la_mitad` de `Nivel3D`: todas en baja y media, las que menos se ven en alta, ninguna en máxima.
 
 **Cuál de los tres niveles se dibuja** lo dice `Tropa.repartir()`, con los números de `Nivel3D.VALORES` (`tropa_cerca`, `tropa_juego`, `tropa_triangulos`); qué texturas van a la mitad en cada calidad, `Texturas3D`.
 

@@ -1,6 +1,5 @@
 """La ropa de los normandos. El soldado es el caballero de la lámina, el ícono y el dibujo del mapa de 1997 (ante la duda manda la miniatura); el aldeano, del que no hay
 lámina, un campesino del siglo XI; el rey y el general, los de sus íconos. 7k-moderno. GPL-3.0-or-later."""
-import copy
 import pathlib
 import sys
 
@@ -12,6 +11,7 @@ import fundas as F
 import guardarropa as G
 import herramientas as Q
 import medidas
+import normanda_acero as V
 import telas as T
 from entrega import entregar_todo, normales
 
@@ -55,36 +55,38 @@ def _piernas_de_acero(k, malla, **tono):
 
 
 def soldado(c):
-    """El caballero de la lámina, el ícono y el dibujo del mapa de 1997: visera levantada, barbote, sobreveste gris con el león de oro, malla en el cuello y los muslos,
-    brazales, rodilleras, grebas y escarpes de acero, y el escudo de fondo redondo con el león claro sobre el color del reino. Las mangas del reino, acolchadas,
-    son las del dibujo del mapa: en la lámina son de malla, pero así de lejos se sabe de quién es."""
+    """El caballero de acero de la lámina, el ícono y el dibujo del mapa de 1997: yelmo ceñido, gorjal, peto con el león, cota de malla en brazos y muslos, brazales, rodilleras, grebas
+    y escarpes. Del reino: las mangas cortas y el faldón del jubón, que asoma por debajo del peto, y el escudo; en el dibujo del mapa el azul también está en los hombros y la cintura."""
     k = medidas.de(c)
     z = 1.045
-    malla = T.cota(barro=.0, oxido=.18)
-    calzas, escarpes, grebas, *rodillas = _piernas_de_acero(k, malla)
-    sayo = G.tunica(k, T.acolchado("reino", .044, False, .0050), ruedo=.90, holgura=1.12, vuelo=1.10, arruga_manga=1.06, puno=.135, brazo=.215, nombre="sayo", pesa="falda", borra=("torso", "brazo")).cortar(.0125)
-    _con_cinto(k, sayo, z, sube=.02, dobla=1e-5, segundos=1.8, encima_de=[calzas])
-    gris = T.lana(T.rgb(.375, .365, .345), dobladillo=0, barro=.0, gasta=.15, tinte=1.0, sarga=False, relieve=.8, rug=.82, arruga=1.0, capas=[T.figura_bordada(T.leon(.120, .0, 1.262)), T.solo_abajo(T.franja(-.01, .060, "reino")), T.solo_abajo(T.cordon(.062, .0045, T.rgb(.52, .38, .14)))])
-    veste = G.tunica(k, gris, ruedo=.675, holgura=1.28, vuelo=1.24, manga=.11, puno=.25, brazo=.265, sisa=.195, escote=(.090, .050, .012), infla=.026, pliegues=(.09, .010), nombre="sobreveste", pesa="falda", borra=("torso",)).cortar(.0125)
-    _con_cinto(k, veste, z, sube=.035, limite=.022, dobla=1.6e-5, segundos=2.4, separa=.011, encima_de=[calzas, sayo])
-    brazales = G.canon(k, T.armadura(abolla=.6, semilla=238), ((.21, .012), (.23, .021), (.27, .016), (.36, .0125), (.60, .0105), (.86, .0105), (.92, .013), (.99, .020), (1.01, .021)), "antebrazo", sobre=sayo, nombre="brazales", importa=1.5)
-    campo = veste.capa.copia().tela(*veste.cerrada())
+    malla = T.cota(barro=.0, oxido=.14)
+    calzas, escarpes, grebas, *rodillas = _piernas_de_acero(k, malla, tono=V.ACERO)
+    calzas = G.con_fondo(k, calzas, malla, z=.850)                                # con faldón corto, al caído se le veía la ropa por dentro
+    cota = G.tunica(k, T.cota(oxido=.14), ruedo=.80, holgura=1.08, vuelo=1.06, arruga_manga=1.05, puno=.130, brazo=.195, nombre="cota", pesa="falda", peso=4, borra=("torso", "brazo")).cortar(.0125)
+    _con_cinto(k, cota, z, sube=.02, dobla=6e-6, segundos=1.8, encima_de=[calzas])
+    dorado = T.rgb(.58, .43, .16)
+    pano = T.lana("reino", dobladillo=0, gasta=.12, sarga=False, relieve=1.0, rug=.86, arruga=1.5, capas=[T.franja(.004, .020, dorado)])
+    jubon = G.tunica(k, pano, ruedo=.725, holgura=1.10, vuelo=1.13, manga=.40, puno=.215, brazo=.235, infla=.012, pliegues=(.066, .016), nombre="jubon", pesa="faldellin", borra=("torso",)).cortar(.0125)
+    _con_cinto(k, jubon, z, sube=.02, limite=.018, dobla=9e-6, segundos=2.4, separa=.009, encima_de=[calzas, cota])
+    V.plegar(jubon, .90, .75, .011)
+    peto = G.coraza_de_chapa(k, V.peto_con_leon(T.armadura(T.rgb(.72, .70, .66), abolla=.12, semilla=250, oxido=.16, metal=.72, rug=.22), T.leon(.112, .0, 1.255), T.rgb(.70, .52, .20)), hueco=.020, abajo=(.965, .990), escote=(.090, 1.420, 1.462), sisa=(.158, .30), relieve=0, encima_de=[cota, jubon], nombre="peto", importa=1.8)
+    V.despegar(peto, G._con(k, [cota, jubon]))                                      # que el jubón no asome por la chapa
+    faldar = V.escarcelas(k, T.armadura(V.ACERO, abolla=.3, semilla=254, laminas=.043), jubon)
+    brazales = G.canon(k, T.armadura(V.ACERO, abolla=.6, semilla=238), ((.17, .013), (.19, .022), (.24, .015), (.36, .0115), (.60, .0095), (.86, .0095), (.92, .012), (.99, .020), (1.01, .021)), "antebrazo", sobre=cota, nombre="brazales", importa=1.5)
+    campo = G._con(k, [cota, jubon, peto, faldar])
     suela = T.rgb(.13, .095, .07)
-    cinto, aro, d = F.cincha("cinto", campo, z, .040, T.correa(suela))
+    cinto, aro, d = F.cincha("cinto", campo, z, .036, T.correa(suela))
     oro = T.oro(T.rgb(.66, .48, .17), .2, .28)
-    cuelga = [G.hebilla(aro, d, oro, 184, .054, .056), G.punta_de_cinto(campo, aro, d, T.correa(suela, agujeros=.03), 174, .17, .036, niveles=2)]
-    gola = G.esclavina(k, T.cota(ribete="reino", ancho_ribete=.028), alto=.125, cuello=.27, vuelo=.60, encima_de=[sayo, veste], nombre="gola", peso=4, dobla=6e-6, grueso=.005)
-    casco, vis, baja, bordes = G.yelmo_visera(k, T.armadura(semilla=240), T.visera(T.armadura(semilla=242)), T.armadura(semilla=244))
-    # con el yelmo y el uniforme eran todos el mismo: algunos llevan la visera baja, y el sobreveste cambia de tono de uno a otro
-    otra = copy.copy(vis)
-    vis.clase, baja.clase, otra.clase, otra.nombre = 1, 2, 3, "visera_otra"
+    cuelga = [G.hebilla(aro, d, oro, 184, .050, .050), G.punta_de_cinto(campo, aro, d, T.correa(suela, agujeros=.03), 174, .15, .032, niveles=2)]
+    gola = V.gorjal(k, T.armadura(V.ACERO, abolla=.3, semilla=252, laminas=.030), [cota, jubon, peto])
+    # con el yelmo y el uniforme eran todos el mismo: la mayoría lleva la visera baja, de dos formas, y uno de cada cuatro la levanta
+    casco, visera = V.yelmo_cenido(k, T.armadura(T.rgb(.64, .625, .59), semilla=240, abolla=.35, oxido=.16), V.respiros(k, T.armadura(T.rgb(.64, .625, .59), semilla=242, abolla=.35, oxido=.12)),
+                                   T.armadura(semilla=244, tono=T.rgb(.80, .78, .73)), {"baja": 1, "hocico": 2, "alta": 3})
     acero = T.armadura(semilla=246, oxido=.2)
     esc = G.escudo(G.tarja(.81, .475), T.escudo_pintado(T.leon(.215, .015, .450), tajos=5, salta=-.05), T.cuero(T.rgb(.36, .25, .16)), acero, agarre=.41, canto=.036, curva=(.62, .10))
     puno, guarda = T.cuero(T.rgb(.10, .075, .06)), T.oro(T.rgb(.70, .50, .17), .25, .28)
     esp = G.espada(T.acero(T.rgb(.75, .76, .78), abolla=.15, oxido=.06, rug=.24), guarda, puno)
-    enc = G.puno_en_la_vaina(guarda, puno)
-    vai = G.vaina(T.cuero(T.rgb(.14, .10, .08)), guarda)
-    return entregar_todo([calzas, escarpes, grebas, *rodillas, sayo, veste, brazales, cinto] + cuelga + [gola, casco, vis, baja, otra, bordes, esc, esp, vai, enc, _tiro()], c, (7650, 2130, 570))        # sin pelo, que no se ve
+    return entregar_todo([calzas, escarpes, grebas, *rodillas, cota, jubon, faldar, peto, brazales, cinto] + cuelga + [gola, casco, *visera, esc, esp, G.vaina(T.cuero(T.rgb(.14, .10, .08)), guarda), G.puno_en_la_vaina(guarda, puno), _tiro()], c, (7650, 2130, 570))        # sin pelo, que no se ve
 
 
 # ================================================================ los oficios: el ejemplo a copiar. Ropa de trabajo propia, y se los reconoce por la silueta
@@ -314,19 +316,22 @@ def general(c):
     cinto, aro, d = F.cincha("cinto", campo, z, .046, T.cuero(suela, uso=.3, capas=[T.tachones(.042, .0095, ORO)]))
     cuelga = [G.hebilla(aro, d, oro, 184, .058, .060), G.punta_de_cinto(campo, aro, d, T.correa(suela, agujeros=.03), 174, .20, .036, niveles=2)]
     capa = G.manto(k, T.lana("reino", gasta=.10, sarga=False, capas=[T.franja(.014, .034, T.rgb(.66, .60, .46)), T.franja(.040, .046, ORO, .3)]), 1.02, .90, "adelante", encima_de=[sayo, veste, hombros, cinto], separa=.012, nombre="capa", dens=.65, importa=1.2)
-    gola = G.esclavina(k, T.cota(ribete=ORO, ancho_ribete=.020, oxido=.10), alto=.115, cuello=.27, vuelo=.62, encima_de=[sayo, veste, capa], nombre="gola", peso=4, dobla=6e-6, grueso=.005)
-    casco, vis, _baja, bordes = G.yelmo_visera(k, T.armadura(semilla=240, **pavon), T.visera(T.armadura(semilla=242, **pavon)), oro)
+    capa.P[:, 2] -= np.maximum(capa.P[:, 2] - k.J["cuello"][2] + .040, 0) * .85   # el borde del cuello se paraba y volcaba por encima de la gola
+    gola = V.gorjal(k, T.cota(ribete=ORO, ancho_ribete=.020, oxido=.10), [sayo, veste, capa], nombre="gola")
+    cu = k.J["cuello"]                                                            # y lo que queda tapado, más adentro, así no asoma
+    capa.P[:, :2] += (cu[:2] - capa.P[:, :2]) * (.16 * V.suave(cu[2] - .085, cu[2] - .055, capa.P[:, 2]))[:, None]
+    casco, visera = V.yelmo_cenido(k, T.armadura(semilla=240, **pavon), V.respiros(k, T.armadura(semilla=242, **pavon)), oro, {"alta": 0}, nuca=.020)
     # el penacho sale de atrás de la visera y cae por la nuca
-    o, V = k.J["ojos"], casco.P
-    eje = np.array([0, o[1] + .085, o[2] + .052])
-    m = V[(np.abs(V[:, 0]) < .012) & (V[:, 2] > eje[2] + .004)]
+    o, p = k.J["ojos"], casco.P
+    eje = np.array([0, o[1] + .085, o[2] + .030])
+    m = p[(np.abs(p[:, 0]) < .012) & (p[:, 2] > eje[2] + .004)]
     m = m[np.argsort(np.arctan2(m[:, 1] - eje[1], m[:, 2] - eje[2]))] * [0, 1, 1]
     cresta = G.cimera(k, T.crin(("reino", "reino", T.rgb(.70, .66, .55)), .030), oro, m, eje, alto=(.060, .125, .115, .070), ancho=.020, desde=.36, cola=.19, nombre="penacho")
     acero = T.armadura(semilla=246, oxido=.1)
     esc = G.escudo(G.tarja(.81, .475), T.escudo_pintado(T.leon(.235, .015, .450), color_figura=T.rgb(.78, .56, .16), tajos=2, salta=-.05), T.cuero(T.rgb(.36, .25, .16)), oro, agarre=.41, canto=.040, curva=(.62, .10))
     puno = T.cuero(T.rgb(.22, .05, .05))
     esp, enc, vai = G.espada(T.acero(T.rgb(.75, .76, .78), abolla=.15, oxido=.04, rug=.22), oro, puno), G.puno_en_la_vaina(oro, puno), G.vaina(T.cuero(T.rgb(.20, .06, .055)), oro)
-    return entregar_todo([calzas, escarpes, grebas, *rodillas, sayo, veste, brazales, hombros, cinto] + cuelga + [capa, gola, casco, vis, bordes, *cresta, esc, esp, vai, enc, _tiro()], c, (7300, 2050, 550))
+    return entregar_todo([calzas, escarpes, grebas, *rodillas, sayo, veste, brazales, hombros, cinto] + cuelga + [capa, gola, casco, *visera, *cresta, esc, esp, vai, enc, _tiro()], c, (7300, 2050, 550))
 
 
 # el pelo del rey y la barba del general, que no son los de todos los días: el joven, el adulto y el mayor. El tipo de hebra, el que cada uno ya tiene: otro le achicaría la textura a los demás
@@ -336,8 +341,9 @@ def _barbado(tipo, largo, centro, melena, alto=.013):
                 barba_forma=dict(estilo="barba", largo=largo, centro=centro, alto=.015, tipo=tipo, angosta=.20, n=11, tramos=4, filas=((0, (5, 3)), (.012, (3, 4)), (.026, (0, 1, 2)))))
 
 
-def _corta(tipo, largo=.004):
-    return dict(peinado=[], bigote=dict(estilo="bigote", largo=.032, cae=.012, corto=.010, grueso=.0042, tipo=tipo, n=11), barba_forma=dict(estilo="barba", tipo=tipo, suelta=.3, largo=largo, centro=.010, alto=.006, n=14, filas=((.003, (5, 3, 4)), (.012, (3, 4)), (.024, (0, 1, 2))), tramos=3, fondo=False))
+def _corta(tipo):
+    """El general: sólo el bigote, que la barba atravesaría el yelmo."""
+    return dict(peinado=[], barba_forma=[], bigote=dict(estilo="bigote", largo=.032, cae=.012, corto=.010, grueso=.0042, tipo=tipo, n=11))
 
 
 def _coronado(tipo, largo, centro, corte, alto=.019):

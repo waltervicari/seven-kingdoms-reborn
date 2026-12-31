@@ -363,4 +363,6 @@ def aloe(m):
 COSAS = {f.__name__: f for f in (huerta, mastil, corral, cueros, cerveza, acacia, aloe)}
 
 if __name__ == "__main__":
-    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.12, h=.45, reg="insignia"))
+    import taller  # primero: es el que deja a mano el paquete armado
+    import casas_obra
+    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.12, h=.45, reg="insignia"), obras=taller.con_casas("zulu_pueblo", casas_obra, sys.modules[__name__], Z, C, ob))

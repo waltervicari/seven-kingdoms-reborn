@@ -7,7 +7,7 @@
 //              [paneles=RUTA] [pedidos=RUTA] [despues=RUTA] [guardar=RUTA guardar_en=PASO [mira=X,Y] [minimapa=MODO,SUELO]]
 //              [reportes=RUTA] [solas=CARPETA] [dicen=RUTA,RUTA...] [sorteos=ESPIA] [teclas=RUTA] [jugador=NOMBRE]
 //              [toques="dificultad=3 niebla=0"] [mandar="rendirse 3"] [final=RUTA] [aprender=RUTA codigos=en,es...]
-//              [antes=3:SCENARIO/DESBOW.SCN,4:1BAS_MIL...] [dejar=PASO] [escrito=RUTA]
+//              [antes=3:SCENARIO/DESBOW.SCN,4:1BAS_MIL...] [dejar=PASO] [escrito=RUTA] [huecos=1]
 //
 // "cuadros" termina la partida como -testframes; "pasos" deja de avanzar, y puede ser 0. "veces" juega la misma partida
 // varias veces en el mismo proceso. "volcar" escribe la última foto en JSON. "ordenes" repite una grabación, y "grabar" escribe
@@ -23,6 +23,7 @@
 // "aprender" escribe todo lo que da el puente de la Enciclopedia, los escenarios y las lecciones, en cada uno de esos idiomas, antes de que haya una partida, y mira que
 // en medio de ella y al terminar dé lo mismo. "escrito" anota, una vez cada uno, todos los textos que dio el puente para la interfaz, y los nombres de todo:
 // con "consultas", los de los paneles, los botones, los reportes y la diplomacia.
+// "huecos" mira, con "consultas", todas las noticias y no sólo las cinco últimas.
 // "poderes" escribe el botón de cada poder de cada dios, en cada uno de esos idiomas.
 // Escribe una línea JSON por partida. Sale con 1 si algo no da.
 #include "sim.h"
@@ -508,6 +509,12 @@ static void paneles(const SimApi *sim, const SimFoto *f, const char *ruta)
 	fclose(s);
 }
 
+// Donde el 2D pinta el color de un reino no pueden quedar dos espacios, ni uno antes del punto o la coma
+static void sin_huecos(const char *dice)
+{
+	REVISAR(!strstr(dice, "  ") && !strstr(dice, " .") && !strstr(dice, " ,"), "le sobra un espacio a «%s»", dice);
+}
+
 // Pide todas las consultas sobre algunas cosas de la partida, cada vez otras. No puede cambiar nada, ni caerse con un recno
 // cualquiera. Lo que ofrece acciones() tiene que ser lo mismo que contesta puedo().
 static int pedidas;
@@ -560,7 +567,7 @@ static void consultar(const SimApi *sim, int paso)
 			sim->donde_construir(elegidas[0], t);
 	static const int32_t datos[] = { 0, 1, 7, 50, 500, -1, 999, 32767, -32768, 2000000000 };		// uno que no se ofreció no puede tirar el juego
 	for( int r = 1; r <= 7; r++ )
-		sim->dialogo(r, paso % 21, datos[paso/21 % 10]);
+		sin_huecos(sim->dialogo(r, paso % 21, datos[paso/21 % 10]));
 	for( int i = 0; i < 10; i++ )
 		sim->detalle(SIM_DETALLE_ENLACE, 'f', (paso+i) % 12 * SIM_MAPA*SIM_MAPA + (paso*7919 + i*10007) % (SIM_MAPA*SIM_MAPA), &n);
 	int espia = paso % 40, robado = 1 + paso/40 % 8;		// sin un espía ahí, el reporte tiene que seguir siendo el propio
@@ -578,10 +585,16 @@ static void consultar(const SimApi *sim, int paso)
 	sim->enciclopedia(paso % 10, paso/10 % 14);		// el menú la abre en medio de la partida
 	const SimMensaje *m = (const SimMensaje *) sim->detalle(SIM_DETALLE_MENSAJE, 0, 0, &n);
 	for( int i = 0; i < n; i++ )
+	{
 		REVISAR(*sim->nombre('m', m[i].recno), "el mensaje %d no tiene texto", m[i].recno);
+		sin_huecos(sim->nombre('m', m[i].recno));
+	}
 	const SimNoticia *v = (const SimNoticia *) sim->detalle(SIM_DETALLE_NOTICIA, 0, 0, &n);
-	for( int i = 0; i < n && i < 5; i++ )
+	for( int i = 0; i < n && (i < 5 || texto("huecos")); i++ )
+	{
 		REVISAR(*sim->nombre('n', v[i].cual), "la noticia %d no tiene texto", v[i].cual);
+		sin_huecos(sim->nombre('n', v[i].cual));
+	}
 }
 
 // Lo que pasó en el paso. Las órdenes de una grabación entraron cuando se la grabó: tienen que volver a entrar

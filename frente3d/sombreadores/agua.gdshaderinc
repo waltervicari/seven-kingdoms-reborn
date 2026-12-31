@@ -154,7 +154,9 @@ void fragment() {
 	float cuanta = clamp(ola * 1.05 + filo * 0.72 + paloma * (simple ? 0.0 : 0.62), 0.0, 1.0) * smoothstep(0.35, 0.85, mar);
 	// la simple no tiene burbujas que la corten en el borde: es un velo blando, que de lejos se va
 	float espuma = simple ? cuanta * mix(0.15, 0.55, burbuja) * smoothstep(55.0, 20.0, -VERTEX.z)
-			: smoothstep(1.0 - cuanta, 1.42 - cuanta, burbuja) * smoothstep(0.0, 0.12, cuanta) * mix(0.55, 1.0, menor.z);
+			: smoothstep(mix(0.96, 1.0, hondo) - cuanta, mix(1.72, 1.46, hondo) - cuanta, burbuja) * smoothstep(0.0, 0.30, cuanta) * mix(0.60, 0.95, menor.z);      // de a poco, y mar adentro algo más justo: con el corte de antes, en la orilla eran papeles recortados
+	if (!simple)      // y alrededor, lo que queda de la ola: un velo que deja ver la arena
+		espuma = max(espuma, smoothstep(0.0, 0.75, cuanta) * (1.0 - hondo) * mix(0.10, 0.36, burbuja));
 	// contra el casco, un hilo blando que se afina y se corta, y algo de burbuja donde pega la ola
 	if (borda < 0.4) {
 		float n1 = texture(mapa_ruido, p * 0.47 + t * vec2(0.010, -0.007)).x, n2 = texture(mapa_ruido, p * 1.9 - t * 0.02).y;
@@ -168,8 +170,10 @@ void fragment() {
 	vec3 q = texture(hielo, p * 0.27 + mayor.xy * 0.004).rgb;
 	float helada = smoothstep(mix(0.52, 0.34, mar), 0.03, fondo + (r - 0.5) * 0.36);      // cuánto hielo hay acá; en una charca llega más adentro
 	float falta = mix(0.95, 0.10, helada);
-	float placa = smoothstep(falta - 0.10, falta, q.r) * step(q.g, helada * 1.5) * smoothstep(0.02, 0.10, helada);
-	float canto = placa * smoothstep(falta + 0.16, falta, q.r);                           // el filo, mojado y más oscuro
+	float hay = step(q.g, helada * 1.5) * smoothstep(0.02, 0.10, helada);
+	float placa = smoothstep(falta - 0.10, falta, q.r) * hay;
+	float canto = placa * smoothstep(falta + 0.30, falta - 0.02, q.r);                    // hacia el filo se afina: se le ve el azul de adentro
+	float bajo_agua = smoothstep(falta - 0.42, falta - 0.04, q.r) * hay * (1.0 - placa);  // y sigue un poco más, hundido
 	espuma *= 1.0 - placa;
 #endif
 
@@ -189,14 +193,17 @@ void fragment() {
 	ALPHA = (1.0 - seco) * clamp(max(max(max(turbio * tapa, borde), fresnel + 0.10), espuma * 0.92) * smoothstep(-0.005, 0.02, fondo), 0.0, 1.0);
 #ifdef NEVADO
 	if (placa > 0.0) {
-		vec3 helado = mix(vec3(0.30, 0.40, 0.48), vec3(0.62, 0.67, 0.72), smoothstep(0.30, 0.72, q.b)) * mix(1.0, 0.55, canto);
+		vec3 helado = mix(vec3(0.30, 0.40, 0.48), vec3(0.58, 0.635, 0.69), smoothstep(0.30, 0.72, q.b));
+		helado = mix(helado, vec3(0.105, 0.285, 0.375), canto * 0.88);
 		ALBEDO = mix(ALBEDO, helado, placa);
 		EMISSION *= 1.0 - placa;
 		NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4((q.b - 0.5) * 0.25, 1.0, (0.5 - q.b) * 0.25, 0.0)).xyz), placa));
 		ROUGHNESS = mix(ROUGHNESS, 0.72, placa);
 		brillo *= 1.0 - placa;
-		ALPHA = max(ALPHA, placa * 0.97 * smoothstep(-0.005, 0.02, fondo) * (1.0 - seco));
+		ALPHA = max(ALPHA, placa * mix(0.97, 0.80, canto) * smoothstep(-0.005, 0.02, fondo) * (1.0 - seco));
 	}
+	ALBEDO = mix(ALBEDO, vec3(0.13, 0.31, 0.38), bajo_agua * 0.55);
+	ALPHA = max(ALPHA, bajo_agua * 0.55 * smoothstep(-0.005, 0.02, fondo) * (1.0 - seco));
 #endif
 }
 

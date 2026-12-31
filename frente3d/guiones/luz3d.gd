@@ -10,23 +10,57 @@ class_name Luz3D
 const AGUA := preload("res://arte/terreno/agua.tres")
 const SUELO := preload("res://arte/terreno/suelo.tres")
 
+# Cuánto alumbra el sol lo escribe sólo alumbrar(), una vez por cuadro. Quien lo tapa deja acá su parte, y nunca lee ni escribe light_energy: si dos lo hacen, cada
+# uno toma lo que dejó el otro por el sol entero, y se apaga para siempre
+static var sol: DirectionalLight3D
+static var entera := 0.0               # sin nada adelante
+static var lluvia := 1.0               # lo que deja pasar: lluvia3d.gd
+static var tormenta := 1.0             # thor3d.gd
+static var relampago := 0.0            # y lo que suma un rayo
+
+
+## Éste es el sol, y alumbra entero como está ahora.
+static func tomar(cual: DirectionalLight3D) -> void:
+	sol = cual
+	entera = cual.light_energy
+	alumbrar()
+
+
+static func energia() -> float:
+	return entera * lluvia * tormenta + relampago
+
+
+static func alumbrar() -> void:
+	if is_instance_valid(sol):
+		sol.light_energy = energia()
+
+
+## Otra partida, o ninguna: nada lo tapa.
+static func despejar() -> void:
+	lluvia = 1.0
+	tormenta = 1.0
+	relampago = 0.0
+	alumbrar()
+
+
 ## Si no hay una con ese nombre, la del mediodía.
-static func poner(nombre: String, luces: Dictionary[String, Environment], ambiente: WorldEnvironment, sol: DirectionalLight3D) -> void:
+static func poner(nombre: String, luces: Dictionary[String, Environment], ambiente: WorldEnvironment, el_sol: DirectionalLight3D) -> void:
 	ambiente.environment = luces.get(nombre, luces.mediodia)
 	var cielo := Color(0.40, 0.53, 0.66)         # lo que el agua y los charcos devuelven: la cámara nunca lo ve derecho
 	var nube := Color(0.84, 0.87, 0.90)
 	if nombre == "dorada":
-		sol.rotation_degrees = Vector3(-27, -60, 0)
-		sol.light_color = Color(1.0, 0.84, 0.60)
-		sol.light_energy = 4.2
-		sol.shadow_opacity = 0.92
+		el_sol.rotation_degrees = Vector3(-27, -60, 0)
+		el_sol.light_color = Color(1.0, 0.84, 0.60)
+		el_sol.light_energy = 4.2
+		el_sol.shadow_opacity = 0.92
 		cielo = Color(0.44, 0.50, 0.60)
 		nube = Color(0.98, 0.80, 0.58)
 	else:
-		sol.rotation_degrees = Vector3(-42, -62, 0)
-		sol.light_color = Color(1.0, 0.94, 0.84)
-		sol.light_energy = 3.2
-		sol.shadow_opacity = 0.90                # adentro del bosque algo se ve
+		el_sol.rotation_degrees = Vector3(-42, -62, 0)
+		el_sol.light_color = Color(1.0, 0.94, 0.84)
+		el_sol.light_energy = 3.2
+		el_sol.shadow_opacity = 0.90                # adentro del bosque algo se ve
+	tomar(el_sol)
 	AGUA.set_shader_parameter("color_cielo", cielo)
 	AGUA.set_shader_parameter("color_nube", nube)
 	SUELO.set_shader_parameter("color_cielo", cielo.lerp(nube, 0.15 if nombre == "dorada" else 0.5))      # con más nube cálida, un charco era barro

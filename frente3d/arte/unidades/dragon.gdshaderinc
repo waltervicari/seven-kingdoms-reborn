@@ -3,6 +3,7 @@
 // Cuánto fuego tiene adentro lo dice el esqueleto: es lo que está corrido el hueso «a_fuego», la primera columna, que no mueve ningún vértice.
 // GPL-3.0-or-later. Parte de 7k-moderno.
 #include "../normandos/huesos.gdshaderinc"
+#include "../../sombreadores/dios_contra_la_camara.gdshaderinc"
 #include "../normandos/tintes.gdshaderinc"
 
 uniform sampler2D suyo_color : source_color, FILTRO, repeat_enable;      // alfa: lo que va del color del reino
@@ -30,6 +31,7 @@ float ruido3(vec3 p) {
 }
 
 void vertex() {
+	se_deja_ver = dios_se_deja_ver(MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	quieto = VERTEX;
 	// respira: se le hincha el costillar. Y la tela del ala, lejos de los huesos, ondea con el aire
 	vec3 al_pecho = (VERTEX - vec3(0.0, 0.42, 0.16)) * vec3(1.0, 1.0, 0.75);
@@ -47,6 +49,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (contra_la_camara(FRAGCOORD.xy)) { discard; }
 	vec4 c = texture(suyo_color, UV, -0.7);
 	vec3 orm = texture(suyo_orm, UV).rgb;
 	vec3 p = texture(propio, UV).rgb;

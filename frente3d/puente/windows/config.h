@@ -1,4 +1,4 @@
-// En Linux lo arma configure. Sin partidas en red: en el 3D no hay, y así no hace falta enet. GPL-3.0-or-later. Parte de 7k-moderno.
+// En Linux lo arma configure. La red, con enet/, que se compila acá. GPL-3.0-or-later. Parte de 7k-moderno.
 #pragma once
 #define ENABLE_NLS 1
 #define HAVE_CXX11 1
@@ -20,7 +20,9 @@
 #define PACKAGE "7kaa"
 #define PACKAGE_VERSION "2.15.7"
 #define REGISTER register
-#define SIN_RED 1
+#ifndef SIN_RED		// el ensayo en Linux va sin ella
+#define USE_ENET 1
+#endif
 #define USE_OPENAL 1
 #define USE_SDL 1
 #define USE_WINDOWS 1

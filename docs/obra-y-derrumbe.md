@@ -59,6 +59,15 @@ La ruina dura unos 9 segundos en un edificio entero y desde 4 en una obra recié
    - `GUIONES`: los derrumbes (abajo).
 
    Y si hacen falta: `BAJA = (hasta, guion)`, el derrumbe de la obra que no pasó de ese avance; `alrededor(u)`, con estacas, tierra, pilas, andamios y grúa (el andamio se pide con la caja a rodear y no se pone donde choca: cuántos tramos entraron lo dice al correr); `turnos(ed)`, para correr turnos de a una pieza, que va aparte porque la `BAJA` depende de ellos; `ajustar(ed)`, para retocar una pieza en particular: de dónde viene (`ed.enteras`, `ed.izar`), qué le hace el daño; `CORRAL`, hasta dónde ruedan los escombros; `PRENDIDOS`, lo que va agarrado de una pieza; `GRUESO`, `TROZO`, `LADO_SUELO` y `DURA`.
+
+   Los guiones se escriben corto con `arte/armado/guion.py`: `saca` (una caja sale y deja el hueco), `cede` (un lado del pie, y lo de arriba se vuelca para ahí), `afloja`, `suelta` (todo lo que está arriba de esa altura) y `voltea` (un palo; con `con=("collar", ...)`, lo que lleva atado en la punta se va con él). Si el edificio está girado, `aca = girado(24, (.09, -.10))` pasa los lugares de su plano al del casillero, y `aca.hacia(x, y)`, las direcciones.
+
+   Lo que aparece en algunos:
+   - `PRENDIDOS` tiene cuatro modos: `True`, una bandera, que sube y cae con su pieza; `False`, una luz o un humo, que se apaga cuando su pieza se mueve; `"entero"`, algo rígido en su propio nodo, como la rueda de la fábrica o los aros de la torre: baja a su lugar en la obra, gira recién terminado y cae con lo que lo sostiene; y `(turno, "suelto")`, lo que está parado solo en el suelo, como el carro o el camello del mercado. **Todo nodo que no es el del nombre del edificio tiene que estar ahí**, o se ve entero desde el primer día de la obra.
+   - `PISO` y `AGUA`, para lo que está en el agua (`puerto_obra.py`): hasta dónde baja lo que cae, y a qué altura salpica. Con `AGUA` no hay tierra removida.
+   - `FORRO = True`: el entablado que `tejado()` pone bajo las tablillas se va con ellas. Sin eso es una sola pieza de punta a punta, y al caer queda colgada de un poste. Lo llevan los siete comunes, y sus variantes lo heredan.
+   - `DE_A_PARES = True`: los paños que vienen de a dos triángulos se parten de a dos. Sin eso, una pared de tablones torcidos puede quedar en serrucho, con medio tablón pegado al de al lado. Lo lleva la posada.
+   - `MENUDO`: qué volumen es demasiado chico para caer solo y va con su vecino. Con `(volumen, (ancho, alto))`, además, de cuánto es cada paquete de tejas. `SIN_REVES_LEJOS`: las partes de cientos de piezas chicas que, de lejos, no llevan lados de adentro. Son lo que más baja el peso, la primera en la placa y la segunda en el disco.
 2. **En el modelo**, lo único que cambia es la última línea: `taller.sacar(..., obras=taller.con_obra({"fuerte": fuerte_obra}, sys.modules[__name__], O, ob))`. El diccionario es de nodo del `.glb` a sus datos, y después van los módulos donde están las funciones que nombran `PARTES` y `JUNTAS`. Con eso salen `NODO_piezas*` por cada nodo, y `NOMBRE_piezas.tres`, el material.
    Una franja nueva del atlas se clasifica en `MATERIAL`, en `arte/armado/piezas.py` (piedra, madera, teja, metal, tela...): si falta, avisa.
 3. **Simulá:** `arte/armado/simular.sh arte/CARPETA/NOMBRE.py 4` reparte los derrumbes en cuatro procesos (de uno a dos minutos) y dice cuántos megas dio. Después corré el modelo como siempre, `arte/normandos/construir.sh NOMBRE`: encuentra lo simulado en `.sk/obra`, y lo que no cambió no se simula de nuevo.
@@ -67,6 +76,45 @@ La ruina dura unos 9 segundos en un edificio entero y desde 4 en una obra recié
 6. **Miralo** (abajo), de cerca y con la cámara de juego.
 
 **Las casas de un pueblo van por otro camino,** más barato y sin simular nada: abajo, «Las casas de un pueblo». Si algún día hace falta un derrumbe simulado para varios nodos de un mismo `.glb`, `con_obra` lleva un renglón por nodo y cada uno sale con sus archivos.
+
+### Una variante, paso a paso
+Los siete edificios comunes tienen su `arte/edificios/NOMBRE_obra.py`, y la de una etnia lo usa entero, con un agregado de tres renglones: los tramos de la obra, los derrumbes, las pilas y los focos van por el nombre de las funciones y por lugar, y casi todo está en el mismo sitio. Probado con la mina griega y la vikinga, sin tocar nada más. **Lleva unos veinte minutos por edificio, casi todos de espera:** 5 escribirlo, 2 construirlo, 5 a 10 las fotos (según la fila de la oficina) y 3 mirarlas.
+
+1. **En el modelo de la etnia, la última línea.** Donde decía `taller.sacar("griega_mina", armar, (1024, 1024), 4, salida=etnia.carpeta(D))`:
+   ```python
+   from armado.variante import Variante
+   obra = Variante(etnia.RAIZ / "arte/edificios/mina_obra.py", juntas=ENTERAS, partes={"matas": (.880, .930)})
+   taller.sacar("griega_mina", armar, (1024, 1024), 4, salida=etnia.carpeta(D), obras=taller.con_obra({"mina": obra}, sys.modules[__name__], N, F, G, O, N.ob))
+   ```
+   - `{"mina": obra}`: el nombre del nodo que devuelve `armar()`.
+   - Después van **los módulos**: el propio, primero; `N`, el neutro tal como lo cargó la variante; y todos los que tengan una función de `ENTERAS` (los de la etnia que se usen, `O`, y `N.ob`). El propio lleva las suyas y `N` las que quedaron iguales: no hay que decir cuál es cuál.
+   - `juntas`: las `ENTERAS` de la variante, lo que se arma como una sola cosa. Una función que pega algo **ya horneado** (la piedra con runas) va acá, y su tramo en `partes`.
+   - **Algo alto que esté en `ENTERAS`** (una chimenea, una columna) bajaría entero, de una sola pieza. Nombralo en `partes` o en `es`, que mandan sobre `juntas`, y sube por hiladas: la fábrica griega lleva `es={"chimeneas": "chimenea_oeste", "chimenea": "chimenea_oeste"}`.
+   - `partes`: las funciones propias que el neutro no tiene, con su tramo de la obra. Los tramos del neutro están en `PLAN`, en su `_obra.py`: ponela al lado de lo que se le parezca.
+   - `es={"frontis": "chapa_reino"}`: **la tabla de equivalencias**, por si una función propia ocupa el lugar de otra del neutro con otro nombre. Queda con el nombre del neutro en todo: tramos, derrumbes, retoques.
+   - Lo que haya que cambiar de verdad, con su nombre: `FOCOS=[...]` si el techo está en otro lado, `CORRAL=(...)`, `GUIONES=[...]`. `alrededor`, `turnos` y `ajustar` se cambian con una función que recibe también la común: `ajustar=lambda ed, comun: (comun(ed), lo_mio(ed))`.
+2. **La escena:** `python3 arte/armado/escena.py frente3d/escenas/edificios/edificio6_etnia3.tscn`. Cambia la raíz, agrega el nodo `Piezas`, saca los `fuego_` y dice qué focos tenían, para ponerlos en `FOCOS` si no son los del neutro. Las luces, `Trabajando` y lo que gira quedan como estaban. Si `LUGARES` nombra algún `fuego_`, sacalo de ahí.
+3. **Construí:** `arte/etnias/construir.sh griega mina`. No hace falta `simular.sh`: son pocos cuerpos y simula ahí mismo en medio minuto (y en borrador el cerro sale con otros bloques, así que no le serviría).
+4. **Leé lo que dijo:**
+   - `OJO, «x» no existe en esta variante`: la quitaste, y está bien, o tiene otro nombre, y va en `es`.
+   - `OJO, funciones propias que ni PARTES ni JUNTAS nombran`: si las llama otra que sí está, nada; si no, a `partes`.
+   - `OJO, PARTES o JUNTAS que nadie llamó`: las que `N` trae y tu `armar()` no usa. Nada que hacer.
+   - `OJO, voltea: ... no hay ningún palo`: tus postes son de pedazos cortos. Caen solos; mirá que caigan.
+   - `en la placa`, hasta 1 MB, y los `_piezas*`, hasta 3 en el disco. Las dos minas: 0,66 y 2,4 la griega, 0,40 y 1,3 la vikinga. Si se pasa: en la placa, `MENUDO` más grande o `DURA` más corta; en el disco, `LOSA=.42`, `SIN_REVES=("techo_boca",)` o `SIN_REVES_LEJOS`.
+5. **Miralo**, con `./sk godot --importar obra_prueba` (la primera vez): `obra 0 1 33` entera, y `vida 1 .2 3;espera 1.5;destruido` con `--numero=0` y `--numero=1`. En la obra, que nada quede en el aire ni atraviese lo puesto; en los derrumbes, que nada salte para arriba, que no quede ningún poste parado y que lo largo caiga sobre la huella.
+
+**Al escribir un `_obra.py` que van a usar diez**, nada por número: ni `("bloque", 12)` ni cuántas piezas tiene que haber. Cada etnia corta el suyo distinto. Los nombres, y los lugares.
+
+### Los edificios y las casas de una etnia: dos atlas
+Lo de `arte/etnias` lleva dos materiales, el de base y el de su atlas, y la obra los respeta superficie por superficie. No hay que hacer nada especial: `taller.sacar` ve si hay caras de los dos y deja, al lado de `NOMBRE_piezas.tres`, `NOMBRE_piezas_suyo.tres`. El juego lo encuentra por el nombre (`Piezas3D.el_suyo()`), y le pone a cada superficie el que le toca según el atlas con que vino (`Piezas3D.cubrir()`). Las tablas y el derrumbe son los mismos objetos en los dos: en la placa no se paga dos veces. El ejemplo entero es el maya: `arte/etnias/maya/{fuerte_obra,casas_obra}.py`.
+- **Fuerte o edificio:** `arte/etnias/NOMBRE/fuerte_obra.py`, y en la última línea de `fuerte.py`, `obras=taller.con_obra({"fuerte": fuerte_obra}, sys.modules[__name__], Y, O, ob)`, con los módulos donde estén las funciones que se nombran. Los archivos llevan el nombre del `.glb`: `maya_fuerte_piezas.*`. `import fuerte_obra` va en ese mismo lugar y no arriba: necesita que `taller` ya esté.
+- **Casas:** `casas_obra.py`, y `etnia.sacar_pueblo(..., obras=taller.con_casas("NOMBRE_pueblo", casas_obra, sys.modules[__name__], Y, C, ob))`. La línea `obra =` de la escena se escribe sola.
+- **`sano_`, `dano1_` y `dano2_`:** un edificio por piezas es una sola malla. Lo `sano_` se suma a ella, y se construye y se cae como todo; lo `dano` sale del `.glb`: el daño lo hacen las piezas. Si con el daño tiene que faltar algo en particular (una crestería, medio techo), se dice en `ajustar`, con `p.dano`.
+- **La escena:** la raíz con `edificio_vivo.gd` y el nodo `Piezas`, y sin los `fuego_`: esos lugares van en `FOCOS`, en ejes de Blender, (x, -z, y). Si `anotar` nombraba los `fuego_`, sacarlos de ahí.
+- **De qué está hecha cada franja** lo dice `arte/armado/suyas.py`: la mayoría sale de cómo envejece, en su `datos.py`; ahí van las que no lo dicen y las que engañan (la turba es un techo). Si falta una, avisa. `PALOS` son las paredes de palos o cañas dibujadas en una sola lámina: se cortan de arriba abajo, o una casa redonda se cae como un tambor.
+- **Lo que Marcas no ve:** una función que recibe dos mallas, o que está guardada en una lista antes de envolverla (`ARMAS = [(hacha, ...)]`). Va a la parte de la que la llama.
+- **Si pasa de 6 MB en el disco,** al terminar dice qué partes pesan más: `LOSA` más grande (.42), `TROZO`, `SIN_REVES` para techos de paja y pisos, y menos andamios y pilas. El maya bajó así de 7,9 a 5,7.
+- **OJO si se construye en otra PC:** el modelo escribe también escenas, y hay que traerlas: `frente3d/escenas/pueblos/puebloN.tscn` y `frente3d/escenas/edificios/edificio5_etniaN.tscn`. Si no, la que queda es la vieja, y las casas aparecen de golpe.
 
 ### Cuánto ocupa
 **En la placa:** el fuerte, 2,19 MB, con sus cuatro derrumbes; las casas de un pueblo, 0,45 todas juntas. La Vega reserva de a bloques, y son un cuarto más (el fuerte, 2,74, según `memoria.py`). El tope es 3,5 un edificio grande y 2 uno chico. Lo dice el modelo al terminar, y `python3 arte/normandos/memoria.py` lo suma con todo lo demás, leyéndolo de `NODO_piezas.json`.
@@ -83,10 +131,13 @@ Lugares en casilleros desde el centro: x al este, y al norte, z arriba. Lo que h
 - **Para que algo se vuelque**, sacale el pie hasta pasar el medio, dejando un cuarto del lado contrario: ese borde es la bisagra. Si se le saca parejo, baja derecho. Si igual se queda parado: soltalo de lo que tenga pegado al lado (`separa`), aflojá la bisagra (`afloja` con `alcance`) y, si no tiene peso de ese lado, dale un empujón arriba (`empuja`). Los tres están en la segunda variante del fuerte.
 - `revienta` empuja con toda la fuerza: `lejos` entre 0,2 y 0,4. Con más, salen piezas disparadas.
 - **Un palo gigante parado** (una lanza, un mástil, un escudo apoyado) no cae con `revienta`, que lo busca por su centro, a media altura: se vuelca con `voltea`, que lo inclina sobre su pie hacia donde se le dice y lo suelta. Para adentro o a lo largo del frente: mide lo que mide, y para afuera cae sobre el vecino. Tarda alrededor de segundo y medio, así que todos en los primeros 0,7. Y que se rompa el muro donde se apoya, o queda cruzado arriba con el cabo afuera.
+- **Lo que no se cae puede hundirse.** `hunde`: una loma, o el corazón de un cerro, baja de a poco bajo lo que tiene encima, y todo se viene para adentro (`mina_obra.py`). Sin eso el corazón de la mina quedaba parado, negro y de dos metros, con las rocas alrededor. Vale para lo que es de tierra; lo que por su dibujo es otra cosa se declara: `SON = {"corazon": "tierra"}`.
+- **Una cáscara que se cae:** los bloques del cerro vienen sin las caras que no se ven. `FONDO = {"bloque": .20}` les cierra el dorso con una punta a esa hondura, en piedra, y así también chocan.
 - **Para que el muro quede en pie como un cuenco**, `salvo=("muralla",)` en los `afloja` y los `suelta`: se parte sólo donde le pega algo.
 - `CORRAL = (1.70, 1.85)` pone un límite alrededor. Lo chico, piedras y tejas, choca con él mientras cae; lo largo lo cruza, porque apoyado en el aire se notaría. Al final, lo que quedó más afuera se corre de a poco para adentro (`_para_adentro`); lo demás no se toca.
 - Los puntos y las cajas cuentan el centro de cada piedra. Todos los pedidos están explicados en `Derrumbe.correr()`, en `arte/armado/derrumbe.py`.
 - **En una obra baja no hay torre que se vuelque:** se le saca el pie al muro por tramos, salteados y de a uno (`lejos` cerca de 0,28), y se suelta todo lo demás en un segundo (`suelta`). Ver `BAJA` en el fuerte.
+- Lo que el derrumbe deja en el aire lo termina de bajar `arte/armado/apoyos.py`, solo, como último paso. Para medirlo o corregirlo en algo ya hecho: `arte/armado/apoyos.sh [--corregir] CARPETA/NOMBRE...`.
 - Sin guion el edificio tiene que quedar de pie. Si se cae solo, hay piezas encajadas que Bullet separa a los golpes: mirá cuáles se mueven en los primeros cuadros.
 
 ### Reglas para los que vienen
@@ -104,6 +155,17 @@ Esto se vio en el fuerte y no se arregla en el sombreador: está en su modelo, e
 - **Una tela que se cae flamea** desde donde cuelga (su pivote). Hace falta que sea una grilla, no un rectángulo de dos triángulos.
 - **Nada plano y grande en la utilería.** Lo acostado se hunde ladeado, pero una lona o una bandera tirada en el piso igual desaparece en dos cuadros.
 
+## Una guarida de monstruos
+
+Aparece siempre terminada (`OMONSRES.cpp`, `build_firm_monster()`): su `guarida_NOMBRE_obra.py` lleva sólo el daño y los derrumbes, sin `alrededor` ni `BAJA`. La revisa sola `--prueba=edificios` (`guiones/probar_guaridas.gd`; con `--guaridas=1`, sólo eso): con el daño se le tienen que caer tres piezas o más, en tres momentos.
+
+- **Los materiales:** `FRANJAS = GUARIDAS` agrega hueso, barro, nieve y cuero, cada uno con su peso, su aguante, su dorso, su polvo y su sonido. Si en una la franja es otra cosa, se cambia ahí: `{**GUARIDAS, "tabla": "teja"}` hace que las hojas secas caigan de a manojos.
+- **Una piel de una sola lámina** (un cuerpo, un huevo, un cuero): `gajos=(a lo largo, alrededor)` en `piel()`, `bulbo()`, `cuerno()` o `manto()`, y `"gajo"` en `PARTES` y en `GAJOS`. El dibujo no cambia. El espesor va en `GRUESO`.
+- **Lo que cae entero** (la calavera, la punta de acero): su función en `JUNTAS`, o `entero(m, dibujar)`. Con dos caras, afuera y adentro: `junta=` y `cascaras()`.
+- **La tierra no se cae.** `cesped`, `tierra` y lo que `SON` llame así queda o se hunde: el musgo que está en altura va como barro, con `COMO`.
+- **Por dentro y con el daño:** `REVES`, el color del dorso (claro en el barro y el hueso); `orillas()`, para que el canto de un gajo caiga con él; `SIN_GRIETAS = True`, para la nieve y la paja, que no se rajan.
+- **El fuego, sólo donde arde:** `FOCOS` puede tener menos de tres lugares, o ninguno.
+
 ## Las casas de un pueblo
 Dieciocho casas por nación y decenas de pueblos: **una sola tabla para todas y ningún derrumbe simulado.** Lo escribe `arte/armado/casas.py` y lo mueve `guiones/casa3d.gd`, con el sombreador de los edificios. El ejemplo es el normando.
 
@@ -119,10 +181,8 @@ Dieciocho casas por nación y decenas de pueblos: **una sola tabla para todas y 
 
 **Otra nación:**
 1. `arte/CARPETA/casas_obra.py` al lado de sus casas, copiando el normando: qué funciones arman cada parte, qué tramo de la obra lleva cada una, y cuáles son techo, pared, piso, zócalo y chimenea. Qué es cada nombre: `arte/armado/casas.py`, clase `Casas`. No hace falta partir ni marcar nada en el modelo.
-2. En su `pueblo.py`, `taller.sacar(..., obras=taller.con_casas("NOMBRE", casas_obra, sys.modules[__name__], casas, ob, O))`. Sale `NOMBRE_piezas.*`: la tabla, los lados de adentro, el material y un `.json`. El modelo quieto se ve igual, píxel por píxel.
+2. En su `pueblo.py`, `taller.sacar(..., obras=taller.con_casas("NOMBRE", casas_obra, sys.modules[__name__], casas, ob, O))`. Sale `NOMBRE_piezas.*`: la tabla, los lados de adentro, el material y un `.json`. El modelo quieto se ve igual, píxel por píxel. Con su propio atlas: arriba, «Los edificios y las casas de una etnia».
 3. En su escena, `obra = "res://arte/CARPETA/NOMBRE_piezas"`. Sin eso, las casas suben del suelo y se hunden, como antes. Un pueblo mezclado muestra las dos cosas a la vez: cada casa, la de su gente.
-
-**Falta para las que llevan su propio atlas** (`arte/etnias`): sus casas tienen dos materiales, el de base y el suyo, y la obra por piezas pone uno solo en toda la malla (`Casa3D._poner_malla()`, `Piezas3D`). `taller.sacar` para con un aviso si se le piden las dos cosas. Hace falta un segundo `NOMBRE_piezas.tres` con el atlas de la etnia, y ponerlo por superficie.
 4. `./sk godot casas_prueba --fijo 30 --cuadros 500 --nombre x -- --raza=N "--guion=nueva;espera 9;mudanza;espera 2;muda;espera 3;vacio;espera 9" --salida=/tmp/x --cada=10`. Se le puede pedir una sola, con `--cuales=`.
 
 Los números que se tocan son pocos: `SEGUNDOS`, en `casas_obra.py`; `LLEGA`, `SE_VA` y `QUEDA`, en `casa3d.gd`; `RETRASO`, `LIBRE` y `DE_VERDAD`, en `pueblo3d.gd`.
@@ -131,6 +191,7 @@ Los números que se tocan son pocos: `SEGUNDOS`, en `casas_obra.py`; `LLEGA`, `S
 **Solo**, sin partida:
 ```bash
 ./sk godot obra_prueba --fijo 30 --cuadros 600 --nombre x -- "--guion=obra 0 1 18;espera 2" --salida=/tmp/x --cada=20 --ancho=8
+# un puerto, con --agua=1: la orilla, el agua y el lecho
 arte/armado/tira.py /tmp/x tira.jpg --columnas 6            # o video.mp4, con --cada=1
 ```
 **Para saber si algo cambió**, `--png=1`: guarda los cuadros enteros, sin la bandera ni las llamas, y dos corridas dan exactamente lo mismo. Al terminar la obra vuelve el material de siempre: con `obra .84 1 3;vida 1 1 6`, en ese cuadro cambian más de 24 niveles 776 píxeles de 921.600 de cerca, casi todos en líneas de sombra de los aleros, y 124 con la cámara de juego.

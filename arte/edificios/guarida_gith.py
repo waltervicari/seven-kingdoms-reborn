@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import guaridas1_piezas as G  # noqa: E402
+import guarida_gith_obra  # noqa: E402
 import malla  # noqa: E402
 from guaridas1_piezas import ARRIBA, Malla, Matrix, V, lugar, mezcla, piedra, pieza, por, ruido, suave, uvr  # noqa: E402
 
@@ -77,6 +78,10 @@ def fauces(m, c, t, n, w, h):
         G.cuerno(m, [b - ARRIBA * .06, b + ARRIBA * alto * .5 + n * .03, b + ARRIBA * alto + n * .0], [.026, .023, .012], 3, 5, "viga", por(MADERA, m.r.uniform(.75, 1.15)), minimo=(1, 3))
 
 
+def costura(m, q):
+    G.cinta(m, q, .008, "cuerda", (.62, .46, .30), 3)
+
+
 @pieza
 def techo(m, c, d, l, L, W, hp, ht, capas=3):
     """Cueros gruesos en escalera, a dos aguas: cada capa cuelga de la cumbrera y termina más abajo que la de encima, con el borde mordido y la panza que hacen los palos."""
@@ -104,13 +109,15 @@ def techo(m, c, d, l, L, W, hp, ht, capas=3):
                 q = mezcla(AMARILLO, CLARO, suave(-.05, .75, k + .25 * (n.z - .6)))
                 q = mezcla(q, SUCIO, .85 * suave(.45, 1.0, t * .55 + .6 * -k + .1 * (2 - capa)))
                 return q
-            G.piel(m, f, 12, 6 if capa == 0 else 4, "pellejo", largo, W * .6 * fin, tono, vuelta=False, medio=c + ARRIBA * (hp - .4), lejos=.75, minimo=(4, 3))
-            G.piel(m, lambda s, t: f(s, 1.0, .052 * t), 12, 1, "pellejo", largo, .06, por(SUCIO, .9), vuelta=False, medio=c + ARRIBA * (hp + .2), minimo=(4, 1))       # el canto de abajo
+            G.piel(m, f, 12, 6 if capa == 0 else 4, "pellejo", largo, W * .6 * fin, tono, vuelta=False, medio=c + ARRIBA * (hp - .4), lejos=.75, minimo=(4, 3), gajos=(3, 1))
+            canto = {}
+            G.piel(m, lambda s, t: f(s, 1.0, .052 * t), 12, 1, "pellejo", largo, .06, por(SUCIO, .9), vuelta=False, medio=c + ARRIBA * (hp + .2), minimo=(4, 1), gajos=(3, 1), junta=canto)       # el canto de abajo
+            G.orillas(m, canto)
             for e in (0, 1):                                                                # y los de las puntas
                 G.piel(m, lambda s, t, e=e: f(e, s, .052 * t), 5, 1, "pellejo", W * .6 * fin, .06, por(AMARILLO, .62), vuelta=False, medio=c + ARRIBA * (hp + .1), minimo=(2, 1))
             if not malla.BAJO:                                                              # la costura
                 q = [f(s / 15, .93, -.006 - .006 * (s % 2)) for s in range(16)]
-                G.cinta(m, q, .008, "cuerda", (.62, .46, .30), 3)
+                costura(m, q)
     cumbre = [c + d * ((s - .5) * L * 1.10) + ARRIBA * (hp + ht + .13 - .06 * math.sin(math.pi * s) + .05 * abs(s - .5) * 2) for s in (0, .25, .5, .75, 1)]
     G.cuerno(m, cumbre, [.050, .060, .055, .060, .045], 8, 7, "viga", por(MADERA, .85), relieve=lambda a, s: .007 * math.sin(math.radians(a) * 3 + 8 * s), minimo=(3, 5))
     for s in (.16, .5, .84):
@@ -146,32 +153,41 @@ def lanza(m):
     grueso = .085
     # las dos caras: bisel de afuera, lomo del marco, bisel de adentro y hoja
     filas = [(0.0, 0.0, .95), (.10, grueso, 1.05), (.22, grueso * 1.02, 1.0), (.29, .030, .70), (.52, .034, .86), (.58, .062, 1.0), (.66, .036, .78), (1.0, .050, .95)]
-    for cara in (1, -1):
-        if cara < 0:
-            filas_ = filas[:4] + [(1.0, .034, .8)]
-        else:
-            filas_ = filas
-        for (a0, s0, t0), (a1, s1, t1) in zip(filas_, filas_[1:]):
-            for i in range(4):
-                n = 1 if malla.BAJO else 4
-                for j in range(n):
-                    k0, k1 = i + j / n, i + (j + 1) / n - (1e-6 if j == n - 1 else 0)
-                    q = [en(k0, a0, s0 * cara), en(k1, a0, s0 * cara), en(k1, a1, s1 * cara), en(k0, a1, s1 * cara)]
-                    L_, H_ = (q[1] - q[0]).length, (q[2] - q[1]).length
-                    u = .03 + (j / n) * min(.70, L_ * n * .5)
-                    v = .02 + .05 * ((i + int(a0 * 10)) % 3)
-                    h = min(.09, H_)
-                    c = lambda p, t: por(mezcla(HOJA, BRILLO, suave(.1, .8, (p - base).dot(eje) / alto + .35 * ruido(p, 3, 2))), t)
-                    m.cara(q, [uvr("plata", u, v + h), uvr("plata", u + L_ * .5, v + h), uvr("plata", u + L_ * .5, v), uvr("plata", u, v)], frente * cara, [c(q[0], t0), c(q[1], t0), c(q[2], t1), c(q[3], t1)])
-    # el mango: trenza de cuero y alambre, y el nudo que ata el marco
-    for k in range(3):
-        n = 26 if not malla.BAJO else 13
-        f = 2 * math.pi * k / 3
-        ps = [pie + eje * (-.10 + 1.12 * i / n) + (lado * math.cos(f + 8.5 * i / n) + frente * math.sin(f + 8.5 * i / n)) * .060 for i in range(n + 1)]
-        G.cuerno(m, ps, [.066] * (n + 1), n, 6, ("pellejo", "plata", "pellejo")[k], ((.80, .56, .36), (1.15, 1.18, 1.25), (1.05, .78, .50))[k], lejos=1.0, minimo=(6, 4))
-    for y, r, v in ((.90, .150, 4), (.74, .135, 3), (.30, .135, 3), (1.03, .16, 2)):
-        G.atado(m, pie + eje * y, eje + lado * (.12 if y > .9 else 0), r, v, .021, (1.6, 1.62, 1.7))
-    G.cuerno(m, [base + lado * -.24 + eje * .20 + frente * .05, base + frente * .13 + eje * .02, base + lado * .24 + eje * .22 + frente * .05], [.030, .045, .030], 8, 6, "plata", (1.1, 1.12, 1.16), minimo=(4, 4))
+    def filo():
+        for cara in (1, -1):
+            if cara < 0:
+                filas_ = filas[:4] + [(1.0, .034, .8)]
+            else:
+                filas_ = filas
+            for (a0, s0, t0), (a1, s1, t1) in zip(filas_, filas_[1:]):
+                for i in range(4):
+                    n = 1 if malla.BAJO else 4
+                    for j in range(n):
+                        k0, k1 = i + j / n, i + (j + 1) / n - (1e-6 if j == n - 1 else 0)
+                        q = [en(k0, a0, s0 * cara), en(k1, a0, s0 * cara), en(k1, a1, s1 * cara), en(k0, a1, s1 * cara)]
+                        L_, H_ = (q[1] - q[0]).length, (q[2] - q[1]).length
+                        u = .03 + (j / n) * min(.70, L_ * n * .5)
+                        v = .02 + .05 * ((i + int(a0 * 10)) % 3)
+                        h = min(.09, H_)
+                        c = lambda p, t: por(mezcla(HOJA, BRILLO, suave(.1, .8, (p - base).dot(eje) / alto + .35 * ruido(p, 3, 2))), t)
+                        m.cara(q, [uvr("plata", u, v + h), uvr("plata", u + L_ * .5, v + h), uvr("plata", u + L_ * .5, v), uvr("plata", u, v)], frente * cara, [c(q[0], t0), c(q[1], t0), c(q[2], t1), c(q[3], t1)])
+    G.entero(m, filo)
+
+    def mango():
+        # el mango: trenza de cuero y alambre, y el nudo que ata el marco
+        for k in range(3):
+            n = 26 if not malla.BAJO else 13
+            f = 2 * math.pi * k / 3
+            ps = [pie + eje * (-.10 + 1.12 * i / n) + (lado * math.cos(f + 8.5 * i / n) + frente * math.sin(f + 8.5 * i / n)) * .060 for i in range(n + 1)]
+            G.cuerno(m, ps, [.066] * (n + 1), n, 6, ("pellejo", "plata", "pellejo")[k], ((.80, .56, .36), (1.15, 1.18, 1.25), (1.05, .78, .50))[k], lejos=1.0, minimo=(6, 4))
+        for y, r, v in ((.90, .150, 4), (.74, .135, 3), (.30, .135, 3), (1.03, .16, 2)):
+            G.atado(m, pie + eje * y, eje + lado * (.12 if y > .9 else 0), r, v, .021, (1.6, 1.62, 1.7))
+        G.cuerno(m, [base + lado * -.24 + eje * .20 + frente * .05, base + frente * .13 + eje * .02, base + lado * .24 + eje * .22 + frente * .05], [.030, .045, .030], 8, 6, "plata", (1.1, 1.12, 1.16), minimo=(4, 4))
+    G.entero(m, mango)
+    calce(m, pie)
+
+
+def calce(m, pie):
     for k in range(9):                                                                      # el pie, calzado con piedras negras
         a = 2 * math.pi * k / 9
         r = m.r.uniform(.10, .16)
@@ -211,5 +227,5 @@ def armar():
 
 
 if __name__ == "__main__":
-    G.sacar("gith", armar, 37)
+    G.sacar("gith", armar, 37, guarida_gith_obra, sys.modules[__name__])
     G.escena("gith", 1.5, [lugar(-1.0, .8, 1.1), lugar(.92, .95, 1.1), lugar(1.16, -.2, 1.1)])

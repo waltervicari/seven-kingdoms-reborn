@@ -4,6 +4,7 @@
 // (aaa_luz) no mueve nada: lo que se corre dice cuánto le brillan los ojos (x), cuánto lo blanquea el polvo (y) y cuánto se deshizo ya (z).
 // De cerca, además, el grano más fino de genio_detalle.webp. GPL-3.0-or-later. Parte de 7k-moderno.
 #include "../normandos/huesos.gdshaderinc"
+#include "../../sombreadores/dios_contra_la_camara.gdshaderinc"
 #include "../../sombreadores/ruido_fuego.gdshaderinc"
 
 uniform sampler2D atlas_color : source_color, FILTRO, repeat_disable;
@@ -28,6 +29,7 @@ varying float fina;
 varying float seda;
 
 void vertex() {
+	se_deja_ver = dios_se_deja_ver(MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	quieto = VERTEX;
 	mat4 m = piel(floor(CUSTOM0 * 255.0 + 0.5), CUSTOM1, INSTANCE_CUSTOM);
 	VERTEX = (m * vec4(VERTEX, 1.0)).xyz;
@@ -39,6 +41,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (contra_la_camara(FRAGCOORD.xy)) { discard; }
 	float orilla = 0.0;
 	if (luz.z > 0.003) {                            // se deshace de abajo para arriba, a jirones
 		vec2 q = vec2(quieto.x * 5.0 + quieto.z * 3.0, quieto.y * 5.0 - quieto.z * 2.0);

@@ -58,6 +58,7 @@ Orden dentro de `process()` (es parte de las reglas, no reordenar): unidades →
 - `misc2` es un segundo generador para lo que no debe tocar la partida; 2 usos (`src/OSYS2.cpp:232` y `Info::process_viewing_spy`, éste comentado).
 - Fuego, rocas, nieve y sonido tienen semilla propia (`Flame::random`, `Rock::random`, `SnowLayer::random`, `SERes::random`).
 - `lock_seed()` alrededor del dibujo **no protege nada en release**: la verificación es `err_when(is_seed_locked())` (1097, 1117, 1143) y `err_when` está vacío sin `DEBUG` (`include/OERROR.h:63`).
+- **Regla para código nuevo de las reglas**: nunca dos números al azar en la misma cuenta ni en los argumentos de la misma llamada, tampoco a través de funciones. C++ no dice cuál va primero, y otro compilador da otra partida (R-09). `python3 herramientas/vigilar.py seguidas` lista los que hay.
 - **Regla para código nuevo de dibujo o interfaz**: nunca `misc.random`; usar un generador propio.
 
 Tiempo real que entra en la partida: raza del jugador si `race_id==0` (`random_race_time`, `src/OBATTLE.cpp:1009`), semilla por defecto, y `info.total_play_time` en el guardado (`src/OGFILE.cpp:354`, por eso dos `.SAV` iguales no lo son byte a byte). El resto de `get_time()` en código de simulación es perfilado bajo `DEBUG`.
@@ -269,6 +270,10 @@ Consecuencias:
 - `sumas.tsv`: siete partidas guardadas con el reloj parado (`sonda.cpp`), una suma por cada parte del archivo. Cinco cargan antes una partida vieja, un escenario o una lección. Nota lo que la lista no ve: una función que deja de escribir un campo, o una partida vieja que ya no abre.
 - Hacen falta las dos: si dos campos del mismo ancho cambian de lugar, cargar una partida vieja y volver a guardarla da los mismos bytes, porque se leen y se escriben cambiados.
 - Si se acepta un cambio de reglas o de formato: borrar el que ya no va y `./sk crear-referencia`.
+
+**Cuando `simulacion` dice que algo cambió, `./sk probar traza --contra CARPETA`** (otra copia del repo, ya compilada) dice cuál es la primera llamada al azar distinta, en qué cuadro y desde qué renglón (R-09; `herramientas/vigilar.py`). No toca `juego/`: se mete al enlazar (`pruebas/vigilar/anotar.cpp`). Una partida de 40.000 pasos pide entre 590.000 y 850.000 números. No ve el azar propio de fuego, rocas y nieve, que es dibujo; del clima anota si se movió en cada paso.
+
+**`./sk probar sin-definir`** corre las partidas con el detector de gcc (UBSan). Un aviso nuevo falla, salvo que esté explicado en `pruebas/vigilar/conocidos.tsv`. Las dos entran en `todo` con 3 partidas cortas; con `--completo`, las 9 enteras.
 
 `./sk probar todo` suma `invariantes` (04, sección 4), `frontera` y `eventos` (sección 7), una partida con dibujo en 5 idiomas, y `puente` (G-04): lo mismo contra la biblioteca, adentro de Godot y con la foto que lee el frente 3D en cada paso (08, sección 3).
 

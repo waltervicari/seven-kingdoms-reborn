@@ -10,13 +10,13 @@ a 0 o 0,2, pero en una de cada diez pasa de 0,29 y como mucho 0,45: el muelle va
 Entre el muelle y la torre no hay piso: se tiene que ver el agua. Nada cruza la boca ni sale de la huella al sur, que por ahí entran los barcos.
 
 Cada parte es una función con la malla primero, y su piedra, su madera y su tono como parámetros: la variante de una etnia cambia eso y no el
-edificio. Los puntos se dan como en la ficha, con S(este, sur, alto). Semillas 1260 a 1269. GPL-3.0-or-later. Parte de 7k-moderno.
+edificio. Los puntos se dan como en la ficha, con S(este, sur, alto). Semillas 1260 a 1269. La obra y el derrumbe, en puerto_obra.py. GPL-3.0-or-later. Parte de 7k-moderno.
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "normandos"))
+sys.path[:0] = [str(pathlib.Path(__file__).parents[1] / "normandos"), str(pathlib.Path(__file__).parent)]
 import malla  # noqa: E402
 import obra as O  # noqa: E402
 import objetos as ob  # noqa: E402
@@ -485,5 +485,6 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("puerto", armar, (1024, 1024), 6, salida=taller.COMUNES)
+    import puerto_obra
+    taller.sacar("puerto", armar, (1024, 1024), 6, salida=taller.COMUNES, obras=taller.con_obra({"puerto": puerto_obra}, sys.modules[__name__], O, ob))
     taller.anotar("edificios/edificio9.tscn", LUGARES)

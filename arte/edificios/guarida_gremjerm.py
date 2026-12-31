@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import guaridas1_piezas as G  # noqa: E402
+import guarida_gremjerm_obra  # noqa: E402
 import malla  # noqa: E402
 from guaridas1_piezas import ARRIBA, Malla, Matrix, V, lugar, mezcla, pieza, por, ruido, suave, uvr  # noqa: E402
 
@@ -95,7 +96,7 @@ def huevo(m, q, sem):
     if piel_ == "roto":
         roto(m, c, P, relieve, tono, base, r, h)
         return
-    f = G.bulbo(m, c, P, 16, 26, "dedos" if piel_ == "escamas" else "hueso", tono, relieve, base, minimo=(6, 9), escala=1.0 if piel_ == "escamas" else .55)
+    f = G.bulbo(m, c, P, 16, 26, "dedos" if piel_ == "escamas" else "hueso", tono, relieve, base, minimo=(6, 9), escala=1.0 if piel_ == "escamas" else .55, gajos=(max(2, round(h / .46)), max(4, round(r * 13))))
     pt = f(1, 0)
     if piel_ == "escamas":
         escamas(m, f, r, h, sem, math.radians(puerta) if puerta is not None else None)
@@ -136,10 +137,15 @@ def roto(m, c, P, relieve, tono, base, r, h):
         i = int(k) % len(quiebre)
         d = quiebre[i] + (quiebre[(i + 1) % len(quiebre)] - quiebre[i]) * (k % 1)
         return 1.0 - suave(.12, .72, frente) * (1.0 - d * .95)
+    trozos = {}                                     # la cara de afuera, la de adentro y el canto se quiebran juntos
     forma = lambda e: (lambda s, t: c + base @ _punto(P, relieve, s * borde(t), t, e))
-    G.piel(m, forma(0), 12, 30, "hueso", h * 1.2, 2 * math.pi * r * .8, tono, medio=c + V((0, 0, h * .4)), minimo=(5, 12))
-    G.piel(m, forma(-.045), 9, 30, "hueso", h * 1.2, 2 * math.pi * r * .4, lambda p, n, s, t: por((1.7, 1.62, 1.48), .45 + .60 * suave(.0, .55, p.z / h)), adentro=True, medio=c + V((0, 0, h * .4)), minimo=(4, 12))
-    G.piel(m, lambda s, t: c + base @ _punto(P, relieve, borde(t), t, -.045 * s), 1, 30, "hueso", .06, 2 * math.pi * r * .5, (1.8, 1.76, 1.68), medio=c + V((0, 0, h * .2)), minimo=(1, 12))
+    G.piel(m, forma(0), 12, 30, "hueso", h * 1.2, 2 * math.pi * r * .8, tono, medio=c + V((0, 0, h * .4)), minimo=(5, 12), gajos=(3, 6), junta=trozos)
+    G.piel(m, forma(-.045), 9, 30, "hueso", h * 1.2, 2 * math.pi * r * .4, lambda p, n, s, t: por((1.7, 1.62, 1.48), .45 + .60 * suave(.0, .55, p.z / h)), adentro=True, medio=c + V((0, 0, h * .4)), minimo=(4, 12), gajos=(3, 6), junta=trozos)
+    canto = {}
+    G.piel(m, lambda s, t: c + base @ _punto(P, relieve, borde(t), t, -.045 * s), 1, 30, "hueso", .06, 2 * math.pi * r * .5, (1.8, 1.76, 1.68), medio=c + V((0, 0, h * .2)), minimo=(1, 12), gajos=(1, 6), junta=canto)
+    for (_, q), tris in canto.items():                 # el borde quebrado, con la hilada de arriba
+        trozos.setdefault((2, q), []).extend(tris)
+    G.cascaras(m, trozos)
     for k in range(5):                              # pedazos de cáscara al pie
         a = math.radians(-160 + 26 * k)
         p = c + V((math.cos(a), math.sin(a), 0)) * (r + .10 + .08 * m.r.random()) + V((0, 0, .03))
@@ -212,5 +218,5 @@ def armar():
 
 
 if __name__ == "__main__":
-    G.sacar("gremjerm", armar, 34)
+    G.sacar("gremjerm", armar, 34, guarida_gremjerm_obra, sys.modules[__name__])
     G.escena("gremjerm", 1.6, [lugar(.02, .1, 2.6), lugar(-.42, 1.1, 1.5), lugar(1.42, .3, .9)])

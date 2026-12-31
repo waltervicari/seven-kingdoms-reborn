@@ -806,6 +806,12 @@ Dictionary Simulacion::dialogo(int reino, int tema, int dato1) const {
 	return d;
 }
 
+PackedInt32Array Simulacion::guaridas() const {
+	int32_t cuantos = 0;
+	const int32_t *g = mia ? sim->guaridas(&cuantos) : nullptr;
+	return copiar(g, cuantos * sizeof(int32_t));
+}
+
 PackedInt32Array Simulacion::sonidos(int x, int y, int giro, int libres) {
 	int32_t filas = 0;
 	const SimSonido *s = mia ? sim->sonidos(x, y, giro, libres, &filas) : nullptr;
@@ -905,6 +911,7 @@ void Simulacion::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("buscar", "que", "clase", "recno", "desde"), &Simulacion::buscar, DEFVAL(""), DEFVAL(0), DEFVAL(0));
 	ClassDB::bind_method(D_METHOD("minimapa", "modo", "en_el_suelo"), &Simulacion::minimapa);
 	ClassDB::bind_method(D_METHOD("mirando"), &Simulacion::mirando);
+	ClassDB::bind_method(D_METHOD("guaridas"), &Simulacion::guaridas);
 	ClassDB::bind_method(D_METHOD("reporte", "cual", "modo", "elegido"), &Simulacion::reporte);
 	ClassDB::bind_method(D_METHOD("salon", "archivo"), &Simulacion::salon, DEFVAL(""));
 	ClassDB::bind_method(D_METHOD("enciclopedia", "clase", "cual"), &Simulacion::enciclopedia, DEFVAL(0));
@@ -1015,6 +1022,7 @@ void Simulacion::_bind_methods() {
 		{ "ACTUALIZADO", SIM_ACTUALIZADO }, { "CAMBIADO", SIM_CAMBIADO }, { "RENOVADO", SIM_RENOVADO }, { "BORRADO", SIM_BORRADO },
 		{ "ESCONDIDO", SIM_ESCONDIDO }, { "LLEGO", SIM_LLEGO }, { "TRABAJADORES", SIM_TRABAJADORES }, { "SE_FUE_UNO", SIM_SE_FUE_UNO },
 		{ "SE_FUERON_DE_LA_POSADA", SIM_SE_FUERON_DE_LA_POSADA }, { "SOBORNADO", SIM_SOBORNADO }, { "ASESINADO", SIM_ASESINADO },
+		{ "LICENCIADO", SIM_LICENCIADO }, { "ASUSTADO", SIM_ASUSTADO },
 		{ "SUENA", SIM_SUENA }, { "SUENA_SIN_PARAR", SIM_SUENA_SIN_PARAR },
 		{ "VOZ_ELEGIDA", SIM_VOZ_ELEGIDA }, { "VOZ_ORDEN", SIM_VOZ_ORDEN }, { "VOZ_CONTRATADA", SIM_VOZ_CONTRATADA },
 	};

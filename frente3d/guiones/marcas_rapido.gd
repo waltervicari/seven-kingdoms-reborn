@@ -48,7 +48,7 @@ static func nueva(i: Interfaz3D, capa: RID, coronilla: CoronillaInterfaz) -> Mar
 
 
 ## Un cuadro. k: lo que espera Marcas::cuadro(), en marcas.rs. foto: cuántas hubo.
-func cuadro(k: PackedFloat64Array, con_vida: Dictionary, siempre: bool, foto: int) -> void:
+func cuadro(k: PackedFloat64Array, con_vida: Dictionary, en_grupo: Dictionary, siempre: bool, foto: int) -> void:
 	_cuadro += 1
 	if _leido != _i.indice.lecturas or _foto != foto:
 		_leido = _i.indice.lecturas
@@ -63,7 +63,7 @@ func cuadro(k: PackedFloat64Array, con_vida: Dictionary, siempre: bool, foto: in
 			colores.append(_i.indice.color(reino))
 		_r.foto(u, colores, foto)
 	var directo: Object = ubicar._r if manda and ubicar.manda else null
-	var falta: int = _r.juntar(directo, _los_otros(directo != null), PackedInt64Array(con_vida.keys()), siempre, _i.camara)
+	var falta: int = _r.juntar(directo, _los_otros(directo != null), PackedInt64Array(con_vida.keys()), PackedInt64Array(en_grupo.keys()), siempre, _i.camara)
 	if falta >= 0 or _contadas != _coronilla.cuantas():
 		if falta >= 0 and manda:
 			var s: Entidades3D.Ser = _i.entidades._seres[falta]

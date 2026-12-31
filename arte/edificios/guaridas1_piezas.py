@@ -50,10 +50,12 @@ def _tramos(medida, cabe, n):
     return k, max(1, math.ceil(n / k))
 
 
-def piel(m, f, nu, nv, reg, largo, alto, tono=1.0, adentro=False, lejos=.5, minimo=(2, 3), vuelta=True, medio=None, x=None):
+def piel(m, f, nu, nv, reg, largo, alto, tono=1.0, adentro=False, lejos=.5, minimo=(2, 3), vuelta=True, medio=None, x=None, gajos=None, junta=None):
     """La superficie f(s, t) -> punto, con s y t de 0 a 1. La franja va con su veta a lo largo de s; largo y alto = lo que mide en cada sentido, en casilleros. Si no
     entra en la franja va por tiras espejadas, así el dibujo sigue sin corte de una a otra. vuelta = da toda la vuelta en t. tono = número, terna o
-    f(punto, normal, s, t). adentro = se mira desde adentro (un pozo). medio = un punto de adentro, para saber cuál es el lado de afuera."""
+    f(punto, normal, s, t). adentro = se mira desde adentro (un pozo). medio = un punto de adentro, para saber cuál es el lado de afuera. gajos =
+    (a lo largo de s, a lo largo de t): en cuántos pedazos se parte al derrumbarse. El dibujo es el mismo: sólo cambia en qué orden se escriben los triángulos. junta =
+    un dict donde van quedando esos pedazos, sin escribirlos: para que dos pieles, la de afuera y la de adentro, se partan juntas (ver cascaras())."""
     if malla.BAJO:
         nu, nv = max(minimo[0], round(nu * lejos)), max(minimo[1], round(nv * lejos))
     an, al = (1e9 if se_repite(reg) else ancho_reg(reg) - .03), alto_reg(reg) - .024
@@ -75,6 +77,7 @@ def piel(m, f, nu, nv, reg, largo, alto, tono=1.0, adentro=False, lejos=.5, mini
     signo = 1 if signo >= 0 else -1
     u0 = m.r.uniform(0, 4) if se_repite(reg) else m.r.uniform(.012, max(.013, ancho_reg(reg) - largo / ku - .015))
     v0 = m.r.uniform(.012, max(.013, alto_reg(reg) - alto / kv - .012))
+    montones = {} if junta is None else junta
     for a in range(ku):
         for b in range(kv):
             ids = []
@@ -90,8 +93,49 @@ def piel(m, f, nu, nv, reg, largo, alto, tono=1.0, adentro=False, lejos=.5, mini
             for i in range(pu):
                 for j in range(pv):
                     A, B, C, D = ids[i][j], ids[i + 1][j], ids[i + 1][j + 1], ids[i][j + 1]
+                    if gajos:
+                        k = (a * pu + i) * gajos[0] // nu
+                        # de una hilada a otra, corridos medio gajo: trabados, como en un muro
+                        montones.setdefault((k, int((b * pv + j) * gajos[1] / nv + .5 * (k % 2)) % gajos[1] if vuelta else (b * pv + j) * gajos[1] // nv), []).extend(((A, B, C), (A, C, D)))
+                        continue
                     m.tri(A, B, C)
                     m.tri(A, C, D)
+    if junta is None:
+        for k in sorted(montones):
+            gajo(m, montones[k])
+
+
+def gajo(m, tris):
+    """Un pedazo de una piel(): nombrada en GAJOS y en PARTES de la obra, cada llamada cae por su cuenta."""
+    for t in tris:
+        m.tri(*t)
+
+
+def cascara(m, tris):
+    """Lo mismo, con sus dos caras ya hechas: en JUNTAS."""
+    for t in tris:
+        m.tri(*t)
+
+
+def orilla(m, tris):
+    """El canto fino de un gajo: cae con él, por contacto."""
+    for t in tris:
+        m.tri(*t)
+
+
+def orillas(m, montones):
+    for k in sorted(montones):
+        orilla(m, montones[k])
+
+
+def cascaras(m, montones):
+    for k in sorted(montones):
+        cascara(m, montones[k])
+
+
+def entero(m, dibujar):
+    """Algo hecho de muchas partes que se cae como una sola: en JUNTAS."""
+    dibujar()
 
 
 def eje_en(d):
@@ -102,7 +146,7 @@ def eje_en(d):
     return Matrix((a, d.cross(a), d)).transposed()
 
 
-def bulbo(m, c, perfil, nu, nv, reg, tono=1.0, relieve=None, base=None, adentro=False, lejos=.5, minimo=(3, 6), escala=1.0, medio=None, cresta=0.0):
+def bulbo(m, c, perfil, nu, nv, reg, tono=1.0, relieve=None, base=None, adentro=False, lejos=.5, minimo=(3, 6), escala=1.0, medio=None, cresta=0.0, gajos=None):
     """Un cuerpo de revolución con bultos: perfil = [(radio, alto), ...] de abajo hacia arriba, con curva suave entre uno y otro. relieve(ángulo en grados, s, punto)
     = cuánto sale de más. base = matriz de 3 x 3 para acostarlo. La veta va de abajo hacia arriba. Devuelve f(s, t) -> punto."""
     c, R = V(c), base or Matrix.Identity(3)
@@ -119,7 +163,7 @@ def bulbo(m, c, perfil, nu, nv, reg, tono=1.0, relieve=None, base=None, adentro=
             k = math.hypot(r, 1e-6)
             p = V((p.x * (1 + q / max(k, .02)), p.y * (1 + q / max(k, .02)), z)) if r > .02 else p
         return c + R @ p
-    piel(m, f, nu, nv, reg, largo * escala, 2 * math.pi * rm * .82 * escala, tono, adentro, lejos, minimo, medio=medio or (c + R @ V((0, 0, (perfil[0][1] + perfil[-1][1]) / 2))))
+    piel(m, f, nu, nv, reg, largo * escala, 2 * math.pi * rm * .82 * escala, tono, adentro, lejos, minimo, medio=medio or (c + R @ V((0, 0, (perfil[0][1] + perfil[-1][1]) / 2))), gajos=gajos)
     return f
 
 
@@ -283,7 +327,7 @@ def loma(m, H, dentro, reg, tono, paso=.16):
                 m.tri(a, c, d)
 
 
-def cuerno(m, puntos, radios, nu=10, nv=8, reg="roca", tono=1.0, chato=1.0, relieve=None, lejos=.55, minimo=(3, 5), escala=1.0, hacia=None):
+def cuerno(m, puntos, radios, nu=10, nv=8, reg="roca", tono=1.0, chato=1.0, relieve=None, lejos=.55, minimo=(3, 5), escala=1.0, hacia=None, gajos=None):
     """Un colmillo, una costilla, un tronco o una rama: pasa por esos puntos y se afina según los radios (los dos, con curva suave). chato < 1 = aplastado en el sentido
     de "hacia". relieve(ángulo, s) = cuánto sale de más. Devuelve en(s) -> (centro, dirección, radio)."""
     P = [tuple(V(q)) for q in puntos]
@@ -307,7 +351,7 @@ def cuerno(m, puntos, radios, nu=10, nv=8, reg="roca", tono=1.0, chato=1.0, reli
         if relieve:
             r += relieve(math.degrees(g) % 360, s)
         return c + a * (math.cos(g) * r * chato) + b * (math.sin(g) * r)
-    piel(m, f, nu, nv, reg, largo * escala, 2 * math.pi * max(radios) * .8 * escala, tono, lejos=lejos, minimo=minimo)
+    piel(m, f, nu, nv, reg, largo * escala, 2 * math.pi * max(radios) * .8 * escala, tono, lejos=lejos, minimo=minimo, gajos=gajos)
     return en
 
 
@@ -430,6 +474,8 @@ def cascotes(m, donde, tono=(.80, .74, .64), reg="roca", tam=(.05, .15), hondo=.
 def escena(nombre, alto, fuegos, nodos="", pasos=0):
     """Deja frente3d/escenas/edificios/edificio10_N.tscn. fuegos = de dónde salen el humo y el fuego del daño; nodos = lo que cuelga del modelo, ya escrito."""
     n = NUMEROS[nombre]
+    if (f := taller.RAIZ / f"frente3d/escenas/edificios/edificio10_{n}.tscn").exists() and "piezas3d.gd" in f.read_text():
+        return                # ya pasó por arte/armado/escena.py: el humo lo dicen los FOCOS de la obra, y las luces se retocan ahí
     g = lambda p: "Vector3(%.3f, %.3f, %.3f)" % taller.godot(p)
     extra = "" if not nodos else nodos.strip() + "\n\n"
     t = f'''[gd_scene format=3]
@@ -471,8 +517,14 @@ def cerrar(m, sem, amp, suciedad):
     O.cerrar(m, sem, amp, suciedad=suciedad)
 
 
-def sacar(nombre, armar, sem):
-    taller.sacar(f"guarida_{nombre}", armar, (1024, 1024), sem, salida=taller.COMUNES, huella=(4, 4))
+def sacar(nombre, armar, sem, obra=None, *modulos):
+    """obra = el módulo guarida_NOMBRE_obra.py: cómo se daña y se cae. modulos = donde están las funciones que nombra: el del modelo primero."""
+    nodo = NOMBRES[nombre].lower()
+    obras = {"obras": taller.con_obra({nodo: obra}, *modulos, sys.modules[__name__], O)} if obra else {}
+    taller.sacar(f"guarida_{nombre}", armar, (1024, 1024), sem, salida=taller.COMUNES, huella=(4, 4), **obras)
+    if getattr(obra, "SIN_GRIETAS", False):               # nieve, ramas o paja: con el daño no se rajan
+        f = taller.COMUNES / f"guarida_{nombre}_piezas.tres"
+        f.write_text(f.read_text().rstrip("\n") + "\nshader_parameter/cuarteado = 0.0\n")
 
 
 class Cuenta:

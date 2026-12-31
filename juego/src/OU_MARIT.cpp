@@ -115,7 +115,9 @@ void UnitMarine::set_stop_pick_up(int stopId, int newPickUpType, int remoteActio
 			OutputDebugString(mess);*/
 			//-*******************************************************-//
 
-			misc.set_random_seed(stopId + newPickUpType*(misc.random(4)+1)*10 + sprite_recno*100*misc.random(100));
+			int randomFactor = misc.random(4);		// one after another: C++ doesn't say which number is drawn first
+			int randomSprite = misc.random(100);
+			misc.set_random_seed(stopId + newPickUpType*(randomFactor+1)*10 + sprite_recno*100*randomSprite);
 
 			//-*******************************************************-//
 			/*//char mess[255];

@@ -1,10 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://guiones/edificio3d.gd" id="1"]
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
 [ext_resource type="PackedScene" path="res://arte/etnias/china/china_sede.glb" id="2"]
 [ext_resource type="PackedScene" path="res://arte/etnias/china/china_sede_lejos.glb" id="3"]
 [ext_resource type="PackedScene" path="res://escenas/antorcha.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="5"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="6"]
+[ext_resource type="Material" path="res://arte/etnias/china/china_sede_piezas.tres" id="7"]
 
 [node name="SedeChina" type="Node3D"]
 script = ExtResource("1")
@@ -13,6 +15,11 @@ alto = 2.4
 alto_obra = 0.75
 
 [node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("6")
+datos = "res://arte/etnias/china/china_sede_piezas"
+material = ExtResource("7")
 
 [node name="Trabajando" type="Node3D" parent="."]
 
@@ -24,12 +31,3 @@ position = Vector3(-0.595, 0.745, 0.083)
 
 [node name="Candil2" parent="Trabajando" instance=ExtResource("4")]
 position = Vector3(0.305, 0.745, 0.447)
-
-[node name="fuego_1" type="Marker3D" parent="."]
-position = Vector3(0.288, 1.351, 0.407)
-
-[node name="fuego_2" type="Marker3D" parent="."]
-position = Vector3(-0.315, 2.065, -0.021)
-
-[node name="fuego_3" type="Marker3D" parent="."]
-position = Vector3(0.226, 2.461, -0.133)

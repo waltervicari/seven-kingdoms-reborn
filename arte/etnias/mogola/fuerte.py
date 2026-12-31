@@ -909,4 +909,7 @@ def bandera():
 
 
 if __name__ == "__main__":
-    taller.sacar("mogola_fuerte", armar, (1024, 1024), 9, extras=bandera, salida=etnia.carpeta(D))
+    import fuerte_obra
+    # la bandera cae con su asta
+    fuerte_obra.PRENDIDOS = lambda: {"bandera": (LUGARES["bandera"], True)}
+    taller.sacar("mogola_fuerte", armar, (1024, 1024), 9, extras=bandera, salida=etnia.carpeta(D), obras=taller.con_obra({"fuerte": fuerte_obra}, sys.modules[__name__], T, X, O, ob))

@@ -15,16 +15,16 @@ Keyboard	Face north	Mirar al norte	Nach Norden ausrichten	3D: menú, Teclado; re
 Keyboard	Zoom	Acercar y alejar	Zoomen	3D: menú, Teclado; renglón; 300 px
 Keyboard	Change the light	Cambiar la luz	Licht wechseln	3D: menú, Teclado; renglón; 300 px
 Keyboard	Let the mouse leave the window	Dejar que el mouse salga de la ventana	Maus aus dem Fenster lassen	3D: menú, Teclado; renglón; 300 px
-Keyboard	Group the selected units	Agrupar las unidades elegidas	Gewählte Einheiten gruppieren	3D: menú, Teclado; renglón; 300 px
-Keyboard	Select a group	Elegir un grupo	Gruppe auswählen	3D: menú, Teclado; renglón; 300 px
+Keyboard	Group the selected units	Agrupar las unidades seleccionadas	Ausgewählte Einheiten gruppieren	3D: menú, Teclado; renglón; 300 px
+Keyboard	Select a group	Seleccionar un grupo	Gruppe auswählen	3D: menú, Teclado; renglón; 300 px
 Keyboard	The next or previous one of the same kind and kingdom	El siguiente o el anterior de la misma clase y reino	Nächstes oder voriges derselben Art im selben Königreich	3D: menú, Teclado; renglón; 270 px, dos renglones
 Keyboard	The same, from any kingdom	Lo mismo, de cualquier reino	Dasselbe, in jedem Königreich	3D: menú, Teclado; renglón; 270 px
 Keyboard	Build, train or research	Construir, entrenar o investigar	Bauen, ausbilden oder forschen	3D: menú, Teclado; renglón; 300 px
-Keyboard	Recruit, hire, send out or go back to the fort	Reclutar, contratar, hacer salir o volver al fuerte	Rekrutieren, anheuern, ausrücken oder zum Fort zurückkehren	3D: menú, Teclado; renglón; 300 px, dos renglones
+Keyboard	Recruit, hire, send out or go back to the fort	Reclutar, contratar, hacer salir o volver al fuerte	Rekrutieren, anwerben, ausrücken oder zum Fort zurückkehren	3D: menú, Teclado; renglón; 300 px, dos renglones
 Keyboard	Found a village	Fundar un pueblo	Ein Dorf gründen	3D: menú, Teclado; renglón; 300 px
 Keyboard	Sell the building or disband the units	Vender el edificio o licenciar a las unidades	Gebäude verkaufen oder Einheiten entlassen	3D: menú, Teclado; renglón; 300 px, dos renglones
 Keyboard	In a list, one more or one less; with Shift, several	En una lista, uno más o uno menos; con Mayús, varios	In einer Liste einer mehr oder weniger; mit Umschalt mehrere	3D: menú, Teclado; renglón; 300 px, dos renglones
-Keyboard	Reply to the oldest diplomatic message	Contestar el mensaje diplomático más viejo	Älteste diplomatische Nachricht beantworten	3D: menú, Teclado; renglón; 300 px, dos renglones
+Keyboard	Reply to the oldest diplomatic message	Responder al mensaje diplomático más antiguo	Älteste diplomatische Nachricht beantworten	3D: menú, Teclado; renglón; 300 px, dos renglones
 Keyboard	Reports	Informes	Berichte	3D: menú, Teclado; renglón; 300 px
 Key	Ctrl	Ctrl	Strg	3D: menú, Teclado; nombre de la tecla; se escribe «Ctrl+S»
 Key	Shift	Mayús	Umschalt	3D: menú, Teclado; nombre de la tecla; se escribe «Mayús+Tab»
@@ -36,5 +36,5 @@ Key	Del	Supr	Entf	3D: menú, Teclado; nombre de la tecla
 Key	Arrows	Flechas	Pfeiltasten	3D: menú, Teclado; nombre de las teclas
 Key	Mouse wheel	Rueda del mouse	Mausrad	3D: menú, Teclado; en lugar de una tecla
 	Group %d	Grupo %d	Gruppe %d	3D: cartel al armar un grupo, seguido de « · Unidades: 5»
-	There is none.	No hay ninguno.	Es gibt keinen.	3D: cartel al ir a algo que el reino no tiene
+	There is none.	No hay ninguno.	Davon gibt es keine.	3D: cartel al ir a algo que el reino no tiene
 	No message is waiting for your reply.	Ningún mensaje espera tu respuesta.	Keine Nachricht wartet auf deine Antwort.	3D: cartel al pedir el mensaje diplomático

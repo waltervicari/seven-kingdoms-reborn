@@ -31,6 +31,7 @@ FORMAS = {
     "pl": (2, 0, 1, 2, 2, 2, 2, 1, 2, 2, 2, 2),
     "es": (1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
     "de": (1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+    "it": (1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
     "fr": (0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
     None: (1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),   # inglés: sin catálogo
 }
@@ -272,10 +273,10 @@ def probar_nombres(binario):
 
 def probar_idioma_del_sistema(binario):
     """Qué catálogo le toca a la lista de idiomas de un Windows, del preferido al último."""
-    todos = "en,es,de,fr,pl,pt_BR,ru,eo"
+    todos = "en,es,de,fr,pl,pt_BR,ru,eo,it"
     casos = [  # lo que informa SDL, los catálogos que hay, el que se usa
         ("es_ES", todos, "es"), ("es_AR", todos, "es"), ("es", todos, "es"), ("es_419", todos, "es"),
-        ("de_AT", todos, "de"), ("de_CH,fr_CH", todos, "de"), ("fr_CA", todos, "fr"), ("ru_RU", todos, "ru"),
+        ("de_AT", todos, "de"), ("de_CH,fr_CH", todos, "de"), ("fr_CA", todos, "fr"), ("it_IT", todos, "it"), ("it_CH", todos, "it"), ("ru_RU", todos, "ru"),
         ("pt_BR", todos, "pt_BR"), ("pt", todos, "pt_BR"), ("pt_PT", todos, "pt_BR"),     # es el único portugués que hay
         ("pt_PT", "en,pt_BR,pt", "pt"), ("pt_BR", "en,pt,pt_BR", "pt_BR"), ("pt_PT", "pt_BR,pt_PT,pt", "pt_PT"),
         ("en_US,es_AR", todos, "en"), ("es_AR,en_US", todos, "es"),                       # manda el primero
@@ -305,6 +306,8 @@ def probar_arranque():
         ("", {"SKMESSAGES": "de", "LANG": "es_ES.UTF-8", "LANGUAGE": "es"}, "de"),
         ("", {"LANG": "ru_RU.UTF-8"}, "ru"),                        # no hace falta que esté instalado
         ("", {"LANG": "ru_RU.UTF-8", "LANGUAGE": "zz:pl:es"}, "pl"),
+        ("", {"LANG": "it_IT.UTF-8"}, "it"),
+        ("", {"SDL_PREFERRED_LOCALES": "it_CH,de_CH"}, "it"),
         ("", {"LC_ALL": "C", "LANG": "ru_RU.UTF-8", "LANGUAGE": "es"}, "en"),
         ("", {"LC_ALL": "fr_FR.UTF-8", "LC_MESSAGES": "eo", "LANG": "es_ES.UTF-8"}, "fr"),
         ("", {"LC_MESSAGES": "eo", "LANG": "es_ES.UTF-8"}, "eo"),

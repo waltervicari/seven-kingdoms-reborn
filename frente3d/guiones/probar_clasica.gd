@@ -27,10 +27,17 @@ func _ready() -> void:
 		var ancho := 30.0 + k * 6.0
 		p.camara.mirar(p.camara.blanco.x + 3.0, p.camara.blanco.y, ancho, 0.0, 0.5)
 		var mira := p._mira()
+		var blanco := p.camara.blanco
+		var elegido := _elegir(["p", "u", "e"][k])
+		_un_caido()
 		await _ir("cuadros")
 		var e := p.sim.estado()
 		comprobar(e.cuadro - p.pasos == antes.cuadro + EN_2D and e.semilla == antes.semilla and not m.visible, "vuelta %d: sale en el cuadro %d y vuelve en el %d, sin menú" % [k + 1, antes.cuadro, e.cuadro - p.pasos])
 		comprobar(p._mira() == mira and is_equal_approx(p.camara.ancho, ancho) and is_equal_approx(p.camara.giro, 0.5), "y la cámara quedó donde estaba: %s, %s" % [mira, p._mira()])
+		comprobar(p.camara.blanco.is_equal_approx(blanco), "en el mismo punto, y no en el medio del casillero: %s, %s" % [blanco, p.camara.blanco])
+		var queda: Array = elegido.filter(func(q: Array) -> bool: return i.indice.id_de(["p", "u", "e"][k], q[0]) != 0)
+		comprobar(elegido.size() > 0 and queda.size() > 0 and i.eleccion.clase == ["p", "u", "e"][k] and i.eleccion.ids.size() >= queda.size() - 1 and i.eleccion.ids.size() <= elegido.size(), "sigue elegido lo que estaba: %d, y eran %d" % [i.eleccion.ids.size(), elegido.size()])
+		_el_caido()
 		comprobar(p.velocidad == 99 and i.idioma == p.argumentos.idioma, "con la misma velocidad y el mismo idioma")
 		copias = maxi(copias, p.clasica.pendientes().size())      # si entretanto se guardó sola, ya no hace falta y no está
 		comprobar(_en_cargar() == 0, "mientras se juega esa partida, su copia no figura en «Cargar»")
@@ -44,9 +51,13 @@ func _ready() -> void:
 	# en pausa va en pausa
 	p.poner_velocidad(12)
 	p.poner_velocidad(0)
+	i.lluvia._mojar(0.75)
+	p.entidades.cielo.trueno._tormenta = 40
+	p.entidades.cielo.trueno._nublado = 1.0
 	for modo: String in ["tecla", "menu"]:
 		await _ir(modo)
 		comprobar(p.sim.estado().cuadro == fin.cuadro and p.velocidad == 0 and p._antes_de_pausa == 12, "en pausa va y vuelve en pausa, con %s del 2D" % {"tecla": "F12", "menu": "el botón del menú"}[modo])
+		comprobar(is_equal_approx(i.lluvia.mojado, maxf(0.75, minf(p.sim.estado().lluvia / 5.0, 1.0))) and p.entidades.cielo.trueno._nublado == 1.0, "y con el suelo mojado y la tormenta como estaban: %f, %f" % [i.lluvia.mojado, p.entidades.cielo.trueno._nublado])
 	p.poner_velocidad(24)          # a toda velocidad entrarían miles de cuadros, y quien no juega pierde
 
 	# cerrar la ventana del 2D es volver
@@ -190,13 +201,50 @@ func _lo_ultimo(corta: bool, fin: Dictionary) -> void:
 	for h in hecho:
 		print("  ", h)
 	print("CLASICA ", JSON.stringify({"bien": bien, "comprobadas": hecho.size(), "cuadro": fin.cuadro, "ida": idas, "vuelta": vueltas}))
-	get_tree().quit(0 if bien else 1)
+	Entidades3D.salir(get_tree(), 0 if bien else 1)
 
 
 func comprobar(condicion: bool, que: String) -> bool:
 	hecho.append(que if condicion else "NO: " + que)
 	bien = bien and condicion
 	return condicion
+
+
+# Hasta cinco de los suyos, de esa clase. [[recno, ...]]
+func _elegir(clase: String) -> Array:
+	var f := i.indice.filas(clase)
+	var son: Array[int] = []
+	for k in range(0, f.size(), IndiceInterfaz.LARGOS[clase]):
+		if i.indice.es_propio(f[k]) and son.size() < (5 if clase == "u" else 1):
+			son.append(f[k])
+	i.eleccion.elegir(clase, son)
+	return p.clasica._lo_elegido()[1] if son else []
+
+
+# Uno al que le faltan 60 segundos para irse del todo, otro al que le falta 1, y una mancha
+func _un_caido() -> void:
+	var r := p.entidades.restos
+	r.olvidar()
+	p.entidades.sangre._manchas.clear()
+	var t := p.entidades.gente.tropa(1, 0)
+	var donde: Vector2 = load("res://guiones/probar_caidos.gd").new(p, comprobar)._seco()      # en el agua no hay mancha
+	for k in 2:
+		var d := donde + Vector2(k, 0)
+		t.cuantos = 0
+		t.poner(0, Transform3D(Basis.IDENTITY, Vector3(d.x, p.mapa.altura(d.x, d.y), d.y)), "morir", 99.0, Color.RED, 0.3, "", 0.0, 0.0, 0.5)
+		r.recibir(900001 + k, t, t.ultima_fila(), r.dura - [60.0, 1.0][k])
+	t.cuantos = 0
+	p.entidades.sangre._manchar(donde, Vector2.DOWN, 0.9, Sangre3D.COLOR_DE[72], 0.5, 60.0, 1.0, 0.0)
+
+
+# En el 2D pasaron EN_2D pasos, y en el 3D alguno más
+func _el_caido() -> void:
+	var r := p.entidades.restos
+	var esta := r.lista.filter(func(u: Restos3D.Uno) -> bool: return u.id == 900001)
+	var falta: float = r.dura - esta[0].edad(Restos3D.reloj) if esta else -1.0
+	var toca := 60.0 - EN_2D / Partida3D.NORMAL
+	comprobar(falta <= toca + 0.1 and falta > toca - 6.0 and not r.lista.any(func(u: Restos3D.Uno) -> bool: return u.id == 900002), "el cuerpo vuelve con la edad que toca, y el que ya no estaría, no: le quedan %.1f segundos de 60" % falta)
+	comprobar(p.entidades.sangre._manchas.any(func(m: Dictionary) -> bool: return absf(m.hasta - p.entidades.sangre.reloj - falta) < 0.5), "y su sangre también")
 
 
 func _cuadros(n: int) -> void:

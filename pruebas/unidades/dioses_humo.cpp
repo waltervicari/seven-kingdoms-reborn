@@ -1,6 +1,7 @@
 // El genio y uNkulunkulu en una partida (7k-moderno, GPL-2.0-or-later). Se enlaza con ../eventos/sonda.cpp y ordenes.cpp, que llaman a preparar().
 // Sobre la partida avanzada deja, en el descampado más cercano al pueblo grande del jugador:
-//   HUMO.SAV     los dos quietos y uno más de cada uno que se va volando; seis soldados enemigos y tres propios, y un general zulú propio
+//   HUMO.SAV     los dos quietos y uno más de cada uno que se va volando; seis soldados enemigos y tres propios, dos de un reino en guerra al que se mandó no
+//                atacar, un enemigo más lejos, y un general zulú propio
 //   PODER_HUMO.SAV   lo mismo, con la orden dada: el genio a los soldados, y uNkulunkulu al general
 //   VANO_HUMO.SAV    uNkulunkulu usa el suyo donde no hay nadie, al lado del general
 //   FUERTE_HUMO.SAV  uNkulunkulu sobre un fuerte propio, y el genio a dos casilleros de donde apunta: lo usa desde ahí, sin moverse
@@ -115,6 +116,18 @@ extern "C" void preparar(int vuelta)
 			const bool mio = i % 3 == 2;
 			u = unit_array[unit_array.add_unit(race_res[mio ? RACE_INDIAN : RACE_NORMAN]->basic_unit_id, mio ? yo : otro, RANK_SOLDIER, 100, campo_x+3+(i%3)*2+i/3%2, campo_y+6+i/3*2)];
 			u->skill.combat_level = 40;
+			u->final_dir = u->cur_dir = 3;
+			u->aggressive_mode = 0;
+		}
+		int neutral = 0;		// uno en guerra, pero al que el jugador mandó no atacar: el poder del genio no lo toca
+		for( int i = 1; i <= nation_array.size() && !neutral; i++ )
+			if( !nation_array.is_deleted(i) && i != yo && i != otro )
+				neutral = i;
+		nation_array[yo]->set_relation_status(neutral, NATION_HOSTILE);
+		nation_array[yo]->set_relation_should_attack(neutral, 0, COMMAND_AUTO);
+		for( int i = 0; i < 3; i++ )		// dos de ése adentro, y uno de los otros un casillero afuera
+		{
+			u = unit_array[unit_array.add_unit(race_res[RACE_NORMAN]->basic_unit_id, i < 2 ? neutral : otro, RANK_SOLDIER, 100, i < 2 ? campo_x+4+i*2 : campo_x+10, campo_y+(i < 2 ? 11 : 8))];
 			u->final_dir = u->cur_dir = 3;
 			u->aggressive_mode = 0;
 		}

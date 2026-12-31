@@ -1071,5 +1071,6 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("mina", armar, (1024, 1024), 4, salida=taller.COMUNES)
+    import mina_obra
+    taller.sacar("mina", armar, (1024, 1024), 4, salida=taller.COMUNES, obras=taller.con_obra({"mina": mina_obra}, sys.modules[__name__], O, ob))
     taller.anotar("edificios/edificio6.tscn", LUGARES)

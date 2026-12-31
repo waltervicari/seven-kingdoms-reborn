@@ -17,6 +17,10 @@ const AIRE: f64 = 3.0;
 const VUELTAS: usize = 16;
 const AL_ANDAR: f64 = 0.032;
 const NEGRO: Color = Color::from_rgba(0.05, 0.035, 0.02, 0.9);
+const FILETE: Color = Color::from_rgba(0.72, 0.58, 0.31, 1.0);
+const HUECO: Color = Color::from_rgba(0.09, 0.075, 0.06, 1.0);
+const BRILLO: Color = Color::from_rgba(1.0, 1.0, 1.0, 0.26);
+const MAL_HERIDA: f64 = 0.66;
 const MUERE: i32 = 8;
 const LIDERAZGO: i32 = 2;
 const POR_OTRO: usize = 15;
@@ -189,6 +193,7 @@ pub struct Marcas {
     arriba: Vector3,
     quienes: Vec<Quien>,
     con_vida: Vec<i64>,
+    en_grupo: Vec<i64>,
 }
 
 #[godot_api]
@@ -237,7 +242,7 @@ impl Marcas {
     /// Los que se ven en este cuadro, antes de cuadro(). ubicar: de ahí salen las personas en pie, o null si vienen todos en otros: id, lugar, pies, alto, cuerpo (-1, ninguno), rumbo,
     /// corre, clip, t, talla. Devuelve el primero que no se sabe hasta dónde le llega la cabeza, o -1
     #[func]
-    fn juntar(&mut self, ubicar: Option<Gd<Ubicar>>, otros: PackedFloat64Array, con_vida: PackedInt64Array, siempre: bool, camara: Gd<Camera3D>) -> i64 {
+    fn juntar(&mut self, ubicar: Option<Gd<Ubicar>>, otros: PackedFloat64Array, con_vida: PackedInt64Array, en_grupo: PackedInt64Array, siempre: bool, camara: Gd<Camera3D>) -> i64 {
         let q = &mut self.quienes;
         q.clear();
         if let Some(u) = &ubicar {
@@ -270,6 +275,9 @@ impl Marcas {
         self.con_vida.clear();
         self.con_vida.extend_from_slice(con_vida.as_slice());
         self.con_vida.sort_unstable();
+        self.en_grupo.clear();
+        self.en_grupo.extend_from_slice(en_grupo.as_slice());
+        self.en_grupo.sort_unstable();
         for s in &self.quienes {
             if s.cuerpo.is_none_or(|c| self.cabezas.contains_key(&c)) {
                 continue;
@@ -332,7 +340,7 @@ impl Marcas {
             }
             let elegida = self.con_vida.binary_search(&s.id).is_ok();
             let con_barra = m.herida || elegida;
-            let con_rango = m.icono != 0 && (siempre || elegida);
+            let con_rango = m.icono != 0 && (siempre || elegida) && (m.lado > 20.0 || m.vida <= MAL_HERIDA || self.en_grupo.binary_search(&s.id).is_err());
             let mut p = NINGUN_LADO;
             if m.viva && (con_barra || con_rango) && !camara.is_position_behind(s.lugar) {
                 if let Some((cuerpo, c)) = s.cuerpo.and_then(|n| Some((n, self.cabezas.get_mut(&n)?))) {
@@ -515,9 +523,13 @@ impl Marca {
             let (ancho, alto) = (40.0 * self.va_barra, 5.0 * self.va_barra + 1.0);
             let lado = Vector2::new(ancho as f32, alto as f32);
             let r = Rect2::new(Vector2::new(medio.x - lado.x / 2.0, medio.y - lado.y / 2.0), lado);
-            rs.canvas_item_add_rect(l.dibujo, agrandado(r, 1.5), NEGRO);
+            rs.canvas_item_add_rect(l.dibujo, agrandado(r, 2.5), NEGRO);
+            rs.canvas_item_add_rect(l.dibujo, agrandado(r, 1.5), FILETE);
+            rs.canvas_item_add_rect(l.dibujo, agrandado(r, 0.5), HUECO);
+            let lleno = ancho * self.vida.clamp(0.04, 1.0);
             let color = de_vida[if self.vida > 0.66 { 0 } else if self.vida > 0.33 { 1 } else { 2 }];
-            rs.canvas_item_add_rect(l.dibujo, Rect2::new(r.position, Vector2::new((ancho * self.vida.clamp(0.04, 1.0)) as f32, alto as f32)), color);
+            rs.canvas_item_add_rect(l.dibujo, Rect2::new(r.position, Vector2::new(lleno as f32, alto as f32)), color);
+            rs.canvas_item_add_rect(l.dibujo, Rect2::new(r.position, Vector2::new(lleno as f32, (alto * 0.4) as f32)), BRILLO);
         }
     }
 

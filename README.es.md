@@ -27,10 +27,12 @@ Cuando sale una versión nueva, aparece un botón en el menú principal. Si acep
 - Diez naciones, cada una con sus casas, sus edificios, su ropa y sus caras, y además sus dioses, los monstruos y sus guaridas.
 - Los edificios se levantan por etapas y se derrumban al destruirlos.
 - Todos los menús, paneles, informes y páginas de la enciclopedia, con el estilo del original.
-- Español, inglés, alemán, francés, polaco, portugués de Brasil, ruso y esperanto.
+- Español, inglés, alemán, francés, polaco, italiano, portugués de Brasil, ruso y esperanto.
 - Abre las partidas guardadas del original 2.15.7.
 
-**Lo que falta en esta versión:** jugar en red y la vista original en 2D (desde las opciones) están sólo en la versión de Linux. La música original tiene otra licencia y no viene; si la tienes, copia su carpeta `MUSIC` junto a tus partidas guardadas y el juego la usa.
+- Partidas en red local para hasta siete personas, con Windows y Linux juntos. Todos necesitan la misma versión, y los puertos UDP 19255 y 19383 abiertos.
+
+**Lo que falta en esta versión:** la vista original en 2D (desde las opciones) está sólo en la versión de Linux. La música original tiene otra licencia y no viene; si la tienes, copia su carpeta `MUSIC` junto a tus partidas guardadas y el juego la usa.
 
 ## Compilarlo
 

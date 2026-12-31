@@ -4,7 +4,7 @@
 class_name MenuInterfaz
 extends Control
 
-const IDIOMAS := {"en": "English", "es": "Español", "de": "Deutsch", "fr": "Français", "pl": "Polski", "pt_BR": "Português (Brasil)", "ru": "Русский", "eo": "Esperanto"}
+const IDIOMAS := {"en": "English", "es": "Español", "de": "Deutsch", "fr": "Français", "pl": "Polski", "pt_BR": "Português (Brasil)", "ru": "Русский", "eo": "Esperanto", "it": "Italiano"}
 const ENTERAS := ["pared", "portada", "nueva", "creditos", "escenarios", "lecciones", "opciones", "teclado", "final", "salon", "enciclopedia", "multijugador", "red_crear", "red_unirse", "red_sala", "red_opciones"]      # de _piedras, las que tapan todo; las demás son un tablero, con el mundo atrás o la pared de roca
 
 const AVISO_DURA := 5000       # milisegundos
@@ -109,6 +109,9 @@ func mostrar(que: String) -> void:
 		preguntar(_t(cual.get_slice(":", 1)), atras, abrir)
 	elif cual == "actualizacion":
 		MenuPortada.tocar_actualizacion(self)
+	elif cual == "buscar_actualizaciones":
+		abrir("calidad")
+		MenuCalidad.buscar_actualizaciones(self)
 	elif cual != "portada":
 		abrir(cual.get_slice(":", 0))
 	if cual.begins_with("nueva:"):
@@ -136,6 +139,8 @@ func cerrar() -> void:
 
 ## A la hoja anterior; desde la primera, a la partida. A una pregunta le contesta que no.
 func atras() -> void:
+	if empieza:                          # se está armando la partida: cerrar acá la mostraría a medio poner, y en red la cortaría
+		return
 	if hoja == "pregunta":
 		(_pregunta.get("esc", _pregunta.no) as Callable).call()
 	elif hoja == "red_sala":
@@ -279,7 +284,7 @@ func _gui_input(e: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if visible and MenuRed.es_de_red(hoja) and not empieza:
 		red.atender()
-	if _calentar:
+	if _calentar and not i.p.preparando:      # mientras la placa se prepara sólo va la pared, y armar otra hoja la pondría de nuevo encima, una vez por cuadro
 		_preparar(_calentar.pop_front())
 	elif _novedades and hoja == "portada" and visible and not empieza:
 		_novedades = false
@@ -292,14 +297,17 @@ func armar() -> void:
 	if not visible:
 		return
 	ArteMenus.pedir()
-	var ya_se_juega := empieza and i.p.hay_partida      # se está midiendo la placa con el mapa ya dibujado: que no lo tape nada más que el aviso
+	var ya_se_juega := empieza and i.p.hay_partida and not i.p.preparando      # se está midiendo la placa con el mapa ya dibujado: que no lo tape nada más que el aviso
 	piedra = _piedras["pared" if ya_se_juega else _de_quien(hoja)]
 	var se_ven := [piedra]
 	if hoja == "pregunta" and _debajo:
 		se_ven.append(_piedras[_de_quien(_debajo)])
 	elif hoja == "idioma" and "opciones" in _camino:
 		se_ven.append(_piedras.opciones)
-	if not i.p.hay_partida and not se_ven.any(func(h: HojaMenu) -> bool: return ENTERAS.any(func(cual: String) -> bool: return _piedras[cual] == h)):
+	if i.p.preparando:
+		piedra = _piedras.pared
+		se_ven = [piedra]
+	elif not i.p.hay_partida and not se_ven.any(func(h: HojaMenu) -> bool: return ENTERAS.any(func(cual: String) -> bool: return _piedras[cual] == h)):
 		se_ven.append(_piedras.pared)
 	for cual: String in _piedras:
 		_piedras[cual].visible = _piedras[cual] in se_ven
@@ -308,8 +316,7 @@ func armar() -> void:
 	_mirar_el_mundo()
 	if _piedras.pared.visible and piedra != _piedras.pared:
 		_piedras.pared.empezar()
-		_piedras.pared.pared("fondo", 195.0)
-		_piedras.pared.imagen("logo", Rect2(168, 0, 466, 182), "logo")
+		_poner_la_pared()
 		_piedras.pared.terminar()
 	_armar_la_piedra()
 	if hoja == "portada" and not _calentada:
@@ -343,9 +350,21 @@ func _preparar(cual: Array) -> void:
 	piedra = _piedras.portada
 
 
+## Las hojas de atrás ya están: ver _preparar()
+func preparado() -> bool:
+	return _calentada and _calentar.is_empty()
+
+
+func _poner_la_pared() -> void:
+	_piedras.pared.pared("fondo", 195.0)
+	_piedras.pared.imagen("logo", Rect2(168, 0, 466, 182), "logo")
+
+
 func _armar_la_piedra() -> void:
 	piedra.empezar()
-	if not (empieza and i.p.hay_partida):
+	if i.p.preparando:
+		_poner_la_pared()
+	if not (empieza and (i.p.hay_partida or i.p.preparando)):      # si no, sus botones se podrían tocar mientras se arma el mundo
 		match hoja:
 			"nueva": nueva.armar()
 			"cargar", "guardar": partidas.armar(self)

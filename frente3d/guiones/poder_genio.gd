@@ -57,9 +57,9 @@ func empezar(delta: float) -> void:
 	_ojo = camara.global_position if camara else Vector3.ZERO
 
 
-## Usó su poder. donde: x, z del mundo. a: a quiénes alcanza.
-func lanzar(id: int, donde: Vector2i, a: Array) -> void:
-	var p := {"id": id, "hace": -SALE, "medio": Vector2(donde) + Vector2.ONE * (0.5 - Mapa3D.MITAD), "a": a}
+## Usó su poder. donde: el casillero del medio.
+func lanzar(id: int, donde: Vector2i) -> void:
+	var p := {"id": id, "hace": -SALE, "medio": Vector2(donde) + Vector2.ONE * (0.5 - Mapa3D.MITAD), "a": []}
 	if _cara == null and ResourceLoader.exists(MODELO + ".glb"):
 		_cara = _cabeza(MODELO + ".glb")
 	if _embudo == null:
@@ -79,6 +79,15 @@ func lanzar(id: int, donde: Vector2i, a: Array) -> void:
 	for n: Node in p.nodos:
 		add_child(n)
 	_poderes.append(p)
+
+
+## El poder de ese genio alcanzó a esa unidad.
+func asusta(dios: int, id: int) -> void:
+	for k in range(_poderes.size() - 1, -1, -1):
+		if _poderes[k].id == dios:
+			if id not in _poderes[k].a:
+				_poderes[k].a.append(id)
+			return
 
 
 ## Si a ese casillero, contado desde el del medio, llega: el mismo recorrido de UnitGod::cast_power.

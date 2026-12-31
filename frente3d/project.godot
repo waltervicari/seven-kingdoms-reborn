@@ -10,15 +10,18 @@ config_version=5
 
 [application]
 
-config/name="7k-moderno"
-config/version="1.0"
+config/name="7K Reborn"
+config/version="1.1"
 run/main_scene="res://escenas/prueba_gpu.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="godot/app_userdata/7k-moderno"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://arte/interfaz/icono.png"
 run/main_scene.instalado="res://escenas/partida3d.tscn"
 
 [autoload]
 
+Arranque="*res://guiones/arranque.gd"
 CapturaAutomatica="*res://guiones/captura.gd"
 Paseo="*res://guiones/paseo.gd"
 
@@ -77,6 +80,10 @@ mapa_nieve={
 "value": ""
 }
 nieve={
+"type": "float",
+"value": 0.0
+}
+lluvia={
 "type": "float",
 "value": 0.0
 }

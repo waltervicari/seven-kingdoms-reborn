@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import guaridas1_piezas as G  # noqa: E402
+import guarida_skeleton_obra  # noqa: E402
 import malla  # noqa: E402
 from guaridas1_piezas import ARRIBA, Malla, Matrix, V, lugar, mezcla, piedra, pieza, por, ruido, suave, uvr  # noqa: E402
 
@@ -136,7 +137,7 @@ def manto(m):
         c = mezcla(c, VERDE, .85 * suave(.05, .50, ruido((p.x, p.y, p.z * .5), 1.9, 15) + .25 * k))
         c = mezcla(c, por(PIEDRA, .8), .55 * suave(.30, .75, ruido(p, 1.7, 17) + .4 * k) * suave(.8, .1, p.z))
         return por(c, .70 + .40 * suave(-.2, .5, n.z + .3 * k) + .25 * suave(.4, 2.2, p.z))
-    G.piel(m, en_cuerpo, 30, 66, "roca", 3.2, 6.8, tono, medio=lugar(.3, .1, 1.2), lejos=.5)
+    G.piel(m, en_cuerpo, 30, 66, "roca", 3.2, 6.8, tono, medio=lugar(.3, .1, 1.2), lejos=.5, gajos=(5, 9))
 
 
 @pieza
@@ -161,7 +162,7 @@ def chorreado(m):
             c = mezcla((.44, .72, .34), (.28, .88, .30), suave(-.1, .6, k))
             c = mezcla(c, (.96, .80, .46), .70 * suave(.25, .75, ruido(p, 2.2, sem + 9)))
             return por(c, (.72 + .5 * suave(.0, .8, s)) * (1 - .45 * suave(.90, 1.0, s)))
-        G.piel(m, f, 8, 84, "cesped", .9, 4.6, tono, vuelta=False, medio=lugar(.3, .1, 1.2), lejos=.5, minimo=(4, 40))
+        G.piel(m, f, 8, 84, "cesped", .9, 4.6, tono, vuelta=False, medio=lugar(.3, .1, 1.2), lejos=.5, minimo=(4, 40), gajos=(1, 8))
 
 
 @pieza
@@ -264,6 +265,6 @@ def armar():
 
 
 if __name__ == "__main__":
-    G.sacar("skeleton", armar, 35)
+    G.sacar("skeleton", armar, 35, guarida_skeleton_obra, sys.modules[__name__])
     luces = "".join(G.luz(f"Ojo{n}", en_cabeza(sg * OJO[0], .68, OJO[2]), (.50, 1, .42), 1.3, .27) for n, sg in (("Izquierdo", -1), ("Derecho", 1)))
     G.escena("skeleton", 1.8, [en_cabeza(.1, .1, .8), lugar(-1.0, .5, 2.2), lugar(.9, .6, 1.3)], luces)

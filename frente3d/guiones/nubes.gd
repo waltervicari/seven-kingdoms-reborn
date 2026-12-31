@@ -9,8 +9,10 @@ const GUARDADOS := 30                # de ésos, los que sólo puede usar un gol
 const SE_DESHIZO := 0.75             # con más que esta parte de su vida, un copo ya casi no se ve
 const FUERTE := 0.45                  # desde qué fuerza lo es
 const ASTILLAS := 90
-const POLVO := {"piedra": Color(0.60, 0.50, 0.34), "madera": Color(0.46, 0.36, 0.22), "teja": Color(0.52, 0.39, 0.26), "metal": Color(0.50, 0.42, 0.28), "tela": Color(0.52, 0.43, 0.29), "tierra": Color(0.42, 0.33, 0.19)}
-const TROZO := {"piedra": Color(0.62, 0.58, 0.50), "madera": Color(0.46, 0.32, 0.19), "teja": Color(0.45, 0.20, 0.14), "metal": Color(0.3, 0.3, 0.3), "tela": Color(0.5, 0.4, 0.3), "tierra": Color(0.36, 0.27, 0.18)}
+const POLVO := {"piedra": Color(0.60, 0.50, 0.34), "madera": Color(0.46, 0.36, 0.22), "teja": Color(0.52, 0.39, 0.26), "metal": Color(0.50, 0.42, 0.28), "tela": Color(0.52, 0.43, 0.29), "tierra": Color(0.42, 0.33, 0.19), "agua": Color(0.80, 0.88, 0.90),
+	"hueso": Color(0.66, 0.60, 0.46), "barro": Color(0.46, 0.33, 0.21), "nieve": Color(0.90, 0.93, 0.98), "cuero": Color(0.55, 0.43, 0.24)}      # y las guaridas
+const TROZO := {"piedra": Color(0.62, 0.58, 0.50), "madera": Color(0.46, 0.32, 0.19), "teja": Color(0.45, 0.20, 0.14), "metal": Color(0.3, 0.3, 0.3), "tela": Color(0.5, 0.4, 0.3), "tierra": Color(0.36, 0.27, 0.18), "agua": Color(0.86, 0.94, 0.96),
+	"hueso": Color(0.78, 0.74, 0.60), "barro": Color(0.40, 0.27, 0.17), "nieve": Color(0.94, 0.96, 1.0), "cuero": Color(0.55, 0.40, 0.14)}
 
 ## Para mirar un derrumbe sin que lo tape la nube.
 static var ver := true
@@ -22,8 +24,8 @@ static var _mallas := {}
 var reloj := 0.0:
 	set(v):
 		reloj = v
-		_copos.set_instance_shader_parameter("reloj", v)
-		_astillas.set_instance_shader_parameter("reloj", v)
+		_copos.set_instance_shader_parameter(&"reloj", v)
+		_astillas.set_instance_shader_parameter(&"reloj", v)
 
 ## De 1 a 0: para que lo que todavía flota se vaya con la ruina.
 var queda := 1.0:
@@ -31,6 +33,9 @@ var queda := 1.0:
 		queda = v
 		_copos.set_instance_shader_parameter("queda", v)
 		_astillas.set_instance_shader_parameter("queda", v)
+
+## Hasta qué hora hay algo en el aire.
+var ultimo := -99.0
 
 var _copos := _crear("res://sombreadores/nube.tres", COPOS, true)
 var _astillas := _crear("res://sombreadores/astilla.tres", ASTILLAS, false)
@@ -111,6 +116,7 @@ func copo(donde: Vector3, vel: Vector3, vida: float, crece: Vector2, color: Colo
 	_i = libre if libre >= 0 else viejo
 	_nace[_i] = reloj + retraso
 	_muere[_i] = reloj + retraso + vida
+	ultimo = maxf(ultimo, _muere[_i])
 	var m := _copos.multimesh
 	m.set_instance_transform(_i, Transform3D(Basis(vel, Vector3.UP, Vector3.BACK), donde))
 	m.set_instance_custom_data(_i, Color(reloj + retraso, vida, crece.x, crece.y))
@@ -123,6 +129,7 @@ func astilla(donde: Vector3, vel: Vector3, largo: float, color: Color) -> void:
 	m.set_instance_custom_data(_j, Color(reloj, _azar.randf_range(1.6, 2.8), largo, _azar.randf()))
 	m.set_instance_color(_j, color)
 	_j = (_j + 1) % ASTILLAS
+	ultimo = maxf(ultimo, reloj + 2.8)
 
 
 func _alrededor(fuerza: float, arriba: float) -> Vector3:
@@ -144,9 +151,10 @@ func asentar(donde: Vector3, fuerza: float, material: String) -> void:
 ## Un golpe del derrumbe: la nube nace densa y pegada al suelo, y se abre para afuera. Hay de todos los tamaños.
 func golpear(donde: Vector3, fuerza: float, material: String) -> void:
 	var c: Color = POLVO.get(material, POLVO.piedra)
-	c = c.lerp(POLVO.tierra, 0.30)
-	c.a = 0.62 + 0.33 * fuerza
-	var bajo := Vector3(donde.x, maxf(donde.y * 0.45, 0.05), donde.z)
+	if material != "agua" and material != "nieve":
+		c = c.lerp(POLVO.tierra, 0.30)
+	c.a = 0.62 + 0.33 * fuerza if material != "agua" else 0.30 + 0.25 * fuerza
+	var bajo := Vector3(donde.x, maxf(donde.y * 0.45, 0.05) if material != "agua" else donde.y, donde.z)
 	for i in int((fuerza * 1.4 + 0.62 * _azar.randf()) / sqrt(maxf(cayendo, 1.0)) + 0.12 * _azar.randf()):
 		var v := _alrededor(0.30 + 0.75 * fuerza, _azar.randf_range(0.0, 0.14)) + Vector3(donde.x, 0, donde.z) * (0.25 + 0.40 * fuerza)
 		var tam := _azar.randf_range(0.55, 1.45)

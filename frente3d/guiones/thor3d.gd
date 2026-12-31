@@ -44,10 +44,7 @@ var _tornados := {}                  # id -> cuándo apareció
 var _antes := {}                     # lo que había justo antes de que pegara un rayo
 var _senal := 0
 var _tormenta := 0                   # cuántas fotos más se ve oscuro
-var _nublado := 0.0
-var _sol: DirectionalLight3D         # el de la partida: con la tormenta baja a la mitad
-var _a_pleno := 0.0                  # lo que alumbra sin nubes, y lo último que se le puso
-var _puesto := -1.0
+var _nublado := -1.0                 # de 0 a 1. Menos que cero: todavía no se vio ninguna foto
 var _azar := RandomNumberGenerator.new()
 var _reloj := 0.0
 var _delta := 0.0
@@ -64,7 +61,6 @@ func _ready() -> void:
 	_suelo.material_override.render_priority = 0
 	_halos.material_override.render_priority = 2
 	_chispas.material_override.render_priority = 2
-	_sol = get_tree().current_scene.find_child("Sol", true, false) as DirectionalLight3D if get_tree().current_scene else null
 
 
 # Lo que pesa se arma la primera vez que hace falta: una partida sin Thor no lo paga
@@ -111,8 +107,10 @@ func empezar(delta: float, medio: Vector2, radio: float) -> void:
 # ---------- la tormenta
 
 ## En cada foto. senal: SimEstado.rayo, que en 108 relampaguea y al bajar de 106 ya pegó. sim: de ahí se saca dónde.
-func tormenta(senal: int, lluvia: int, sim: Simulacion) -> void:
-	_tormenta = 40 if senal > 0 and lluvia > 5 else maxi(_tormenta - 1, 0)
+func tormenta(senal: int, truena: bool, lluvia: int, sim: Simulacion) -> void:
+	_tormenta = 40 if (senal > 0 or truena) and lluvia > 5 else maxi(_tormenta - 1, 0)
+	if _nublado < 0.0:                       # la partida empieza en medio de una: el cielo ya está oscuro, también en pausa
+		_nublado = 1.0 if _tormenta > 0 else 0.0
 	if senal >= AVISA and senal <= 110:
 		_armar()
 		if _senal < 108 or _senal > 108:
@@ -128,6 +126,17 @@ func tormenta(senal: int, lluvia: int, sim: Simulacion) -> void:
 			_entre_nubes()
 		_antes = {}
 	_senal = senal
+
+
+## Para guardarlo con la partida (caidos3d.gd): cuánto se oscureció el cielo, y cuántas fotos más.
+func guardar() -> Array:
+	return [maxf(_nublado, 0.0), _tormenta]
+
+
+## Después de la primera foto. Pasaron tantos segundos, y tantos pasos, desde que se guardó.
+func recordar(q: Array, segundos: float, pasos: int) -> void:
+	_tormenta = maxi(_tormenta, int(q[1]) - pasos)
+	_nublado = move_toward(q[0], 1.0 if _tormenta > 0 else 0.0, segundos * 0.8)
 
 
 ## Un rayo en ese lugar del mundo. alto: a cuánto del suelo le pega a lo que hay ahí
@@ -501,17 +510,14 @@ func subir() -> void:
 
 
 func _nublar() -> void:
-	_nublado = move_toward(_nublado, 1.0 if _tormenta > 0 else 0.0, _delta * 0.8)
-	if not _sol:
-		return
-	if not is_equal_approx(_sol.light_energy, _puesto):      # otro lo cambió (la luz, con F12): ésa es la de pleno sol
-		_a_pleno = _sol.light_energy
-	_puesto = _a_pleno * (1.0 - 0.50 * _nublado) + 1.1 * _relampago
-	_sol.light_energy = _puesto
-	if _nubes.get_meta("cuantos") + _embudos.get_meta("cuantos") + _humos.get_meta("cuantos") > 0:
-		var claro := Vector3(_sol.light_color.r, _sol.light_color.g, _sol.light_color.b) * (_puesto / 3.2 + _relampago * 0.3)
+	_nublado = move_toward(maxf(_nublado, 0.0), 1.0 if _tormenta > 0 else 0.0, _delta * 0.8)
+	Luz3D.tormenta = 1.0 - 0.50 * _nublado
+	Luz3D.relampago = 1.1 * _relampago
+	var sol := Luz3D.sol
+	if is_instance_valid(sol) and _nubes.get_meta("cuantos") + _embudos.get_meta("cuantos") + _humos.get_meta("cuantos") > 0:
+		var claro := Vector3(sol.light_color.r, sol.light_color.g, sol.light_color.b) * (Luz3D.energia() / 3.2 + _relampago * 0.3)
 		for n in [_nubes, _embudos, _humos]:
-			n.material_override.set_shader_parameter("sol", _sol.global_basis.z)
+			n.material_override.set_shader_parameter("sol", sol.global_basis.z)
 			n.material_override.set_shader_parameter("luz", claro)
 		for n in [_nubes, _embudos]:
 			n.material_override.set_shader_parameter("pasos", 21 if _cuanto < 1.0 else 26 if _cuanto < 1.5 else 40)

@@ -32,6 +32,9 @@ bool foto_a_la_vista(int clase, int recno);	// si el jugador lo puede ver ahora;
 bool foto_estaba(int clase, int recno);		// si salió en la última foto
 const SimEdificio *foto_edificio(int recno);	// como estaba en la última; NULL si no figuraba
 void foto_baja(int recno, int motivo);		// ese edificio ya no existe: SIM_BAJA_*
+const SimUnidad *foto_unidad(int recno);	// como estaba en la última; NULL si no figuraba
+void foto_licenciada(int recno);				// esa unidad, tampoco: la licenció un jugador
+void foto_asustada(int recno, int dios);	// a esa unidad la alcanzó el poder de ese genio
 const uint8_t *paleta_del_juego();			// 256 colores de tres bytes, los del 2D
 void leer_estado(SimEstado *estado);		// sim.cpp
 
@@ -89,9 +92,11 @@ const SimAccion *acciones_sacar(int clase, const int32_t *recnos, int cuantos, i
 const void *detalle_sacar(int cual, int clase, int recno, int32_t *cantidad);
 const int32_t *unidades_en(int x1, int y1, int x2, int y2, int32_t *cantidad);
 const int32_t *tropa_de(int recno, int32_t *cantidad);
+const int32_t *las_guaridas(int32_t *cantidad);
 const uint8_t *lugares_para(int unidad, int tipo);
 int32_t la_que_manda(const int32_t *recnos, int cuantos);
 std::string texto_limpio(const char *texto);	// en UTF-8 y sin las marcas de color del 2D
+std::string texto_de_reino(const char *texto);	// y sin los espacios que quedan donde iba el color: para lo que dicen los reinos y las noticias
 std::string texto_de(int clase, int cual);
 std::string texto_dialogo(int reino, int tema, int dato1);
 
@@ -169,6 +174,7 @@ const SimBuscado *buscado(int que, int clase, int recno, int desde);
 
 // eventos.cpp
 void eventos_empezar();
+void sonido_al_caer(char clase, int cual, int x, int y);		// sonidos.cpp: lo que se oye cuando matan a uno de ésos ('S') o destruyen un edificio ('F')
 void eventos_juntar();						// antes de vaciar la cola
 void eventos_no_se_pudo(int orden, int motivo);
 const SimEvento *eventos_sacar(int32_t *cantidad);

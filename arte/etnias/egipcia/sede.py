@@ -817,12 +817,12 @@ def torre_partida(m, suelta, cx, cy, a, b, h):
     z = h - .36
     de_arriba = lambda t: min(hecha.P[i].z for i in t) > z - .012
     for q, si in ((m, False), (suelta, True)):
-        separar(hecha, q, lambda t, si=si: de_arriba(t) == si)
+        separar(q, hecha, lambda t, si=si: de_arriba(t) == si)
     m.manchas += hecha.manchas
 
 
-def separar(de, a, cual):
-    """Pasa de una malla a otra los triángulos que elige cual(índices)."""
+def separar(a, de, cual):
+    """Le pasa a la malla a los triángulos de la otra que elige cual(índices). a va primero: así la obra sabe de qué parte son."""
     q = Malla()
     ts = [t for t in de.T if cual(t)]
     ids = sorted({i for t in ts for i in t})
@@ -846,5 +846,8 @@ def banderas():
 
 
 if __name__ == "__main__":
-    taller.sacar("egipcia_sede", armar, (1024, 1024), 8, extras=banderas, salida=etnia.carpeta(D), huella=(4, 4))
+    import sede_obra
+    # las banderas caen con su asta; las llamas se apagan apenas se mueve lo suyo
+    sede_obra.PRENDIDOS = lambda: {**{f"bandera{i + 1}": (p, True) for i, p in enumerate(BANDERAS)}, **{n: (LUGARES[n], False) for n in ("Antorcha1", "Antorcha2")}}
+    taller.sacar("egipcia_sede", armar, (1024, 1024), 8, extras=banderas, salida=etnia.carpeta(D), huella=(4, 4), obras=taller.con_obra({"sede": sede_obra}, sys.modules[__name__], K, O, ob))
     taller.anotar("edificios/edificio1_8.tscn", LUGARES)

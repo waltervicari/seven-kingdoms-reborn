@@ -224,7 +224,11 @@ void Unit::process_idle()
 			//int destXLoc, destYLoc;
 
 			if(misc.random(30))
-				move_to(misc.random(MAX_WORLD_X_LOC), misc.random(MAX_WORLD_Y_LOC));
+			{
+				int randomY = misc.random(MAX_WORLD_Y_LOC);		// one after another: C++ doesn't say which number is drawn first
+				int randomX = misc.random(MAX_WORLD_X_LOC);
+				move_to(randomX, randomY);
+			}
 
 			Nation *nationPtr = nation_array[nation_recno];
 			if(nationPtr->cash<2000)

@@ -8274,6 +8274,10 @@ msgid ""
 msgstr ""
 
 #: ../frente3d/puente/sim/textos.cpp:97
+msgid "Preparing the graphics for your PC..."
+msgstr ""
+
+#: ../frente3d/puente/sim/textos.cpp:97
 msgid "Measuring your PC to choose the graphics quality..."
 msgstr ""
 

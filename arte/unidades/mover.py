@@ -8,6 +8,7 @@ byte por byte como estaban; lo que sale es lo mismo que con construir.sh, que us
 Sirve para los cuatro talleres de los monstruos: escultura.py, bichos.py, brutos.py y criatura.py. 7k-moderno. GPL-3.0-or-later."""
 import json
 import math
+import os
 import pathlib
 import runpy
 import struct
@@ -202,6 +203,7 @@ def movimientos(nombre):
         return m
 
     t = guion.read_text(encoding="utf-8")
+    os.environ["SOLO_MUEVE"] = "1"                         # el camello, si no, esculpe todo
     if "import bichos" in t:
         import bichos as B
 
@@ -218,6 +220,7 @@ def movimientos(nombre):
         S.Parte = MagicMock()
 
         def sacar(nombre_, partes, huesos, movs, paso, piso=0.0, material=None, escala=1.0):
+            huesos = {"raiz": ((0, 0, 0), None), **{h: (p, padre or "raiz") for h, (p, padre) in huesos.items()}}      # como taller_unidad._esqueleto(): el que mueve el cuerpo entero
             p0 = {h: np.array(p, float) for h, (p, _) in huesos.items()}
 
             def una(q):
@@ -227,7 +230,8 @@ def movimientos(nombre):
                     if h is None:
                         return np.eye(3), np.zeros(3)
                     if h not in g:
-                        gi, va = q[h] if isinstance(q[h][0], (tuple, list)) else (q[h], (0, 0, 0))
+                        v = q.get(h, (0, 0, 0))
+                        gi, va = v if isinstance(v[0], (tuple, list)) else (v, (0, 0, 0))
                         R, x = de(huesos[h][1])
                         g[h] = R @ S.giro(*gi) if False else R @ _euler(gi), x + R @ (p0[h] - (p0[huesos[h][1]] if huesos[h][1] else 0) + np.array(va, float))
                     return g[h]

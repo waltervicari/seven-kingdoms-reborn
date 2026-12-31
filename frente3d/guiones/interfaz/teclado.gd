@@ -142,7 +142,7 @@ func _hacer(que: String) -> void:
 		"salir": _apretar(_ordenes([Simulacion.ORDEN_RECLUTAR, Simulacion.ORDEN_VOLVER_AL_FUERTE, Simulacion.ORDEN_DESEMBARCAR, Simulacion.ORDEN_PATRULLAR,
 				Simulacion.ORDEN_CONTRATAR, Simulacion.ORDEN_CONTRATAR_CARAVANA, Simulacion.ORDEN_ZARPAR]))
 		"asentar": _apretar(_ordenes([Simulacion.ORDEN_ASENTAR]))
-		"dejar": _apretar(_ordenes([Simulacion.ORDEN_VENDER, Simulacion.ORDEN_DEMOLER, Simulacion.ORDEN_DESBANDAR]))
+		"dejar": _apretar(_ordenes([Simulacion.ORDEN_CANCELAR_OBRA, Simulacion.ORDEN_VENDER, Simulacion.ORDEN_DEMOLER, Simulacion.ORDEN_DESBANDAR]))
 		"guardar":
 			if i.p.sigue and not i.p.en_red:
 				i.menu.abrir("guardar")

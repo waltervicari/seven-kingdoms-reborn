@@ -4,6 +4,7 @@
 // suyo_color, alfa: la tela del reino. propio: rojo, lo que brilla solo (el disco); verde, lo que deja pasar la luz; azul, la clase; alfa, el recorte de plumas y mechones.
 // El hueso aaa_luz no mueve nada: su lugar dice cuánto se enciende (x), y cuánto se deshizo (y). GPL-3.0-or-later. Parte de 7k-moderno.
 #include "../normandos/huesos.gdshaderinc"
+#include "../../sombreadores/dios_contra_la_camara.gdshaderinc"
 #include "../normandos/tintes.gdshaderinc"
 
 uniform sampler2D suyo_color : source_color, FILTRO, repeat_enable;
@@ -30,6 +31,7 @@ float dado(vec3 p) {
 }
 
 void vertex() {
+	se_deja_ver = dios_se_deja_ver(MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	quieto = VERTEX;
 	mat4 m = piel(floor(CUSTOM0 * 255.0 + 0.5), CUSTOM1, INSTANCE_CUSTOM);
 	enciende = hueso_mezclado(COLUMNA_LUZ, INSTANCE_CUSTOM)[3].xy;
@@ -41,6 +43,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (contra_la_camara(FRAGCOORD.xy)) { discard; }
 	vec4 p = texture(propio, UV);
 	float grano = 1.0;
 	if (enciende.y > 0.0) {

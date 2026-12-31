@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+; El mercado maya: lo llevan los reinos cuyo rey es de esa gente. Las variantes las anota arte/etnias/maya/mercado.py. GPL-3.0-or-later. Parte de 7k-moderno.
+
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/etnias/maya/maya_mercado.glb" id="2"]
+[ext_resource type="PackedScene" path="res://arte/etnias/maya/maya_mercado_lejos.glb" id="3"]
+[ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="4"]
+[ext_resource type="Script" path="res://guiones/variantes3d.gd" id="5"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="piezas_guion"]
+[ext_resource type="Material" path="res://arte/etnias/maya/maya_mercado_piezas.tres" id="piezas_material"]
+
+[node name="Mercado" type="Node3D"]
+script = ExtResource("1")
+modelo_lejos = ExtResource("3")
+alto = 1.5
+piso = 1
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Brasero" parent="Modelo" instance=ExtResource("4")]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 1.17, 0.2, -0.41)
+
+[node name="Variantes" type="Node" parent="."]
+script = ExtResource("5")
+variantes = Array[Dictionary]([{"camello": Vector3(1.030, 1.300, 0.0), "carro": Vector3(1.255, 0.470, 0.0), "toneles": Vector3(-0.960, 1.210, 0.0)}, {"camello": Vector3(-1.090, 1.300, 167.0), "toneles": Vector3(1.230, 1.080, 90.0)}, {"carro": Vector3(1.120, 1.345, -90.0), "toneles": Vector3(-1.050, 1.250, -150.0)}, {"carro": Vector3(-0.970, 1.345, -102.0), "toneles": Vector3(1.230, 1.080, 90.0)}])
+
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("piezas_guion")
+datos = "res://arte/etnias/maya/maya_mercado_piezas"
+material = ExtResource("piezas_material")

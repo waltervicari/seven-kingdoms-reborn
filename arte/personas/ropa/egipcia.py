@@ -337,9 +337,10 @@ def cobra(f, e, oro, escala=1.0, nombre="cobra"):
     return F.secciones(nombre, [f + (e * z + A(0, -y, 0)) * escala for z, y, _, _ in s], [A(1, 0, 0)] * 8, [A(0, 1, 0)] * 8, [(w * escala, h * escala) for _, _, w, h in s], 8, pincel=oro)
 
 
-def tocado(k, pincel_copa, pincel_velo, atras=.25, delante=.0, abre=62, afuera=.28, hueco=.016, baja=.046, inclina=.13, encima_de=(), separa=.010, banda=None, ancho_banda=.024, nombre="tocado", **mas):
+def tocado(k, pincel_copa, pincel_velo, atras=.25, delante=.0, abre=62, afuera=.28, hueco=.016, baja=.046, inclina=.13, encima_de=(), separa=.010, banda=None, ancho_banda=.024, nombre="tocado", lejos=0., **mas):
     """Los tocados egipcios de tela: la copa y el velo que cae de sien a sien por detrás de las orejas. Con `delante`, las dos puntas largas que bajan al pecho: el nemes. Sin él, el jat de los que
-    trabajan; con _trencitas, una peluca. abre: a cuántos grados del medio de la cara empieza. banda: con qué se pinta la de la frente. Devuelve la copa, el velo y, si va, la banda."""
+    trabajan; con _trencitas, una peluca. abre: a cuántos grados del medio de la cara empieza. banda: con qué se pinta la de la frente.
+    lejos: desde cuánto más afuera se apoyan las puntas en el pecho; si no, pueden quedar debajo del collar. Devuelve la copa, el velo y, si va, la banda."""
     copa = G.casco(k, pincel_copa, ((1.0, 0), (1.035, .020), (1.03, .052), (.92, .086), (.64, .108), (.31, .117), (0, .119)), hueco, baja, inclina, nombre=nombre, **{"importa": 1.3} | mas)
     o, campo = k.J["ojos"], G._con(k, encima_de)
     n, m = 57, 20
@@ -372,9 +373,10 @@ def tocado(k, pincel_copa, pincel_velo, atras=.25, delante=.0, abre=62, afuera=.
     if delante:                                                                    # las dos puntas del nemes: de atrás de la oreja, por delante del hombro, al pecho
         ps = []
         for s in (-1, 1):
-            q, af = Q._sobre_la_ropa(campo, [(s * .088, c[1] + .016, c[2] - .040), (s * .108, c[1] - .004, 1.55), (s * .108, -.055, 1.47), (s * .092, -.13, 1.40), (s * .080, -.17, 1.66 - delante)], 22, separa + .004)
+            q, af = Q._sobre_la_ropa(campo, [(s * .088, c[1] + .016, c[2] - .040), (s * .108, c[1] - .004, 1.55), (s * .108, -.055 - lejos, 1.47), (s * .092, -.13 - lejos, 1.40), (s * .080, -.17, 1.66 - delante)], 22, separa + .004)
             w = np.linspace(0, 1, len(q))
-            af = unidad(af * suave(.15, .5, w)[:, None] + A(s * .75, -.65, 0) * suave(.5, .15, w)[:, None])
+            q = q - A(s * .012, 0, 0) * suave(.45, .2, w)[:, None]                 # arriba nacen debajo del velo y de plano contra él: si no, el borde de atrás lo atraviesa a la altura de la oreja
+            af = unidad(af * suave(.15, .5, w)[:, None] + A(s, -.25, 0) * suave(.5, .15, w)[:, None])
             ps.append(F.cinta(f"punta{s}", q, af, np.interp(w, (0, .3, 1), (.050, .068, .082)), .0065, pincel_velo, bombeo=.15))
         r.append(F.unir(nombre + "_puntas", ps, **{"pesa": "capucha", "suaviza": 3, "dobladillo": 0, "importa": 1.4} | mas))
     if banda:
@@ -436,6 +438,17 @@ def cayado(oro, banda, abajo=.86, alto=.80, radio=.0135):
             una("cayado_gancho", [F.tubo("gancho", o + g, radio * np.interp(np.arange(14), (0, 2, 12, 13), (1.0, 1.35, 1.15, 1.6)), 8, oro, False, (0, 1, 0))], importa=1.4), una("cayado_vueltas", vueltas, importa=.7, niveles=2)]
 
 
+def _barba_trenzada(vueltas=9):
+    """La barba postiza: anillos gruesos de oro y, entre ellos, otros finos de lapislázuli, que la despegan del collar."""
+    oro = _oro_en_vueltas(vueltas, ORO_REY)
+
+    def pintar(L):
+        oro(L)
+        t = T._alto(L) * vueltas
+        T._tono(L, suave(.24, .16, np.abs(t - np.round(t))), T.rgb(.05, .11, .36), np.clip(.4 + .8 * L.ao, .3, 1.2), .40)
+    return pintar
+
+
 def rey(c):
     """Nemes de oro y del reino con la cobra y la corona blanca, barba de oro, collar ancho, falda blanca plisada hasta los tobillos con el paño real, manto del reino con orla de oro; el cayado de oro."""
     k = medidas.de(c)
@@ -448,8 +461,9 @@ def rey(c):
     cinto, aro, d = G.faja(k, _oro_en_vueltas(4, ORO_REY), Z - .036, Z + .040, 1, .001, 0, .011, sobre=[abajo, falda, pano], nombre="cinto", importa=1.2)
     manto = griega.capa_de_jefe(k, T.lana("reino", dobladillo=0, gasta=.05, sarga=False, relieve=.6, capas=[T.franja(-.01, .034, ORO_REY, .35), T.franja(.044, .051, ORO_REY, .35)]), 1.32, .70, 1.40, encima_de=[cinto, falda], atras=.34, nombre="manto", peso=.34, dobla=9e-6, aparta=.050, **(LARGA | dict(pesa="falda")))
     _ruedo_parejo(manto)
-    collar = collar_ancho(k, [ORO, TURQUESA, ORO, "reino", ORO, ROJO, ORO, TURQUESA, ORO], alto=.150, cuello=.28, vuelo=.72, encima_de=[manto])
-    copa_y_velo = tocado(k, _rayas(ORO_REY, "reino", .034, .68, "s"), _rayas(ORO_REY, "reino", .032, .68), .27, .36, 60, .34, encima_de=[manto, collar], banda=oro, nombre="nemes")
+    collar = collar_ancho(k, [ORO, TURQUESA, ORO, "reino", ORO, ROJO, ORO, TURQUESA, ORO], alto=.150, cuello=.28, vuelo=.72, encima_de=[manto], sube=.022)
+    copa_y_velo = tocado(k, _rayas(ORO_REY, "reino", .034, .68, "s"), _rayas(ORO_REY, "reino", .032, .68), .27, .36, 60, .34, encima_de=[manto, collar], banda=oro, nombre="nemes", lejos=.03)
+    velo, copa, puntas, banda = copa_y_velo                                    # se entregan las puntas antes que el velo: armar.py le saca a cada prenda lo que tapan las de después, y le hacía un agujero en la sien
     b, _n = _aro_de_la_copa(copa_y_velo[1], .020)
     a, _n = _aro_de_la_copa(copa_y_velo[1], .075)
     uraeus = F.unir("uraeus", [cobra(b[20], unidad(a[20] - b[20]), T.oro(T.rgb(.82, .60, .22), .2, .24), 1.25)], pesa="cabeza", dobladillo=0, importa=1.2, niveles=4)
@@ -465,11 +479,12 @@ def rey(c):
     # la barba postiza: del mentón, trenzada, con la punta para adelante
     V, o = k.V[np.unique(k.tri("cabeza"))], k.J["ojos"]
     m = V[(np.abs(V[:, 2] - o[2] + .112) < .010) & (np.abs(V[:, 0]) < .014)]
-    q = m[m[:, 1].argmin()] * [0, 1, 1] + A(0, .006, -.004)
-    barba = F.secciones("barba", [q + A(0, -y, -z) for z, y in ((-.004, 0), (0, .002), (.03, .006), (.07, .010), (.10, .016), (.118, .028), (.120, .030))], [A(1, 0, 0)] * 7, [A(0, 1, 0)] * 7, [(r, r * .85) for r in (.004, .0125, .0135, .0155, .0165, .0125, .002)], 10, 2.4, _oro_en_vueltas(11, ORO_REY), pesa="cabeza", importa=1.2, niveles=3)
+    q = m[m[:, 1].argmin()] * [0, 1, 1] + A(0, .007, -.002)
+    perfil = ((-.004, 0, .006), (0, .003, .0190), (.03, .013, .0195), (.07, .024, .0215), (.105, .037, .0225), (.128, .054, .0170), (.131, .057, .003))      # cuánto baja, cuánto se adelanta y su radio
+    barba = F.secciones("barba", [q + A(0, -y, -z) for z, y, _ in perfil], [A(1, 0, 0)] * 7, [A(0, 1, 0)] * 7, [(r, r * .85) for _, _, r in perfil], 12, 2.4, _barba_trenzada(), pesa="cabeza", importa=1.8, niveles=4)
     aros = G.aros(k, oro, "brazo", .70, 2, .0065, nombre="aros", niveles=2)
     sandalias = G.sandalias(k, T.oro(ORO, .2, .32), T.oro(ORO * .8, .2, .4))
-    return _con_vuelo(entregar_todo([abajo, falda, pano, cinto, aros, _brazales(k), sandalias, manto, collar, *copa_y_velo, uraeus, barba, *corona_, *cayado(oro, T.lana("reino", dobladillo=0, sarga=False)), *_tiro()], c, (6000, 1650, 470)), "manto")
+    return _con_vuelo(entregar_todo([abajo, falda, pano, cinto, aros, _brazales(k), sandalias, manto, collar, puntas, velo, copa, banda, uraeus, barba, *corona_, *cayado(oro, T.lana("reino", dobladillo=0, sarga=False)), *_tiro()], c, (6000, 1650, 470)), "manto")
 
 
 def _coraza_de_escamas(semilla=480):
@@ -633,7 +648,7 @@ DESNUDO = dict(persona=1, pelo=False, piel="descubierta")
 ASPECTOS = {"soldado": dict(persona=1, maneras=("arma", "suelto", "arco"), pelo=False, piel="descubierta", prendas=soldado),
             "aldeano": dict(persona=1, maneras=("libre", "suelto", "arco"), piel="descubierta", prendas=aldeano),
             "general": dict(persona=1, pelo=False, muestra=("muslo",), maneras=("arma", "suelto", "arco"), prendas=general),
-            "rey": DESNUDO | dict(muestra=("torso",), maneras=("asta", "dos", "arco"), prendas=rey),
+            "rey": DESNUDO | dict(rostros="REYES", muestra=("torso",), maneras=("asta", "dos", "arco"), prendas=rey),
             "constructor": DESNUDO | dict(maneras=("tablon", "martillo", "suelto", "arco_oficio"), prendas=constructor),
             "minero": DESNUDO | dict(maneras=("hombro", "pico", "suelto", "arco_oficio"), prendas=minero),
             "obrero": DESNUDO | dict(maneras=("tenazas", "martillo", "suelto", "arco_oficio"), prendas=obrero),

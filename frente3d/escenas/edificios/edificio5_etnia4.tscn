@@ -1,10 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://guiones/edificio3d.gd" id="1"]
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
 [ext_resource type="PackedScene" path="res://arte/etnias/vikinga/vikinga_fuerte.glb" id="2"]
 [ext_resource type="PackedScene" path="res://arte/etnias/vikinga/vikinga_fuerte_lejos.glb" id="3"]
 [ext_resource type="PackedScene" path="res://escenas/antorcha.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="5"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="6"]
+[ext_resource type="Material" path="res://arte/etnias/vikinga/vikinga_fuerte_piezas.tres" id="7"]
 
 [node name="FuerteVikingo" type="Node3D"]
 script = ExtResource("1")
@@ -24,11 +26,7 @@ scale = Vector3(1.5, 1.5, 1.5)
 [node name="Hogar" parent="Modelo" instance=ExtResource("5")]
 position = Vector3(0.546, 0.920, -0.159)
 
-[node name="fuego_1" type="Marker3D" parent="."]
-position = Vector3(0.013, 2.350, -0.027)
-
-[node name="fuego_2" type="Marker3D" parent="."]
-position = Vector3(-0.366, 0.520, 0.531)
-
-[node name="fuego_3" type="Marker3D" parent="."]
-position = Vector3(0.460, 0.680, 0.096)
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("6")
+datos = "res://arte/etnias/vikinga/vikinga_fuerte_piezas"
+material = ExtResource("7")

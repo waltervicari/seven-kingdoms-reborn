@@ -512,9 +512,8 @@ static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 
 	//------ display the action mode of the spy ------//
 
+	font_san.use_max_height();		// make sure the old text is replaced completely
 	vga_util.blt_buf( x+95, y+6, x2, y+5+font_san.height(), 0 );
-
-   font_san.use_max_height();
 	font_san.center_put( x+95, y+6, x2, y+5+font_san.height(), spyPtr->action_str() );
 	font_san.use_std_height();
 }

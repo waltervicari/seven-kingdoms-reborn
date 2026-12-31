@@ -45,7 +45,7 @@ def tronco(m, x, z, alto, r, sem):
         t = mez(CORTEZA, por(CORTEZA, (2.0, 1.75, 1.45)), suave(.2, .7, tira) * .8)
         t = mez(t, MUSGO, suave(.05, .5, -tira + .3 * suave(.3, 1, u)) * .85)
         return por(t, (.40 + .60 * onda) * (.55 + .45 * suave(.0, .5, u)))
-    manto(m, f, 18, 56, "veta", 2, 4, tono, lejos=.6, dentro=lambda u, v: c + ARRIBA * alto * (1 - u), cerrado=True)
+    manto(m, f, 18, 56, "veta", 2, 4, tono, lejos=.6, dentro=lambda u, v: c + ARRIBA * alto * (1 - u), cerrado=True, gajos=(3, 5))
 
 
 @pieza
@@ -88,8 +88,8 @@ def copa(m, x, z, alto, R, vuelca, sem):
         t = mez(mez(GRIS_, BLANCO, suave(-.45, .30, ruido(p, 3.2, sem + 3) + .5 * q)), VERDE, suave(.58, .46, u + .07 * q))
         t = mez(t, (.30, .48, .10), suave(.56, .26, u + .12 * q) * suave(-.1, .5, q))
         return por(t, 1 - .55 * suave(.94, 1.0, u))
-    manto(m, abajo, 12, 54, "escama", 2, 9, tono, lejos=.65, dentro=lambda u, v: c - e * R * 2, cerrado=True)
-    manto(m, arriba, 14, 48, "escama", 1, 8, de_arriba, lejos=.65, dentro=lambda u, v: c - e * R * 2, cerrado=True)
+    manto(m, abajo, 12, 54, "escama", 2, 9, tono, lejos=.65, dentro=lambda u, v: c - e * R * 2, cerrado=True, gajos=(2, 7))
+    manto(m, arriba, 14, 48, "escama", 1, 8, de_arriba, lejos=.65, dentro=lambda u, v: c - e * R * 2, cerrado=True, gajos=(2, 5))
     # abajo, las láminas
     n = 14 if malla.BAJO else 44
     for i in range(n):
@@ -124,7 +124,7 @@ def colmillos(m):
             t = mez((1.72, 1.70, 1.62), (.86, .85, .86), suave(.05, .6, g))
             t = mez(t, (.74, .58, .40), suave(.26, .04, p.z + .08 * g) * .9)
             return por(t, 1 + .12 * suave(.7, 1, u))
-        cuerpo(m, cam, "veta", 1 if q[0][3] < .16 else 2, 7, 12 if q[0][3] < .16 else 7, tono, lambda u, v: .012 * math.sin(6.283 * v * 5 + i) * suave(.9, .2, u) + .008 * ruido((u * 9, v * 6, i), 1.0, 2), estira=1.5, minimo=.06, lejos=.7)
+        cuerpo(m, cam, "veta", 1 if q[0][3] < .16 else 2, 7, 12 if q[0][3] < .16 else 7, tono, lambda u, v: .012 * math.sin(6.283 * v * 5 + i) * suave(.9, .2, u) + .008 * ruido((u * 9, v * 6, i), 1.0, 2), estira=1.5, minimo=.06, lejos=.7, gajos=(.42, 1))
 
 
 GARRAS = [      # del nudillo a la uña: (este, sur, alto, radio)
@@ -141,7 +141,7 @@ def garras(m):
         m.sembrar(f"garra{i}")
         cam = Camino([(*c, .9) for c in q])
         nudo = lambda u, v: .030 * (math.exp(-((u - .34) / .09) ** 2) + math.exp(-((u - .72) / .08) ** 2)) * suave(.15, .5, min(v, 1 - v)) - .012 * math.exp(-((u - .54) / .07) ** 2)
-        cuerpo(m, cam, "escama", 4, 16, 5, lambda p, n, u, v: por(mez((.34, .50, .12), (.74, 1.10, .26), suave(-.4, .5, ruido(p, 4.5, i) + .5 * n.z)), 1 - .3 * suave(.35, .1, min(v, 1 - v))), nudo, minimo=.08)
+        cuerpo(m, cam, "escama", 4, 16, 5, lambda p, n, u, v: por(mez((.34, .50, .12), (.74, 1.10, .26), suave(-.4, .5, ruido(p, 4.5, i) + .5 * n.z)), 1 - .3 * suave(.35, .1, min(v, 1 - v))), nudo, minimo=.08, gajos=(.36, 1))
         a, d = S(*q[-1][:3]), (S(*q[-1][:3]) - S(*q[-2][:3])).normalized()
         d = V((d.x, d.y, 0)).normalized()
         p = [a - d * .07, a + d * .06 + ARRIBA * .015, a + d * .14 - ARRIBA * .02, a + d * .20 - ARRIBA * .09]
@@ -186,4 +186,7 @@ def armar():
 
 
 if __name__ == "__main__":
-    taller.sacar("guarida_sauroid", armar, (1024, 1024), 31, salida=taller.COMUNES)
+    import guarida_sauroid_obra
+    import guaridas_formas
+    taller.sacar("guarida_sauroid", armar, (1024, 1024), 31, salida=taller.COMUNES,
+                 obras=taller.con_obra({"guarida_sauroid": guarida_sauroid_obra}, sys.modules[__name__], guaridas_formas, O))

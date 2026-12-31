@@ -11,6 +11,7 @@
 script = ExtResource("1")
 piezas = ExtResource("2")
 piezas_lejos = ExtResource("3")
+obra = "res://arte/etnias/zulu/zulu_pueblo_piezas"
 casas = Dictionary[int, String]({
 11: "chica_pico,chica_pico,chica_colmena,chica_gemelas,chica_biombo",
 12: "chica_gemelas,chica_pico,chica_colmena,chica_biombo,chica_pico",

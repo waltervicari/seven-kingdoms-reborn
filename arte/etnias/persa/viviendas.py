@@ -204,6 +204,19 @@ def media_iwan():
     return C.cerrar(m, 7.0, suciedad=.6)
 
 
+def zocalo(m, w, d, cy, p):
+    m.bloque((0, cy - .02, p / 2), (w + .10, d + .10, p), "barro", .014, tono=por(CLARA, 1.04), sin=("z-",))
+    for i in range(3):
+        m.bloque((0, cy - d / 2 - .07 - .05 * (2 - i) / 2 - .02, p * (i + .5) / 3.4), (.44, .10 + .05 * (2 - i), p * (i + 1) / 3.4), "yeso", .008, tono=por(YESO, .96), sin=("z-", "y+"))
+
+
+def pilastras(m, w, y0, y1, fr, p, zc):
+    for s in (-1, 1):                          # las pilastras blancas de los costados y las dos del frente
+        for y in (fr + .06, fr + .28, fr + .48, y1 - .05):
+            m.bloque((s * (w / 2 - .012), y, p + (zc - p) / 2), (.05, .065, zc - p), "yeso", .008, tono=por(YESO, m.r.uniform(.95, 1.04)), sin=("z-", "z+"))
+        m.bloque((s * (w / 2 - .06), y0 + .09, p + (zc - p) / 2), (.12, .16, zc - p), "yeso", .010, tono=por(YESO, .98), sin=("z-", "z+"))
+
+
 @pieza
 def nicho(m, o, d, w, h):
     """Un arco ciego, apenas hundido: una mancha de sombra con forma de arco."""
@@ -219,19 +232,14 @@ def alta_columnas():
     """La casa del que manda, hecha como la sede: escalinata, cuatro columnas de bola blanca, el friso, y las almenas del reino en los dos cuerpos."""
     m = Malla(3608)
     p, w, d, cy = .13, 1.14, 1.02, .08
-    m.bloque((0, cy - .02, p / 2), (w + .10, d + .10, p), "barro", .014, tono=por(CLARA, 1.04), sin=("z-",))
-    for i in range(3):
-        m.bloque((0, cy - d / 2 - .07 - .05 * (2 - i) / 2 - .02, p * (i + .5) / 3.4), (.44, .10 + .05 * (2 - i), p * (i + 1) / 3.4), "yeso", .008, tono=por(YESO, .96), sin=("z-", "y+"))
+    zocalo(m, w, d, cy, p)
     z, zc = 1.24, .96
     y1, y0 = cy + d / 2, cy - d / 2            # el cuerpo cerrado, atrás; el pórtico, adelante
     fr = y0 + .25
     a, b = Q.muros(m, w - .04, y1 - fr, p, z - .16, CLARA, sur=[("p", .41, 0, .28, .52, YV), ("v", .12, .26, .12, .24, YV), ("v", .86, .26, .12, .24, YV)],
                    este=[("v", .13, .22, .10, .42, {"reja": False}), ("v", .33, .22, .10, .42, {"reja": False}), ("v", .53, .22, .10, .42, {"reja": False})],
                    oeste=[("v", .13, .22, .10, .42, {"reja": False}), ("v", .33, .22, .10, .42, {"reja": False}), ("v", .53, .22, .10, .42, {"reja": False})], cy=(y1 + fr) / 2, talud=0)
-    for s in (-1, 1):                          # las pilastras blancas de los costados y las dos del frente
-        for y in (fr + .06, fr + .28, fr + .48, y1 - .05):
-            m.bloque((s * (w / 2 - .012), y, p + (zc - p) / 2), (.05, .065, zc - p), "yeso", .008, tono=por(YESO, m.r.uniform(.95, 1.04)), sin=("z-", "z+"))
-        m.bloque((s * (w / 2 - .06), y0 + .09, p + (zc - p) / 2), (.12, .16, zc - p), "yeso", .010, tono=por(YESO, .98), sin=("z-", "z+"))
+    pilastras(m, w, y0, y1, fr, p, zc)
     for x in (-.315, -.105, .105, .315):
         Q.columna(m, (x, y0 + .08, p), zc - p)
     a, b = Q.muros(m, w, d, zc, z, CLARA, cy=cy, talud=0)
@@ -471,4 +479,6 @@ def cipres(m):
 COSAS = {f.__name__: f for f in (huerta, mastil, altar, estanque, telar, granado, cipres)}
 
 if __name__ == "__main__":
-    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.08, h=.434, reg="insignia", cola=.0))
+    import taller  # primero: es el que deja a mano el paquete armado
+    import casas_obra
+    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.08, h=.434, reg="insignia", cola=.0), obras=taller.con_casas("persa_pueblo", casas_obra, sys.modules[__name__], Q, C, O, ob, K))

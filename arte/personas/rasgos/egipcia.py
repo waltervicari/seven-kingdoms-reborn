@@ -19,3 +19,15 @@ PERSONAS = [
          corto=dict(tipo="rapado", fuerza=.60), linea=dict(entradas=.012, frente=.010), sombra_barba=dict(perilla=.60, completa=.22, bigote=.2),
          barba_forma=dict(estilo="barba", desde=-.16, hasta=.16, largo=.018, centro=.026, alto=.007, n=62, angosta=.15, canas=.50, filas=((.010, (3, 4)), (.018, (0, 1, 2))), tramos=4, ancho=.012, fondo=False)),
 ]
+
+# El rey no es de los tres: siempre un hombre de 45 a 55 años, de cara ancha y firme, con los surcos de la boca y la frente marcados. Son tres, parientes, porque cada malla lleva tres caras.
+_FIRME = {**dos("eye-scale-incr", .06), **dos("eye-corner2-up", .15), "mouth-lowerlip-volume-incr": .15, "mouth-upperlip-volume-incr": .10, "mouth-laugh-lines-in": .65, "nose-greek-incr": .25, "nose-width3-incr": .35, "nose-volume-incr": .40, "nose-hump-incr": .20,
+          "head-back-scale-depth-incr": .30, "head-scale-horiz-incr": .20, "head-square": .35, "head-age-incr": .60, "chin-width-incr": .45, "chin-prominent-incr": .35, "chin-bones-incr": .30, "neck-scale-horiz-incr": .30, **dos("cheek-bones-incr", .45), **dos("cheek-inner-decr", .20),
+          **dos("eye-bag-incr", .40), **dos("eye-eyefold-down", .30)}
+_REY = dict(origen=dict(caucasian=.45, african=.48, asian=.07), musculo=.74, peso=.56, asimetria=.4, gesto=dict(cejas_abajo=.18, labios_apretados=.18), piel="middleage_caucasian_male", piel_mezcla={"old_caucasian_male": .75}, relieve=2.1, tez="#6d4b36",
+            curtido=.30, ojeras=.42, manchas=.20, ojos="brown", iris="#33211a", ojo_blanco=(.80, .74, .67), pelo_color="#211813", canas=.35, delineado=.85, labios=(.98, .82, .80), sombra_barba=dict(completa=.22, bigote=.24), corto=dict(tipo="rapado", fuerza=.50))
+REYES = [
+    _REY | dict(nombre="rey_egipcio_46", edad=.69, mirada=(-3, 0), rasgos=_FIRME, cejas_forma=dict(grosor=1.45, arco=.55, interno=-.0004, fuerza=.95)),
+    _REY | dict(nombre="rey_egipcio_50", edad=.72, mirada=(3, 0), rasgos={**_FIRME, "head-rectangular": .30, "nose-hump-incr": .35, "nose-volume-incr": .30}, cejas_forma=dict(grosor=1.35, arco=.65, interno=-.0002, fuerza=.92)),
+    _REY | dict(nombre="rey_egipcio_55", edad=.75, mirada=(-2, 1), rasgos={**_FIRME, "head-fat-incr": .20, **dos("cheek-volume-incr", .15), **dos("ear-lobe-incr", .3)}, canas=.45, relieve=2.2, cejas_forma=dict(grosor=1.40, arco=.60, interno=.0, fuerza=.88, ralas=.15)),
+]

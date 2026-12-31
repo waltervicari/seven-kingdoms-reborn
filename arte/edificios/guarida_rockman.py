@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import guaridas1_piezas as G  # noqa: E402
+import guarida_rockman_obra  # noqa: E402
 from guaridas1_piezas import ARRIBA, Malla, Matrix, V, lugar, mezcla, piedra, pieza, por, ruido, suave  # noqa: E402
 
 CLARO, PARDO, ROJIZO, OSCURO = (1.56, 1.14, .78), (.92, .57, .36), (.74, .37, .24), (.38, .24, .17)
@@ -135,5 +136,5 @@ def armar():
 
 
 if __name__ == "__main__":
-    G.sacar("rockman", armar, 32)
+    G.sacar("rockman", armar, 32, guarida_rockman_obra, sys.modules[__name__])
     G.escena("rockman", 1.2, [lugar(CUEVA[0], CUEVA[1] + .1, CUEVA[2]), lugar(-1.0, -.5, 2.3), lugar(.9, 1.2, .8)])

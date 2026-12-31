@@ -24,7 +24,7 @@ def biblioteca(nombre):
 
 
 hay = nombres(OBJETOS, "--defined-only")
-for b in "stdc++ gcc gcc_eh mingw32 mingwex msvcrt pthread winpthread kernel32 user32 advapi32 shell32 ole32 uuid".split():
+for b in "stdc++ gcc gcc_eh mingw32 mingwex msvcrt pthread winpthread kernel32 user32 advapi32 shell32 ole32 uuid ws2_32 winmm".split():
     hay |= nombres(biblioteca(b), "--defined-only")
 faltan = sorted(n for n in nombres(OBJETOS, "--undefined-only") - hay if not n.startswith("__imp_") and n not in ("atexit", "__real_atexit", "__wrap_atexit", "__ImageBase"))
 SALIDA.with_suffix(".txt").write_text("\n".join(faltan) + "\n")

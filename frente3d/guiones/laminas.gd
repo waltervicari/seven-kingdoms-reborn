@@ -120,7 +120,7 @@ func _ready() -> void:
 		for k in cuantos if cual.ends_with("*") else [int(cual.get_slice(":", 1)) - 1]:
 			await _de_la_enciclopedia(clase, k)
 	print("LAMINAS listas")
-	get_tree().quit(int(_mal))
+	Entidades3D.salir(get_tree(), int(_mal))
 
 
 func _empezo() -> void:
@@ -296,6 +296,7 @@ func cielo(cual: String, semilla: int, para_donde := 0.0) -> void:
 	m.set_shader_parameter("sol", Vector3(-0.55, 0.42, -0.72).rotated(Vector3.UP, deg_to_rad(para_donde)).normalized())
 	if cual == "tormenta":
 		p.sol.light_energy = 1.3
+		Luz3D.tomar(p.sol)
 
 
 ## mira: el punto del medio, en el mundo. alto: lo que se ve de arriba a abajo a esa distancia, en casilleros. giro, desde dónde; inclina, grados hacia abajo.

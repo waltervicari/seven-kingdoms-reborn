@@ -277,12 +277,20 @@ def main():
     for n in caras:
         cuerpos[n] = C.hacer(fichas[n], {a: v["cabellera"][n] for a, v in ropa.ASPECTOS.items() if n in v.get("cabellera", {})})        # las de todos los aspectos, aunque se arme uno: el lugar en la textura es el mismo
         decir(f"persona {n}, {fichas[n]['nombre']}: {cuerpos[n].alto:.2f} m; lo que más se corrió, {max(cuerpos[n].desvio.items(), key=lambda e: e[1])}")
+    propias, quienes = {}, {}                                    # los aspectos con caras que no lleva nadie más: rostros="REYES", la lista de rasgos/ETNIA.py. Su piel va aparte, en ETNIA_piel11_*, _piel21_*...
+    for i, a in enumerate([a for a, v in ropa.ASPECTOS.items() if "rostros" in v]):
+        if a in aspectos and len(caras) > 1:
+            quienes[a] = getattr(base.modulo(f"rasgos/{LEE}.py"), ropa.ASPECTOS[a]["rostros"])
+            propias[a] = {n: C.hacer(quienes[a][n]) for n in caras}
+            propias[a]["piel"] = f"piel{10 * (i + 1) + aspectos[a].get('persona', 0)}"
+            decir(f"{a}: caras propias, {', '.join(q['nombre'] for q in quienes[a])}, en {propias[a]['piel']}")
     for a, v in aspectos.items():
         n = v.get("persona", 0)
-        c = cuerpos[n]
+        cuerpos_, pelos_ = propias.get(a, cuerpos), {} if a in propias else pelos
+        c = cuerpos_[n]
         R.limpiar_escena()
         lista = []
-        for q in list(_aplanar(v["prendas"](c))) + ([_adorno(*x, len(cuerpos[p].adornos), DE_OTRO + p if len(caras) > 1 else 0) for p in caras for x in cuerpos[p].adornos] if v.get("adornos", True) else []):
+        for q in list(_aplanar(v["prendas"](c))) + ([_adorno(*x, len(cuerpos_[p].adornos), DE_OTRO + p if len(caras) > 1 else 0) for p in caras for x in cuerpos_[p].adornos] if v.get("adornos", True) else []):
             m = q.malla if isinstance(q.malla, dict) else C.de_objeto(q.malla)
             if q.metros:
                 m["V"], m["W"] = c.de_metros(m["V"])
@@ -326,13 +334,20 @@ def main():
             q = c.malla["V"][c.malla["T"]] * medidas.METRO
             fuera = np.isin(c.malla["region"], [C.REGIONES.index(r) for r in ("cabeza", "cuello")]) & (q[..., 2] > v["piel_hasta"][0] + v["piel_hasta"][1] * q[..., 1]).all(1)
             ve, justa = ve & ~fuera, justa & ~fuera
-        pel, otras = {}, otras_cabezas(c, cuerpos, caras) if len(caras) > 1 else []
+        pel, otras = {}, otras_cabezas(c, cuerpos_, caras) if len(caras) > 1 else []
         for p in caras if v.get("pelo", True) else ():
-            if p not in pelos:
-                pelos[p] = J.preparar(cuerpos[p], MACIZO)
-            cu, ju = cuerpos[p].suyos.get(a, cuerpos[p].suyos[None])
-            pel[p] = [_debajo_del_gorro(h, v.get("pelo_hasta"), lista, cuerpos[p], c, next((o for o in otras if o["o"] is cuerpos[p]), None)) for h in (J.macizo if MACIZO else J.laminas)(cuerpos[p], pelos[p][0][cu], pelos[p][2][ju])]
-        vestidos[a] = dict(c=c, n=n, prendas=lista, ve=ve, justa=justa, pelo=pel, cuanta=DESCUBIERTA if v.get("piel") == "descubierta" else DE_PIEL, otras=otras)
+            if p not in pelos_:
+                pelos_[p] = J.preparar(cuerpos_[p], MACIZO)
+            if a in propias:                                         # las hebras y el color del pelo siguen siendo los de la etnia: mismos tipos, en el mismo orden
+                tipos = lambda x: [t.split("_")[1] for t in dict.fromkeys(t for t, _, _ in x.pelos)]
+                q = quienes[a][p].get("hebras_de", p)                # o las de otra de las tres: al que tiene 50 no le van las canas del mayor
+                if tipos(cuerpos_[p]) != tipos(cuerpos[q]):
+                    raise SystemExit(f"{ETNIA}, {a}: {quienes[a][p]['nombre']} lleva hebras {tipos(cuerpos_[p])} y {fichas[q]['nombre']}, {tipos(cuerpos[q])}")
+                if q not in pelos:
+                    pelos[q] = J.preparar(cuerpos[q], MACIZO)
+            cu, ju = cuerpos_[p].suyos.get(a, cuerpos_[p].suyos[None])
+            pel[p] = [_debajo_del_gorro(h, v.get("pelo_hasta"), lista, cuerpos_[p], c, next((o for o in otras if o["o"] is cuerpos_[p]), None)) for h in (J.macizo if MACIZO else J.laminas)(cuerpos_[p], pelos_[p][0][cu], pelos_[p][2][ju])]
+        vestidos[a] = dict(c=c, n=n, piel=propias[a]["piel"] if a in propias else f"piel{n}", hebras={p: quienes[a][p].get("hebras_de", p) for p in caras} if a in propias else {}, prendas=lista, ve=ve, justa=justa, pelo=pel, cuanta=DESCUBIERTA if v.get("piel") == "descubierta" else DE_PIEL, otras=otras)
         decir(f"{a}: queda la piel de " + ", ".join(f"{r} {int(k)} de {int(t)}" for r, k, t in zip(C.REGIONES, np.bincount(c.malla["region"][ve], minlength=10), np.bincount(c.malla["region"], minlength=10)) if k))
     TRABAJO.mkdir(parents=True, exist_ok=True)
     if not SOLO:                                                 # lo de una vez anterior: a_webp.py pasa todo lo que encuentra
@@ -342,13 +357,22 @@ def main():
     pieles, tiras = {}, {}
     for n in caras:
         c = cuerpos[n]
-        p = pieles[n] = P.Piel(c, ve)
+        p = pieles[f"piel{n}"] = P.Piel(c, ve)
         tx = p.hornear(niveles_de_piel(c, ve, cuanta)["cerca"], encima=[h.malla for w in vestidos.values() for h in w["pelo"].get(n, ())][:4], color_pelo=fichas[n].get("color_pelo", (.10, .07, .05)))
         for k, im in tx.items():
             tiras.setdefault(f"piel_{k}", []).append(im)
         for k, im in ((pelos[n][1] or {}) if n in pelos and any(w["pelo"] for w in vestidos.values()) else {}).items():      # si todos la llevan tapada, no va
             tiras.setdefault(f"pelo_{k}", {})[n] = im
         decir(f"piel {n}")
+    for a, suyos in propias.items():
+        w = vestidos[a]
+        for n in caras:
+            p = P.Piel(suyos[n], w["ve"])
+            if n == w["n"]:
+                pieles[w["piel"]] = p
+            for k, im in p.hornear(niveles_de_piel(suyos[n], w["ve"], w["cuanta"])["cerca"], encima=[h.malla for h in w["pelo"].get(n, ())], color_pelo=quienes[a][n].get("color_pelo", (.10, .07, .05))).items():
+                tiras.setdefault(f"{w['piel']}_{k}", []).append(im)
+        decir(f"piel de {a}")
     for k, d in tiras.items():                                   # el rapado no trae hebras, pero su renglón va igual, vacío: las UV cuentan todas las caras (la peluca egipcia salía canosa)
         if isinstance(d, dict):
             tiras[k] = [d[n] if n in d else np.zeros_like(next(iter(d.values()))) for n in caras]
@@ -356,9 +380,9 @@ def main():
         P.guardar(TRABAJO / f"{ETNIA}_{k}.png", np.concatenate(ims[::-1]))
     mallas = {}
     for a, w in vestidos.items():
-        mallas |= armar(a, w, pieles[w["n"]], caras)
+        mallas |= armar(a, w, pieles[w["piel"]], caras)
     DEST.mkdir(parents=True, exist_ok=True)
-    for f in DEST.glob(f"{ETNIA}_p[ie][el][lo]*[0-9]_*.webp*"):      # las de cuando cada persona tenía su archivo
+    for f in DEST.glob(f"{ETNIA}_p[ie][el][lo][0-9]_*.webp*"):      # las de cuando cada persona tenía su archivo
         f.unlink()
     glb.escribir(DEST / f"{ETNIA}.glb", mallas)
     (TRABAJO / f"{ETNIA}_prendas.json").write_text(json.dumps(PIEZAS))
@@ -531,7 +555,7 @@ def armar(a, w, p, caras):
             o = _reducir_con_otros(o, 60)
         if nv != "lejos":
             s = M.juntar([s, dict(o, ao=np.full(len(o["V"]), .80))]) | {"clase": np.concatenate([s["clase"], np.full(len(o["T"]), 6)])}
-        sup = {f"piel{w['n']}": s}
+        sup = {w["piel"]: s}
         if niveles[nv]:
             sup[a] = M.juntar(niveles[nv]) | {"clase": np.concatenate([x["clase"] for x in niveles[nv]])}
         hs = []
@@ -539,7 +563,7 @@ def armar(a, w, p, caras):
             for h in suyos:
                 if h.tris[i]:
                     x = M.reducir({k: (h.juego if i and h.juego else h.malla)[k] for k in ("V", "T", "UV", "N", "W")}, h.tris[i])
-                    x["UV"] = np.stack([x["UV"][..., 0], 1 - (1 - x["UV"][..., 1] + caras.index(n)) / len(caras)], -1)
+                    x["UV"] = np.stack([x["UV"][..., 0], 1 - (1 - x["UV"][..., 1] + caras.index(w["hebras"].get(n, n))) / len(caras)], -1)
                     hs.append(x | {"ao": P.oclusion(x["V"], x["N"], tapan[n], 16, .06, .004), "clase": np.full(len(x["T"]), DE_OTRO + n if len(caras) > 1 else h.clase)})
         if hs:
             sup["pelo"] = M.juntar(hs) | {"clase": np.concatenate([x["clase"] for x in hs])}

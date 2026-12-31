@@ -8,6 +8,14 @@ const MARCO := 3.0                   # lo que el marco ocupa alrededor
 const ALTO_VIDA := 4.0
 const SELLO := Vector2(20, 14)
 
+## El mismo retrato, moviéndose: va encima del quieto, debajo del marco y de la barra de vida. Lo pone RetratoVivo.
+var vivo: Texture2D
+var asoma := 0.0:                    # de 0, no se ve, a 1
+	set(a):
+		if asoma != a:
+			asoma = a
+			queue_redraw()
+
 var enmarcado := true:
 	set(si):
 		enmarcado = si
@@ -47,6 +55,8 @@ func _draw() -> void:
 	if texture == null:
 		return
 	var r := lugar()
+	if vivo and asoma > 0.0:
+		draw_texture_rect(vivo, r, false, Color(1, 1, 1, asoma))
 	if vida >= 0.0:
 		var pie := Rect2(r.position.x, r.end.y - ALTO_VIDA, r.size.x, ALTO_VIDA)
 		draw_rect(pie, Color(0.07, 0.05, 0.04))

@@ -29,6 +29,14 @@ var mide := true
 var midio := 0                      # cuántas veces, y cuántos segundos la última: para las pruebas
 var tardo := 0.0
 
+## Con cuánto del ancho se dibuja el mundo durante una batalla que la placa no alcanza a dibujar fluida: _mirar_la_pelea(). 1, como siempre.
+var achicado := 1.0
+
+var _pelea_cada := 0.0
+var _pelea_ms := PackedFloat32Array()
+var _lentas := 0                    # medidas seguidas que no llegan
+var _calma := 0.0                   # segundos desde la última pelea grande
+var _mira_la_pelea := false
 var _texturas_cada := 0.0
 var _sombras_puestas := []
 
@@ -46,6 +54,51 @@ func _process(delta: float) -> void:
 	if _texturas_cada > 2.0:            # por lo que se cargó después de elegirla, como los edificios de otra nación
 		_texturas_cada = 0.0
 		Texturas3D.acomodar()
+	if _mira_la_pelea:
+		_pelea_ms.append(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()))
+	_pelea_cada += delta
+	if _pelea_cada >= 0.5:
+		_mirar_la_pelea(_pelea_cada, _pelea_grande())
+		_pelea_cada = 0.0
+
+
+# ---------- en una batalla grande
+
+# Lo que cuesta es por píxel: de los 21 ms de una de 48 contra 48, los soldados son menos de tres. En Automática, y sólo mientras muchos pelean a la vista, si la
+# placa no llega a 60 cuadros por segundo el mundo se dibuja algo más chico y se agranda; la interfaz no. Unos segundos después de la batalla vuelve a ser como era.
+# No cambia el nivel, ni qué se dibuja, ni hace falta ningún programa nuevo de la placa
+const PELEAN := 16                  # a la vista
+const LENTO := 15.5                 # ms de placa
+const ACHICA := 0.78                # a 1080p, de 21 ms a 15
+const EN_CALMA := 4.0               # segundos
+
+func _pelea_grande() -> bool:
+	var p := get_parent() as Partida3D
+	if p == null or not mide or calidad != "automatica" or not p.hay_partida or p.interfaz.menu.visible or p.velocidad == 0:
+		return false
+	return p.entidades.peleando(p.camara.centro(), p.camara.radio()) >= PELEAN
+
+
+func _mirar_la_pelea(paso: float, hay: bool) -> void:
+	if hay != _mira_la_pelea:
+		_mira_la_pelea = hay
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), hay)
+		_pelea_ms.clear()
+		_lentas = 0
+	if not hay:
+		_calma += paso
+		if achicado < 1.0 and _calma >= EN_CALMA:
+			achicado = 1.0
+			_escalar()
+		return
+	_calma = 0.0
+	if achicado == 1.0 and not _pelea_ms.is_empty():
+		_pelea_ms.sort()
+		_lentas = _lentas + 1 if _pelea_ms[_pelea_ms.size() / 2] > LENTO else 0
+		if _lentas >= 3:
+			achicado = ACHICA
+			_escalar()
+	_pelea_ms.clear()
 
 
 ## La que se eligió la última vez.
@@ -138,6 +191,9 @@ func falta_medir() -> bool:
 
 ## Mide con la partida abierta y el menú arriba, que ya avisó, y deja puesto el nivel. "listo": si terminó lo que se arma al empezar, que no hay que contar.
 func medir(listo: Callable) -> void:
+	_mira_la_pelea = false
+	achicado = 1.0
+	_escalar()
 	Nivel3D.poner(Nivel3D.MEDIA)
 	while not listo.call():
 		await get_tree().process_frame
@@ -198,7 +254,7 @@ func _pantalla() -> Vector2i:
 	return (v as Window).size if v is Window else (v as SubViewport).size
 
 
-func acomodar() -> void:
+func _escalar() -> void:
 	var v := get_viewport()
 	var t := _pantalla()
 	var tope: int = Nivel3D.de("pixeles")
@@ -211,7 +267,12 @@ func acomodar() -> void:
 	v.fsr_sharpness = FILO
 	var con_fsr: bool = Nivel3D.de("con_fsr") and e < 1.0 and RenderingServer.get_current_rendering_method() == "forward_plus"      # en Mobile no hay
 	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if con_fsr else Viewport.SCALING_3D_MODE_BILINEAR
-	v.scaling_3d_scale = e
+	v.scaling_3d_scale = maxf(e * achicado, minf(e, 0.6)) if Nivel3D.actual == Nivel3D.BAJA else e * achicado      # la baja ya va a dos tercios
+
+
+func acomodar() -> void:
+	var v := get_viewport()
+	_escalar()
 	v.mesh_lod_threshold = Nivel3D.de("triangulos")
 	# con otros bordes la placa necesita otros programas. Los de lo que ya está cargado, Godot los arma todos a la vez si se entera por la opción del
 	# proyecto; si no, de a uno, al ir a dibujar cada cosa, y la imagen se para dos o tres veces más

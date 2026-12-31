@@ -10,14 +10,14 @@ Todo se arma derecho, con el frente al sur, y la matriz BASE lo gira y lo lleva 
 primero y con su material y su tono como parámetros; lo que va por defecto es el modelo neutro. Una nación hace el suyo sin rehacer nada: le pasa a
 armar() un estilo, {"polleras": {"tono": ...}, "techos": {...}}, con el nombre de la parte y lo que cambia. Cada piedra, tabla, chapa, barrote y
 escama va suelta: así las reconocen la obra y el derrumbe (docs/obra-y-derrumbe.md).
-GPL-3.0-or-later. Parte de 7k-moderno.
+La obra y el derrumbe, en guerra_obra.py. GPL-3.0-or-later. Parte de 7k-moderno.
 """
 import functools
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "normandos"))
+sys.path[:0] = [str(pathlib.Path(__file__).parents[1] / "normandos"), str(pathlib.Path(__file__).parent)]
 import malla  # noqa: E402
 import obra as O  # noqa: E402
 import objetos as ob  # noqa: E402
@@ -574,5 +574,6 @@ def armar(estilo=None):
 
 
 if __name__ == "__main__":
-    taller.sacar("guerra", armar, (1024, 1024), 4, salida=taller.COMUNES)
+    import guerra_obra
+    taller.sacar("guerra", armar, (1024, 1024), 4, salida=taller.COMUNES, obras=taller.con_obra({"guerra": guerra_obra}, sys.modules[__name__], O, ob))
     taller.anotar("edificios/edificio8.tscn", LUGARES)

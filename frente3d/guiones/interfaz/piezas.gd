@@ -99,8 +99,10 @@ func reserva(nombre: String) -> PiezasInterfaz:
 
 func seguir_reservas(libre: bool) -> void:
 	for c: Control in _hay.values():
-		if c is ReservaInterfaz:
+		if c is ReservaInterfaz or c is BotonInterfaz:
 			c.seguir(libre)
+	for g: PiezasInterfaz in _adentro.values():
+		g.seguir_reservas(libre)
 
 
 ## La que hay con ese nombre, si se pidió esta vez.

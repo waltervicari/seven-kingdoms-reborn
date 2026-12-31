@@ -2482,7 +2482,7 @@ msgstr "Логово Роккенов"
 # data/resource/std/00005-UNIT.dbf
 #: src/OF_MONS.cpp:136
 msgid "Doink Lair"
-msgstr "Логово Доинкей"
+msgstr "Логово Доинков"
 
 #: src/OF_MONS.cpp:137
 msgid "Wyrm Lair"
@@ -2491,11 +2491,11 @@ msgstr "Логово Вирмов"
 # data/resource/std/00005-UNIT.dbf
 #: src/OF_MONS.cpp:138
 msgid "Droog Lair"
-msgstr "Логово Друкей"
+msgstr "Логово Друков"
 
 #: src/OF_MONS.cpp:139
 msgid "Ick Lair"
-msgstr "Логово Икей"
+msgstr "Логово Иков"
 
 # data/resource/std/00005-UNIT.dbf
 #: src/OF_MONS.cpp:140
@@ -2510,7 +2510,7 @@ msgstr "Логово Каротенов"
 # data/resource/std/00005-UNIT.dbf
 #: src/OF_MONS.cpp:142
 msgid "Holgh Lair"
-msgstr "Логово Холгей"
+msgstr "Логово Холгов"
 
 #: src/OF_MONSIF.cpp:99
 msgid "Ordos"
@@ -2668,7 +2668,7 @@ msgstr "Выбранная вами сессия не существует."
 
 #: src/OGAMEMP.cpp:2163
 msgid "Unable to connect"
-msgstr "Невозможно соединится"
+msgstr "Невозможно соединиться"
 
 #: src/OGAMEMP.cpp:2168
 msgid "Failed to initiate connection"
@@ -2711,19 +2711,19 @@ msgstr "Игра к которой вы пытаетесь присоедини�
 #: src/OGAMEMP.cpp:3417 src/OGAMEMP.cpp:5213
 msgid "You cannot join the game because the host is loading a save."
 msgstr ""
-"Вы не можете присоединится к игре потому что хост загружает сохранение."
+"Вы не можете присоединиться к игре потому что хост загружает сохранение."
 
 #: src/OGAMEMP.cpp:3420 src/OGAMEMP.cpp:5216
 msgid "You cannot join the game because the host is not loading a save."
 msgstr ""
-"Вы не можете присоединится к игре потому что хост не загружает сохранение."
+"Вы не можете присоединиться к игре потому что хост не загружает сохранение."
 
 #: src/OGAMEMP.cpp:3423 src/OGAMEMP.cpp:5219
 msgid ""
 "You cannot join the game because the saved multiplayer game you selected is "
 "different."
 msgstr ""
-"Вы не можете присоединится к игре потому что сохранение сетевой игры "
+"Вы не можете присоединиться к игре потому что сохранение сетевой игры "
 "отличается."
 
 #: src/OGAMEMP.cpp:3426 src/OGAMEMP.cpp:5222
@@ -2818,7 +2818,7 @@ msgstr "Ваше королевство достигло целевой отме
 #: src/OGAMEND.cpp:547 ../frente3d/puente/sim/textos.cpp:603
 #, c-format
 msgid "%s's Kingdom has Reached its Population Goal of %s !"
-msgstr "%s королевство достигло целевой отметки уровня населения %s!"
+msgstr "Королевство %s достигло целевой отметки уровня населения %s!"
 
 #. TRANSLATORS: Your Kingdom has Reached its Population/Economic Score/Total Score Goal of <Number> !
 #: src/OGAMEND.cpp:560 ../frente3d/puente/sim/textos.cpp:607
@@ -2830,7 +2830,7 @@ msgstr "Ваше королевство достигло целевой отме
 #: src/OGAMEND.cpp:565 ../frente3d/puente/sim/textos.cpp:609
 #, c-format
 msgid "%s's Kingdom has Reached its Economic Score Goal of %s !"
-msgstr "%s королевство достигло целевой отметки очков экономики %s!"
+msgstr "Королевство %s достигло целевой отметки очков экономики %s!"
 
 #. TRANSLATORS: Your Kingdom has Reached its Population/Economic Score/Total Score Goal of <Number> !
 #: src/OGAMEND.cpp:578 ../frente3d/puente/sim/textos.cpp:613
@@ -2842,7 +2842,7 @@ msgstr "Ваше королевство достигло целевой отме
 #: src/OGAMEND.cpp:583 ../frente3d/puente/sim/textos.cpp:615
 #, c-format
 msgid "%s's Kingdom has Reached its Total Score Goal of %s !"
-msgstr "%s королевство достигло целевой отметки игровых очков %s!"
+msgstr "Королевство %s достигло целевой отметки игровых очков %s!"
 
 #: src/OGAMEND.cpp:595 ../frente3d/puente/sim/textos.cpp:619
 msgid "Your Kingdom has Defeated All Other Kingdoms !"
@@ -2852,7 +2852,7 @@ msgstr "Вы одержали победу над всеми другими ко
 #: src/OGAMEND.cpp:600 ../frente3d/puente/sim/textos.cpp:621
 #, c-format
 msgid "%s's Kingdom has Defeated All Other Kingdoms !"
-msgstr "%s одержал победу над другими королевствами!"
+msgstr "Королевство %s одержало победу над всеми другими королевствами!"
 
 #. TRANSLATORS: You Surrendered to <King>'s Kingdom on <Date>.
 #: src/OGAMEND.cpp:628 ../frente3d/puente/sim/textos.cpp:581
@@ -3294,7 +3294,7 @@ msgstr "Генерал Роккенов"
 
 #: src/OHELP.cpp:403
 msgid "Doink General"
-msgstr "Генерал Доинкей"
+msgstr "Генерал Доинков"
 
 #: src/OHELP.cpp:404
 msgid "Wyrm General"
@@ -3302,11 +3302,11 @@ msgstr "Генерал Вирмов"
 
 #: src/OHELP.cpp:405
 msgid "Droog General"
-msgstr "Генерал Друкей"
+msgstr "Генерал Друков"
 
 #: src/OHELP.cpp:406
 msgid "Ick General"
-msgstr "Генерал Икей"
+msgstr "Генерал Иков"
 
 #: src/OHELP.cpp:407
 msgid "Sauroid General"
@@ -3318,7 +3318,7 @@ msgstr "Генерал Каротенов"
 
 #: src/OHELP.cpp:409
 msgid "Holgh General"
-msgstr "Генерал Холгей"
+msgstr "Генерал Холгов"
 
 #: src/OHELP.cpp:410
 msgid "Egyptian General"
@@ -3422,7 +3422,7 @@ msgstr "Король Роккенов"
 
 #: src/OHELP.cpp:451
 msgid "Doink King"
-msgstr "Король Доинкей"
+msgstr "Король Доинков"
 
 #: src/OHELP.cpp:452
 msgid "Wyrm King"
@@ -3430,11 +3430,11 @@ msgstr "Король Вирмов"
 
 #: src/OHELP.cpp:453
 msgid "Droog King"
-msgstr "Король Друкей"
+msgstr "Король Друков"
 
 #: src/OHELP.cpp:454
 msgid "Ick King"
-msgstr "Король Икей"
+msgstr "Король Иков"
 
 #: src/OHELP.cpp:455
 msgid "Sauroid King"
@@ -3446,7 +3446,7 @@ msgstr "Король Каротенов"
 
 #: src/OHELP.cpp:457
 msgid "Holgh King"
-msgstr "Король Холгей"
+msgstr "Король Холгов"
 
 # #-#-#-#-#  -  #-#-#-#-#
 # data/resource/std/00005-UNIT.dbf
@@ -3911,13 +3911,13 @@ msgstr "Королевство %s%s было уничтожено."
 #: src/ONEWSENG.cpp:478 src/OTALKENG.cpp:1325
 #, c-format
 msgid "%s's Kingdom%s has surrendered to you."
-msgstr "%s%s сдались вам."
+msgstr "Королевство %s%s сдалось вам."
 
 #. TRANSLATORS: <King 1's Kingdom> has surrendered to <King 2's Kingdom>.
 #: src/ONEWSENG.cpp:483
 #, c-format
 msgid "%s's Kingdom%s has surrendered to %s's Kingdom%s."
-msgstr "%s%s сдалось %s%s."
+msgstr "Королевство %s%s сдалось королевству %s%s."
 
 #. TRANSLATORS: Your King, <Name>, has been slain.
 #: src/ONEWSENG.cpp:508
@@ -3929,7 +3929,7 @@ msgstr "Ваш Король, %s, был повержен."
 #: src/ONEWSENG.cpp:513
 #, c-format
 msgid "King %s of %s's Kingdom%s has been slain."
-msgstr "Король %s из %s%s был повержен."
+msgstr "Король %s из королевства %s%s был повержен."
 
 #. TRANSLATORS: <Name> has ascended the throne as your new King.
 #: src/ONEWSENG.cpp:542
@@ -3941,53 +3941,53 @@ msgstr "%s унаследовал трон в качестве вашего но
 #: src/ONEWSENG.cpp:547
 #, c-format
 msgid "%s has ascended the throne as the new King of %s's Kingdom%s."
-msgstr "%s унаследовал трон в качестве нового короля %s%s."
+msgstr "%s унаследовал трон в качестве нового короля королевства %s%s."
 
 #. TRANSLATORS: Your <Firm> near <Town> has been destroyed by <King>'s Kingdom<Color>.
 #: src/ONEWSENG.cpp:556
 #, c-format
 msgid "Your Seat of Power near %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваши Владения около %s были уничтожены %s%s."
+msgstr "Ваши Владения около %s были уничтожены королевством %s%s."
 
 #: src/ONEWSENG.cpp:557
 #, c-format
 msgid "Your Factory near %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваш Завод около %s был уничтожен %s%s."
+msgstr "Ваш Завод около %s был уничтожен королевством %s%s."
 
 #: src/ONEWSENG.cpp:558
 #, c-format
 msgid "Your Inn near %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваша Гостиница около %s была уничтожена %s%s."
+msgstr "Ваш Постоялый двор около %s был уничтожен королевством %s%s."
 
 #: src/ONEWSENG.cpp:559
 #, c-format
 msgid "Your Market near %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваш Рынок около %s был уничтожен %s%s."
+msgstr "Ваш Рынок около %s был уничтожен королевством %s%s."
 
 #: src/ONEWSENG.cpp:560
 #, c-format
 msgid "Your Fort near %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваш Форт около %s был уничтожен %s%s."
+msgstr "Ваш Форт около %s был уничтожен королевством %s%s."
 
 #: src/ONEWSENG.cpp:561
 #, c-format
 msgid "Your Mine near %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваша Шахта около %s была уничтожена %s%s."
+msgstr "Ваша Шахта около %s была уничтожена королевством %s%s."
 
 #: src/ONEWSENG.cpp:562
 #, c-format
 msgid "Your Tower of Science near %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваш Научный центр около %s был уничтожен %s%s."
+msgstr "Ваша Башня знаний около %s была уничтожена королевством %s%s."
 
 #: src/ONEWSENG.cpp:563
 #, c-format
 msgid "Your War Factory near %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваш Военный завод около %s был уничтожен %s%s."
+msgstr "Ваш Военный завод около %s был уничтожен королевством %s%s."
 
 #: src/ONEWSENG.cpp:564
 #, c-format
 msgid "Your Harbor near %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваша Гавань около %s была уничтожена %s%s."
+msgstr "Ваша Гавань около %s была уничтожена королевством %s%s."
 
 #. TRANSLATORS: Your <Firm> near <Town> has been destroyed by Rebels.
 #: src/ONEWSENG.cpp:570
@@ -4003,7 +4003,7 @@ msgstr "Ваш Завод около %s был уничтожен повстан
 #: src/ONEWSENG.cpp:572
 #, c-format
 msgid "Your Inn near %s has been destroyed by Rebels."
-msgstr "Ваша Гостиница около %s была уничтожена повстанцами."
+msgstr "Ваш Постоялый двор около %s был уничтожен повстанцами."
 
 #: src/ONEWSENG.cpp:573
 #, c-format
@@ -4023,7 +4023,7 @@ msgstr "Ваша Шахта около %s была уничтожена повс
 #: src/ONEWSENG.cpp:576
 #, c-format
 msgid "Your Tower of Science near %s has been destroyed by Rebels."
-msgstr "Ваш Научный центр около %s был уничтожен повстанцами."
+msgstr "Ваша Башня знаний около %s была уничтожена повстанцами."
 
 #: src/ONEWSENG.cpp:577
 #, c-format
@@ -4044,12 +4044,12 @@ msgstr "Ваши Владения около %s были уничтожены ф
 #: src/ONEWSENG.cpp:585
 #, c-format
 msgid "Your Factory near %s has been destroyed by Fryhtans."
-msgstr "Ваша Фабрика около %s была уничтожена фрихтанами."
+msgstr "Ваш Завод около %s был уничтожен фрихтанами."
 
 #: src/ONEWSENG.cpp:586
 #, c-format
 msgid "Your Inn near %s has been destroyed by Fryhtans."
-msgstr "Ваша Гостиница около %s была уничтожена фрихтанами."
+msgstr "Ваш Постоялый двор около %s был уничтожен фрихтанами."
 
 #: src/ONEWSENG.cpp:587
 #, c-format
@@ -4069,7 +4069,7 @@ msgstr "Ваша Шахта около %s была уничтожена фрих
 #: src/ONEWSENG.cpp:590
 #, c-format
 msgid "Your Tower of Science near %s has been destroyed by Fryhtans."
-msgstr "Ваш Научный центр около %s был уничтожен фрихтанами."
+msgstr "Ваша Башня знаний около %s была уничтожена фрихтанами."
 
 #: src/ONEWSENG.cpp:591
 #, c-format
@@ -4090,12 +4090,12 @@ msgstr "Ваши Владения около %s были уничтожены."
 #: src/ONEWSENG.cpp:599
 #, c-format
 msgid "Your Factory near %s has been destroyed."
-msgstr "Ваша Фабрика около %s была уничтожена."
+msgstr "Ваш Завод около %s был уничтожен."
 
 #: src/ONEWSENG.cpp:600
 #, c-format
 msgid "Your Inn near %s has been destroyed."
-msgstr "Ваша Гостиница около %s была уничтожена."
+msgstr "Ваш Постоялый двор около %s был уничтожен."
 
 #: src/ONEWSENG.cpp:601
 #, c-format
@@ -4115,7 +4115,7 @@ msgstr "Ваша Шахта около %s была уничтожена."
 #: src/ONEWSENG.cpp:604
 #, c-format
 msgid "Your Tower of Science near %s has been destroyed."
-msgstr "Ваш Научный центр около %s был уничтожен."
+msgstr "Ваша Башня знаний около %s была уничтожена."
 
 #: src/ONEWSENG.cpp:605
 #, c-format
@@ -4132,101 +4132,101 @@ msgstr "Ваша Гавань около %s была уничтожена."
 #, c-format
 msgid ""
 "Your Seat of Power near %s has been captured by a spy from %s's Kingdom%s."
-msgstr "Ваши Владения около %s были захвачены шпионом из %s%s."
+msgstr "Ваши Владения около %s были захвачены шпионом из королевства %s%s."
 
 #: src/ONEWSENG.cpp:653
 #, c-format
 msgid "Your Factory near %s has been captured by a spy from %s's Kingdom%s."
-msgstr "Ваша Фабрика около %s была захвачена шпионом из %s%s."
+msgstr "Ваш Завод около %s был захвачен шпионом из королевства %s%s."
 
 #: src/ONEWSENG.cpp:654
 #, c-format
 msgid "Your Inn near %s has been captured by a spy from %s's Kingdom%s."
-msgstr "Ваша Гостиница около %s была захвачена шпионом из %s%s."
+msgstr "Ваш Постоялый двор около %s был захвачен шпионом из королевства %s%s."
 
 #: src/ONEWSENG.cpp:655
 #, c-format
 msgid "Your Market near %s has been captured by a spy from %s's Kingdom%s."
-msgstr "Ваш Рынок около %s был захвачен шпионом из %s%s."
+msgstr "Ваш Рынок около %s был захвачен шпионом из королевства %s%s."
 
 #: src/ONEWSENG.cpp:656
 #, c-format
 msgid "Your Fort near %s has been captured by a spy from %s's Kingdom%s."
-msgstr "Ваш Форт около %s был захвачен шпионом из %s%s."
+msgstr "Ваш Форт около %s был захвачен шпионом из королевства %s%s."
 
 #: src/ONEWSENG.cpp:657
 #, c-format
 msgid "Your Mine near %s has been captured by a spy from %s's Kingdom%s."
-msgstr "Ваша Шахта около %s была захвачена шпионом из %s%s."
+msgstr "Ваша Шахта около %s была захвачена шпионом из королевства %s%s."
 
 #: src/ONEWSENG.cpp:658
 #, c-format
 msgid ""
 "Your Tower of Science near %s has been captured by a spy from %s's Kingdom%s."
-msgstr "Ваш Научный центр около %s был захвачен шпионом из %s%s."
+msgstr "Ваша Башня знаний около %s была захвачена шпионом из королевства %s%s."
 
 #: src/ONEWSENG.cpp:659
 #, c-format
 msgid ""
 "Your War Factory near %s has been captured by a spy from %s's Kingdom%s."
-msgstr "Ваш Военный завод около %s был захвачен шпионом из %s%s."
+msgstr "Ваш Военный завод около %s был захвачен шпионом из королевства %s%s."
 
 #: src/ONEWSENG.cpp:660
 #, c-format
 msgid "Your Harbor near %s has been captured by a spy from %s's Kingdom%s."
-msgstr "Ваша Гавань около %s была захвачена шпионом из %s%s."
+msgstr "Ваша Гавань около %s была захвачена шпионом из королевства %s%s."
 
 #. TRANSLATORS: Your <Firm> near <Town> has been captured by <King>'s Kingdom<Color>.
 #: src/ONEWSENG.cpp:666
 #, c-format
 msgid "Your Seat of Power near %s has been captured by %s's Kingdom%s."
-msgstr "Ваши Владения около %s были захвачены %s%s."
+msgstr "Ваши Владения около %s были захвачены королевством %s%s."
 
 #: src/ONEWSENG.cpp:667
 #, c-format
 msgid "Your Factory near %s has been captured by %s's Kingdom%s."
-msgstr "Ваша Фабрика около %s была захвачена %s%s."
+msgstr "Ваш Завод около %s был захвачен королевством %s%s."
 
 #: src/ONEWSENG.cpp:668
 #, c-format
 msgid "Your Inn near %s has been captured by %s's Kingdom%s."
-msgstr "Ваша Гостиница около %s была захвачена %s%s."
+msgstr "Ваш Постоялый двор около %s был захвачен королевством %s%s."
 
 #: src/ONEWSENG.cpp:669
 #, c-format
 msgid "Your Market near %s has been captured by %s's Kingdom%s."
-msgstr "Ваш Рынок около %s был захвачен %s%s."
+msgstr "Ваш Рынок около %s был захвачен королевством %s%s."
 
 #: src/ONEWSENG.cpp:670
 #, c-format
 msgid "Your Fort near %s has been captured by %s's Kingdom%s."
-msgstr "Ваш Форт около %s был захвачен %s%s."
+msgstr "Ваш Форт около %s был захвачен королевством %s%s."
 
 #: src/ONEWSENG.cpp:671
 #, c-format
 msgid "Your Mine near %s has been captured by %s's Kingdom%s."
-msgstr "Ваша Шахта около %s была захвачена %s%s."
+msgstr "Ваша Шахта около %s была захвачена королевством %s%s."
 
 #: src/ONEWSENG.cpp:672
 #, c-format
 msgid "Your Tower of Science near %s has been captured by %s's Kingdom%s."
-msgstr "Ваш Научный центр около %s был захвачен %s%s."
+msgstr "Ваша Башня знаний около %s была захвачена королевством %s%s."
 
 #: src/ONEWSENG.cpp:673
 #, c-format
 msgid "Your War Factory near %s has been captured by %s's Kingdom%s."
-msgstr "Ваш Военный завод около %s был захвачен %s%s."
+msgstr "Ваш Военный завод около %s был захвачен королевством %s%s."
 
 #: src/ONEWSENG.cpp:674
 #, c-format
 msgid "Your Harbor near %s has been captured by %s's Kingdom%s."
-msgstr "Ваша Гавань около %s была захвачена %s%s."
+msgstr "Ваша Гавань около %s была захвачена королевством %s%s."
 
 #. TRANSLATORS: Your village of <Town> has been destroyed by <King>'s Kingdom<Color>.
 #: src/ONEWSENG.cpp:730
 #, c-format
 msgid "Your village of %s has been destroyed by %s's Kingdom%s."
-msgstr "Ваша деревня %s была уничтожена %s%s."
+msgstr "Ваша деревня %s была уничтожена королевством %s%s."
 
 #. TRANSLATORS: Your village of <Town> has been destroyed by Rebels.
 #: src/ONEWSENG.cpp:735
@@ -4256,13 +4256,13 @@ msgstr "Жители покинули вашу деревню %s."
 #: src/ONEWSENG.cpp:796
 #, c-format
 msgid "Your village of %s has surrendered to %s's Kingdom%s."
-msgstr "Ваша деревня %s сдалась %s%s."
+msgstr "Ваша деревня %s сдалась королевству %s%s."
 
 #. TRANSLATORS: The village of <Town> in <King>'s Kingdom<Color> has surrendered to you.
 #: src/ONEWSENG.cpp:801
 #, c-format
 msgid "The village of %s in %s's Kingdom%s has surrendered to you."
-msgstr "Деревня %s из %s%s сдалась вам."
+msgstr "Деревня %s из королевства %s%s сдалась вам."
 
 #. TRANSLATORS: The independent village of <Town> has surrendered to you.
 #: src/ONEWSENG.cpp:806
@@ -4297,7 +4297,7 @@ msgstr "Его высочество Роккенов был повержен."
 
 #: src/ONEWSENG.cpp:821
 msgid "An All High Doink has been slain."
-msgstr "Его высочество Доинкей был повержен."
+msgstr "Его высочество Доинков был повержен."
 
 #: src/ONEWSENG.cpp:822
 msgid "An All High Wyrm has been slain."
@@ -4305,11 +4305,11 @@ msgstr "Его высочество Вирмов был повержен."
 
 #: src/ONEWSENG.cpp:823
 msgid "An All High Droog has been slain."
-msgstr "Его высочество Друкей был повержен."
+msgstr "Его высочество Друков был повержен."
 
 #: src/ONEWSENG.cpp:824
 msgid "An All High Ick has been slain."
-msgstr "Его высочество Икей был повержен."
+msgstr "Его высочество Иков был повержен."
 
 #: src/ONEWSENG.cpp:825
 msgid "An All High Sauroid has been slain."
@@ -4321,60 +4321,60 @@ msgstr "Его высочество Каротенов был повержен."
 
 #: src/ONEWSENG.cpp:827
 msgid "An All High Holgh has been slain."
-msgstr "Его высочество Холгей был повержен."
+msgstr "Его высочество Холгов был повержен."
 
 #. TRANSLATORS: A <Fryhtan> Lair has been destroyed.
 #: src/ONEWSENG.cpp:849
 msgid "A Deezboanz Lair has been destroyed."
-msgstr "Логово Дизбонза было уничтожено."
+msgstr "Логово Дизбонзов было уничтожено."
 
 #: src/ONEWSENG.cpp:850
 msgid "A Rattus Lair has been destroyed."
-msgstr "Логово Раттуса было уничтожено."
+msgstr "Логово Раттусов было уничтожено."
 
 #: src/ONEWSENG.cpp:851
 msgid "A Broosken Lair has been destroyed."
-msgstr "Логово Брускена было уничтожено."
+msgstr "Логово Брускенов было уничтожено."
 
 #: src/ONEWSENG.cpp:852
 msgid "A Haubudam Lair has been destroyed."
-msgstr "Логово Хабудама было уничтожено."
+msgstr "Логово Хабудамов было уничтожено."
 
 #: src/ONEWSENG.cpp:853
 msgid "A Pfith Lair has been destroyed."
-msgstr "Логово Пифа было уничтожено."
+msgstr "Логово Пифов было уничтожено."
 
 #: src/ONEWSENG.cpp:854
 msgid "A Rokken Lair has been destroyed."
-msgstr "Логово Роккена было уничтожено."
+msgstr "Логово Роккенов было уничтожено."
 
 #: src/ONEWSENG.cpp:855
 msgid "A Doink Lair has been destroyed."
-msgstr "Логово Доинки было уничтожено."
+msgstr "Логово Доинков было уничтожено."
 
 #: src/ONEWSENG.cpp:856
 msgid "A Wyrm Lair has been destroyed."
-msgstr "Логово Вирма было уничтожено."
+msgstr "Логово Вирмов было уничтожено."
 
 #: src/ONEWSENG.cpp:857
 msgid "A Droog Lair has been destroyed."
-msgstr "Логово Друки было уничтожено."
+msgstr "Логово Друков было уничтожено."
 
 #: src/ONEWSENG.cpp:858
 msgid "An Ick Lair has been destroyed."
-msgstr "Логово Ики было уничтожено."
+msgstr "Логово Иков было уничтожено."
 
 #: src/ONEWSENG.cpp:859
 msgid "A Sauroid Lair has been destroyed."
-msgstr "Логово Сауродина было уничтожено."
+msgstr "Логово Сауродинов было уничтожено."
 
 #: src/ONEWSENG.cpp:860
 msgid "A Karrotten Lair has been destroyed."
-msgstr "Логово Каротена было уничтожено."
+msgstr "Логово Каротенов было уничтожено."
 
 #: src/ONEWSENG.cpp:861
 msgid "A Holgh Lair has been destroyed."
-msgstr "Логово Холги было уничтожено."
+msgstr "Логово Холгов было уничтожено."
 
 #. TRANSLATORS: You have acquired the <Race> Scroll of Power.
 #: src/ONEWSENG.cpp:883
@@ -4421,52 +4421,52 @@ msgstr "Вы получили зулусский Свиток Власти."
 #: src/ONEWSENG.cpp:897
 #, c-format
 msgid "%s's Kingdom%s has acquired the Norman Scroll of Power."
-msgstr "%s%s получило норманнский Свиток Власти."
+msgstr "Королевство %s%s получило норманнский Свиток Власти."
 
 #: src/ONEWSENG.cpp:898
 #, c-format
 msgid "%s's Kingdom%s has acquired the Mayan Scroll of Power."
-msgstr "%s%s получило Свиток Власти майя."
+msgstr "Королевство %s%s получило Свиток Власти майя."
 
 #: src/ONEWSENG.cpp:899
 #, c-format
 msgid "%s's Kingdom%s has acquired the Greek Scroll of Power."
-msgstr "%s%s получило греческий Свиток Власти."
+msgstr "Королевство %s%s получило греческий Свиток Власти."
 
 #: src/ONEWSENG.cpp:900
 #, c-format
 msgid "%s's Kingdom%s has acquired the Viking Scroll of Power."
-msgstr "%s%s получило Свиток Власти Викингов."
+msgstr "Королевство %s%s получило Свиток Власти Викингов."
 
 #: src/ONEWSENG.cpp:901
 #, c-format
 msgid "%s's Kingdom%s has acquired the Persian Scroll of Power."
-msgstr "%s%s получило персидский Свиток Власти."
+msgstr "Королевство %s%s получило персидский Свиток Власти."
 
 #: src/ONEWSENG.cpp:902
 #, c-format
 msgid "%s's Kingdom%s has acquired the Chinese Scroll of Power."
-msgstr "%s%s получило китайский Свиток Власти."
+msgstr "Королевство %s%s получило китайский Свиток Власти."
 
 #: src/ONEWSENG.cpp:903
 #, c-format
 msgid "%s's Kingdom%s has acquired the Japanese Scroll of Power."
-msgstr "%s%s получило японский Свиток Власти."
+msgstr "Королевство %s%s получило японский Свиток Власти."
 
 #: src/ONEWSENG.cpp:904
 #, c-format
 msgid "%s's Kingdom%s has acquired the Egyptian Scroll of Power."
-msgstr "%s%s получило египетский Свиток Власти."
+msgstr "Королевство %s%s получило египетский Свиток Власти."
 
 #: src/ONEWSENG.cpp:905
 #, c-format
 msgid "%s's Kingdom%s has acquired the Mughul Scroll of Power."
-msgstr "%s%s получило Свиток Власти Моголов."
+msgstr "Королевство %s%s получило Свиток Власти Моголов."
 
 #: src/ONEWSENG.cpp:906
 #, c-format
 msgid "%s's Kingdom%s has acquired the Zulu Scroll of Power."
-msgstr "%s%s получило зулусский Свиток Власти."
+msgstr "Королевство %s%s получило зулусский Свиток Власти."
 
 #. TRANSLATORS: You have recovered <Amount> worth of treasure from the Fryhtans.
 #: src/ONEWSENG.cpp:950
@@ -4481,7 +4481,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Seat of Power "
 "near %s in %s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии во Владениях около %s из %s%s."
+"Ваш шпион раскрыт и казнен во время миссии во Владениях около %s в "
+"королевстве %s%s."
 
 #: src/ONEWSENG.cpp:959
 #, c-format
@@ -4489,7 +4490,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Factory near %s "
 "in %s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии на Заводе около %s из %s%s."
+"Ваш шпион раскрыт и казнен во время миссии на Заводе около %s в королевстве "
+"%s%s."
 
 #: src/ONEWSENG.cpp:960
 #, c-format
@@ -4497,8 +4499,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Inn near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии на Постоялом дворе около %s "
-"из %s%s."
+"Ваш шпион раскрыт и казнен во время миссии на Постоялом дворе около %s в "
+"королевстве %s%s."
 
 #: src/ONEWSENG.cpp:961
 #, c-format
@@ -4506,7 +4508,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Market near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии на Рынке около %s из %s%s."
+"Ваш шпион раскрыт и казнен во время миссии на Рынке около %s в королевстве "
+"%s%s."
 
 #: src/ONEWSENG.cpp:962
 #, c-format
@@ -4514,7 +4517,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fort near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии в Форте около %s из %s%s."
+"Ваш шпион раскрыт и казнен во время миссии в Форте около %s в королевстве "
+"%s%s."
 
 #: src/ONEWSENG.cpp:963
 #, c-format
@@ -4522,7 +4526,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Mine near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии в Шахте около %s из %s%s."
+"Ваш шпион раскрыт и казнен во время миссии в Шахте около %s в королевстве "
+"%s%s."
 
 #: src/ONEWSENG.cpp:964
 #, c-format
@@ -4530,8 +4535,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Tower of Science "
 "near %s in %s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии в Башне знаний около %s из "
-"%s%s."
+"Ваш шпион раскрыт и казнен во время миссии в Башне знаний около %s в "
+"королевстве %s%s."
 
 #: src/ONEWSENG.cpp:965
 #, c-format
@@ -4539,8 +4544,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a War Factory near "
 "%s in %s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии на Военном заводе около %s из "
-"%s%s."
+"Ваш шпион раскрыт и казнен во время миссии на Военном заводе около %s в "
+"королевстве %s%s."
 
 #: src/ONEWSENG.cpp:966
 #, c-format
@@ -4548,7 +4553,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Harbor near %s in "
 "%s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии в Гавани около %s из %s%s."
+"Ваш шпион раскрыт и казнен во время миссии в Гавани около %s в королевстве "
+"%s%s."
 
 #: src/ONEWSENG.cpp:967
 #, c-format
@@ -4556,8 +4562,8 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fryhtan Lair near "
 "%s in %s's Kingdom%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии в Логове фрихтанов около %s "
-"из %s%s."
+"Ваш шпион раскрыт и казнен во время миссии в Логове фрихтанов около %s в "
+"королевстве %s%s."
 
 #. TRANSLATORS: Your spy has been exposed and executed on his mission to a <Firm> near <Town>.
 #: src/ONEWSENG.cpp:972
@@ -4565,59 +4571,57 @@ msgstr ""
 msgid ""
 "Your spy has been exposed and executed on his mission to a Seat of Power "
 "near %s."
-msgstr "Ваш шпион был раскрыт и казнен во время миссии во Владениях около %s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии во Владениях около %s."
 
 #: src/ONEWSENG.cpp:973
 #, c-format
 msgid ""
 "Your spy has been exposed and executed on his mission to a Factory near %s."
-msgstr "Ваш шпион был раскрыт и казнен во время миссии на Заводе около %s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии на Заводе около %s."
 
 #: src/ONEWSENG.cpp:974
 #, c-format
 msgid "Your spy has been exposed and executed on his mission to a Inn near %s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии на Постоялом дворе около %s."
+"Ваш шпион раскрыт и казнен во время миссии на Постоялом дворе около %s."
 
 #: src/ONEWSENG.cpp:975
 #, c-format
 msgid ""
 "Your spy has been exposed and executed on his mission to a Market near %s."
-msgstr "Ваш шпион был раскрыт и казнен во время миссии на Рынке около %s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии на Рынке около %s."
 
 #: src/ONEWSENG.cpp:976
 #, c-format
 msgid ""
 "Your spy has been exposed and executed on his mission to a Fort near %s."
-msgstr "Ваш шпион был раскрыт и казнен во время миссии в Форте около %s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии в Форте около %s."
 
 #: src/ONEWSENG.cpp:977
 #, c-format
 msgid ""
 "Your spy has been exposed and executed on his mission to a Mine near %s."
-msgstr "Ваш шпион был раскрыт и казнен во время миссии в Шахте около %s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии в Шахте около %s."
 
 #: src/ONEWSENG.cpp:978
 #, c-format
 msgid ""
 "Your spy has been exposed and executed on his mission to a Tower of Science "
 "near %s."
-msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии в Башне знаний около %s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии в Башне знаний около %s."
 
 #: src/ONEWSENG.cpp:979
 #, c-format
 msgid ""
 "Your spy has been exposed and executed on his mission to a War Factory near "
 "%s."
-msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии на Военном заводе около %s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии на Военном заводе около %s."
 
 #: src/ONEWSENG.cpp:980
 #, c-format
 msgid ""
 "Your spy has been exposed and executed on his mission to a Harbor near %s."
-msgstr "Ваш шпион был раскрыт и казнен во время миссии в Гавани около %s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии в Гавани около %s."
 
 #: src/ONEWSENG.cpp:981
 #, c-format
@@ -4625,7 +4629,7 @@ msgid ""
 "Your spy has been exposed and executed on his mission to a Fryhtan Lair near "
 "%s."
 msgstr ""
-"Ваш шпион был раскрыт и казнен во время миссии в Логове фрихтанов около %s."
+"Ваш шпион раскрыт и казнен во время миссии в Логове фрихтанов около %s."
 
 #. TRANSLATORS: Your spy has been exposed and executed on his mission to <Town> in <King>'s Kingdom<Color>.
 #: src/ONEWSENG.cpp:1026
@@ -4633,26 +4637,26 @@ msgstr ""
 msgid ""
 "Your spy has been exposed and executed on his mission to %s in %s's "
 "Kingdom%s."
-msgstr "Ваш шпион был раскрыт и казнен во время миссии в %s из %s%s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии в %s в королевстве %s%s."
 
 #. TRANSLATORS: Your spy has been exposed and executed on his mission to <Town>.
 #: src/ONEWSENG.cpp:1031
 #, c-format
 msgid "Your spy has been exposed and executed on his mission to %s."
-msgstr "Ваш шпион был раскрыт и казнен во время миссии в %s."
+msgstr "Ваш шпион раскрыт и казнен во время миссии в %s."
 
 #. TRANSLATORS: Your spy <Name> has been exposed and executed on his mission to <King>'s Kingdom<Color>.
 #: src/ONEWSENG.cpp:1039
 #, c-format
 msgid ""
 "Your spy %s has been exposed and executed on his mission to %s's Kingdom%s."
-msgstr "Ваш шпион %s был раскрыт и казнен во время миссии в королевстве %s%s."
+msgstr "Ваш шпион %s раскрыт и казнен во время миссии в королевстве %s%s."
 
 #. TRANSLATORS: Your spy <Name> has been exposed and executed on his mission.
 #: src/ONEWSENG.cpp:1044
 #, c-format
 msgid "Your spy %s has been exposed and executed on his mission."
-msgstr "Ваш шпион %s был раскрыт и казнен во время миссии."
+msgstr "Ваш шпион %s раскрыт и казнен во время миссии."
 
 #. TRANSLATORS: A spy from <King>'s Kingdom<Color> has been uncovered and executed in your <Firm> near <Town>.
 #: src/ONEWSENG.cpp:1054
@@ -4660,70 +4664,81 @@ msgstr "Ваш шпион %s был раскрыт и казнен во врем
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Seat of "
 "Power near %s."
-msgstr "Шпион из %s%s был раскрыт и казнен в ваших Владениях около %s."
+msgstr ""
+"Шпион из королевства %s%s был раскрыт и казнен в ваших Владениях около %s."
 
 #: src/ONEWSENG.cpp:1055
 #, c-format
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Factory "
 "near %s."
-msgstr "Шпион из %s%s был раскрыт и казнен на вашем Заводе около %s."
+msgstr ""
+"Шпион из королевства %s%s был раскрыт и казнен на вашем Заводе около %s."
 
 #: src/ONEWSENG.cpp:1056
 #, c-format
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Inn near "
 "%s."
-msgstr "Шпион из %s%s был раскрыт и казнен на вашем Постоялом дворе около %s."
+msgstr ""
+"Шпион из королевства %s%s был раскрыт и казнен на вашем Постоялом дворе "
+"около %s."
 
 #: src/ONEWSENG.cpp:1057
 #, c-format
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Market "
 "near %s."
-msgstr "Шпион из %s%s был раскрыт и казнен на вашем Рынке около %s."
+msgstr ""
+"Шпион из королевства %s%s был раскрыт и казнен на вашем Рынке около %s."
 
 #: src/ONEWSENG.cpp:1058
 #, c-format
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Fort near "
 "%s."
-msgstr "Шпион из %s%s был раскрыт и казнен в вашем Форте около %s."
+msgstr "Шпион из королевства %s%s был раскрыт и казнен в вашем Форте около %s."
 
 #: src/ONEWSENG.cpp:1059
 #, c-format
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Mine near "
 "%s."
-msgstr "Шпион из %s%s был раскрыт и казнен в вашей Шахте около %s."
+msgstr "Шпион из королевства %s%s был раскрыт и казнен в вашей Шахте около %s."
 
 #: src/ONEWSENG.cpp:1060
 #, c-format
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Tower of "
 "Science near %s."
-msgstr "Шпион из %s%s был раскрыт и казнен в вашей Башне знаний около %s."
+msgstr ""
+"Шпион из королевства %s%s был раскрыт и казнен в вашей Башне знаний около %s."
 
 #: src/ONEWSENG.cpp:1061
 #, c-format
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your War "
 "Factory near %s."
-msgstr "Шпион из %s%s был раскрыт и казнен на вашем Военном заводе около %s."
+msgstr ""
+"Шпион из королевства %s%s был раскрыт и казнен на вашем Военном заводе около "
+"%s."
 
 #: src/ONEWSENG.cpp:1062
 #, c-format
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Harbor "
 "near %s."
-msgstr "Шпион из %s%s был раскрыт и казнен в вашей Гавани около %s."
+msgstr ""
+"Шпион из королевства %s%s был раскрыт и казнен в вашей Гавани около %s."
 
 #: src/ONEWSENG.cpp:1063
 #, c-format
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your Fryhtan "
 "Lair near %s."
-msgstr "Шпион из %s%s был раскрыт и казнен в вашем Логове фрихтанов около %s."
+msgstr ""
+"Шпион из королевства %s%s был раскрыт и казнен в вашем Логове фрихтанов "
+"около %s."
 
 #. TRANSLATORS: A spy from <King>'s Kingdom<Color> has been uncovered and executed in your village of <Town>.
 #: src/ONEWSENG.cpp:1099
@@ -4731,13 +4746,13 @@ msgstr "Шпион из %s%s был раскрыт и казнен в вашем
 msgid ""
 "A spy from %s's Kingdom%s has been uncovered and executed in your village of "
 "%s."
-msgstr "Шпион из %s%s был раскрыт и казнен в вашей деревне %s."
+msgstr "Шпион из королевства %s%s был раскрыт и казнен в вашей деревне %s."
 
 #. TRANSLATORS: Spy <Name> from <King>'s Kingdom<Color> has been uncovered and executed.
 #: src/ONEWSENG.cpp:1107
 #, c-format
 msgid "Spy %s from %s's Kingdom%s has been uncovered and executed."
-msgstr "Шпион %s из %s%s был раскрыт и казнен."
+msgstr "Шпион %s из королевства %s%s был раскрыт и казнен."
 
 #. TRANSLATORS: Independent unit <Name> has joined your force.
 #: src/ONEWSENG.cpp:1143
@@ -4761,25 +4776,25 @@ msgstr "%s отрекся от вас и стал независимым."
 #: src/ONEWSENG.cpp:1173
 #, c-format
 msgid "General %s has betrayed you and turned towards %s's Kingdom%s."
-msgstr "Генерал %s предал вас и перешёл на сторону %s%s."
+msgstr "Генерал %s предал вас и перешёл на сторону королевства %s%s."
 
 #. TRANSLATORS: <Name> has betrayed you and turned towards <King>'s Kingdom<Color>.
 #: src/ONEWSENG.cpp:1178
 #, c-format
 msgid "%s has betrayed you and turned towards %s's Kingdom%s."
-msgstr "%s предал вас и перешёл на сторону %s%s."
+msgstr "%s предал вас и перешёл на сторону королевства %s%s."
 
 #. TRANSLATORS: General <Name> of <King>'s Kingdom<Color> has defected to your forces.
 #: src/ONEWSENG.cpp:1186
 #, c-format
 msgid "General %s of %s's Kingdom%s has defected to your forces."
-msgstr "Генерал %s из %s%s перешел на сторону ваших сил."
+msgstr "Генерал %s из королевства %s%s перешел на сторону ваших сил."
 
 #. TRANSLATORS: <Name> of <King>'s Kingdom<Color> has defected to your forces.
 #: src/ONEWSENG.cpp:1191
 #, c-format
 msgid "%s of %s's Kingdom%s has defected to your forces."
-msgstr "%s из %s%s перешел на сторону ваших сил."
+msgstr "%s из королевства %s%s перешел на сторону ваших сил."
 
 #. TRANSLATORS: Your general, <Name>, has been slain.
 #: src/ONEWSENG.cpp:1213
@@ -4908,17 +4923,17 @@ msgstr "Ваши Владения около %s были уничтожены м
 #: src/ONEWSENG.cpp:1355
 #, c-format
 msgid "Your Factory near %s has been destroyed by lightning."
-msgstr "Ваша Фабрика около %s была уничтожена молнией."
+msgstr "Ваш Завод около %s был уничтожен молнией."
 
 #: src/ONEWSENG.cpp:1356
 #, c-format
 msgid "Your Inn near %s has been destroyed by lightning."
-msgstr "Ваша Гостиница около %s была уничтожена молнией."
+msgstr "Ваш Постоялый двор около %s был уничтожен молнией."
 
 #: src/ONEWSENG.cpp:1357
 #, c-format
 msgid "Your Market near %s has been destroyed by lightning."
-msgstr "Ваш Рынок около %s был  уничтожен молнией."
+msgstr "Ваш Рынок около %s был уничтожен молнией."
 
 #: src/ONEWSENG.cpp:1358
 #, c-format
@@ -4933,7 +4948,7 @@ msgstr "Ваша Шахта около %s была уничтожена молн
 #: src/ONEWSENG.cpp:1360
 #, c-format
 msgid "Your Tower of Science near %s has been destroyed by lightning."
-msgstr "Ваш Научный центр около %s был уничтожен молнией."
+msgstr "Ваша Башня знаний около %s была уничтожена молнией."
 
 #: src/ONEWSENG.cpp:1361
 #, c-format
@@ -4954,12 +4969,12 @@ msgstr "Ваши Владения около %s были повреждены м
 #: src/ONEWSENG.cpp:1369
 #, c-format
 msgid "Your Factory near %s has been struck by lightning."
-msgstr "Ваша Фабрика около %s была повреждена молнией."
+msgstr "Ваш Завод около %s был поврежден молнией."
 
 #: src/ONEWSENG.cpp:1370
 #, c-format
 msgid "Your Inn near %s has been struck by lightning."
-msgstr "Ваша Гостиница около %s была повреждена молнией."
+msgstr "Ваш Постоялый двор около %s был поврежден молнией."
 
 #: src/ONEWSENG.cpp:1371
 #, c-format
@@ -4979,7 +4994,7 @@ msgstr "Ваша Шахта около %s была повреждена молн
 #: src/ONEWSENG.cpp:1374
 #, c-format
 msgid "Your Tower of Science near %s has been struck by lightning."
-msgstr "Ваш Научный центр около %s был поврежден молнией."
+msgstr "Ваша Башня знаний около %s была повреждена молнией."
 
 #: src/ONEWSENG.cpp:1375
 #, c-format
@@ -4998,11 +5013,11 @@ msgstr "Ваши Владения были уничтожены молнией."
 
 #: src/ONEWSENG.cpp:1383
 msgid "Your Factory has been destroyed by lightning."
-msgstr "Ваша Фабрика была уничтожена молнией."
+msgstr "Ваш Завод был уничтожен молнией."
 
 #: src/ONEWSENG.cpp:1384
 msgid "Your Inn has been destroyed by lightning."
-msgstr "Ваша Гостиница была уничтожена молнией."
+msgstr "Ваш Постоялый двор был уничтожен молнией."
 
 #: src/ONEWSENG.cpp:1385
 msgid "Your Market has been destroyed by lightning."
@@ -5018,7 +5033,7 @@ msgstr "Ваша Шахта была уничтожена молнией."
 
 #: src/ONEWSENG.cpp:1388
 msgid "Your Tower of Science has been destroyed by lightning."
-msgstr "Ваш Научный центр был уничтожен молнией."
+msgstr "Ваша Башня знаний была уничтожена молнией."
 
 #: src/ONEWSENG.cpp:1389
 msgid "Your War Factory has been destroyed by lightning."
@@ -5035,11 +5050,11 @@ msgstr "Ваши Владения были повреждены молнией."
 
 #: src/ONEWSENG.cpp:1397
 msgid "Your Factory has been struck by lightning."
-msgstr "Ваша Фабрика была повреждена молнией."
+msgstr "Ваш Завод был поврежден молнией."
 
 #: src/ONEWSENG.cpp:1398
 msgid "Your Inn has been struck by lightning."
-msgstr "Ваша Гостиница  была повреждена молнией."
+msgstr "Ваш Постоялый двор был поврежден молнией."
 
 #: src/ONEWSENG.cpp:1399
 msgid "Your Market has been struck by lightning."
@@ -5055,7 +5070,7 @@ msgstr "Ваша Шахта была повреждена молнией."
 
 #: src/ONEWSENG.cpp:1402
 msgid "Your Tower of Science has been struck by lightning."
-msgstr "Ваш Научный центр был поврежден молнией."
+msgstr "Ваша Башня знаний была повреждена молнией."
 
 #: src/ONEWSENG.cpp:1403
 msgid "Your War Factory has been struck by lightning."
@@ -5137,8 +5152,8 @@ msgstr[2] "%d ваших юнитов были ранены во время зе
 msgid "%d of your villagers has been killed in an earthquake."
 msgid_plural "%d of your villagers have been killed in an earthquake."
 msgstr[0] "%d ваш поселенец погиб во время землетрясения."
-msgstr[1] "%d ваших поселенца погибло во время землетрясения ."
-msgstr[2] "%d ваших поселенцев погибли во время землетрясения ."
+msgstr[1] "%d ваших поселенца погибло во время землетрясения."
+msgstr[2] "%d ваших поселенцев погибли во время землетрясения."
 
 #. TRANSLATORS: <Number> of your buildings has/have been damaged and <Number referring to buildings> destroyed in an earthquake.
 #. The plural follows the first number. The second one may be 1 or more: use a sentence that is right for both, like "An earthquake damaged %d of your buildings and destroyed %d."
@@ -5158,7 +5173,7 @@ msgstr[2] "Землетрясение повредило %d из ваших по
 msgid "%d of your buildings has been damaged in an earthquake."
 msgid_plural "%d of your buildings have been damaged in an earthquake."
 msgstr[0] "%d ваша постройка была повреждена во время землетрясения."
-msgstr[1] "%d ваших постройки были повреждены во время землетрясения."
+msgstr[1] "%d ваши постройки были повреждены во время землетрясения."
 msgstr[2] "%d ваших построек были повреждены во время землетрясения."
 
 #: src/ONEWSENG.cpp:1597
@@ -5277,7 +5292,7 @@ msgid ""
 "Your Inn near %s has fallen into disrepair due to the lack of maintenance "
 "funds."
 msgstr ""
-"Ваша Гостиница около %s обветшала в связи с нехваткой средств на "
+"Ваш Постоялый двор около %s обветшал в связи с нехваткой средств на "
 "обслуживание."
 
 #: src/ONEWSENG.cpp:1688
@@ -5310,7 +5325,7 @@ msgid ""
 "Your Tower of Science near %s has fallen into disrepair due to the lack of "
 "maintenance funds."
 msgstr ""
-"Ваш Научный центр около %s обветшал в связи с нехваткой средств на "
+"Ваша Башня знаний около %s обветшала в связи с нехваткой средств на "
 "обслуживание."
 
 #: src/ONEWSENG.cpp:1692
@@ -5334,13 +5349,13 @@ msgstr ""
 #: src/ONEWSENG.cpp:1744
 #, c-format
 msgid "%s's Kingdom%s has retired and quit the game."
-msgstr "%s%s ушёл на покой и покинул игру."
+msgstr "Королевство %s%s ушло на покой и покинуло игру."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> has quit the game.
 #: src/ONEWSENG.cpp:1762
 #, c-format
 msgid "%s's Kingdom%s has quit the game."
-msgstr "%s%s покинул игру."
+msgstr "Королевство %s%s покинуло игру."
 
 #. TRANSLATORS: The current game has been saved to <File>.
 #: src/ONEWSENG.cpp:1780 ../frente3d/puente/sim/textos.cpp:60
@@ -5352,7 +5367,7 @@ msgstr "Данная игра была сохранена в %s."
 #: src/ONEWSENG.cpp:1798
 #, c-format
 msgid "The connection with %s's Kingdom%s has been lost."
-msgstr "Соединение с %s%s было потеряно."
+msgstr "Соединение с королевством %s%s было потеряно."
 
 #. TRANSLATORS: Your <Firm> has been built.
 #: src/ONEWSENG.cpp:1806
@@ -5905,7 +5920,7 @@ msgstr "Мирное время королевства %s"
 #: src/OR_NAT.cpp:513
 #, c-format
 msgid "Allow Your Units to Attack %s's Kingdom"
-msgstr "Позволить вашим отрядам атаковать %s"
+msgstr "Разрешить атаковать королевство %s"
 
 #. TRANSLATORS: <King>'s Kingdom's Treasure
 #: src/OR_NAT.cpp:541
@@ -6271,7 +6286,7 @@ msgstr "Производство"
 
 #: src/OSKILL.cpp:38
 msgid "Research"
-msgstr "Исследство"
+msgstr "Наука"
 
 #: src/OSKILL.cpp:39 src/OUNITIF.cpp:1123 src/OUNITIF.cpp:1164
 #: ../frente3d/puente/sim/fichas.cpp:273
@@ -6292,7 +6307,7 @@ msgstr "Сон"
 
 #: src/OSPY.cpp:640
 msgid "Sow Dissent"
-msgstr "Посеять раздор"
+msgstr "Раздор"
 
 #: src/OSPY.cpp:643
 msgid "Sabotage"
@@ -6323,7 +6338,7 @@ msgstr "Какие секреты украсть?"
 #: src/OSYS.cpp:804
 #, c-format
 msgid "Waiting for %s's Kingdom"
-msgstr "Ожидается %s"
+msgstr "Ожидается королевство %s"
 
 #: src/OSYS.cpp:1412
 msgid "Cheat Mode Enabled."
@@ -6392,918 +6407,934 @@ msgstr "Рейтинг"
 #: src/OTALKENG.cpp:195
 #, c-format
 msgid "You propose a trade treaty to %s's Kingdom%s."
-msgstr "Вы предлагаете торговый договор для %s%s."
+msgstr "Вы предлагаете торговый договор королевству %s%s."
 
 #. TRANSLATORS: You propose a friendly treaty to <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:200
 #, c-format
 msgid "You propose a friendly treaty to %s's Kingdom%s."
-msgstr "Вы предлагаете дружеский договор для %s%s."
+msgstr "Вы предлагаете дружеский договор королевству %s%s."
 
 #. TRANSLATORS: You propose an alliance treaty to <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:205
 #, c-format
 msgid "You propose an alliance treaty to %s's Kingdom%s."
-msgstr "Вы предлагаете договор о союзе для %s%s."
+msgstr "Вы предлагаете договор о союзе королевству %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> proposes a trade treaty to you.
 #: src/OTALKENG.cpp:213
 #, c-format
 msgid "%s's Kingdom%s proposes a trade treaty to you."
-msgstr "%s%s предлагает Вам торговое соглашение."
+msgstr "Королевство %s%s предлагает Вам торговое соглашение."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> proposes a friendly treaty to you.
 #: src/OTALKENG.cpp:218
 #, c-format
 msgid "%s's Kingdom%s proposes a friendly treaty to you."
-msgstr "%s%s предлагает Вам дружеское соглашение."
+msgstr "Королевство %s%s предлагает Вам дружеское соглашение."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> proposes an alliance treaty to you.
 #: src/OTALKENG.cpp:223
 #, c-format
 msgid "%s's Kingdom%s proposes an alliance treaty to you."
-msgstr "%s%s предлагает Вам союзное соглашение."
+msgstr "Королевство %s%s предлагает Вам союзное соглашение."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> accepts your proposed trade treaty.
 #: src/OTALKENG.cpp:236
 #, c-format
 msgid "%s's Kingdom%s accepts your proposed trade treaty."
-msgstr "%s%s принимает предложенный вами торговый договор."
+msgstr "Королевство %s%s принимает предложенный вами торговый договор."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> accepts your proposed friendly treaty.
 #: src/OTALKENG.cpp:241
 #, c-format
 msgid "%s's Kingdom%s accepts your proposed friendly treaty."
-msgstr "%s%s принимает предложенный вами дружественный договор."
+msgstr "Королевство %s%s принимает предложенный вами дружественный договор."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> accepts your proposed alliance treaty.
 #: src/OTALKENG.cpp:246
 #, c-format
 msgid "%s's Kingdom%s accepts your proposed alliance treaty."
-msgstr "%s%s принимает ваш предложенный договор о союзе."
+msgstr "Королевство %s%s принимает ваш предложенный договор о союзе."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> rejects your proposed trade treaty.
 #: src/OTALKENG.cpp:254
 #, c-format
 msgid "%s's Kingdom%s rejects your proposed trade treaty."
-msgstr "%s%s отклоняет предложенный вами торговый договор."
+msgstr "Королевство %s%s отклоняет предложенный вами торговый договор."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> rejects your proposed friendly treaty.
 #: src/OTALKENG.cpp:259
 #, c-format
 msgid "%s's Kingdom%s rejects your proposed friendly treaty."
-msgstr "%s%s отклоняет предложенный вами дружественный договор."
+msgstr "Королевство %s%s отклоняет предложенный вами дружественный договор."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> rejects your proposed alliance treaty.
 #: src/OTALKENG.cpp:264
 #, c-format
 msgid "%s's Kingdom%s rejects your proposed alliance treaty."
-msgstr "%s%s отклоняет предложенный вами договор о союзе."
+msgstr "Королевство %s%s отклоняет предложенный вами договор о союзе."
 
 #. TRANSLATORS: You accept the trade treaty proposed by <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:275
 #, c-format
 msgid "You accept the trade treaty proposed by %s's Kingdom%s."
-msgstr "Вы принимаете торговый договор, предложенный %s%s."
+msgstr "Вы принимаете торговый договор, предложенный королевством %s%s."
 
 #. TRANSLATORS: You accept the friendly treaty proposed by <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:280
 #, c-format
 msgid "You accept the friendly treaty proposed by %s's Kingdom%s."
-msgstr "Вы принимаете дружественный договор, предложенный %s%s."
+msgstr "Вы принимаете дружественный договор, предложенный королевством %s%s."
 
 #. TRANSLATORS: You accept the alliance treaty proposed by <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:285
 #, c-format
 msgid "You accept the alliance treaty proposed by %s's Kingdom%s."
-msgstr "Вы принимаете договор о союзе, предложенный %s%s."
+msgstr "Вы принимаете договор о союзе, предложенный королевством %s%s."
 
 #. TRANSLATORS: You reject the trade treaty proposed by <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:293
 #, c-format
 msgid "You reject the trade treaty proposed by %s's Kingdom%s."
-msgstr "Вы отклоняете торговый договор, предложенный %s%s."
+msgstr "Вы отклоняете торговый договор, предложенный королевством %s%s."
 
 #. TRANSLATORS: You reject the friendly treaty proposed by <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:298
 #, c-format
 msgid "You reject the friendly treaty proposed by %s's Kingdom%s."
-msgstr "Вы отвергаете дружественный договор, предложенный %s%s."
+msgstr "Вы отвергаете дружественный договор, предложенный королевством %s%s."
 
 #. TRANSLATORS: You reject the alliance treaty proposed by <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:303
 #, c-format
 msgid "You reject the alliance treaty proposed by %s's Kingdom%s."
-msgstr "Вы отклоняете договор о союзе, предложенный %s%s."
+msgstr "Вы отклоняете договор о союзе, предложенный королевством %s%s."
 
 #. TRANSLATORS: You terminate your trade treaty with <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:331
 #, c-format
 msgid "You terminate your trade treaty with %s's Kingdom%s."
-msgstr "Вы прекратите свой торговый договор с %s%s."
+msgstr "Вы прекращаете свой торговый договор с королевством %s%s."
 
 #. TRANSLATORS: You terminate your friendly treaty with <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:336
 #, c-format
 msgid "You terminate your friendly treaty with %s's Kingdom%s."
-msgstr "Вы расторгнете свой дружественный договор с %s%s."
+msgstr "Вы расторгаете свой дружественный договор с королевством %s%s."
 
 #. TRANSLATORS: You terminate your alliance treaty with <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:341
 #, c-format
 msgid "You terminate your alliance treaty with %s's Kingdom%s."
-msgstr "Вы расторгнете договор о союзе с %s%s."
+msgstr "Вы расторгаете договор о союзе с королевством %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> terminates its trade treaty with you.
 #: src/OTALKENG.cpp:349
 #, c-format
 msgid "%s's Kingdom%s terminates its trade treaty with you."
-msgstr "%s%s прекращает с вами договор о торговле."
+msgstr "Королевство %s%s прекращает с вами договор о торговле."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> terminates its friendly treaty with you.
 #: src/OTALKENG.cpp:354
 #, c-format
 msgid "%s's Kingdom%s terminates its friendly treaty with you."
-msgstr "%s%s прекращает с вами дружеский договор."
+msgstr "Королевство %s%s прекращает с вами дружеский договор."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> terminates its alliance treaty with you.
 #: src/OTALKENG.cpp:359
 #, c-format
 msgid "%s's Kingdom%s terminates its alliance treaty with you."
-msgstr "%s%s прекращает с вами договор о союзе."
+msgstr "Королевство %s%s прекращает с вами договор о союзе."
 
 #. TRANSLATORS: You request a cease-fire with <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:389
 #, c-format
 msgid "You request a cease-fire with %s's Kingdom%s."
-msgstr "Вы запрашиваете перемирие с %s%s."
+msgstr "Вы запрашиваете перемирие с королевством %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> requests a cease-fire.
 #: src/OTALKENG.cpp:394
 #, c-format
 msgid "%s's Kingdom%s requests a cease-fire."
-msgstr "%s%s просит о прекращении военных действий."
+msgstr "Королевство %s%s просит о прекращении военных действий."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> agrees to a cease-fire.
 #: src/OTALKENG.cpp:403
 #, c-format
 msgid "%s's Kingdom%s agrees to a cease-fire."
-msgstr "%s%s соглашается на прекращение огня."
+msgstr "Королевство %s%s соглашается на прекращение огня."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> refuses a cease-fire.
 #: src/OTALKENG.cpp:406
 #, c-format
 msgid "%s's Kingdom%s refuses a cease-fire."
-msgstr "%s%s отказывается от прекращения огня."
+msgstr "Королевство %s%s отказывается от прекращения огня."
 
 #. TRANSLATORS: You agree to a cease-fire with <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:412
 #, c-format
 msgid "You agree to a cease-fire with %s's Kingdom%s."
-msgstr "Вы соглашаетесь на прекращение огня с %s%s."
+msgstr "Вы соглашаетесь на прекращение огня с королевством %s%s."
 
 #. TRANSLATORS: You refuse a cease-fire with <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:415
 #, c-format
 msgid "You refuse a cease-fire with %s's Kingdom%s."
-msgstr "Вы отказываетесь от прекращения огня с %s%s."
+msgstr "Вы отказываетесь от прекращения огня с королевством %s%s."
 
 #. TRANSLATORS: You request <King 1>'s Kingdom<Color> to declare war on <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:445
 #, c-format
 msgid "You request %s's Kingdom%s to declare war on %s's Kingdom%s."
-msgstr "Вы просите %s%s объявить войну %s%s."
+msgstr "Вы просите королевство %s%s объявить войну королевству %s%s."
 
 #. TRANSLATORS: <King 1>'s Kingdom<Color> requests that you declare war on <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:450
 #, c-format
 msgid "%s's Kingdom%s requests that you declare war on %s's Kingdom%s."
-msgstr "%s%s просит, чтобы Вы объявили %s%s войну."
+msgstr "Королевство %s%s просит, чтобы Вы объявили королевству %s%s войну."
 
 #. TRANSLATORS: <King 1>'s Kingdom<Color> agrees to declare war on <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:459
 #, c-format
 msgid "%s's Kingdom%s agrees to declare war on %s's Kingdom%s."
-msgstr "%s%s соглашается объявить войну %s%s."
+msgstr "Королевство %s%s соглашается объявить войну королевству %s%s."
 
 #. TRANSLATORS: <King 1>'s Kingdom<Color> refuses to declare war on <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:462
 #, c-format
 msgid "%s's Kingdom%s refuses to declare war on %s's Kingdom%s."
-msgstr "%s%s отказывается объявить войну %s%s."
+msgstr "Королевство %s%s отказывается объявить войну королевству %s%s."
 
 #. TRANSLATORS: You agree to declare war on <King>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:468
 #, c-format
 msgid "You agree to declare war on %s's Kingdom%s."
-msgstr "Вы соглашаетесь объявить войну %s%s."
+msgstr "Вы соглашаетесь объявить войну королевству %s%s."
 
 #. TRANSLATORS: You refuse to declare war on <King>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:471
 #, c-format
 msgid "You refuse to declare war on %s's Kingdom%s."
-msgstr "Вы отказываетесь объявлять войну %s%s."
+msgstr "Вы отказываетесь объявлять войну королевству %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> offers <Amount> for 10 units of food.
 #: src/OTALKENG.cpp:494
 #, c-format
 msgid "%s's Kingdom%s offers %s for 10 units of food."
-msgstr "%s%s предлагает %s за 10 единиц еды."
+msgstr "Королевство %s%s предлагает %s за 10 единиц еды."
 
 #. TRANSLATORS: You request to purchase <Number> units of food from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:522
 #, c-format
 msgid "You request to purchase %s units of food from %s's Kingdom%s."
-msgstr "Вы запрашиваете покупку %s единиц продуктов из %s%s."
+msgstr "Вы запрашиваете покупку %s единиц продуктов у королевства %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> requests to purchase <Number> units of food from you.
 #: src/OTALKENG.cpp:527
 #, c-format
 msgid "%s's Kingdom%s requests to purchase %s units of food from you."
-msgstr "%s%s просит купить у вас %s единиц продуктов."
+msgstr "Королевство %s%s просит купить у вас %s единиц продуктов."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> agrees to sell <Number> units of food to you.
 #: src/OTALKENG.cpp:536
 #, c-format
 msgid "%s's Kingdom%s agrees to sell %s units of food to you."
-msgstr "%s%s соглашается продать вам %s единиц продуктов."
+msgstr "Королевство %s%s соглашается продать вам %s единиц продуктов."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> refuses to sell <Number> units of food to you.
 #: src/OTALKENG.cpp:539
 #, c-format
 msgid "%s's Kingdom%s refuses to sell %s units of food to you."
-msgstr "%s%s отказывается продавать вам %s единиц продуктов."
+msgstr "Королевство %s%s отказывается продавать вам %s единиц продуктов."
 
 #. TRANSLATORS: You agree to sell <Number> units of food to <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:545
 #, c-format
 msgid "You agree to sell %s units of food to %s's Kingdom%s."
-msgstr "Вы соглашаетесь продавать %s единиц продуктов питания %s%s."
+msgstr ""
+"Вы соглашаетесь продавать %s единиц продуктов питания королевству %s%s."
 
 #. TRANSLATORS: You refuse to sell <Number> units of food to <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:548
 #, c-format
 msgid "You refuse to sell %s units of food to %s's Kingdom%s."
-msgstr "Вы отказываетесь продавать %s единиц продуктов питания %s%s."
+msgstr ""
+"Вы отказываетесь продавать %s единиц продуктов питания королевству %s%s."
 
 #. TRANSLATORS: You declare war on <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:570
 #, c-format
 msgid "You declare war on %s's Kingdom%s."
-msgstr "Вы объявляете войну %s%s."
+msgstr "Вы объявляете войну королевству %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> declares war on you.
 #: src/OTALKENG.cpp:575
 #, c-format
 msgid "%s's Kingdom%s declares war on you."
-msgstr "%s%s объявляет войну Вам."
+msgstr "Королевство %s%s объявляет войну Вам."
 
 #. TRANSLATORS: You offer <King>'s Kingdom<Color> <Amount> in aid.
 #: src/OTALKENG.cpp:615
 #, c-format
 msgid "You offer %s's Kingdom%s %s in aid."
-msgstr "Вы предлагаете %s%s %s в помощь."
+msgstr "Вы предлагаете королевству %s%s %s в помощь."
 
 #. TRANSLATORS: You offer <King>'s Kingdom<Color> <Amount> in tribute.
 #: src/OTALKENG.cpp:620
 #, c-format
 msgid "You offer %s's Kingdom%s %s in tribute."
-msgstr "Вы предлагаете %s%s дань %s."
+msgstr "Вы предлагаете королевству %s%s дань %s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> offers you <Amount> in aid.
 #: src/OTALKENG.cpp:628
 #, c-format
 msgid "%s's Kingdom%s offers you %s in aid."
-msgstr "%s%s предлагает вам %s в помощь."
+msgstr "Королевство %s%s предлагает вам %s в помощь."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> offers you <Amount> in tribute.
 #: src/OTALKENG.cpp:633
 #, c-format
 msgid "%s's Kingdom%s offers you %s in tribute."
-msgstr "%s%s предлагает вам дань %s."
+msgstr "Королевство %s%s предлагает вам дань %s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> accepts your aid of <Amount>.
 #: src/OTALKENG.cpp:646
 #, c-format
 msgid "%s's Kingdom%s accepts your aid of %s."
-msgstr "%s%s принимает вашу помощь %s."
+msgstr "Королевство %s%s принимает вашу помощь %s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> accepts your tribute of <Amount>.
 #: src/OTALKENG.cpp:651
 #, c-format
 msgid "%s's Kingdom%s accepts your tribute of %s."
-msgstr "%s%s принимает вашу дань %s."
+msgstr "Королевство %s%s принимает вашу дань %s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> rejects your aid of <Amount>.
 #: src/OTALKENG.cpp:659
 #, c-format
 msgid "%s's Kingdom%s rejects your aid of %s."
-msgstr "%s%s отклоняет вашу помощь %s."
+msgstr "Королевство %s%s отклоняет вашу помощь %s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> rejects your tribute of <Amount>.
 #: src/OTALKENG.cpp:664
 #, c-format
 msgid "%s's Kingdom%s rejects your tribute of %s."
-msgstr "%s%s отклоняет вашу дань %s."
+msgstr "Королевство %s%s отклоняет вашу дань %s."
 
 #. TRANSLATORS: You accept the <Amount> in aid from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:675
 #, c-format
 msgid "You accept %s in aid from %s's Kingdom%s."
-msgstr "Вы принимаете %s в помощь от %s%s."
+msgstr "Вы принимаете %s в помощь от королевства %s%s."
 
 #. TRANSLATORS: You accept the <Amount> in tribute from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:680
 #, c-format
 msgid "You accept %s in tribute from %s's Kingdom%s."
-msgstr "Вы принимаете дань %s от %s%s."
+msgstr "Вы принимаете дань %s от королевства %s%s."
 
 #. TRANSLATORS: You reject the <Amount> in aid from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:688
 #, c-format
 msgid "You reject %s in aid from %s's Kingdom%s."
-msgstr "Вы отклоняете %s в помощь от %s%s."
+msgstr "Вы отклоняете %s в помощь от королевства %s%s."
 
 #. TRANSLATORS: You reject the <Amount> in tribute from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:693
 #, c-format
 msgid "You reject %s in tribute from %s's Kingdom%s."
-msgstr "Вы отклоняете дань %s от %s%s."
+msgstr "Вы отклоняете дань %s от королевства %s%s."
 
 #. TRANSLATORS: You request <Amount> in aid from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:734
 #, c-format
 msgid "You request %s in aid from %s's Kingdom%s."
-msgstr "Вы просите %s в помощь от %s%s."
+msgstr "Вы просите %s в помощь от королевства %s%s."
 
 #. TRANSLATORS: You demand <Amount> in tribute from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:737
 #, c-format
 msgid "You demand %s in tribute from %s's Kingdom%s."
-msgstr "Вы требуете дань %s от %s%s."
+msgstr "Вы требуете дань %s от королевства %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> requests <Amount> in aid from you.
 #: src/OTALKENG.cpp:743
 #, c-format
 msgid "%s's Kingdom%s requests %s in aid from you."
-msgstr "%s%s просит у вас %s в помощь."
+msgstr "Королевство %s%s просит у вас %s в помощь."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> demands <Amount> in tribute from you.
 #: src/OTALKENG.cpp:746
 #, c-format
 msgid "%s's Kingdom%s demands %s in tribute from you."
-msgstr "%s%s требует от вас дань %s."
+msgstr "Королевство %s%s требует от вас дань %s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> agrees to give you <Amount> in aid.
 #: src/OTALKENG.cpp:758
 #, c-format
 msgid "%s's Kingdom%s agrees to give you %s in aid."
-msgstr "%s%s соглашается предоставить вам %s в помощь."
+msgstr "Королевство %s%s соглашается предоставить вам %s в помощь."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> agrees to pay you <Amount> in tribute.
 #: src/OTALKENG.cpp:760
 #, c-format
 msgid "%s's Kingdom%s agrees to pay you %s in tribute."
-msgstr "%s%s соглашается выплатить вам дань %s."
+msgstr "Королевство %s%s соглашается выплатить вам дань %s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> refuses to give you <Amount> in aid.
 #: src/OTALKENG.cpp:768
 #, c-format
 msgid "%s's Kingdom%s refuses to give you %s in aid."
-msgstr "%s%s отказывается предоставить вам %s в помощь."
+msgstr "Королевство %s%s отказывается предоставить вам %s в помощь."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> refuses to pay you <Amount> in tribute.
 #: src/OTALKENG.cpp:770
 #, c-format
 msgid "%s's Kingdom%s refuses to pay you %s in tribute."
-msgstr "%s%s отказывается выплачивать вам дань %s."
+msgstr "Королевство %s%s отказывается выплачивать вам дань %s."
 
 #. TRANSLATORS: You agree to give <King>'s Kingdom<Color> <Amount> in aid.
 #: src/OTALKENG.cpp:781
 #, c-format
 msgid "You agree to give %s's Kingdom%s %s in aid."
-msgstr "Вы соглашаетесь предоставить %s%s %s в помощь."
+msgstr "Вы соглашаетесь предоставить королевству %s%s %s в помощь."
 
 #. TRANSLATORS: You agree to pay <King>'s Kingdom<Color> <Amount> in tribute.
 #: src/OTALKENG.cpp:783
 #, c-format
 msgid "You agree to pay %s's Kingdom%s %s in tribute."
-msgstr "Вы соглашаетесь выплатить %s%s дань %s."
+msgstr "Вы соглашаетесь выплатить королевству %s%s дань %s."
 
 #. TRANSLATORS: You refuse to give <King>'s Kingdom<Color> <Amount> in aid.
 #: src/OTALKENG.cpp:791
 #, c-format
 msgid "You refuse to give %s's Kingdom%s %s in aid."
-msgstr "Вы отказываетесь предоставить %s%s %s в помощь."
+msgstr "Вы отказываетесь предоставить королевству %s%s %s в помощь."
 
 #. TRANSLATORS: You refuse to pay <King>'s Kingdom<Color> <Amount> in tribute.
 #: src/OTALKENG.cpp:793
 #, c-format
 msgid "You refuse to pay %s's Kingdom%s %s in tribute."
-msgstr "Вы отказываетесь выплачивать %s%s дань %s."
+msgstr "Вы отказываетесь выплачивать королевству %s%s дань %s."
 
 #. TRANSLATORS: You offer <Tech><Level> technology to <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:805
 #, c-format
 msgid "You offer Catapult%s technology to %s's Kingdom%s."
-msgstr "Вы предлагаете технологию Катапульты%s %s%s."
+msgstr "Вы предлагаете технологию Катапульты%s королевству %s%s."
 
 #: src/OTALKENG.cpp:806
 #, c-format
 msgid "You offer Porcupine%s technology to %s's Kingdom%s."
-msgstr "Вы предлагаете технологию Дикобраза%s %s%s."
+msgstr "Вы предлагаете технологию Дикобраза%s королевству %s%s."
 
 #: src/OTALKENG.cpp:807
 #, c-format
 msgid "You offer Ballista%s technology to %s's Kingdom%s."
-msgstr "Вы предлагаете технологию Баллисты%s %s%s."
+msgstr "Вы предлагаете технологию Баллисты%s королевству %s%s."
 
 #: src/OTALKENG.cpp:808
 #, c-format
 msgid "You offer Cannon%s technology to %s's Kingdom%s."
-msgstr "Вы предлагаете технологию Пушки%s %s%s."
+msgstr "Вы предлагаете технологию Пушки%s королевству %s%s."
 
 #: src/OTALKENG.cpp:809
 #, c-format
 msgid "You offer Spitfire%s technology to %s's Kingdom%s."
-msgstr "Вы предлагаете технологию Огнемёта%s %s%s."
+msgstr "Вы предлагаете технологию Огнемёта%s королевству %s%s."
 
 #: src/OTALKENG.cpp:810
 #, c-format
 msgid "You offer Caravel%s technology to %s's Kingdom%s."
-msgstr "Вы предлагаете технологию Каравеллы%s %s%s."
+msgstr "Вы предлагаете технологию Каравеллы%s королевству %s%s."
 
 #: src/OTALKENG.cpp:811
 #, c-format
 msgid "You offer Galleon%s technology to %s's Kingdom%s."
-msgstr "Вы предлагаете технологию Галеона%s %s%s."
+msgstr "Вы предлагаете технологию Галеона%s королевству %s%s."
 
 #: src/OTALKENG.cpp:812
 #, c-format
 msgid "You offer Unicorn%s technology to %s's Kingdom%s."
-msgstr "Вы предлагаете технологию Единорога%s %s%s."
+msgstr "Вы предлагаете технологию Единорога%s королевству %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> offers <Tech><Level> technology to you.
 #: src/OTALKENG.cpp:817
 #, c-format
 msgid "%s's Kingdom%s offers Catapult%s technology to you."
-msgstr "%s%s предлагает вам технологию Катапульты%s."
+msgstr "Королевство %s%s предлагает вам технологию Катапульты%s."
 
 #: src/OTALKENG.cpp:818
 #, c-format
 msgid "%s's Kingdom%s offers Porcupine%s technology to you."
-msgstr "%s%s предлагает вам технологию Дикобраза%s."
+msgstr "Королевство %s%s предлагает вам технологию Дикобраза%s."
 
 #: src/OTALKENG.cpp:819
 #, c-format
 msgid "%s's Kingdom%s offers Ballista%s technology to you."
-msgstr "%s%s предлагает вам технологию Баллисты%s."
+msgstr "Королевство %s%s предлагает вам технологию Баллисты%s."
 
 #: src/OTALKENG.cpp:820
 #, c-format
 msgid "%s's Kingdom%s offers Cannon%s technology to you."
-msgstr "%s%s предлагает вам технологию Пушки%s."
+msgstr "Королевство %s%s предлагает вам технологию Пушки%s."
 
 #: src/OTALKENG.cpp:821
 #, c-format
 msgid "%s's Kingdom%s offers Spitfire%s technology to you."
-msgstr "%s%s предлагает вам технологию Огнемёта%s."
+msgstr "Королевство %s%s предлагает вам технологию Огнемёта%s."
 
 #: src/OTALKENG.cpp:822
 #, c-format
 msgid "%s's Kingdom%s offers Caravel%s technology to you."
-msgstr "%s%s предлагает вам технологию Каравеллы%s."
+msgstr "Королевство %s%s предлагает вам технологию Каравеллы%s."
 
 #: src/OTALKENG.cpp:823
 #, c-format
 msgid "%s's Kingdom%s offers Galleon%s technology to you."
-msgstr "%s%s предлагает вам технологию Галеона%s."
+msgstr "Королевство %s%s предлагает вам технологию Галеона%s."
 
 #: src/OTALKENG.cpp:824
 #, c-format
 msgid "%s's Kingdom%s offers Unicorn%s technology to you."
-msgstr "%s%s предлагает вам технологию Единорога%s."
+msgstr "Королевство %s%s предлагает вам технологию Единорога%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> accepts your gift of <Tech> technology.
 #: src/OTALKENG.cpp:829
 #, c-format
 msgid "%s's Kingdom%s accepts your gift of Catapult%s technology."
-msgstr "%s%s принимает ваш подарок - Катапульта%s."
+msgstr "Королевство %s%s принимает ваш подарок - Катапульта%s."
 
 #: src/OTALKENG.cpp:830
 #, c-format
 msgid "%s's Kingdom%s accepts your gift of Porcupine%s technology."
-msgstr "%s%s принимает ваш подарок - Дикобраз%s."
+msgstr "Королевство %s%s принимает ваш подарок - Дикобраз%s."
 
 #: src/OTALKENG.cpp:831
 #, c-format
 msgid "%s's Kingdom%s accepts your gift of Ballista%s technology."
-msgstr "%s%s принимает ваш подарок - Баллиста%s."
+msgstr "Королевство %s%s принимает ваш подарок - Баллиста%s."
 
 #: src/OTALKENG.cpp:832
 #, c-format
 msgid "%s's Kingdom%s accepts your gift of Cannon%s technology."
-msgstr "%s%s принимает ваш подарок - Пушка%s."
+msgstr "Королевство %s%s принимает ваш подарок - Пушка%s."
 
 #: src/OTALKENG.cpp:833
 #, c-format
 msgid "%s's Kingdom%s accepts your gift of Spitfire%s technology."
-msgstr "%s%s принимает ваш подарок - Огнемёт%s."
+msgstr "Королевство %s%s принимает ваш подарок - Огнемёт%s."
 
 #: src/OTALKENG.cpp:834
 #, c-format
 msgid "%s's Kingdom%s accepts your gift of Caravel%s technology."
-msgstr "%s%s принимает ваш подарок - Каравелла%s."
+msgstr "Королевство %s%s принимает ваш подарок - Каравелла%s."
 
 #: src/OTALKENG.cpp:835
 #, c-format
 msgid "%s's Kingdom%s accepts your gift of Galleon%s technology."
-msgstr "%s%s принимает ваш подарок - Галеон%s."
+msgstr "Королевство %s%s принимает ваш подарок - Галеон%s."
 
 #: src/OTALKENG.cpp:836
 #, c-format
 msgid "%s's Kingdom%s accepts your gift of Unicorn%s technology."
-msgstr "%s%s принимает ваш подарок - Единорог%s."
+msgstr "Королевство %s%s принимает ваш подарок - Единорог%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> rejects your gift of <Tech><Level> technology.
 #: src/OTALKENG.cpp:841
 #, c-format
 msgid "%s's Kingdom%s rejects your gift of Catapult%s technology."
-msgstr "%s%s отказывается от вашего подарка - Катапульта%s."
+msgstr "Королевство %s%s отказывается от вашего подарка - Катапульта%s."
 
 #: src/OTALKENG.cpp:842
 #, c-format
 msgid "%s's Kingdom%s rejects your gift of Porcupine%s technology."
-msgstr "%s%s отказывается от вашего подарка - Дикобраз%s."
+msgstr "Королевство %s%s отказывается от вашего подарка - Дикобраз%s."
 
 #: src/OTALKENG.cpp:843
 #, c-format
 msgid "%s's Kingdom%s rejects your gift of Ballista%s technology."
-msgstr "%s%s отказывается от вашего подарка - Баллиста%s."
+msgstr "Королевство %s%s отказывается от вашего подарка - Баллиста%s."
 
 #: src/OTALKENG.cpp:844
 #, c-format
 msgid "%s's Kingdom%s rejects your gift of Cannon%s technology."
-msgstr "%s%s отказывается от вашего подарка - Пушка%s."
+msgstr "Королевство %s%s отказывается от вашего подарка - Пушка%s."
 
 #: src/OTALKENG.cpp:845
 #, c-format
 msgid "%s's Kingdom%s rejects your gift of Spitfire%s technology."
-msgstr "%s%s отказывается от вашего подарка - Огнемёт%s."
+msgstr "Королевство %s%s отказывается от вашего подарка - Огнемёт%s."
 
 #: src/OTALKENG.cpp:846
 #, c-format
 msgid "%s's Kingdom%s rejects your gift of Caravel%s technology."
-msgstr "%s%s отказывается от вашего подарка - Каравелла%s."
+msgstr "Королевство %s%s отказывается от вашего подарка - Каравелла%s."
 
 #: src/OTALKENG.cpp:847
 #, c-format
 msgid "%s's Kingdom%s rejects your gift of Galleon%s technology."
-msgstr "%s%s отказывается от вашего подарка - Галеон%s."
+msgstr "Королевство %s%s отказывается от вашего подарка - Галеон%s."
 
 #: src/OTALKENG.cpp:848
 #, c-format
 msgid "%s's Kingdom%s rejects your gift of Unicorn%s technology."
-msgstr "%s%s отказывается от вашего подарка - Единорог%s."
+msgstr "Королевство %s%s отказывается от вашего подарка - Единорог%s."
 
 #. TRANSLATORS: You accept the gift of <Tech><Level> technology from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:853
 #, c-format
 msgid "You accept the gift of Catapult%s technology from %s's Kingdom%s."
-msgstr "Вы принимаете подарок - Катапульта%s, от %s%s."
+msgstr "Вы принимаете подарок - Катапульта%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:854
 #, c-format
 msgid "You accept the gift of Porcupine%s technology from %s's Kingdom%s."
-msgstr "Вы принимаете подарок - Дикобраз%s, от %s%s."
+msgstr "Вы принимаете подарок - Дикобраз%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:855
 #, c-format
 msgid "You accept the gift of Ballista%s technology from %s's Kingdom%s."
-msgstr "Вы принимаете подарок - Баллиста%s, от %s%s."
+msgstr "Вы принимаете подарок - Баллиста%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:856
 #, c-format
 msgid "You accept the gift of Cannon%s technology from %s's Kingdom%s."
-msgstr "Вы принимаете подарок - Пушка%s, от %s%s."
+msgstr "Вы принимаете подарок - Пушка%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:857
 #, c-format
 msgid "You accept the gift of Spitfire%s technology from %s's Kingdom%s."
-msgstr "Вы принимаете подарок - Огнемёт%s, от %s%s."
+msgstr "Вы принимаете подарок - Огнемёт%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:858
 #, c-format
 msgid "You accept the gift of Caravel%s technology from %s's Kingdom%s."
-msgstr "Вы принимаете подарок - Каравелла%s, от %s%s."
+msgstr "Вы принимаете подарок - Каравелла%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:859
 #, c-format
 msgid "You accept the gift of Galleon%s technology from %s's Kingdom%s."
-msgstr "Вы принимаете подарок - Галеон%s, от %s%s."
+msgstr "Вы принимаете подарок - Галеон%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:860
 #, c-format
 msgid "You accept the gift of Unicorn%s technology from %s's Kingdom%s."
-msgstr "Вы принимаете подарок - Единорог%s, от %s%s."
+msgstr "Вы принимаете подарок - Единорог%s, от королевства %s%s."
 
 #. TRANSLATORS: You reject the gift of <Tech><Level> technology from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:865
 #, c-format
 msgid "You reject the gift of Catapult%s technology from %s's Kingdom%s."
-msgstr "Вы отказываетесь от подарка - Катапульта%s, от %s%s."
+msgstr "Вы отказываетесь от подарка - Катапульта%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:866
 #, c-format
 msgid "You reject the gift of Porcupine%s technology from %s's Kingdom%s."
-msgstr "Вы отказываетесь от подарка - Дикобраз%s, от %s%s."
+msgstr "Вы отказываетесь от подарка - Дикобраз%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:867
 #, c-format
 msgid "You reject the gift of Ballista%s technology from %s's Kingdom%s."
-msgstr "Вы отказываетесь от подарка - Баллиста%s, от %s%s."
+msgstr "Вы отказываетесь от подарка - Баллиста%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:868
 #, c-format
 msgid "You reject the gift of Cannon%s technology from %s's Kingdom%s."
-msgstr "Вы отказываетесь от подарка - Пушка%s, от %s%s."
+msgstr "Вы отказываетесь от подарка - Пушка%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:869
 #, c-format
 msgid "You reject the gift of Spitfire%s technology from %s's Kingdom%s."
-msgstr "Вы отказываетесь от подарка - Огнемёт%s, от %s%s."
+msgstr "Вы отказываетесь от подарка - Огнемёт%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:870
 #, c-format
 msgid "You reject the gift of Caravel%s technology from %s's Kingdom%s."
-msgstr "Вы отказываетесь от подарка - Каравелла%s, от %s%s."
+msgstr "Вы отказываетесь от подарка - Каравелла%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:871
 #, c-format
 msgid "You reject the gift of Galleon%s technology from %s's Kingdom%s."
-msgstr "Вы отказываетесь от подарка - Галеон%s, от %s%s."
+msgstr "Вы отказываетесь от подарка - Галеон%s, от королевства %s%s."
 
 #: src/OTALKENG.cpp:872
 #, c-format
 msgid "You reject the gift of Unicorn%s technology from %s's Kingdom%s."
-msgstr "Вы отказываетесь от подарка - Единорог%s, от %s%s."
+msgstr "Вы отказываетесь от подарка - Единорог%s, от королевства %s%s."
 
 #. TRANSLATORS: You request the latest <Tech> technology from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:940
 #, c-format
 msgid "You request the latest Catapult technology from %s's Kingdom%s."
-msgstr "Вы запрашиваете последнюю технологию Катапульты из %s%s."
+msgstr "Вы запрашиваете последнюю технологию Катапульты у королевства %s%s."
 
 #: src/OTALKENG.cpp:941
 #, c-format
 msgid "You request the latest Porcupine technology from %s's Kingdom%s."
-msgstr "Вы запрашиваете последнюю технологию Дикобраза из %s%s."
+msgstr "Вы запрашиваете последнюю технологию Дикобраза у королевства %s%s."
 
 #: src/OTALKENG.cpp:942
 #, c-format
 msgid "You request the latest Ballista technology from %s's Kingdom%s."
-msgstr "Вы запрашиваете последнюю технологию Баллисты из %s%s."
+msgstr "Вы запрашиваете последнюю технологию Баллисты у королевства %s%s."
 
 #: src/OTALKENG.cpp:943
 #, c-format
 msgid "You request the latest Cannon technology from %s's Kingdom%s."
-msgstr "Вы запрашиваете последнюю технологию Пушки из %s%s."
+msgstr "Вы запрашиваете последнюю технологию Пушки у королевства %s%s."
 
 #: src/OTALKENG.cpp:944
 #, c-format
 msgid "You request the latest Spitfire technology from %s's Kingdom%s."
-msgstr "Вы запрашиваете последнюю технологию Огнемёта из %s%s."
+msgstr "Вы запрашиваете последнюю технологию Огнемёта у королевства %s%s."
 
 #: src/OTALKENG.cpp:945
 #, c-format
 msgid "You request the latest Caravel technology from %s's Kingdom%s."
-msgstr "Вы запрашиваете последнюю технологию Каравеллы из %s%s."
+msgstr "Вы запрашиваете последнюю технологию Каравеллы у королевства %s%s."
 
 #: src/OTALKENG.cpp:946
 #, c-format
 msgid "You request the latest Galleon technology from %s's Kingdom%s."
-msgstr "Вы запрашиваете последнюю технологию Галеона из %s%s."
+msgstr "Вы запрашиваете последнюю технологию Галеона у королевства %s%s."
 
 #: src/OTALKENG.cpp:947
 #, c-format
 msgid "You request the latest Unicorn technology from %s's Kingdom%s."
-msgstr "Вы запрашиваете последнюю технологию Единорога из %s%s."
+msgstr "Вы запрашиваете последнюю технологию Единорога у королевства %s%s."
 
 #. TRANSLATORS: You demand the latest <Tech> technology from <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:952
 #, c-format
 msgid "You demand the latest Catapult technology from %s's Kingdom%s."
-msgstr "Вы требуете последнюю технологию Катапульты от %s%s."
+msgstr "Вы требуете последнюю технологию Катапульты от королевства %s%s."
 
 #: src/OTALKENG.cpp:953
 #, c-format
 msgid "You demand the latest Porcupine technology from %s's Kingdom%s."
-msgstr "Вы требуете последнюю технологию Дикобраза от %s%s."
+msgstr "Вы требуете последнюю технологию Дикобраза от королевства %s%s."
 
 #: src/OTALKENG.cpp:954
 #, c-format
 msgid "You demand the latest Ballista technology from %s's Kingdom%s."
-msgstr "Вы требуете последнюю технологию Баллисты от %s%s."
+msgstr "Вы требуете последнюю технологию Баллисты от королевства %s%s."
 
 #: src/OTALKENG.cpp:955
 #, c-format
 msgid "You demand the latest Cannon technology from %s's Kingdom%s."
-msgstr "Вы требуете последнюю технологию Пушки от %s%s."
+msgstr "Вы требуете последнюю технологию Пушки от королевства %s%s."
 
 #: src/OTALKENG.cpp:956
 #, c-format
 msgid "You demand the latest Spitfire technology from %s's Kingdom%s."
-msgstr "Вы требуете последнюю технологию Огнемёта от %s%s."
+msgstr "Вы требуете последнюю технологию Огнемёта от королевства %s%s."
 
 #: src/OTALKENG.cpp:957
 #, c-format
 msgid "You demand the latest Caravel technology from %s's Kingdom%s."
-msgstr "Вы требуете последнюю технологию Каравеллы от %s%s."
+msgstr "Вы требуете последнюю технологию Каравеллы от королевства %s%s."
 
 #: src/OTALKENG.cpp:958
 #, c-format
 msgid "You demand the latest Galleon technology from %s's Kingdom%s."
-msgstr "Вы требуете последнюю технологию Галеона от %s%s."
+msgstr "Вы требуете последнюю технологию Галеона от королевства %s%s."
 
 #: src/OTALKENG.cpp:959
 #, c-format
 msgid "You demand the latest Unicorn technology from %s's Kingdom%s."
-msgstr "Вы требуете последнюю технологию Единорога от %s%s."
+msgstr "Вы требуете последнюю технологию Единорога от королевства %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> requests the latest <Tech> technology from you.
 #: src/OTALKENG.cpp:964
 #, c-format
 msgid "%s's Kingdom%s requests the latest Catapult technology from you."
-msgstr "%s%s просит у вас последнюю технологию Катапульты."
+msgstr "Королевство %s%s просит у вас последнюю технологию Катапульты."
 
 #: src/OTALKENG.cpp:965
 #, c-format
 msgid "%s's Kingdom%s requests the latest Porcupine technology from you."
-msgstr "%s%s просит у вас последнюю технологию Дикобраза."
+msgstr "Королевство %s%s просит у вас последнюю технологию Дикобраза."
 
 #: src/OTALKENG.cpp:966
 #, c-format
 msgid "%s's Kingdom%s requests the latest Ballista technology from you."
-msgstr "%s%s просит у вас последнюю технологию Баллисты."
+msgstr "Королевство %s%s просит у вас последнюю технологию Баллисты."
 
 #: src/OTALKENG.cpp:967
 #, c-format
 msgid "%s's Kingdom%s requests the latest Cannon technology from you."
-msgstr "%s%s просит у вас последнюю технологию Пушки."
+msgstr "Королевство %s%s просит у вас последнюю технологию Пушки."
 
 #: src/OTALKENG.cpp:968
 #, c-format
 msgid "%s's Kingdom%s requests the latest Spitfire technology from you."
-msgstr "%s%s просит у вас последнюю технологию Огнемёта."
+msgstr "Королевство %s%s просит у вас последнюю технологию Огнемёта."
 
 #: src/OTALKENG.cpp:969
 #, c-format
 msgid "%s's Kingdom%s requests the latest Caravel technology from you."
-msgstr "%s%s просит у вас последнюю технологию Каравеллы."
+msgstr "Королевство %s%s просит у вас последнюю технологию Каравеллы."
 
 #: src/OTALKENG.cpp:970
 #, c-format
 msgid "%s's Kingdom%s requests the latest Galleon technology from you."
-msgstr "%s%s просит у вас последнюю технологию Галеона."
+msgstr "Королевство %s%s просит у вас последнюю технологию Галеона."
 
 #: src/OTALKENG.cpp:971
 #, c-format
 msgid "%s's Kingdom%s requests the latest Unicorn technology from you."
-msgstr "%s%s просит у вас последнюю технологию Единорога."
+msgstr "Королевство %s%s просит у вас последнюю технологию Единорога."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> demands the latest <Tech> technology from you.
 #: src/OTALKENG.cpp:976
 #, c-format
 msgid "%s's Kingdom%s demands the latest Catapult technology from you."
-msgstr "%s%s требует от вас новейшую технологию Катапульты."
+msgstr "Королевство %s%s требует от вас новейшую технологию Катапульты."
 
 #: src/OTALKENG.cpp:977
 #, c-format
 msgid "%s's Kingdom%s demands the latest Porcupine technology from you."
-msgstr "%s%s требует от вас новейшую технологию Дикобраза."
+msgstr "Королевство %s%s требует от вас новейшую технологию Дикобраза."
 
 #: src/OTALKENG.cpp:978
 #, c-format
 msgid "%s's Kingdom%s demands the latest Ballista technology from you."
-msgstr "%s%s требует от вас новейшую технологию Баллисты."
+msgstr "Королевство %s%s требует от вас новейшую технологию Баллисты."
 
 #: src/OTALKENG.cpp:979
 #, c-format
 msgid "%s's Kingdom%s demands the latest Cannon technology from you."
-msgstr "%s%s требует от вас новейшую технологию Пушки."
+msgstr "Королевство %s%s требует от вас новейшую технологию Пушки."
 
 #: src/OTALKENG.cpp:980
 #, c-format
 msgid "%s's Kingdom%s demands the latest Spitfire technology from you."
-msgstr "%s%s требует от вас новейшую технологию Огнемёта."
+msgstr "Королевство %s%s требует от вас новейшую технологию Огнемёта."
 
 #: src/OTALKENG.cpp:981
 #, c-format
 msgid "%s's Kingdom%s demands the latest Caravel technology from you."
-msgstr "%s%s требует от вас новейшую технологию Каравеллы."
+msgstr "Королевство %s%s требует от вас новейшую технологию Каравеллы."
 
 #: src/OTALKENG.cpp:982
 #, c-format
 msgid "%s's Kingdom%s demands the latest Galleon technology from you."
-msgstr "%s%s требует от вас новейшую технологию Галеона."
+msgstr "Королевство %s%s требует от вас новейшую технологию Галеона."
 
 #: src/OTALKENG.cpp:983
 #, c-format
 msgid "%s's Kingdom%s demands the latest Unicorn technology from you."
-msgstr "%s%s требует от вас новейшую технологию Единорога."
+msgstr "Королевство %s%s требует от вас новейшую технологию Единорога."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> agrees to transfer its latest <Tech> technology to you.
 #: src/OTALKENG.cpp:988
 #, c-format
 msgid ""
 "%s's Kingdom%s agrees to transfer its latest Catapult technology to you."
-msgstr "%s%s соглашается передать вам последнюю технологию Катапульты."
+msgstr ""
+"Королевство %s%s соглашается передать вам последнюю технологию Катапульты."
 
 #: src/OTALKENG.cpp:989
 #, c-format
 msgid ""
 "%s's Kingdom%s agrees to transfer its latest Porcupine technology to you."
-msgstr "%s%s соглашается передать вам последнюю технологию Дикобраза."
+msgstr ""
+"Королевство %s%s соглашается передать вам последнюю технологию Дикобраза."
 
 #: src/OTALKENG.cpp:990
 #, c-format
 msgid ""
 "%s's Kingdom%s agrees to transfer its latest Ballista technology to you."
-msgstr "%s%s соглашается передать вам последнюю технологию Баллисты."
+msgstr ""
+"Королевство %s%s соглашается передать вам последнюю технологию Баллисты."
 
 #: src/OTALKENG.cpp:991
 #, c-format
 msgid "%s's Kingdom%s agrees to transfer its latest Cannon technology to you."
-msgstr "%s%s соглашается передать вам последнюю технологию Пушки."
+msgstr "Королевство %s%s соглашается передать вам последнюю технологию Пушки."
 
 #: src/OTALKENG.cpp:992
 #, c-format
 msgid ""
 "%s's Kingdom%s agrees to transfer its latest Spitfire technology to you."
-msgstr "%s%s соглашается передать вам последнюю технологию Огнемёта."
+msgstr ""
+"Королевство %s%s соглашается передать вам последнюю технологию Огнемёта."
 
 #: src/OTALKENG.cpp:993
 #, c-format
 msgid "%s's Kingdom%s agrees to transfer its latest Caravel technology to you."
-msgstr "%s%s соглашается передать вам последнюю технологию Каравеллы."
+msgstr ""
+"Королевство %s%s соглашается передать вам последнюю технологию Каравеллы."
 
 #: src/OTALKENG.cpp:994
 #, c-format
 msgid "%s's Kingdom%s agrees to transfer its latest Galleon technology to you."
-msgstr "%s%s соглашается передать вам последнюю технологию Галеона."
+msgstr ""
+"Королевство %s%s соглашается передать вам последнюю технологию Галеона."
 
 #: src/OTALKENG.cpp:995
 #, c-format
 msgid "%s's Kingdom%s agrees to transfer its latest Unicorn technology to you."
-msgstr "%s%s соглашается передать вам последнюю технологию Единорога."
+msgstr ""
+"Королевство %s%s соглашается передать вам последнюю технологию Единорога."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> refuses to transfer its latest <Tech> technology to you.
 #: src/OTALKENG.cpp:1000
 #, c-format
 msgid ""
 "%s's Kingdom%s refuses to transfer its latest Catapult technology to you."
-msgstr "%s%s отказывается передать вам последнюю технологию Катапульты."
+msgstr ""
+"Королевство %s%s отказывается передать вам последнюю технологию Катапульты."
 
 #: src/OTALKENG.cpp:1001
 #, c-format
 msgid ""
 "%s's Kingdom%s refuses to transfer its latest Porcupine technology to you."
-msgstr "%s%s отказывается передать вам последнюю технологию Дикобраза."
+msgstr ""
+"Королевство %s%s отказывается передать вам последнюю технологию Дикобраза."
 
 #: src/OTALKENG.cpp:1002
 #, c-format
 msgid ""
 "%s's Kingdom%s refuses to transfer its latest Ballista technology to you."
-msgstr "%s%s отказывается передать вам последнюю технологию Баллисты."
+msgstr ""
+"Королевство %s%s отказывается передать вам последнюю технологию Баллисты."
 
 #: src/OTALKENG.cpp:1003
 #, c-format
 msgid "%s's Kingdom%s refuses to transfer its latest Cannon technology to you."
-msgstr "%s%s отказывается передать вам последнюю технологию Пушки."
+msgstr "Королевство %s%s отказывается передать вам последнюю технологию Пушки."
 
 #: src/OTALKENG.cpp:1004
 #, c-format
 msgid ""
 "%s's Kingdom%s refuses to transfer its latest Spitfire technology to you."
-msgstr "%s%s отказывается передать вам последнюю технологию Огнемёта."
+msgstr ""
+"Королевство %s%s отказывается передать вам последнюю технологию Огнемёта."
 
 #: src/OTALKENG.cpp:1005
 #, c-format
 msgid ""
 "%s's Kingdom%s refuses to transfer its latest Caravel technology to you."
-msgstr "%s%s отказывается передать вам последнюю технологию Каравеллы."
+msgstr ""
+"Королевство %s%s отказывается передать вам последнюю технологию Каравеллы."
 
 #: src/OTALKENG.cpp:1006
 #, c-format
 msgid ""
 "%s's Kingdom%s refuses to transfer its latest Galleon technology to you."
-msgstr "%s%s отказывается передать вам последнюю технологию Галеона."
+msgstr ""
+"Королевство %s%s отказывается передать вам последнюю технологию Галеона."
 
 #: src/OTALKENG.cpp:1007
 #, c-format
 msgid ""
 "%s's Kingdom%s refuses to transfer its latest Unicorn technology to you."
-msgstr "%s%s отказывается передать вам последнюю технологию Единорога."
+msgstr ""
+"Королевство %s%s отказывается передать вам последнюю технологию Единорога."
 
 #. TRANSLATORS: You agree to transfer your latest <Tech> technology to <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:1012
@@ -7402,63 +7433,72 @@ msgstr "Вы отказываетесь передать свою последн
 #: src/OTALKENG.cpp:1142
 #, c-format
 msgid "You request immediate military aid from %s's Kingdom%s."
-msgstr "Вы запрашиваете незамедлительную военную помощь от %s%s."
+msgstr "Вы запрашиваете незамедлительную военную помощь от королевства %s%s."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> requests immediate military aid from you.
 #: src/OTALKENG.cpp:1147
 #, c-format
 msgid "%s's Kingdom%s requests immediate military aid from you."
-msgstr "%s%s просит вас о немедленной военной помощи."
+msgstr "Королевство %s%s просит вас о немедленной военной помощи."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> agrees to immediately send your requested military aid.
 #: src/OTALKENG.cpp:1156
 #, c-format
 msgid "%s's Kingdom%s agrees to immediately send your requested military aid."
-msgstr "%s%s согласен немедленно послать Вам военную помощь."
+msgstr "Королевство %s%s согласно немедленно послать Вам военную помощь."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> denies you your requested military aid.
 #: src/OTALKENG.cpp:1159
 #, c-format
 msgid "%s's Kingdom%s denies you your requested military aid."
-msgstr "%s%s отказывает в Вашей просьбе о предоставлении военной помощи."
+msgstr ""
+"Королевство %s%s отказывает в Вашей просьбе о предоставлении военной помощи."
 
 #. TRANSLATORS: You agree to immediately send military aid to <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:1165
 #, c-format
 msgid "You agree to immediately send military aid to %s's Kingdom%s."
-msgstr "Вы согласны немедленно послать военную помощь %s%s."
+msgstr "Вы согласны немедленно послать военную помощь королевству %s%s."
 
 #. TRANSLATORS: You refuse to send military aid to <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:1168
 #, c-format
 msgid "You refuse to send military aid to %s's Kingdom%s."
-msgstr "Вы отказываетесь посылать военную помощь %s%s."
+msgstr "Вы отказываетесь посылать военную помощь королевству %s%s."
 
 #. TRANSLATORS: You request <King 1>'s Kingdom<Color> to join an embargo on trade with <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:1204
 #, c-format
 msgid ""
 "You request %s's Kingdom%s to join an embargo on trade with %s's Kingdom%s."
-msgstr "Вы просите %s%s присоединиться к эмбарго на торговлю с %s%s."
+msgstr ""
+"Вы просите королевство %s%s присоединиться к эмбарго на торговлю с "
+"королевством %s%s."
 
 #. TRANSLATORS: <King 1>'s Kingdom<Color> requests you to join an embargo on trade with <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:1209
 #, c-format
 msgid ""
 "%s's Kingdom%s requests you to join an embargo on trade with %s's Kingdom%s."
-msgstr "%s%s просит присоединиться к эмбарго на торговлю с %s%s."
+msgstr ""
+"Королевство %s%s просит присоединиться к эмбарго на торговлю с королевством "
+"%s%s."
 
 #. TRANSLATORS: <King 1>'s Kingdom<Color> agrees to join an embargo on trade with <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:1218
 #, c-format
 msgid "%s's Kingdom%s agrees to join an embargo on trade with %s's Kingdom%s."
-msgstr "%s%s соглашается присоединиться к эмбарго на торговлю с %s%s."
+msgstr ""
+"Королевство %s%s соглашается присоединиться к эмбарго на торговлю с "
+"королевством %s%s."
 
 #. TRANSLATORS: <King 1>'s Kingdom<Color> refuses to join an embargo on trade with <King 2>'s Kingdom<Kingdom color>.
 #: src/OTALKENG.cpp:1221
 #, c-format
 msgid "%s's Kingdom%s refuses to join an embargo on trade with %s's Kingdom%s."
-msgstr "%s%s отказывается присоединиться к эмбарго на торговлю с %s%s."
+msgstr ""
+"Королевство %s%s отказывается присоединиться к эмбарго на торговлю с "
+"королевством %s%s."
 
 #. TRANSLATORS: You agree to join an embargo on trade with <King 1>'s Kingdom<Kingdom color> as requested by <King 2>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:1227
@@ -7467,7 +7507,8 @@ msgid ""
 "You agree to join an embargo on trade with %s's Kingdom%s as requested by "
 "%s's Kingdom%s."
 msgstr ""
-"Вы соглашаетесь присоединиться к эмбарго на торговлю с %s%s по запросу %s%s."
+"Вы соглашаетесь на торговое эмбарго против королевства %s%s по запросу "
+"королевства %s%s."
 
 #. TRANSLATORS: You refuse to join an embargo on trade with <King 1>'s Kingdom<Kingdom color> as requested by <King 2>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:1230
@@ -7476,13 +7517,14 @@ msgid ""
 "You refuse to join an embargo on trade with %s's Kingdom%s as requested by "
 "%s's Kingdom%s."
 msgstr ""
-"Вы отказываетесь присоединиться к эмбарго на торговлю с %s%s по запросу %s%s."
+"Вы отказываетесь от торгового эмбарго против королевства %s%s по запросу "
+"королевства %s%s."
 
 #. TRANSLATORS: You offer <Amount> for the throne of <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:1269
 #, c-format
 msgid "You offer %s for the throne of %s's Kingdom%s."
-msgstr "Вы предлагаете %s за трон %s%s."
+msgstr "Вы предлагаете %s за трон королевства %s%s."
 
 #. TRANSLATORS: To unite our two Kingdoms under his rule, King <Name> offers <Amount> for your throne.
 #: src/OTALKENG.cpp:1274
@@ -7514,13 +7556,14 @@ msgstr "Вы согласны взять деньги взамен на Ваш �
 #, c-format
 msgid ""
 "You refuse to dishonor yourself by selling your throne to %s's Kingdom%s."
-msgstr "Вы отказываетесь лишать себя чести, продавая свой трон %s%s."
+msgstr ""
+"Вы отказываетесь лишать себя чести, продавая свой трон королевству %s%s."
 
 #. TRANSLATORS: You have surrendered to <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:1320
 #, c-format
 msgid "You have surrendered to %s's Kingdom%s."
-msgstr "Вы сдались %s%s."
+msgstr "Вы сдались королевству %s%s."
 
 #: src/OTALKRES.cpp:163
 msgid "How much tribute?"
@@ -7758,7 +7801,7 @@ msgstr "Выберите место, чтобы построить Завод."
 
 #: src/OUNITIF.cpp:986 ../frente3d/puente/sim/textos.cpp:559
 msgid "Please select a location to build the Inn."
-msgstr "Выберите место, чтобы построить Гостиницу."
+msgstr "Выберите место, чтобы построить Постоялый двор."
 
 #: src/OUNITIF.cpp:987 ../frente3d/puente/sim/textos.cpp:560
 msgid "Please select a location to build the Market."
@@ -7774,7 +7817,7 @@ msgstr "Выберите место, чтобы построить Шахту."
 
 #: src/OUNITIF.cpp:990 ../frente3d/puente/sim/textos.cpp:563
 msgid "Please select a location to build the Tower of Science."
-msgstr "Выберите место, чтобы построить Научный центр."
+msgstr "Выберите место, чтобы построить Башню знаний."
 
 #: src/OUNITIF.cpp:991 ../frente3d/puente/sim/textos.cpp:564
 msgid "Please select a location to build the War Factory."
@@ -7899,7 +7942,7 @@ msgstr "Его высочество Роккенов"
 
 #: src/OU_MONS.cpp:61
 msgid "All High Doink"
-msgstr "Его высочество Доинкей"
+msgstr "Его высочество Доинков"
 
 #: src/OU_MONS.cpp:62
 msgid "All High Wyrm"
@@ -7907,11 +7950,11 @@ msgstr "Его высочество Вирмов"
 
 #: src/OU_MONS.cpp:63
 msgid "All High Droog"
-msgstr "Его высочество Друкей"
+msgstr "Его высочество Друков"
 
 #: src/OU_MONS.cpp:64
 msgid "All High Ick"
-msgstr "Его высочество Икей"
+msgstr "Его высочество Иков"
 
 #: src/OU_MONS.cpp:65
 msgid "All High Sauroid"
@@ -7924,7 +7967,7 @@ msgstr "Его высочество Каротенов"
 
 #: src/OU_MONS.cpp:67
 msgid "All High Holgh"
-msgstr "Его высочество Холгей"
+msgstr "Его высочество Холгов"
 
 # data/resource/std/00005-UNIT.dbf
 #: src/OU_MONS.cpp:71
@@ -7959,7 +8002,7 @@ msgstr "Ордо Роккенов"
 # data/resource/std/00005-UNIT.dbf
 #: src/OU_MONS.cpp:77
 msgid "Doink Ordo"
-msgstr "Ордо Доинкей"
+msgstr "Ордо Доинков"
 
 #: src/OU_MONS.cpp:78
 msgid "Wyrm Ordo"
@@ -7968,11 +8011,11 @@ msgstr "Ордо Вирмов"
 # data/resource/std/00005-UNIT.dbf
 #: src/OU_MONS.cpp:79
 msgid "Droog Ordo"
-msgstr "Ордо Друкей"
+msgstr "Ордо Друков"
 
 #: src/OU_MONS.cpp:80
 msgid "Ick Ordo"
-msgstr "Ордо Икей"
+msgstr "Ордо Иков"
 
 # data/resource/std/00005-UNIT.dbf
 #: src/OU_MONS.cpp:81
@@ -7987,7 +8030,7 @@ msgstr "Ордо Каротенов"
 # data/resource/std/00005-UNIT.dbf
 #: src/OU_MONS.cpp:83
 msgid "Holgh Ordo"
-msgstr "Ордо Холгей"
+msgstr "Ордо Холгов"
 
 #: src/OVGABUF.cpp:74
 msgid "An error occurred creating the front surface!"
@@ -8176,7 +8219,7 @@ msgid ""
 "You will now see the shape of the Factory under your cursor. It is green "
 "where the Factory can be built, and red where it cannot."
 msgstr ""
-"Теперь под курсором вы увидите контур фабрики. Он зелёный там, где её можно "
+"Теперь под курсором вы увидите контур завода. Он зелёный там, где его можно "
 "построить, и красный там, где нельзя."
 
 #: ../frente3d/puente/sim/aprender.cpp:391
@@ -8194,10 +8237,9 @@ msgid ""
 "them. If you close the Link, the chain will be shown broken. This will "
 "prevent any Peasants from volunteering for work in the Factory."
 msgstr ""
-"Вы можете также закрыть связь между деревней и фабрикой: выберите фабрику и "
+"Вы можете также закрыть связь между деревней и заводом: выберите завод и "
 "нажмите на значок цепи на линии между ними. Если закрыть связь, цепь будет "
-"показана разорванной, и крестьяне не будут сами приходить работать на "
-"фабрику."
+"показана разорванной, и крестьяне не будут сами приходить работать на завод."
 
 #: ../frente3d/puente/sim/aprender.cpp:394
 msgid ""
@@ -8212,8 +8254,8 @@ msgid ""
 "Click your mouse when the shape is green and when there are Linking Lines "
 "between it, your Factory and your Village."
 msgstr ""
-"Щёлкните, когда контур зелёный и линии связи соединяют его с вашей фабрикой "
-"и деревней."
+"Щёлкните, когда контур зелёный и линии связи соединяют его с вашим заводом и "
+"деревней."
 
 #: ../frente3d/puente/sim/aprender.cpp:396
 msgid ""
@@ -8325,8 +8367,8 @@ msgid ""
 "Materials.  Do this by Clicking on the Change Production Tile and then on "
 "the product that matches the incoming Raw Material."
 msgstr ""
-"Поскольку фабрика находится за пределами прямой связи с шахтой, возможно, "
-"вам придётся вручную настроить её производство под сырьё из шахты. Для этого "
+"Поскольку завод находится за пределами прямой связи с шахтой, возможно, вам "
+"придётся вручную настроить его производство под сырьё из шахты. Для этого "
 "нажмите кнопку «Сменить профиль производства», а затем выберите товар, "
 "который соответствует поступающему сырью."
 
@@ -8346,7 +8388,7 @@ msgid ""
 "do, the Mercenary will exit the Inn and wait for your further commands."
 msgstr ""
 "Если вы решите нанять какого-либо наёмника, просто нажмите на него. Наёмник "
-"выйдет из гостиницы и будет ждать ваших дальнейших приказов."
+"выйдет с постоялого двора и будет ждать ваших дальнейших приказов."
 
 #: ../frente3d/puente/sim/aprender.cpp:419
 msgid ""
@@ -8849,6 +8891,10 @@ msgid ""
 msgstr ""
 "Самое плавное: меньше травы, более простые тени и вода. Для старых "
 "компьютеров."
+
+#: ../frente3d/puente/sim/textos.cpp:97
+msgid "Preparing the graphics for your PC..."
+msgstr "Подготовка графики для вашего компьютера..."
 
 #: ../frente3d/puente/sim/textos.cpp:97
 msgid "Measuring your PC to choose the graphics quality..."
@@ -9639,7 +9685,7 @@ msgid ""
 "There is nothing to sell. A linked mine or factory, or a caravan, has to "
 "bring goods."
 msgstr ""
-"Продавать нечего. Товары должны доставить связанная шахта, связанная фабрика "
+"Продавать нечего. Товары должны доставить связанная шахта, связанный завод "
 "или караван."
 
 #: ../frente3d/puente/sim/textos.cpp:775
@@ -9829,7 +9875,7 @@ msgstr "Логово фрихтанов"
 
 # data/resource/std/00007-FIRM.dbf
 msgid "Prayer"
-msgstr "Mолящийся"
+msgstr "Молящийся"
 
 # data/resource/std/00007-FIRM.dbf
 msgid "Solider"
@@ -9912,8 +9958,8 @@ msgid ""
 "Mercenaries from the world over. You will also learn how to evaluate their "
 "skills and then how to hire them to work for your Kingdom. "
 msgstr ""
-"На этом уроке вы узнаете, как построить гостиницу, как использовать её для "
-"привлечения наемников со всего мира. Вы также узнаете, как оценить их "
+"На этом уроке вы узнаете, как построить постоялый двор, как использовать его "
+"для привлечения наемников со всего мира. Вы также узнаете, как оценить их "
 "навыки, а затем как нанять их для работы в вашем королевстве. "
 
 # data/resource/tut_intr/00007-9SEATPOW.txt:1
@@ -9933,7 +9979,7 @@ msgid ""
 "In this lesson you will learn how to build a Tower of Science and then use "
 "it to conduct research into advanced Weaponry and Ships. "
 msgstr ""
-"В этом уроке вы узнаете, как построить Башню Науки, а затем использовать её "
+"В этом уроке вы узнаете, как построить Башню знаний, а затем использовать её "
 "для проведения исследований в области современного оружия и кораблей. "
 
 # data/resource/tut_intr/00009-2B_TRADE.txt:1
@@ -9983,7 +10029,7 @@ msgid ""
 "one Tower of Science. "
 msgstr ""
 "Для проведения исследований по оружию и кораблям ваше Королевство должно "
-"иметь по крайней мере одну Башню науки. "
+"иметь по крайней мере одну Башню знаний. "
 
 # data/resource/tut_text/00000-3RESEARC.txt:5
 msgid ""
@@ -9999,7 +10045,7 @@ msgid ""
 "build a Tower of Science, within Linking distance of the Village. "
 msgstr ""
 "Когда новый исследователь покинет вашу деревню, выберите его и прикажите ему "
-"построить Башню Науки, на расстоянии связи с деревней. "
+"построить Башню знаний, на расстоянии связи с деревней. "
 
 # data/resource/tut_text/00000-3RESEARC.txt:10
 msgid ""
@@ -10015,7 +10061,7 @@ msgid ""
 "To begin a research project, select the Tower of Science and Click on the "
 "Research Tile. "
 msgstr ""
-"Чтобы начать исследовательский проект, выберите «Башня науки» и нажмите "
+"Чтобы начать исследовательский проект, выберите Башню знаний и нажмите "
 "«Исследовать». "
 
 # data/resource/tut_text/00000-3RESEARC.txt:16
@@ -10070,7 +10116,7 @@ msgid ""
 "projects any time you wish. "
 msgstr ""
 "Когда проект уровня III будет завершен, вы должны вернуться в свои Башни "
-"Науки и назначить новый проект. Вы можете, конечно, сменить проекты в любое "
+"знаний и назначить новый проект. Вы можете, конечно, сменить проекты в любое "
 "время. "
 
 # data/resource/tut_text/00000-3RESEARC.txt:33
@@ -10204,7 +10250,7 @@ msgid ""
 "are built with Cannon aboard. Caravels and Galleons can thus both transport "
 "goods and units, and attack enemy Ships and targets on shore. "
 msgstr ""
-"В отличие от транспортных и торговых суднов, которые беззащитны, каравеллы и "
+"В отличие от транспортных и торговых судов, которые беззащитны, каравеллы и "
 "галеоны построены с пушками на борту. Каравеллы и галеоны могут, таким "
 "образом, транспортировать товары и подразделения, а также атаковать "
 "вражеские суда и цели на берегу. "
@@ -10279,7 +10325,7 @@ msgid ""
 "a link between resource places and your Ships. "
 msgstr ""
 "Любая гавань, используемая в качестве конечной точки на торговом маршруте, "
-"должна быть связана с рынками, шахтами или фабриками. Если связи нет, вашим "
+"должна быть связана с рынками, шахтами или заводами. Если связи нет, вашим "
 "торговым кораблям нечего будет перевозить, так как в Гавани не хранятся "
 "товары. Это просто связь между местами ресурсов и вашими кораблями. "
 
@@ -10362,7 +10408,7 @@ msgid ""
 "or Mines linked to their Harbors. This is to make sure Kingdoms can keep "
 "control over their production and distribution. "
 msgstr ""
-"Вы не можете забрать готовые товары или сырье с чужих фабрик или шахт, "
+"Вы не можете забрать готовые товары или сырье с чужих заводов или шахт, "
 "связанных с их гаванями. Это делается для того, чтобы королевства могли "
 "контролировать своё производство и распространение. "
 
@@ -10372,7 +10418,7 @@ msgid ""
 "right of the Goods Button. If you Click on this button it will change to a "
 "\"C\" Button. "
 msgstr ""
-"Когда выбран каравелла или галеон, вы заметите кнопку «T» справа от кнопки "
+"Когда выбрана каравелла или галеон, вы заметите кнопку «T» справа от кнопки "
 "«Товары». Если вы нажмете на эту кнопку, она изменится на кнопку «C». "
 
 # data/resource/tut_text/00002-6SEATRAD.txt:49
@@ -10478,10 +10524,10 @@ msgid ""
 "an Inn, you should use a Construction Worker. Inns, unlike other buildings, "
 "need not be placed within Linking distance of any other structure. "
 msgstr ""
-"Наёмники наняты в гостиницы, поэтому для начала мы должны сначала построить "
-"одину. Чтобы построить гостиницу, вы должны использовать строителя. "
-"Гостиница, в отличие от других зданий, не обязательно строить на расстоянии "
-"связи с другими зданиями. "
+"Наёмников нанимают на постоялых дворах, поэтому сначала нужно построить "
+"такой двор. Чтобы построить постоялый двор, используйте строителя. Постоялый "
+"двор, в отличие от других зданий, не обязательно строить на расстоянии связи "
+"с другими зданиями. "
 
 # data/resource/tut_text/00004-7MERCENA.txt:9
 msgid ""
@@ -10489,8 +10535,8 @@ msgid ""
 "the Inn will display the people present inside. These people will leave "
 "after a while, to be replaced by new faces. "
 msgstr ""
-"Как только ваша гостиница будет построена, наемники начнут прибывать. Нажав "
-"на гостиницу, вы увидите людей, присутствующих внутри. Эти люди уйдут через "
+"Как только ваш постоялый двор будет построен, наемники начнут прибывать. "
+"Нажав на него, вы увидите людей, присутствующих внутри. Эти люди уйдут через "
 "некоторое время, чтобы их заменили новыми лицами. "
 
 # data/resource/tut_text/00004-7MERCENA.txt:13
@@ -10508,8 +10554,8 @@ msgid ""
 "wait for your further commands. "
 msgstr ""
 "Если вы решите нанять конкретного наёмника, щёлкните по его изображению, а "
-"затем нажмите на плиту «Нанять». Когда вы это сделаете, наёмник выйдет из "
-"гостиницы и будет ждать ваших дальнейших команд. "
+"затем нажмите на плиту «Нанять». Когда вы это сделаете, наёмник выйдет с "
+"постоялого двора и будет ждать ваших дальнейших команд. "
 
 # data/resource/tut_text/00005-10CAPTUR.txt:3
 msgid ""
@@ -10638,7 +10684,7 @@ msgid ""
 "especially if the village has a large population, so don't do it until the "
 "Resistance level is already quite low. "
 msgstr ""
-"Если cопротивление больше не уменьшается, но еще не 0, вы можете опустить "
+"Если сопротивление больше не уменьшается, но еще не 0, вы можете опустить "
 "его дальше, нажав кнопку «Пожертвовать». Когда вы это сделаете, "
 "сопротивление деревни уменьшится примерно на 10 пунктов. Это может быть "
 "очень дорого, особенно если в деревне большое население, поэтому не делайте "
@@ -10893,7 +10939,7 @@ msgid ""
 "see the King, as well as the eight new Recruits. The King is now training "
 "that Troop of eight Recruits in Combat Skills. "
 msgstr ""
-"Чтобы проверить обучение крестьянин, нажмите на форт. Внутри вы увидите "
+"Чтобы проверить обучение крестьян, нажмите на форт. Внутри вы увидите "
 "короля, а также восемь новых новобранцев. Король теперь обучает этот отряд "
 "новобранцев боевым навыках. "
 
@@ -11109,8 +11155,8 @@ msgid ""
 "100. Now click on the Honor Tile. "
 msgstr ""
 "Вы можете повысить лояльность своих отдельных единиц таким же образом. Чтобы "
-"увидеть это, выберите персонажа, отличную от вашего короля, уровень "
-"лояльности которой ниже 100. Теперь нажмите кнопку «Почёт». "
+"увидеть это, выберите персонажа, отличного от вашего короля, уровень "
+"лояльности которого ниже 100. Теперь нажмите кнопку «Почёт». "
 
 # data/resource/tut_text/00007-LOYALTY.txt:29
 msgid ""
@@ -11279,8 +11325,8 @@ msgid ""
 "You must build a Mine to exploit a Natural Resource. The best unit to build "
 "a Mine is a Miner. "
 msgstr ""
-"Вы должны построить шахту, чтобы использовать природный ресурс. Лучшая "
-"еперсонаж для постройки шахты – шахтер. "
+"Вы должны построить шахту, чтобы использовать природный ресурс. Лучший "
+"персонаж для постройки шахты – шахтер. "
 
 # data/resource/tut_text/00008-2BAS_ECO.txt:14
 msgid ""
@@ -11387,7 +11433,7 @@ msgid ""
 msgstr ""
 "Теперь вам нужно использовать сырье из вашей шахты. Чтобы превратить сырые "
 "материалы в готовые изделия, которые вы можете продать, вы должны построить "
-"фабрику. "
+"завод. "
 
 # data/resource/tut_text/00008-2BAS_ECO.txt:47
 msgid ""
@@ -11395,7 +11441,7 @@ msgid ""
 "Manufacturing. Do this in the same way you trained your Miner, except this "
 "time, choose the Manufacturing option. "
 msgstr ""
-"Чтобы построить фабрику, вы должны сначала обучить одного или нескольких "
+"Чтобы построить завод, вы должны сначала обучить одного или нескольких "
 "крестьян производству. Сделайте это так же, как вы обучили своего шахтёра, "
 "за исключением этого раза, выберите вариант «Производство». "
 
@@ -11412,8 +11458,8 @@ msgid ""
 "You will see that Manufacturers can build only Factories or War Factories. "
 "To build a Factory, Click on the Factory Button. "
 msgstr ""
-"Вы увидите, что производители могут строить только фабрики или военные "
-"заводы. Чтобы построить фабрику, щёлкните на кнопке «Фабрика». "
+"Вы увидите, что производители могут строить только заводы, обычные или "
+"военные. Чтобы построить завод, щёлкните на кнопке «Завод». "
 
 # data/resource/tut_text/00008-2BAS_ECO.txt:56
 msgid ""
@@ -11437,15 +11483,15 @@ msgid ""
 "Mine to the Factory, and will allow Peasants from your Village to volunteer "
 "to work in the Factory. "
 msgstr ""
-"Эти пути позволят передать сырье непосредственно из шахты на фабрику и "
-"позволят крестьянам из вашей деревни добровольно работать на фабрике. "
+"Эти пути позволят передать сырье непосредственно из шахты на завод и "
+"позволят крестьянам из вашей деревни добровольно работать на заводе. "
 
 # data/resource/tut_text/00008-2BAS_ECO.txt:62
 msgid ""
 "After your Factory has been built, the Manufacturer who built it will go to "
 "work there, and Peasants from the Village will begin to volunteer. "
 msgstr ""
-"Как только фабрика будет построена, рабочие, что строили её, пойдут туда "
+"Как только завод будет построен, рабочие, что строили его, пойдут туда "
 "работать, а крестьяне из деревни будут добровольцами. "
 
 # data/resource/tut_text/00008-2BAS_ECO.txt:64
@@ -11464,9 +11510,9 @@ msgid ""
 "volunteering for work in the Factory. "
 msgstr ""
 "Еще одна вещь, которую вы можете сделать, это закрыть связь между деревней и "
-"фабрикой, нажав на вращающееся кольцо зеленого и желтого цветов. Если "
-"закрыть связь, кольцо изменится на зеленый крест. Это не позволит крестьянам "
-"добровольно участвовать в работе фабрики. "
+"заводом, нажав на вращающееся кольцо зеленого и желтого цветов. Если закрыть "
+"связь, кольцо изменится на зеленый крест. Это не позволит крестьянам "
+"добровольно участвовать в работе завода. "
 
 # data/resource/tut_text/00008-2BAS_ECO.txt:70
 msgid ""
@@ -11474,7 +11520,7 @@ msgid ""
 "automatically adjust its production to suit the type of Raw Material coming "
 "from the Mine. "
 msgstr ""
-"Когда фабрика построена на расстоянии связи с шахтой, она автоматически "
+"Когда завод построен на расстоянии связи с шахтой, он автоматически "
 "отрегулирует своё производство в соответствии с типом сырья, поступающего из "
 "шахты. "
 
@@ -11484,17 +11530,17 @@ msgid ""
 "have to adjust your Factory's production manually by Clicking on the Change "
 "Production Tile. "
 msgstr ""
-"Если вы позже построите фабрику вне расстояния связи с шахтой, вам придётся "
-"вручную отрегулировать производство своей фабрики, нажав на «Изменить "
-"производство». "
+"Если вы позже построите завод вне расстояния связи с шахтой, вам придётся "
+"вручную отрегулировать производство своего завода, нажав на «Сменить профиль "
+"производства». "
 
 # data/resource/tut_text/00008-2BAS_ECO.txt:75
 msgid ""
 "With your Factory full of workers and the Raw Materials coming in from the "
 "Mine, you have started producing Finished Goods. "
 msgstr ""
-"С вашей фабрикой, полной рабочих и сырьем, поступающими из шахты, вы начали "
-"производить готовые товары. "
+"Теперь, когда на вашем заводе полно рабочих, а из шахты поступает сырьё, вы "
+"начали производить готовые товары. "
 
 # data/resource/tut_text/00008-2BAS_ECO.txt:77
 msgid ""
@@ -11539,7 +11585,7 @@ msgid ""
 "Lines between it, your Factory and your Village. "
 msgstr ""
 "Нажмите кнопку мыши, когда квадрат мигает и линии связи соединяют его с "
-"вашей фабрикой и вашей деревней. "
+"вашим заводом и вашей деревней. "
 
 # data/resource/tut_text/00008-2BAS_ECO.txt:91
 msgid ""
@@ -11605,7 +11651,7 @@ msgid ""
 "do both in the next lesson. "
 msgstr ""
 "Это может быть сделано либо путем разработки разнообразных природных "
-"ресурсов, либо дальнейшее строительство фабрики для производства различных "
+"ресурсов и последующего строительства заводов для производства различных "
 "готовых товаров, либо путём импорта готовых товаров или сырья из других "
 "королевств. Вы узнаете, как сделать это на следующем уроке. "
 
@@ -11674,8 +11720,8 @@ msgid ""
 "A War Factory is built in the same manner as a Factory, and is staffed with "
 "the same kind of skilled Manufacturers. "
 msgstr ""
-"Военный завод построен так же, как фабрика, и укомплектован такими же "
-"квалифицированными производителями. "
+"Военный завод строится так же, как обычный завод, и на нём работают такие же "
+"квалифицированные производители. "
 
 # data/resource/tut_text/00009-4WEAPONS.txt:9
 msgid ""
@@ -11728,7 +11774,7 @@ msgid ""
 "increase. "
 msgstr ""
 "Оружие, как и солдаты, может быть назначено в форты под руководством "
-"генерала. Однако, в отличие от солдатов, очки здоровья оружия не могут "
+"генерала. Однако, в отличие от солдат, очки здоровья оружия не могут "
 "увеличиваться. "
 
 # data/resource/tut_text/00009-4WEAPONS.txt:29
@@ -11927,7 +11973,7 @@ msgid ""
 "from their Markets, and they can also pick up goods from yours. "
 msgstr ""
 "Если меньшее королевство приняло ваше предложение, вы можете забрать товары "
-"со их рынков, и они также могут забрать товар у вас. "
+"с их рынков, и они также могут забрать товар у вас. "
 
 # data/resource/tut_text/00011-2B_TRADE.txt:24
 msgid ""
@@ -11974,7 +12020,7 @@ msgid ""
 "To do that you will need to hire a Caravan. Since all Caravans are hired in "
 "Markets, Click now on your Market.   "
 msgstr ""
-"Для этого вам понадобится нанять караван. Поскольку все караваны наняты на "
+"Для этого вам понадобится нанять караван. Поскольку караваны нанимают на "
 "рынках, нажмите сейчас на свой рынок.   "
 
 # data/resource/tut_text/00011-2B_TRADE.txt:38
@@ -12105,7 +12151,7 @@ msgid ""
 "Then you can send Caravans to drop your goods off near a foreign Village. "
 msgstr ""
 ". . . или строить свои собственные рынки на расстоянии связи с их деревнями. "
-"Затем вы можете отправить караванов, чтобы выгрузить товары рядом с чужой "
+"Затем вы можете отправить караваны, чтобы выгрузить товары рядом с чужой "
 "деревней. "
 
 # data/resource/tut_text/00011-2B_TRADE.txt:76
@@ -12133,7 +12179,7 @@ msgid ""
 "your route is between a Mine and a Factory, as described below. "
 msgstr ""
 "Если вы нажмете N, ваш караван ничего не заберет. Это полезно, когда ваш "
-"маршрут находится между шахтой и фабрикой, как описано ниже. "
+"маршрут находится между шахтой и заводом, как описано ниже. "
 
 # data/resource/tut_text/00011-2B_TRADE.txt:86
 msgid ""
@@ -12209,8 +12255,8 @@ msgid ""
 "Caravan to move the Raw Material from the Mine to the Factory. "
 msgstr ""
 "Караваны также являются необходимостью, если ваша шахта находится вне "
-"расстояния прямой связи с фабрикой. В этом случае вам нужно будет "
-"использовать караван для перемещения сырого материала с шахты на фабрику. "
+"расстояния прямой связи с заводом. В этом случае вам нужно будет "
+"использовать караван для перемещения сырого материала с шахты на завод. "
 
 # data/resource/tut_text/00011-2B_TRADE.txt:105
 msgid "To do so, first hire a Caravan in one of your Markets. "
@@ -12222,9 +12268,9 @@ msgid ""
 "it. You should change the first stop, because you will want the Caravan to "
 "go from the Mine directly to the Factory. "
 msgstr ""
-"Первая остановка по умолчанию для этого каравана теперь является рынком, где "
+"Первой остановкой по умолчанию для этого каравана теперь является рынок, где "
 "вы его наняли. Вы должны изменить первую остановку, потому что вам нужно, "
-"чтобы караван выходил из шахты прямо на фабрику. "
+"чтобы караван выходил из шахты прямо на завод. "
 
 # data/resource/tut_text/00011-2B_TRADE.txt:110
 msgid ""
@@ -12244,11 +12290,10 @@ msgid ""
 "up any Finished Goods from the Factory by checking that the small Finished "
 "Goods Icon is not pressed in. "
 msgstr ""
-"Теперь вам нужно установить фабрику как вторую остановку. Нажмите кнопку "
-"«Задать» во второй строке, а затем щелкните на фабрику, где вы собираетесь "
-"обрабатывать материалы сырья. Удостоверьтесь, что караван не заберет какие-"
-"либо готовые товары с фабрики, установив не нажатой маленькую иконку на "
-"готовой продукции. "
+"Теперь вам нужно задать завод второй остановкой. Нажмите кнопку «Задать» во "
+"второй строке, а затем щелкните по заводу, где вы собираетесь обрабатывать "
+"материалы сырья. Удостоверьтесь, что караван не заберет какие-либо готовые "
+"товары с завода, установив не нажатой маленькую иконку на готовой продукции. "
 
 # data/resource/tut_text/00011-2B_TRADE.txt:118
 msgid ""
@@ -12259,8 +12304,8 @@ msgid ""
 msgstr ""
 "Поскольку завод не связан с шахтой напрямую, вам, возможно, придется "
 "установить производство там вручную, чтобы соответствовать шахте с сырьём. "
-"Сделайте это, нажав на «Изменить производство», пока производство фабрики не "
-"станет соответствовать поступающему сырью. "
+"Сделайте это, нажав на «Сменить профиль производства», пока производство "
+"завода не станет соответствовать поступающему сырью. "
 
 # data/resource/tut_text/00011-2B_TRADE.txt:121
 msgid ""
@@ -12268,9 +12313,9 @@ msgid ""
 "a trade treaty with those Kingdoms, you will be able to send your Caravans "
 "there to pick up those Raw Materials, just as you do with your Mine. "
 msgstr ""
-"Вы можете иногда видеть cырьё для продажи на иностранных рынках. Если у вас "
+"Вы можете иногда видеть сырьё для продажи на иностранных рынках. Если у вас "
 "есть торговый договор с этими королевствами, вы сможете отправить свои "
-"караваны туда, чтобы забрать эти сырьевые материалы, как и с вашим шахтами. "
+"караваны туда, чтобы забрать эти сырьевые материалы, как и с вашими шахтами. "
 
 # data/resource/tut_text/00011-2B_TRADE.txt:124
 msgid ""
@@ -12296,9 +12341,9 @@ msgid ""
 "then Clicking on the Spying option. Spies may also be hired in Inns, along "
 "with other mercenaries. "
 msgstr ""
-"Шпионов обучают, выбирая деревню, нажав на вкладку «Тренировка», и затем "
-"нажми на опцию «Шпионаж». Шпионы также могут быть наняты в гостиницах вместе "
-"с другими наемниками. "
+"Чтобы обучить шпиона, выберите деревню, нажмите на вкладку «Тренировка», а "
+"затем на опцию «Слежение». Шпионы также могут быть наняты на постоялых "
+"дворах вместе с другими наемниками. "
 
 # data/resource/tut_text/00012-SPYING.txt:8
 msgid ""
@@ -12372,10 +12417,9 @@ msgid ""
 "The default task is Sleeping. To toggle from Sleeping to Sowing Dissent, "
 "Click the Tile again. "
 msgstr ""
-"В деревне у шпиона будет только два варианта: «Спящий» или "
-"«Подстрекательство Несогласных». Задачей по умолчанию является сон. Чтобы "
-"переключиться с «Спящий» на «Подстрекательство Несогласных», снова нажмите "
-"на вкладку. "
+"В деревне у шпиона будет только два варианта: «Сон» или «Раздор». Задачей по "
+"умолчанию является сон. Чтобы переключиться с «Сон» на «Раздор», снова "
+"нажмите на вкладку. "
 
 # data/resource/tut_text/00012-SPYING.txt:36
 msgid ""
@@ -12405,10 +12449,10 @@ msgid ""
 "Independent Village's resistance to your rule, and to lower the Loyalty "
 "Level in the Villages or Buildings of other Kingdoms. "
 msgstr ""
-"«Раздор» ваш шпион будет помогать окружающим людям видеть преимущества стать "
-"частью вашей империи. Его задача – снизить сопротивление независимой деревни "
-"вашей власти и снизить уровень лояльности в деревнях или зданиях других "
-"королевств. "
+"«Раздор» – ваш шпион будет помогать окружающим людям видеть преимущества "
+"стать частью вашей империи. Его задача – снизить сопротивление независимой "
+"деревни вашей власти и снизить уровень лояльности в деревнях или зданиях "
+"других королевств. "
 
 # data/resource/tut_text/00012-SPYING.txt:46
 msgid ""
@@ -12424,8 +12468,8 @@ msgid ""
 "To infiltrate an enemy Building, such as a Mine, Factory, War Factory or "
 "Tower of Science, Right-Click on the Building with your Spy selected. "
 msgstr ""
-"Чтобы проникнуть в здание противника, такое как шахта, фабрика, военный "
-"завод или Башня Науки, щелкните правой кнопкой мыши по зданию при выбранном "
+"Чтобы проникнуть в здание противника, такое как шахта, завод, военный завод "
+"или Башня знаний, щелкните правой кнопкой мыши по зданию при выбранном "
 "шпионе. "
 
 # data/resource/tut_text/00012-SPYING.txt:50
@@ -12446,8 +12490,8 @@ msgid ""
 "Sabotage or Steal Information. He can also Sleep (which means he will "
 "function as a normal worker). "
 msgstr ""
-"Как только он окажется в здании, ваш шпион получит возможность взятку, "
-"саботаж или похищение информации. Он также может спать (что означает, что он "
+"Как только он окажется в здании, ваш шпион сможет дать взятку, устроить "
+"саботаж или похитить информацию. Он также может спать (что означает, что он "
 "будет функционировать как обычный рабочий). "
 
 # data/resource/tut_text/00012-SPYING.txt:56
@@ -12458,9 +12502,9 @@ msgid ""
 "in a Tower of Science he will slow Research. "
 msgstr ""
 "Если вы выберете саботаж, шпион сделает все возможное, чтобы замедлить "
-"производство в здании. В шахте он будет замедлять добычу сырья, на фабричной "
-"или военной фабрике он замедлит производство товаров и оружия, а в Башне "
-"науки он будет замедлять исследования. "
+"производство в здании. В шахте он будет замедлять добычу сырья, на заводе "
+"или военном заводе он замедлит производство товаров и оружия, а в Башне "
+"знаний он будет замедлять исследования. "
 
 # data/resource/tut_text/00012-SPYING.txt:59
 msgid ""
@@ -13639,7 +13683,7 @@ msgstr "Отозвать"
 
 # data/resource/help.res:146
 msgid "This immediately withdraws your troop to its home fort. "
-msgstr "Принуждает войска вернуть в свой форт. "
+msgstr "Принуждает войска вернуться в свой форт. "
 
 # data/resource/help.res:150
 msgid "This returns you to the previous menu. "
@@ -13665,7 +13709,7 @@ msgid ""
 msgstr ""
 "Позволяет нанять крестьянина из выбранной Деревни. Каждое нажатие позволяет "
 "нанять одного крестьянина. Данная функция будет недоступной после найма всех "
-"крестьян в деревни. "
+"крестьян в деревне. "
 
 # data/resource/help.res:161
 msgid "Conduct Research"

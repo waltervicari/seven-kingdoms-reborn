@@ -10,14 +10,13 @@ var motivo := ""
 var alto := float(TemaInterfaz.BOTON_ALTO)
 
 const MARCA := Vector2(22, 19)
-const LETRA_CON_FIGURA := TemaInterfaz.CHICA - 1      # más chica no: antes, sin figura
+const LETRA_CHICA := TemaInterfaz.CHICA      # la más chica de lo que dice un botón: antes crece, y va sin su figura. Lo vigila ./sk probar paneles3d
 const AIRE_DE_CARA := 10       # de una cara en una lista a lo que dice
-const ALTO := 54.0             # el de los que tienen su lugar fijo: entran dos renglones, o uno y el motivo
+const ALTO := 54.0             # el de los que tienen su lugar fijo: entran dos renglones, o tres si uno es del motivo
 const MOTIVO := 12             # la letra del motivo, en 1080
-const APRETADA := 11           # y la más chica, cuando el texto y el motivo ocupan dos renglones cada uno; y cuánto más juntos van
 const SE_LEE := 10.0           # puntos de la pantalla: con menos, un motivo no se lee
-const RENGLONES_APRETADOS := -5
-const JUNTOS_APRETADOS := -3
+const ENTRE_RENGLONES := -2
+const AIRE_DEL_ALTO := 4.0     # lo que sobra, por lo menos, de arriba a abajo
 
 const PRECIO_ABAJO := 13
 
@@ -50,7 +49,8 @@ var _figura := false           # lleva una tallada, que se ve si entra
 var _solo_texto := false
 var _fijo := false
 var _con_motivo := false
-var _apretado := false
+var _pide := 0.0               # el alto que le hace falta ahora, si es de los de lugar fijo
+var _crecio := {}              # si no entraba en alto_fijo: {texto, alto}. Con el mouse en el panel no vuelve a achicarse, aunque el motivo se vaya: lo de abajo no se corre
 var _al_tocar := Callable()
 var _al_derecho := Callable()
 var _sobre: Variant            # a quién o a qué le toca, si la clave no alcanza para saberlo
@@ -77,8 +77,8 @@ func _init() -> void:
 		v.add_child(l)
 	_precio.visible = false
 	v.add_child(_precio)
-	_texto.add_theme_constant_override("line_spacing", -2)
-	_porque.add_theme_constant_override("line_spacing", -2)
+	_texto.add_theme_constant_override("line_spacing", ENTRE_RENGLONES)
+	_porque.add_theme_constant_override("line_spacing", ENTRE_RENGLONES)
 	_marca.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_marca.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_marca.custom_minimum_size = MARCA
@@ -106,7 +106,7 @@ func _init() -> void:
 			_al_derecho.call())
 
 
-# Una palabra larga ("Alarmbereitschaft") se escribe más chica antes que partirla, y va sin su figura antes que con la letra más chica
+# Una palabra larga ("Hinausschicken") se escribe más chica antes que partirla, y va sin su figura antes que con la letra más chica
 func _achicar() -> void:
 	var entra := size.x - (_caja.offset_left - _caja.offset_right) - 1.0
 	_precio.visible = false
@@ -116,37 +116,52 @@ func _achicar() -> void:
 		if c.visible:
 			entra -= c.get_combined_minimum_size().x + separa
 	var letra := _que_letra(entra)
+	var del_precio := 0.0          # lo que ocupa abajo del texto
+	if _fijo and _extra.visible and letra[0] < LETRA_CHICA:
+		del_precio = PRECIO_ABAJO + 4.0
+		entra += _extra.get_combined_minimum_size().x + separa
+		letra = _que_letra(entra, del_precio)
+		_extra.visible = false
+		_precio.visible = true
 	if _figura:
 		var lleva := Vector2.ZERO
 		for lado: Vector2 in FigurasInterfaz.MEDIDAS.slice(0 if _fijo else 1):      # en una lista, el renglón no crece
-			if lleva == Vector2.ZERO and _que_letra(entra - lado.x - separa) == letra:
+			if lleva == Vector2.ZERO and _que_letra(entra - lado.x - separa, del_precio) == letra:
 				lleva = lado
 		if lleva == Vector2.ZERO and _fijo:      # con la letra algo más chica, y el precio al lado o abajo del texto: lo que la deje más grande
 			var mejor := 0.0
 			var con := letra
 			for abajo in ([false, true] if _extra.visible and not _con_motivo else [false]):
 				for lado: Vector2 in FigurasInterfaz.MEDIDAS + [FigurasInterfaz.CHICA]:
-					var otra := _que_letra(entra - lado.x - separa + (_extra.get_combined_minimum_size().x + separa if abajo else 0.0), PRECIO_ABAJO if abajo else 0.0)
+					var otra := _que_letra(entra - lado.x - separa + (_extra.get_combined_minimum_size().x + separa if abajo else 0.0), PRECIO_ABAJO + 4.0 if abajo else del_precio)
 					var vale: float = otra[0] + lado.x / 8.0
-					if otra[0] >= LETRA_CON_FIGURA and otra[1] == con[1] and otra[2] == con[2] and vale > mejor and _entra_entera(entra - lado.x - separa + (_extra.get_combined_minimum_size().x + separa if abajo else 0.0), otra[0]):
+					if otra[0] >= LETRA_CHICA and otra[1] == con[1] and vale > mejor and _entra_entera(entra - lado.x - separa + (_extra.get_combined_minimum_size().x + separa if abajo else 0.0), otra[0]):
 						mejor = vale
 						lleva = lado
 						letra = otra
-						_precio.visible = abajo
+						_precio.visible = abajo or del_precio > 0.0
 			if _precio.visible:
 				_extra.visible = false
 		if lleva:
 			_dibujo.custom_minimum_size = lleva
 		_dibujo.visible = lleva != Vector2.ZERO
 		_alinear(_solo_texto and not _dibujo.visible)
-	if _con_motivo and _fijo:
-		_porque.visible = letra[2]
-	_apretar(letra[1])
-	var suya: int = letra[0] if letra[1] else letra_motivo if _fijo else maxi(TemaInterfaz.CHICA, letra_motivo)
+	var suya: int = letra_motivo if _fijo else maxi(TemaInterfaz.CHICA, letra_motivo)
 	if _porque.get_theme_font_size("font_size") != suya:
 		_porque.add_theme_font_size_override("font_size", suya)
 	if _texto.get_theme_font_size("font_size") != letra[0]:
 		_texto.add_theme_font_size_override("font_size", letra[0])
+	_pide = letra[1]
+	if _fijo and letra[1] > maxf(alto_fijo, _crecio.get("alto", 0.0)):
+		_crecio = {"texto": _texto.text, "alto": letra[1]}
+	_medir()
+
+
+## En cada cuadro. libre: nadie está por tocar nada del panel, y el que había crecido vuelve a lo que le hace falta.
+func seguir(libre: bool) -> void:
+	if libre and _fijo and _crecio.get("alto", 0.0) > maxf(_pide, alto_fijo):
+		_crecio = {"texto": _texto.text, "alto": _pide}
+		_medir()
 
 
 # Si la palabra más larga entra sin partirse
@@ -157,55 +172,38 @@ func _entra_entera(ancho: float, tamano: int) -> bool:
 	return true
 
 
-# Con ese ancho para el texto: [el tamaño de la letra, si van apretados, si se lee el motivo]
+# Con ese ancho para el texto: [el tamaño de la letra, el alto que hace falta si es de los de lugar fijo]
 func _que_letra(entra: float, abajo := 0.0) -> Array:
 	var tamano := _letra
+	if entra <= 40.0:              # todavía no tiene su ancho
+		return [tamano, alto_fijo]
 	var letras := get_theme_default_font()
-	var apretado := false
-	var se_lee := _con_motivo
 	for palabra in _texto.text.split(" "):
-		while tamano > TemaInterfaz.CHICA - 4 and entra > 40.0 and letras.get_string_size(palabra, HORIZONTAL_ALIGNMENT_LEFT, -1, tamano).x > entra:
+		while tamano > TemaInterfaz.CHICA - 4 and letras.get_string_size(palabra, HORIZONTAL_ALIGNMENT_LEFT, -1, tamano).x > entra:
 			tamano -= 1
 	if _texto.text.contains("\n"):      # en una lista, cada cosa en su renglón
 		for renglon in _texto.text.split("\n"):
-			while tamano > TemaInterfaz.CHICA - 2 and entra > 40.0 and letras.get_string_size(renglon, HORIZONTAL_ALIGNMENT_LEFT, -1, tamano).x > entra:
+			while tamano > LETRA_CHICA and letras.get_string_size(renglon, HORIZONTAL_ALIGNMENT_LEFT, -1, tamano).x > entra:
 				tamano -= 1
-	if _fijo:                      # que entre en el mismo alto, con el motivo si lo hay; si no, el motivo queda en el cartel
-		var del_motivo := letras.get_multiline_string_size(_porque.text, 0, entra, letra_motivo).y if _con_motivo else 0.0
-		var usan := func(t: int) -> float: return letras.get_multiline_string_size(_texto.text, 0, entra, t).y + del_motivo + abajo
-		while tamano > TemaInterfaz.CHICA - 2 and usan.call(tamano) > alto_fijo - 6.0:
-			tamano -= 1
-		if _con_motivo:
-			se_lee = usan.call(tamano) <= alto_fijo - 2.0
-			for chica in range(letra_motivo - 1, APRETADA - 1, -1):      # que se lea en todos los idiomas, no sólo donde es corto
-				if not se_lee and _alto_apretado(entra, chica) <= alto_fijo - 2.0:
-					apretado = true
-					se_lee = true
-					tamano = chica
-	return [tamano, apretado, se_lee]
+	if not _fijo:
+		return [tamano, 0.0]
+	var del_motivo := _alto_de(_porque.text, entra, letra_motivo) if _con_motivo else 0.0
+	var usan := func(t: int) -> float: return _alto_de(_texto.text, entra, t) + del_motivo + abajo + AIRE_DEL_ALTO
+	while tamano > maxi(LETRA_CHICA, letra_motivo) and usan.call(tamano) > alto_fijo:
+		tamano -= 1
+	var pide: float = usan.call(tamano)
+	return [tamano, alto_fijo if pide <= alto_fijo else ceilf(pide) + AIRE_DEL_ALTO]
+
+
+func _alto_de(que: String, ancho: float, tamano: int) -> float:
+	var letras := get_theme_default_font()
+	var suyo := letras.get_multiline_string_size(que, HORIZONTAL_ALIGNMENT_LEFT, ancho, tamano).y
+	return suyo + (roundf(suyo / letras.get_height(tamano)) - 1.0) * ENTRE_RENGLONES
 
 
 func _alinear(al_medio: bool) -> void:
 	for l: Label in [_texto, _porque]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if al_medio else HORIZONTAL_ALIGNMENT_LEFT
-
-
-# Lo que ocupan los dos, apretados, con esa letra
-func _alto_apretado(ancho: float, tam: int) -> float:
-	var alto := float(JUNTOS_APRETADOS)
-	for que: String in [_texto.text, motivo]:
-		var suyo := get_theme_default_font().get_multiline_string_size(que, HORIZONTAL_ALIGNMENT_LEFT, ancho, tam).y
-		alto += suyo + (roundf(suyo / get_theme_default_font().get_height(tam)) - 1.0) * RENGLONES_APRETADOS
-	return alto
-
-
-func _apretar(si: bool) -> void:
-	if _apretado == si:
-		return
-	_apretado = si
-	for l: Label in [_texto, _porque]:
-		l.add_theme_constant_override("line_spacing", RENGLONES_APRETADOS if si else -2)
-	_texto.get_parent().add_theme_constant_override("separation", JUNTOS_APRETADOS if si else 0)
 
 
 func ancho_de_lo_que_dice() -> float:
@@ -214,7 +212,7 @@ func ancho_de_lo_que_dice() -> float:
 
 # Button calcula su medida con su propio texto y no pregunta: hay que decírsela
 func _medir() -> void:
-	custom_minimum_size.y = alto_fijo if _fijo else maxf(alto, _caja.get_combined_minimum_size().y + 12.0)
+	custom_minimum_size.y = maxf(alto_fijo, _crecio.get("alto", 0.0)) if _fijo else maxf(alto, _caja.get_combined_minimum_size().y + 12.0)
 
 
 func _gui_input(e: InputEvent) -> void:
@@ -299,6 +297,8 @@ func poner(d: Dictionary) -> void:
 	_caja.offset_bottom = -_caja.offset_top
 	_texto.text = d.get("texto", "")
 	_texto.visible = _texto.text != ""
+	if _texto.text and _crecio.get("texto", "") != _texto.text:
+		_crecio = {}
 	_texto.autowrap_mode = TextServer.AUTOWRAP_OFF if _texto.text.length() <= 4 else TextServer.AUTOWRAP_WORD_SMART      # un número no se parte
 	_extra.text = d.get("extra", "")
 	_extra.visible = _extra.text != ""

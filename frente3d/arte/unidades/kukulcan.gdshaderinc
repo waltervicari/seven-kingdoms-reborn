@@ -4,6 +4,7 @@
 // macizo y de ahí a 1 cuánto brilla. UV2: cuánto lo mueve el aire (0 en la raíz, 1 en la punta) y su demora. El primer hueso (aaa_luz) no mueve nada: su lugar dice
 // cuánto se enciende (x), cuánto se deshizo (y) y cuánto viento le da (z). GPL-3.0-or-later. Parte de 7k-moderno.
 #include "../normandos/huesos.gdshaderinc"
+#include "../../sombreadores/dios_contra_la_camara.gdshaderinc"
 #include "../normandos/tintes.gdshaderinc"
 #include "kukulcan_deshace.gdshaderinc"
 
@@ -20,6 +21,7 @@ varying vec3 en_reposo;
 varying vec2 pluma_de;
 
 void vertex() {
+	se_deja_ver = dios_se_deja_ver(MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	mat4 m = piel(floor(CUSTOM0 * 255.0 + 0.5), CUSTOM1, INSTANCE_CUSTOM);
 	vec4 e = hueso_mezclado(0.0, INSTANCE_CUSTOM)[3];
 	estado = vec3(e.x, e.y, clamp(-e.z, 0.0, 1.0));
@@ -44,6 +46,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (contra_la_camara(FRAGCOORD.xy)) { discard; }
 	LEJOS
 	vec4 p = LEER(propio);
 	float grano = estado.y > 0.0 ? aguanta(en_reposo) : 1.0;

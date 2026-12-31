@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bct7xhaiii81o"
+path="res://.godot/imported/mina_piezas_derrumbe.png-c83ca36a40c5aeeb8b00413c3041bf2f.image"
+
+[deps]
+
+source_file="res://arte/edificios/mina_piezas_derrumbe.png"
+dest_files=["res://.godot/imported/mina_piezas_derrumbe.png-c83ca36a40c5aeeb8b00413c3041bf2f.image"]
+
+[params]
+

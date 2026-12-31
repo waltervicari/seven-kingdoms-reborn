@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2xjopepu3w5"
-path.bptc="res://.godot/imported/edificio5_etnia10_r6.webp-cc9dbaad30648d54870b125f097d2317.bptc.ctex"
+uid="uid://bu71l7hhpiq4a"
+path="res://.godot/imported/edificio5_etnia10_r6.webp-cc9dbaad30648d54870b125f097d2317.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://arte/interfaz/edificios/edificio5_etnia10_r6.webp"
-dest_files=["res://.godot/imported/edificio5_etnia10_r6.webp-cc9dbaad30648d54870b125f097d2317.bptc.ctex"]
+dest_files=["res://.godot/imported/edificio5_etnia10_r6.webp-cc9dbaad30648d54870b125f097d2317.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=1
+compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

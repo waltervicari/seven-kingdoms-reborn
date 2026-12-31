@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_child(gente)
 	add_child(sabios)
 	add_child(trueno)
+	Luz3D.tomar($Sol)
 	var cuales: Array = Array(o.cuales.split(",", false)) if o.cuales else unidades.modelos.keys()
 	var por := "clips" if o.has("clips") else "tiempos" if o.has("tiempos") else "giros" if o.has("giros") else ""
 	if o.has("cuantos"):
@@ -104,6 +105,7 @@ func _process(delta: float) -> void:
 		if p.tropa.name == &"thor":
 			trueno.ser(puestos.find(p), p.tropa, donde, p.clip, t, p.tono)
 	trueno.subir()
+	Luz3D.alumbrar()
 	sabios.subir(delta, {})
 	for p in puestos:
 		p.tropa.subir()

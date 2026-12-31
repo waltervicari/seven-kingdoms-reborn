@@ -452,7 +452,7 @@ func ensayar() -> Array[Node3D]:
 	var r: Array[Node3D] = []
 	var ya := {}
 	for pieza: String in _obra().get("piezas", {}):
-		var clase := (_mallas_de(pieza) + [_obra().adentro.get(pieza)]).map(func(m: Mesh) -> int: return m.surface_get_format(0) if m else 0)
+		var clase := (_mallas_de(pieza) + [_obra().adentro.get(pieza)]).map(func(m: Mesh) -> Array: return range(m.get_surface_count()).map(func(k: int) -> int: return m.surface_get_format(k)) if m else [])
 		if ya.has(clase):
 			continue
 		ya[clase] = true
@@ -626,18 +626,17 @@ static func _ocupa(c: Dictionary, capas: Array, donde: Vector2, giro: float, tal
 	c.m = capas.map(func(r: Rect2) -> Vector2: return r.size * talla_ / 2.0)
 
 
-static var _plantas_bajas := {}      # malla -> [Rect2 abajo, Rect2 a la altura del techo]
-
-# La planta de una pieza en cada altura, en sus ejes. Lo que está tirado en el suelo no cuenta
+# La planta de una pieza en cada altura, en sus ejes: [abajo, a la altura del techo]. Lo que está tirado en el suelo no cuenta. Las cuentas quedan anotadas en la malla,
+# y no en una lista de acá: las de los árboles son otras en cada partida, y la lista las guardaba a todas
 static func _capas(de: Pueblo3D, pieza: String) -> Array:
 	var dos: Array = [] if pieza.begins_with("res://") else de._mallas_de(pieza)
 	return [Rect2(), Rect2()] if dos.is_empty() else _capas_de(dos[1] if dos[1] else dos[0])
 
 
 static func _capas_de(malla: Mesh) -> Array:
-	if not _plantas_bajas.has(malla):
-		_plantas_bajas[malla] = Casas.plantas(malla.get_faces(), CAPAS)
-	return _plantas_bajas[malla]
+	if not malla.has_meta("plantas"):
+		malla.set_meta("plantas", Casas.plantas(malla.get_faces(), CAPAS))
+	return malla.get_meta("plantas")
 
 
 # La planta de una casa a la altura del techo, en sus ejes
@@ -699,18 +698,14 @@ func _correr_plantas() -> void:
 		_correr(v, va if v.nodo.visible else Vector2.ZERO)
 
 
-static var _al_pies := {}        # malla -> cuánto
-
 # Lo que una planta necesita alrededor, abajo: poco una palmera, que es un tronco, y más un ciprés
 static func _al_pie(n: Node3D) -> float:
 	return al_pie(n.find_children("*", "MeshInstance3D", true, false).front().mesh) * n.scale.x
 
 
 static func al_pie(malla: Mesh) -> float:
-	if not _al_pies.has(malla):
-		var r := _capas_de(malla)[0] as Rect2
-		_al_pies[malla] = 0.35 * minf(r.size.x, r.size.y)
-	return _al_pies[malla]
+	var r := _capas_de(malla)[0] as Rect2
+	return 0.35 * minf(r.size.x, r.size.y)
 
 
 # En el 2D la bandera se dibuja siempre en el mismo lugar, y en la mitad de los pueblos cae sobre una casa o una huerta. El nodo queda ahí; adentro, el palo

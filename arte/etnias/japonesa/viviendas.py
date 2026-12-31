@@ -395,4 +395,6 @@ def bambu_mata(m):
 COSAS = {f.__name__: f for f in (huerta, mastil, santuario, farol, secadero, pino, bambu_mata)}
 
 if __name__ == "__main__":
-    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.12, h=.45, reg="insignia", cola=.10))
+    import taller  # primero: es el que deja a mano el paquete armado
+    import casas_obra
+    etnia.sacar_pueblo(D, CASAS, COSAS, ob.bandera(l=1.12, h=.45, reg="insignia", cola=.10), obras=taller.con_casas("japonesa_pueblo", casas_obra, sys.modules[__name__], J, C, ob))

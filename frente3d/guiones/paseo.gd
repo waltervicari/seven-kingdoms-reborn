@@ -27,7 +27,7 @@ func _empezar() -> void:
 	if is_queued_for_deletion():      # la partida ya lo echó (partida3d.gd): que no le deje a su cámara los límites de un mundo chico
 		return
 	_escena = get_tree().current_scene
-	DisplayServer.window_set_title("7k-moderno: paseo")
+	DisplayServer.window_set_title("7K Reborn: paseo")
 	_camara = get_viewport().get_camera_3d() as Camara3DPartida
 	if _camara:
 		_camara.con_mouse = false

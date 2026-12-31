@@ -88,10 +88,11 @@ var se_ve_hasta := A_LA_VISTA         # y a cuántos casilleros del medio de la 
 var _arreglos := 0                    # a toda velocidad, los turnos que pasaron
 var _venia_con_apuro := false
 var _salteados := 0
+var _en_partes := false
 
 
 func _ready() -> void:
-	relieve.llevar(adornos.caminos, adornos.tiras)
+	relieve.llevar(adornos.caminos, adornos.tiras, Mundos3D.actual == Mundos3D.NEVADO)
 	vegetacion = Mapa3DVegetacion.new()
 	vegetacion.name = "Vegetacion"
 	vegetacion.mapa = self
@@ -198,6 +199,17 @@ func _seguir_con_las_sombras() -> void:
 	_poner_rocas(1)
 
 
+## El primer actualizar(), en dos partes, para que entre las dos se dibuje el menú: lo largo es el suelo.
+func empezar_a_actualizar(sim: Simulacion) -> void:
+	_en_partes = true
+	actualizar(sim)
+	_en_partes = false
+
+
+func terminar_de_actualizar() -> void:
+	_lo_de_encima(true, true)
+
+
 func _rehacer(sim: Simulacion, huellas: PackedInt32Array, suelo: bool, primera: bool, apuro: bool) -> void:
 	_desde_arreglo = 0.0
 	_tarda = SE_PISA if _pisaban.all(func(q: Rect2i) -> bool: return q in quedan) else CRECE
@@ -208,6 +220,11 @@ func _rehacer(sim: Simulacion, huellas: PackedInt32Array, suelo: bool, primera: 
 		_visto[c] = sim.numero_de_foto()
 	_cambiaron(relieve.actualizar(sim.capa(Simulacion.CAPA_SUELO), sim.capa(Simulacion.CAPA_COSAS),
 			sim.capa(Simulacion.CAPA_ALTURA), huellas, vegetacion.sombras(), (DE_UNA if con_apuro else CON_APURO) if apuro else Relieve.SECTORES * Relieve.SECTORES))
+	if not _en_partes:
+		_lo_de_encima(suelo, primera)
+
+
+func _lo_de_encima(suelo: bool, primera: bool) -> void:
 	var movidos := relieve.movidos()
 	if movidos.size():
 		if suelo:

@@ -49,7 +49,7 @@
 #include <unistd.h>
 
 static enum { LIBRE, JUGANDO, MUERTA } situacion = LIBRE;
-static bool   sistema_listo, altura_exacta, hubo_final, es_cargada;
+static bool   sistema_listo, altura_exacta, hubo_final, con_vista;
 static bool   a_medias;			// la partida terminó con una orden, antes del paso: si se sigue, falta darlo
 static char   ultimo_error[600];
 
@@ -434,7 +434,7 @@ static int32_t armar_partida(const SimOpciones &o, const std::string &partida)
 
 	sys.signal_exit_flag = 0;
 	altura_exacta = hubo_final = a_medias = false;
-	es_cargada = o.modo >= SIM_CARGAR && o.modo != SIM_RED;
+	con_vista = o.modo >= SIM_CARGAR && o.modo != SIM_RED;
 	sys.is_mp_game = fue_en_red = o.modo == SIM_RED;
 	game.result.pending = game.result.player_won = game.result.player_destroyed = game.result.retire_flag = 0;
 
@@ -470,7 +470,8 @@ static int32_t armar_partida(const SimOpciones &o, const std::string &partida)
 		cmd_line.startup_mode = STARTUP_TEST_LOAD;
 		if( cargar(partida.substr(0, partida.rfind('/')+1), partida.substr(partida.rfind('/')+1)) != SIM_SIGUE )
 			return SIM_ERROR;
-		sys.set_speed(o.velocidad > 0 ? o.velocidad : config_adv.game_load_default_frame_speed, COMMAND_AUTO);
+		if( o.velocidad >= 0 )		// si no, como Sys::load_game: la que trae, y puede ser en pausa
+			sys.set_speed(o.velocidad > 0 ? o.velocidad : config_adv.game_load_default_frame_speed, COMMAND_AUTO);
 		empezar_bucle(1);
 		break;
 	case SIM_ESCENARIO:
@@ -744,6 +745,7 @@ static int32_t guardar(const char *ruta, int32_t x, int32_t y, int32_t pisar)
 		if( !entran_las_ordenes() )
 			return rechazar("la partida terminó antes de guardarla");
 		const char *falla = partida_guardar(donde, archivo, x, y);
+		con_vista = con_vista || !falla;
 		return falla ? rechazar("no se guardó \"%s\": %s", completa.c_str(), falla) : int32_t(SIM_SIGUE);
 	});
 }
@@ -790,7 +792,7 @@ static const char *que_partida(const char *ruta)
 
 static int32_t vista(int32_t *x, int32_t *y)
 {
-	if( situacion != JUGANDO || !es_cargada )
+	if( situacion != JUGANDO || !con_vista )
 		return SIM_ERROR;
 	vista_leer(x, y);
 	return SIM_SIGUE;
@@ -861,6 +863,7 @@ void leer_estado(SimEstado *e)
 	e->viento_dir = weather.wind_direct();
 	e->nieve_suelo = snow_ground_array.snow_thick;
 	e->rayo = world.lightning_signal;
+	e->truena = weather.is_lightning() != 0;
 	e->temblor = weather.is_quake() != 0;
 	e->temblor_x = e->temblor ? weather.quake_x : 0;
 	e->temblor_y = e->temblor ? weather.quake_y : 0;
@@ -1000,6 +1003,11 @@ static const int32_t *en_el_recuadro(int32_t x1, int32_t y1, int32_t x2, int32_t
 static const int32_t *la_tropa(int32_t recno, int32_t *cantidad)
 {
 	return consultar<int32_t>(cantidad, [=] { return tropa_de(recno, cantidad); });
+}
+
+static const int32_t *guaridas(int32_t *cantidad)
+{
+	return consultar<int32_t>(cantidad, [=] { return las_guaridas(cantidad); });
 }
 
 static const uint8_t *donde_construir(int32_t unidad, int32_t tipo)
@@ -1272,8 +1280,13 @@ static void red_salir()
 
 static int32_t red_velocidad(int32_t velocidad)
 {
-	if( situacion != JUGANDO || !red_viva() || velocidad < 0 || velocidad > 99 )
+	if( situacion != JUGANDO || velocidad < 0 || velocidad > 99 )
 		return SIM_ERROR;
+	if( !red_viva() )		// sin mensajes, y sin la vuelta que da set_speed(0)
+	{
+		config.frame_speed = velocidad;
+		return SIM_SIGUE;
+	}
 	return proteger([=] {
 		if( velocidad != config.frame_speed )
 			sys.set_speed(velocidad, COMMAND_PLAYER);
@@ -1291,7 +1304,7 @@ extern "C" __attribute__((visibility("default"))) const SimApi *sim_api(void)
 		puedo, ordenar, que_haria, ordenes_grabacion,
 		acciones, detalle, eventos, en_el_recuadro, donde_construir, dialogo, idioma, seguir, preparar, texto, rotulo, dibujo, manda, sonidos, hablar, onda,
 		aplicar, guardar, traspasar, guardar_sola, nombre_para_guardar, que_partida, reporte, mirar_secretos, mirando, de_paso, vista, agrupar, buscar, minimapa, salon,
-		ajustes_con_nivel, ajustes_dificultad, enciclopedia, escenarios, lecciones, paginas, leccion, pasar_pagina, dejar_leccion, la_tropa, muerta,
+		ajustes_con_nivel, ajustes_dificultad, enciclopedia, escenarios, lecciones, paginas, leccion, pasar_pagina, dejar_leccion, la_tropa, guaridas, muerta,
 		red_buscar, red_texto<red_lista>, red_crear, red_unirse, red_clave, red_atender, red_texto<red_en_la_sala>, red_elegir, red_ajustes, red_poner_ajustes, red_texto<red_dichos>,
 		red_decir, red_salir, red_texto<red_que_avisa>, [] { return int32_t(red_hay()); }, red_velocidad };
 	return &api;

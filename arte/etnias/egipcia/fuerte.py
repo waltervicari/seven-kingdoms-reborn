@@ -940,5 +940,8 @@ def bandera():
 
 
 if __name__ == "__main__":
-    taller.sacar("egipcia_fuerte", armar, (1024, 1024), 8, extras=bandera, salida=etnia.carpeta(D))
+    import fuerte_obra
+    # la bandera cae con su asta; las llamas se apagan apenas se mueve lo suyo
+    fuerte_obra.PRENDIDOS = lambda: {"bandera": (LUGARES["bandera"], True), **{n: (LUGARES[n], False) for n in ("Antorcha", "Antorcha2")}}
+    taller.sacar("egipcia_fuerte", armar, (1024, 1024), 8, extras=bandera, salida=etnia.carpeta(D), obras=taller.con_obra({"fuerte": fuerte_obra}, sys.modules[__name__], K, O, ob))
     taller.anotar("edificios/edificio5_etnia8.tscn", {k: v for k, v in LUGARES.items() if k != "bandera"})

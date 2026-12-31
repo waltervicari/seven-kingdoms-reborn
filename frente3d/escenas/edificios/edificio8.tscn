@@ -1,11 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://guiones/edificio3d.gd" id="1"]
+[ext_resource type="Script" path="res://guiones/edificio_vivo.gd" id="1"]
 [ext_resource type="PackedScene" path="res://arte/edificios/guerra.glb" id="2"]
 [ext_resource type="PackedScene" path="res://arte/edificios/guerra_lejos.glb" id="3"]
 [ext_resource type="Material" path="res://arte/normandos/llama.tres" id="4"]
 [ext_resource type="PackedScene" path="res://escenas/humo_chimenea.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://arte/edificios/banderin.glb" id="banderin"]
+[ext_resource type="Script" path="res://guiones/piezas3d.gd" id="piezas_guion"]
+[ext_resource type="Material" path="res://arte/edificios/guerra_piezas.tres" id="piezas_material"]
 
 [sub_resource type="QuadMesh" id="llama_baja"]
 material = ExtResource("4")
@@ -71,11 +73,7 @@ position = Vector3(0.984, 2.880, 0.085)
 [node name="Humo_norte" parent="Trabajando" instance=ExtResource("5")]
 position = Vector3(-0.767, 2.720, -0.573)
 
-[node name="fuego_1" type="Marker3D" parent="."]
-position = Vector3(-0.39, 1.78, 0.04)
-
-[node name="fuego_2" type="Marker3D" parent="."]
-position = Vector3(0.19, 1.0, 0.57)
-
-[node name="fuego_3" type="Marker3D" parent="."]
-position = Vector3(-0.49, 1.15, 0.62)
+[node name="Piezas" type="Node3D" parent="."]
+script = ExtResource("piezas_guion")
+datos = "res://arte/edificios/guerra_piezas"
+material = ExtResource("piezas_material")

@@ -19,7 +19,7 @@ n=$1; shift || { sed -n 2,7p "$0"; exit 1; }
 [ -f "$n/datos.py" ] || { echo "No está arte/etnias/$n. Para empezarla: construir.sh nueva $n"; exit 1; }
 if [ $# -eq 0 ]; then
 	set -- texturas pueblo
-	for f in "$n"/*.py; do q=$(basename "$f" .py); case $q in datos | pintores | viviendas | partes) ;; *) set -- "$@" "$q" ;; esac; done
+	for f in "$n"/*.py; do q=$(basename "$f" .py); case $q in datos | pintores | viviendas | partes | *_obra) ;; *) set -- "$@" "$q" ;; esac; done
 fi
 for q in "$@"; do
 	case $q in

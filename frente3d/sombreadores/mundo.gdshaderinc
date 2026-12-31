@@ -9,6 +9,7 @@ global uniform int nivel_grafico;                                        // la c
 global uniform vec4 viento;                                              // dirección xz, fuerza, tiempo libre
 global uniform float nieve;                                              // la que se juntó en el suelo, de 0 a 1: la sigue guiones/nieve3d.gd
 global uniform sampler2D mapa_nieve : filter_linear, repeat_disable;     // la capa SUELO de la simulación, un punto por casillero: ver se_junta()
+global uniform float lluvia;                                             // cuán mojado está todo, de 0 a 1: la sigue guiones/lluvia3d.gd
 
 // Hay tres terrenos, y cada partida es de uno. NEVADO o ARIDO los define guiones/mundos3d.gd al armar el sombreador; sin ninguno de los dos, es el normal.
 // Lo que es de cada uno está en estas tablas; los materiales del suelo son otras texturas, en el mismo orden
@@ -120,5 +121,22 @@ float donde_nieva(vec2 p, float sur, float reparo) {
 // Si ahí se junta, de 0 a 1: es el bit 7 de la capa. Los otros no llegan a 40, así que entre dos casilleros se puede promediar y separar después: en el
 // borde vale 0, y el paso queda todo del lado donde sí
 float se_junta(vec2 um) { return smoothstep(0.31, 0.49, textureLod(mapa_nieve, um, 0.0).r); }
+// Todo el campo se enfría cuando hay nieve, se junte ahí o no: el pasto queda pajizo y apagado, y no verde de verano hasta el filo de lo blanco. "frio", de 0 a 1
+vec3 invernar(vec3 c, float frio) { return mix(c, mix(dot(c, vec3(0.3, 0.6, 0.1)) * vec3(1.15, 1.02, 0.70), NIEVE, 0.08), 0.66 * frio); }
+// Y antes de la capa, una escarcha fina, que llega bastante más lejos que ella y se pierde de a poco. También donde no se junta: en la costa hay menos
+float escarcha(float deja, float donde) { return smoothstep(0.62, -0.06, donde - nieve * max(deja, 0.40) * TAPA) * min(nieve * 3.0, 1.0); }
+// Para dónde está el sol, en el suelo: las dos luces lo tienen del mismo lado (guiones/luz3d.gd). Con eso, lo que sube y lo que baja se sombrea de una lectura
+const vec2 AL_SOL = vec2(-0.883, 0.469);
+// La nieve como la dejó el viento: lomos largos, cruzados a él, y encima otros más chicos. Quietos: cambian con el lugar y con nada más. x: cuánto mira al sol,
+// de -1 a 1; y: 0 en lo hondo, 1 arriba. "masa": la de masas(), que los tuerce y los borra de a ratos: parejos eran un campo arado
+vec2 ondas(vec2 p, vec2 masa) {
+	const mat2 GIRO = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
+	const vec2 GRANDE = vec2(0.030, 0.105), CHICA = vec2(0.095, 0.330);
+	vec2 q = GIRO * p + vec2(0.0, masa.x * 5.0), e = GIRO * AL_SOL * 0.24;
+	float a = textureLod(mapa_ruido, q * GRANDE, 0.0).w, b = textureLod(mapa_ruido, (q + e) * GRANDE, 0.0).w;
+	float c = textureLod(mapa_ruido, q * CHICA + 0.41, 0.0).w, d = textureLod(mapa_ruido, (q + e) * CHICA + 0.41, 0.0).w;
+	return vec2(clamp((a - b) * 10.0 + (c - d) * 4.3 * smoothstep(0.15, 0.65, masa.y), -1.0, 1.0), a * 0.65 + c * 0.35);
+}
 // Cuánta hay, 0 a 1. "deja": lo de se_junta()
 float capa_de_nieve(float deja, float donde) { return smoothstep(ORILLA.x, ORILLA.y, nieve * deja * TAPA - donde) * min(nieve * 6.0, 1.0) * deja; }
+#include "suelo_ciudad.gdshaderinc"      // acá y no en terreno.gdshader: mundos3d.gd define el terreno delante de cada #include de un sombreador, y dos veces no compila

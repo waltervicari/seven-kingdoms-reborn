@@ -3,6 +3,7 @@
 // CUSTOM2: rojo, el tono de esa pluma; verde, cuánto cielo ve; azul, qué tan suelta está. «propio»: rojo, cuánto arde; verde, cuánta luz deja pasar; azul, el recorte. orm: el azul no es
 // metal, es cuánto tornasol. INSTANCE_CUSTOM.w: cuánto se fue. GPL-3.0-or-later. Parte de 7k-moderno.
 #include "../normandos/huesos.gdshaderinc"
+#include "../../sombreadores/dios_contra_la_camara.gdshaderinc"
 #include "../normandos/tintes.gdshaderinc"
 #include "../../sombreadores/ruido_fuego.gdshaderinc"
 
@@ -20,6 +21,7 @@ varying float tornasol;
 varying vec3 brillo;                 // de qué color devuelve la luz
 
 void vertex() {
+	se_deja_ver = dios_se_deja_ver(MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	quieto = VERTEX;
 	de_la_pluma = CUSTOM2.rgb;
 	// lo suelto tiembla con el aire: cada pluma a su tiempo. Es poco: lo grande lo mueven los huesos
@@ -43,6 +45,7 @@ vec3 lumbre(float k) {
 }
 
 void fragment() {
+	if (contra_la_camara(FRAGCOORD.xy)) { discard; }
 	vec4 c = texture(suyo_color, UV, -0.5);
 	vec3 orm = texture(suyo_orm, UV).rgb;
 	vec3 p = texture(propio, UV, -0.5).rgb;

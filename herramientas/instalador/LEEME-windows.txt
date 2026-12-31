@@ -3,13 +3,13 @@ Seven Kingdoms: Ancient Adversaries Reborn - versión @VERSION@
 ES  Abrir: menú Inicio, Seven Kingdoms Ancient Adversaries Reborn. F11: pantalla completa. Sacarlo: Configuración, Aplicaciones.
     Hace falta Windows 10 u 11 de 64 bits y una placa de video con Vulkan. Las partidas guardadas están en %APPDATA%\7kfans.com\7kaa y no se borran al desinstalar.
     Música: la original tiene otra licencia. Si no vino, copiá su carpeta MUSIC adentro de la de las partidas, y suena.
-    En Windows todavía no se puede jugar en red.
+    Jugar en red, también con PC con Linux: todos con esta misma versión. La primera vez, Windows pregunta si deja pasar al juego por el cortafuegos: hay que permitirlo en redes privadas.
 DE  Starten: Startmenü, Seven Kingdoms Ancient Adversaries Reborn. F11: Vollbild. Entfernen: Einstellungen, Apps.
     Benötigt Windows 10 oder 11 (64 Bit) und eine Grafikkarte mit Vulkan. Spielstände: %APPDATA%\7kfans.com\7kaa; sie bleiben beim Entfernen erhalten.
-    Netzwerkspiele gibt es unter Windows noch nicht.
+    Netzwerkspiel, auch mit Linux-PCs: alle mit derselben Version. Beim ersten Mal fragt die Windows-Firewall nach: für private Netzwerke zulassen.
 EN  Run: Start menu, Seven Kingdoms Ancient Adversaries Reborn. F11: full screen. Remove: Settings, Apps.
     Needs 64-bit Windows 10 or 11 and a graphics card with Vulkan. Saved games: %APPDATA%\7kfans.com\7kaa; uninstalling keeps them.
-    Network games are not available on Windows yet.
+    Network games, also with Linux PCs: everyone needs this same version. The first time, Windows Firewall asks about the game: allow it on private networks.
 
 Licencias / Licenses: licencias\. Código fuente / Source code: licencias\codigo-fuente.tar.xz
 Seven Kingdoms es marca de Enlight Software. Este programa no es de Enlight ni tiene su respaldo.

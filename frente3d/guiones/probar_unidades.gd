@@ -27,7 +27,51 @@ func _init(partida: Partida3D, avisa: Callable) -> void:
 
 
 func correr() -> Dictionary:
-	return {"modelos": _modelos(), "alcanzan": _alcanzan(), "charcos": _charcos(), "partida": _partida(int(p.argumentos.get("pasos", "300"))), "mouse": _con_el_mouse(), "casas_de": _por_modelo()}
+	if p.argumentos.has("genio"):
+		return _genio()
+	return {"modelos": _modelos(), "alcanzan": _alcanzan(), "charcos": _charcos(), "partida": _partida(int(p.argumentos.get("pasos", "300"))), "mouse": _con_el_mouse(), "casas_de": _por_modelo(),
+			"caidos": load("res://guiones/probar_caidos.gd").new(p, falla).correr()}
+
+
+# PODER_HUMO.SAV, de pruebas/unidades/dioses_humo.cpp: el genio usa su poder con gente de tres reinos cerca. A la del jugador no la toca, ni a la de un reino en
+# guerra al que se mandó no atacar: ésos no llevan marca. Los demás ajenos, sí los de adentro y no los de afuera; el que está justo en el borde y caminando, según
+# en qué casillero lo cuenten las reglas, así que a ése no se lo mira
+func _genio() -> Dictionary:
+	var genio := p.entidades.del_humo.genio
+	for k in 200:
+		p._paso()
+		p._mostrar_foto(1.0 / 30.0)
+		p.dibujar(1.0 / 30.0, 1.0)
+		if p.sim.asustadas():
+			break
+	if genio._poderes.is_empty() or genio._poderes[-1].a.is_empty():
+		falla.call("el genio no usó su poder, o no asustó a nadie")
+		return {}
+	var marcados: Array = genio._poderes[-1].a
+	var r := {"marcados": marcados.size(), "adentro": 0, "perdonados": 0, "propios": 0}
+	var ataca := {}
+	for i in range(0, p.sim.reinos().size(), Simulacion.REINO_CAMPOS):
+		var de := p.sim.reinos()[i + Simulacion.REINO_RECNO]
+		for a in p.sim.acciones("r", PackedInt32Array([de])).size() / Simulacion.ACCION_CAMPOS:
+			var fila := p.sim.acciones("r", PackedInt32Array([de])).slice(a * Simulacion.ACCION_CAMPOS)
+			if fila[Simulacion.ACCION_ORDEN] == Simulacion.ORDEN_ATACABLE:
+				ataca[de] = fila[Simulacion.ACCION_DATO2] == 0      # lo que ofrece es cambiarlo
+	var u := p.sim.unidades()
+	for i in range(0, u.size(), Simulacion.UNIDAD_CAMPOS):
+		if u[i + Simulacion.UNIDAD_CLASE] != 72:
+			continue
+		var de := u[i + Simulacion.UNIDAD_REINO]
+		var d: Vector2 = Vector2(Entidades3D.mundo(u[i + Simulacion.UNIDAD_X]), Entidades3D.mundo(u[i + Simulacion.UNIDAD_Y])) - genio._poderes[-1].medio
+		var esta: bool = u[i + Simulacion.UNIDAD_ID] in marcados
+		var adentro := PoderGenio.alcanza(Vector2i(d.round())) and [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].all(func(q: Vector2i) -> bool: return PoderGenio.alcanza(Vector2i(d.round()) + q))
+		var toca: bool = not u[i + Simulacion.UNIDAD_PROPIA] and ataca.get(de, true)
+		if esta and (not toca or d.length() > 6.5) or toca and adentro and not esta:
+			falla.call("el genio %s a uno del reino %d que está a %s" % ["marca" if esta else "no marca", de, d])
+		if adentro:
+			r["propios" if u[i + Simulacion.UNIDAD_PROPIA] else "adentro" if toca else "perdonados"] += 1
+	if not r.adentro or not r.perdonados or not r.propios:
+		falla.call("en la partida del genio no hay de los tres adentro: %s" % r)
+	return {"genio": r}
 
 
 # ---------- los modelos
@@ -241,13 +285,24 @@ func _partida(pasos: int) -> Dictionary:
 			falla.call("la unidad %d se llama «%s» en el juego, y en unidades.gd «%s»" % [tipo, es, Unidades.NOMBRES[tipo]])
 	var de_alguien := []                # un retrato con el nombre mal escrito no se vería nunca
 	for tipo in range(1, 45):
-		for rango in 3:
-			de_alguien.append(RetratosInterfaz.nombre(tipo, rango) + ".webp")
+		for cargo in RetratosInterfaz.CARGOS.size():
+			de_alguien.append(RetratosInterfaz.nombre(tipo, cargo) + ".webp")
 	for archivo in ResourceLoader.list_directory(RetratosInterfaz.CARPETA):
 		if archivo.get_extension() == "webp":
 			var t: Texture2D = load(RetratosInterfaz.CARPETA + archivo)
 			if archivo not in de_alguien or t.get_width() * 38 != t.get_height() * 46:
 				falla.call("el retrato %s no es de nadie o no tiene la proporción de los íconos, 46 x 38" % archivo)
+	# Los seres vivos respiran; las armas y los barcos, no
+	for tipo in range(1, 45):
+		for cargo in (1 if Unidades.NOMBRES.has(tipo) else RetratosInterfaz.CARGOS.size()):
+			var vive := not (tipo in range(9, 18) or tipo == 44)
+			if not Unidades.NOMBRES.has(tipo) and not RetratosInterfaz.de(tipo, cargo):      # la gente, una por cargo: si falta una, el panel mostraría la de 1997
+				falla.call("%s no tiene su retrato" % RetratosInterfaz.nombre(tipo, cargo))
+			if RetratosInterfaz.de(tipo, cargo) and vive != (RetratosInterfaz.vivo(tipo, cargo) != ""):
+				falla.call("%s %s" % [RetratosInterfaz.nombre(tipo, cargo), "no tiene su retrato vivo: arte/interfaz/retratos/vivos.py" if vive else "no respira, y tiene un video"])
+	for archivo in ResourceLoader.list_directory(RetratosInterfaz.VIVOS):
+		if archivo.ends_with(".ogv") and archivo.replace(".ogv", ".webp") not in de_alguien:
+			falla.call("el retrato vivo %s no es de nadie" % archivo)
 	var sin_foto := []                  # no es un error: mientras, se ve la del que es igual para todos. Se arregla con arte/laminas/construir.sh botones
 	for archivo in ResourceLoader.list_directory(Entidades3D.EDIFICIOS):
 		var clave := archivo.trim_suffix(".tscn")
@@ -353,11 +408,11 @@ func _por_modelo() -> Dictionary:
 			e.escenas[general] = EJEMPLO
 			for otra: int in caso[1]:
 				e.escenas.erase("%s_%d" % [general, otra])
-			e._fichas.clear()
+			e.olvidar_fichas()
 			if e.ficha(caso[0], modelo).clave != general:
 				falla.call("%s de modelo %d: sin escena propia no usa la de todas" % [general, modelo])
 			e.escenas["%s_%d" % [general, modelo]] = EJEMPLO
-			e._fichas.clear()
+			e.olvidar_fichas()
 			for otra: int in caso[1]:
 				if e.ficha(caso[0], otra).clave != ("%s_%d" % [general, otra] if otra == modelo else general):
 					falla.call("%s de modelo %d se ve con %s" % [general, otra, e.ficha(caso[0], otra).clave])
@@ -366,9 +421,12 @@ func _por_modelo() -> Dictionary:
 	for caso: Array in [[GUARIDA, range(GUARIDAS[0], GUARIDAS[1] + 1)], [SEDE, range(1, 11)]]:
 		for modelo: int in caso[1]:
 			e.escenas["edificio%d_%d" % [caso[0], modelo]] = EJEMPLO
-	e._fichas.clear()
+	e.olvidar_fichas()
+	var de_fondo: bool = e.de_fondo
+	e.de_fondo = false                   # acá no pasan cuadros: las que se leen de fondo no llegarían nunca
 	p.sim.foto()
 	e.foto(p.sim)
+	e.de_fondo = de_fondo
 	var f := p.sim.edificios()
 	for i in range(0, f.size(), Simulacion.EDIFICIO_CAMPOS):
 		var tipo := f[i + Simulacion.EDIFICIO_TIPO]

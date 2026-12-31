@@ -4,12 +4,12 @@ msgctxt	msgid	español	alemán	dónde se ve
 	Click to cut the link.	Clic para cortar el enlace.	Klicke, um die Verbindung zu trennen.	cartel junto al mouse sobre la línea entre un pueblo y un edificio
 	Click to restore the link.	Clic para volver a unirlos.	Klicke, um die Verbindung wiederherzustellen.	ídem
 	The other side has cut it.	El otro lado lo cortó.	Die andere Seite hat sie getrennt.	ídem
-	Right-click to send a peasant to work there.	Clic derecho para mandar a un campesino a trabajar ahí.	Rechtsklick, um einen Bauern zum Arbeiten dorthin zu schicken.	ídem
-	Right-click to move the selected worker to that village.	Clic derecho para que el trabajador elegido se mude a ese pueblo.	Rechtsklick, damit der gewählte Arbeiter in dieses Dorf zieht.	ídem
+	Right-click to send a peasant to work there.	Clic derecho para enviar a un campesino a trabajar ahí.	Rechtsklick, um einen Bauern zum Arbeiten dorthin zu schicken.	ídem
+	Right-click to move the selected worker to that village.	Clic derecho para que el trabajador seleccionado se mude a ese pueblo.	Rechtsklick, damit der ausgewählte Arbeiter in dieses Dorf zieht.	ídem
 	The current game will be lost unless you save it first. Continue?	Si no la guardaste, perderás la partida en curso. ¿Continuar?	Das laufende Spiel geht verloren, wenn du es nicht gespeichert hast. Fortfahren?	pregunta del menú 3D al cargar o empezar otra, 500 px, varios renglones
 	Do you really want to sell this building?	¿Seguro que quieres vender este edificio?	Willst du dieses Gebäude wirklich verkaufen?	ídem, al vender
 	Do you really want to destroy this building?	¿Seguro que quieres destruir este edificio?	Willst du dieses Gebäude wirklich zerstören?	ídem, al destruir uno que nadie compra
-	Do you really want to disband the selected units?	¿Seguro que quieres licenciar a las unidades elegidas?	Willst du die gewählten Einheiten wirklich entlassen?	ídem, al licenciar
+	Do you really want to disband the selected units?	¿Seguro que quieres licenciar a las unidades seleccionadas?	Willst du die ausgewählten Einheiten wirklich entlassen?	ídem, al licenciar
 Stop	Remove	Quitar	Entfernen	botón que borra una parada de una caravana o un barco, 100 px
 	Your Kingdom Has No King!	¡Tu reino se quedó sin rey!	Dein Königreich hat keinen König!	aviso grande arriba al centro cuando muere el rey, 530 px
-	Select who will inherit the crown and click \"Succeed to the Crown\". If he is inside a building or a ship, send him out first.	Elige a quien heredará la corona y haz clic en «Heredar la corona». Si está dentro de un edificio o un barco, hazlo salir primero.	Wähle aus, wer die Krone erben soll, und klicke auf „Zum König krönen“. Ist er in einem Gebäude oder auf einem Schiff, schicke ihn zuerst hinaus.	ídem, varios renglones; debajo, un botón por cada candidato
+	Select who will inherit the crown and click \"Succeed to the Crown\". If he is inside a building or a ship, send him out first.	Elige a quien heredará la corona y haz clic en "Heredar la corona". Si está dentro de un edificio o un barco, hazlo salir primero.	Wähle aus, wer die Krone erben soll, und klicke auf "Zum König krönen". Ist er in einem Gebäude oder auf einem Schiff, schicke ihn zuerst hinaus.	ídem, varios renglones; debajo, un botón por cada candidato

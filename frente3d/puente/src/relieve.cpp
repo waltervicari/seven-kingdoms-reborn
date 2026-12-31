@@ -23,6 +23,7 @@ using namespace godot;
 static const float NIVEL_AGUA = -0.35f, ESCALON = 1.2f;		// las medidas de la propuesta
 static const float SURCOS = 0.50f;							// de lomo a lomo en un campo arado
 static const float SIN_AGUA = 0.08f;							// canal "mojado" de la tierra común; ver terreno.gdshader
+static const float SECO_ANDADO = 0.95f;						// por donde más se anda en una ciudad, cuánto de eso se seca: menos que el paso de una rampa
 static const float LOMA = 0.95f;							// lo que sube el llano entre la costa y el pie de una meseta
 
 typedef std::chrono::steady_clock Reloj;
@@ -30,11 +31,12 @@ static double ms_desde(Reloj::time_point t) {
 	return std::chrono::duration<double, std::milli>(Reloj::now() - t).count();
 }
 
-// Reparte trabajos entre cuatro hilos como mucho: es una PC compartida y son unos milisegundos. por_hilo: desde cuántos vale
-// la pena abrir otro; un sector de mapas ya son 1 o 2 ms
+// Reparte trabajos entre cuatro hilos como mucho: es una PC compartida y son unos milisegundos. Con más de MUCHOS, entre ocho: son
+// décimas de segundo. Es el mapa entero al empezar, y también jugando, si de una vez cambian tantos. por_hilo: desde cuántos vale la pena abrir otro; un sector de mapas ya son 1 o 2 ms
+static const int MUCHOS = 400;		// el mapa son 625 sectores
 template <class F>
 static void repartir(int cuantos, F tarea, int por_hilo = 4) {
-	int hilos = std::min({ 4, (int)std::thread::hardware_concurrency(), cuantos / por_hilo });
+	int hilos = std::min({ cuantos > MUCHOS ? 8 : 4, (int)std::thread::hardware_concurrency(), cuantos / por_hilo });
 	if (hilos < 2) {
 		for (int i = 0; i < cuantos; i++) {
 			tarea(i);
@@ -474,7 +476,7 @@ void Relieve::poner_huellas(const PackedInt32Array &lista) {
 	huellas.swap(nuevas);
 	if (otras || otro_terreno) {
 		if (con_caminos) {
-			trazar_sendas();
+			trazar_sendas(nuevas);
 		}
 		if (con_tiras) {
 			arar();
@@ -535,8 +537,10 @@ static void a_la_reja(std::vector<float> &v) {
 	}
 }
 
+static const int ALREDEDOR = 5;		// hasta cuántos casilleros afuera de los dos lugares se busca por dónde ir
+
 bool Relieve::buscar_camino(const Huella &de, const Huella &a, Senda &s) const {
-	const int M = 5, x1 = std::max(std::min(de.x1, a.x1) - M, 0), z1 = std::max(std::min(de.z1, a.z1) - M, 0);
+	const int M = ALREDEDOR, x1 = std::max(std::min(de.x1, a.x1) - M, 0), z1 = std::max(std::min(de.z1, a.z1) - M, 0);
 	const int x2 = std::min(std::max(de.x2, a.x2) + M, LADO - 1), z2 = std::min(std::max(de.z2, a.z2) + M, LADO - 1);
 	const int W = x2 - x1 + 1, H = z2 - z1 + 1;
 	const Ruido &ruido = Ruido::tabla();
@@ -675,7 +679,8 @@ bool Relieve::buscar_camino(const Huella &de, const Huella &a, Senda &s) const {
 	return true;
 }
 
-void Relieve::trazar_sendas() {
+// habia: las huellas de la vez anterior
+void Relieve::trazar_sendas(const std::vector<Huella> &habia) {
 	const float LEJOS = 17.f;
 	auto separa = [](const Huella &a, const Huella &b) {
 		const float x = std::max(std::max(a.x1 - b.x2, b.x1 - a.x2), 0), z = std::max(std::max(a.z1 - b.z2, b.z1 - a.z2), 0);
@@ -716,6 +721,20 @@ void Relieve::trazar_sendas() {
 		}
 		return s.uso > 0 || !otro_terreno;
 	};
+	// Donde no había por dónde pasar se vuelve a buscar cuando ahí cerca se fue algo: una obra que empieza encima de una ruina no tiene salida hasta que la ruina
+	// se termina de ir, y se quedaba sin camino para siempre
+	std::vector<Huella> se_fueron;
+	for (const Huella &h : habia) {
+		if (std::find(huellas.begin(), huellas.end(), h) == huellas.end()) {
+			se_fueron.push_back(h);
+		}
+	}
+	auto se_abrio = [&](const Huella &a, const Huella &b) {
+		return std::any_of(se_fueron.begin(), se_fueron.end(), [&](const Huella &h) {
+			return h.x2 >= std::min(a.x1, b.x1) - ALREDEDOR && h.x1 <= std::max(a.x2, b.x2) + ALREDEDOR && h.z2 >= std::min(a.z1, b.z1) - ALREDEDOR
+					&& h.z1 <= std::max(a.z2, b.z2) + ALREDEDOR;
+		});
+	};
 	std::vector<Senda> nuevas;
 	std::map<std::array<int, 8>, Senda> quedan;
 	for (size_t i = 0; i < huellas.size(); i++) {
@@ -735,7 +754,7 @@ void Relieve::trazar_sendas() {
 			const std::array<int, 8> cual = { a.x1, a.z1, a.x2, a.z2, b.x1, b.z1, b.x2, b.z2 };
 			auto ya = caminos.find(cual);
 			Senda s;
-			if (ya != caminos.end() && sigue(ya->second, a, b)) {
+			if (ya != caminos.end() && sigue(ya->second, a, b) && (ya->second.uso > 0 || !se_abrio(a, b))) {
 				s = ya->second;
 			} else if (buscar_camino(a, b, s)) {
 				s.uso = mezclar(1.f, 0.72f, tope(d / LEJOS, 0, 1));
@@ -1378,6 +1397,56 @@ float Relieve::a_huella(float x, float z, const std::vector<const Huella *> &cua
 	return d;
 }
 
+// El suelo de una ciudad en un punto. pisado: cuánta tierra hay a la vista. Contra las paredes, toda; en los huecos, a manchones, con pasto ralo; y para
+// afuera se pierde en dos casilleros largos. andado: por dónde se pasa siempre, que es más claro y más seco: la calle que queda a mitad de camino entre dos
+// construcciones, las veredas entre las casas de un pueblo, y los caminos que ya había de puerta a puerta ("senda", de 0 a 1), que acá se perdían en el barro.
+// Todo sale de lo que hay a menos de 3 casilleros: es lo que marcar() manda a rehacer alrededor de algo nuevo
+void Relieve::pisar(float x, float z, const std::vector<const Huella *> &cerca, float senda, float &pisado, float &andado) const {
+	const Ruido &ruido = Ruido::tabla();
+	const float ancho = ruido(x, z, 15, 153), medio = ruido(x, z, 40, 155), fino = ruido(x, z, 58, 154);
+	const float a = x + 0.55f * ruido(x, z, 22, 151), b = z + 0.55f * ruido(x, z, 22, 152);
+	float d1 = 9, d2 = 9;		// a la más cercana, y a la que le sigue
+	bool pueblo = false;
+	for (const Huella *h : cerca) {
+		const float d = caja(a, b, h->x1, h->x2 + 1, h->z1, h->z2 + 1);
+		if (d < d1) {
+			d2 = d1;
+			d1 = d;
+			pueblo = h->clase == PUEBLO;
+		} else if (d < d2) {
+			d2 = d;
+		}
+	}
+	const float hasta = suave(2.9f, 2.2f, d1);
+	const float calle = suave(0.40f, 0.10f, (d2 - d1) * 0.5f + 0.34f * medio) * suave(1.6f, 0.9f, d1);
+	const float vereda = pueblo ? suave(0.20f, 0.05f, fabsf(ruido(x, z, 24, 156))) * suave(0.5f, -0.2f, d1) : 0;
+	andado = std::max(std::max(calle, vereda), senda * suave(2.6f, 1.2f, d1)) * hasta;
+	const float pared = suave(0.46f, -0.10f, d1 + 0.40f * ancho + 0.45f * medio + 0.25f * fino) * tope(0.46f + 1.25f * medio + 0.5f * fino, 0.10f, 0.92f);
+	const float ralo = suave(2.5f, 0.1f, d1 + 0.9f * ancho + 0.5f * medio) * tope(0.27f + 1.05f * medio + 0.45f * fino, 0.f, 0.75f);
+	const float adentro_ = pueblo ? tope(0.85f + 0.6f * medio, 0.45f, 1) : 1;		// entre las casas también hay verde
+	pisado = std::max(std::max(pared * adentro_, ralo), 0.94f * andado) * hasta;
+}
+
+// En el nevado, la nieve que el viento arrima al pie de un edificio, de 0 a 1: tapa la tierra pisada y hace un lomo. De a tramos, y nunca por donde se pasa.
+// En un pueblo no: sus casas no llenan la huella, y la de ellas la pone nevar(), en edificio.gdshaderinc
+float Relieve::arrimada(float x, float z, const std::vector<const Huella *> &cerca, float andado) const {
+	float d = 9;
+	bool pueblo = false;
+	for (const Huella *h : cerca) {
+		const float e = caja(x, z, h->x1, h->x2 + 1, h->z1, h->z2 + 1);
+		if (e < d) {
+			d = e;
+			pueblo = h->clase == PUEBLO || h->clase == DE_YESO;
+		}
+	}
+	if (pueblo || d > 1.2f) {
+		return 0;
+	}
+	const Ruido &ruido = Ruido::tabla();
+	const float tramo = ruido(x, z, 26, 157), medio = ruido(x, z, 40, 155), fino = ruido(x, z, 58, 154);
+	return suave(0.62f, 0.20f, d - 0.36f * tramo - 0.12f * medio + 0.10f * fino) * suave(-0.60f, -0.15f, tramo + 0.4f * medio) * (1 - suave(0.15f, 0.55f, andado));
+}
+
 std::vector<const Relieve::Huella *> Relieve::huellas_cerca(float x1, float z1, float x2, float z2, float m) const {
 	std::vector<const Huella *> r;
 	for (const Huella &h : huellas) {
@@ -1607,7 +1676,7 @@ void Relieve::hacer_mapas(int sector) {
 	// pasto alto, las matas, los lomos arados y las huellas de carro. No mueve la malla, que es la que pisan las unidades: sólo se nota en la luz
 	const int A = 3, L = M + 2 * A;
 	struct Previo {
-		float dh, pisado, ds, uso, surco, gastado, crecido, manto, campo, lomo;
+		float dh, pisado, andado, arrimo, ds, uso, surco, gastado, crecido, manto, campo, lomo;
 		int cultivo;
 	};
 	std::vector<Previo> previo(L * L);
@@ -1641,13 +1710,9 @@ void Relieve::hacer_mapas(int sector) {
 			Previo &v = previo[j * L + i];
 			// alrededor de lo construido la tierra está pisada, y se pierde en el pasto de a poco, sin dibujar un cuadrado
 			v.dh = 9;
-			v.pisado = 0;
+			v.pisado = v.andado = v.arrimo = 0;
 			if (!cerca.empty()) {
 				v.dh = a_huella(x, z, cerca);
-				if (v.dh < 3) {
-					const float d = a_huella(x + 0.55f * ruido(x, z, 22, 151), z + 0.55f * ruido(x, z, 22, 152), cerca);
-					v.pisado = suave(0.95f, 0.10f, d + 0.75f * ruido(x, z, 15, 153) + 0.34f * ruido(x, z, 58, 154));
-				}
 			}
 			// donde asoma un mineral, la tierra está a la vista y no lo tapa el pasto alto
 			float despejado = 1;
@@ -1678,6 +1743,16 @@ void Relieve::hacer_mapas(int sector) {
 			}
 			v.surco = v.uso * suave(0.17f, 0.04f, a_pie ? 0.8f * v.ds : fabsf(v.ds - 0.21f));
 			v.gastado = v.ds < 1.4f ? v.uso * suave(a_pie ? 0.45f : 0.75f, 0.10f, v.ds + 0.18f * ruido(x, z, 70, 98)) : 0;
+
+			if (v.dh < 3) {
+				float pisado;
+				pisar(x, z, cerca, v.uso * suave(0.55f, 0.12f, v.ds + 0.20f * ruido(x, z, 70, 98)), pisado, v.andado);
+				if (con_nieve) {
+					v.arrimo = arrimada(x, z, cerca, v.andado);
+					pisado *= 1 - v.arrimo;
+				}
+				v.pisado = std::max(v.pisado, pisado);
+			}
 
 			v.campo = v.lomo = 0;
 			v.cultivo = 0;
@@ -1712,7 +1787,7 @@ void Relieve::hacer_mapas(int sector) {
 			v.crecido = mezclar(v.crecido, v.cultivo == 1 ? 0.50f : 0.f, v.campo);
 			const float libre = (1 - v.pisado) * suave(0.2f, 0.6f, v.ds) * suave(-0.25f, -0.9f, m) * (1 - v.campo);
 			v.manto = 0.30f * v.crecido + (libre > 0 ? (0.055f + 0.05f * v.crecido) * ruido(x, z, 88, 84) * libre : 0) - 0.055f * v.surco
-					+ v.campo * (v.cultivo == 1 ? 0.016f : v.cultivo == 0 ? 0.050f : 0.036f) * v.lomo;
+					+ v.campo * (v.cultivo == 1 ? 0.016f : v.cultivo == 0 ? 0.050f : 0.036f) * v.lomo + 0.16f * v.arrimo;
 		}
 	}
 
@@ -1776,7 +1851,7 @@ void Relieve::hacer_mapas(int sector) {
 			float seco = 0.36f + (0.62f * ruido(x, z, 7, 55) + 0.16f * ruido(x, z, 24, 56)) * 0.55f + (campo(claro, ax, az) - 0.45f) * 0.60f;
 			seco += 0.34f * (crecido - 0.35f) - 0.30f * suave(2.6f, 0.3f, -m) * (1 - 0.6f * mar_abierto);		// cerca del agua, más verde
 			seco = tope(seco + 0.20f * meseta, 0, 1);
-			seco = tope(seco + 0.22f * suave(1.8f, 0.3f, dh) + 0.25f * suave(0.75f, 0.3f, ds) * uso, 0, 1);		// lo pisoteado amarillea
+			seco = tope(seco + 0.34f * suave(2.7f, 0.5f, dh) + 0.25f * suave(0.75f, 0.3f, ds) * uso, 0, 1);		// lo pisoteado amarillea
 			seco = mezclar(seco, v.cultivo == 1 ? 1.f : 0.f, v.campo);
 
 			float roca = 0, al_pie = 0, meseta_pelada = 0;
@@ -1803,7 +1878,7 @@ void Relieve::hacer_mapas(int sector) {
 
 			float luz = tope(1 - 1.5f * std::max(media[j * M + i] - h, 0.f), 0.35f, 1) * (1 - 0.16f * suave(0, 0.9f, sombra));		// la sombra de las copas ya la da el sol: acá, apenas
 			luz *= 1 - 0.55f * suave(2.3f, 0.55f, b) * suave(0.05f, 0.30f, b) * (1 - suave(0.1f, 0.6f, r)) * (1 - l);
-			luz *= mezclar(0.66f, 1, suave(-0.15f, 0.55f, dh));
+			luz *= mezclar(mezclar(0.66f, 0.88f, v.arrimo), 1, suave(-0.15f, 0.55f, dh));
 			luz *= 1 - v.campo * (v.cultivo == 1 ? 0.25f : 0.50f) * (1 - v.lomo);
 			const Previo *w = &v;		// al pie de lo alto y en el fondo de un surco llega menos cielo
 			// el borde del pasto alto es otra cosa: un declive tendido, y no tan hondo como un surco
@@ -1822,7 +1897,7 @@ void Relieve::hacer_mapas(int sector) {
 			float mojado = 0;
 			if (pisado + surco + gastado > 0) {
 				const float bajo = suave(0.004f, 0.035f, media[j * M + i] - h), afuera = suave(0.34f, 0.60f, dh);		// con lugar para el alero
-				mojado = std::max(0.26f * surco, 0.24f * pisado * suave(0.35f, 0.75f, ruido.parejo(x, z, 14, 89)));
+				mojado = std::max(0.26f * surco, 0.24f * pisado * suave(0.35f, 0.75f, ruido.parejo(x, z, 14, 89))) * (1 - v.andado);
 				const float tramo = suave(0.84f, 0.97f, ruido.parejo(x, z, 34, 90) + 0.10f * bajo + 0.10f * ruido(x, z, 120, 116)) * suave(0.10f, 0.80f, uso * suave(0.21f, 0.04f, fabsf(ds - 0.21f)));
 				const float pozo = suave(0.92f, 1.00f, ruido.parejo(x, z, 27, 110) + 0.08f * bajo + 0.06f * ruido(x, z, 110, 116)) * suave(0.35f, 0.85f, pisado);
 				float charco = afuera * (1 - 0.92f * apretado) * std::max(tramo, 0.95f * pozo) * 0.92f;
@@ -1835,7 +1910,7 @@ void Relieve::hacer_mapas(int sector) {
 			if (v.campo > 0 && v.cultivo != 1) {		// tierra dada vuelta: húmeda, más en el fondo del surco
 				mojado = std::max(mojado, v.campo * (0.14f + 0.20f * (1 - v.lomo)));
 			}
-			mojado = std::max(mojado, SIN_AGUA * (1 - seca));		// por debajo de eso, tierra seca y clara
+			mojado = std::max(mojado, SIN_AGUA * (1 - std::max(seca, SECO_ANDADO * v.andado)));		// por debajo de eso, tierra seca y clara
 			// en la orilla del mar, partes de arena y partes de barro
 			const float arenosa = mar_abierto * (m > 0 ? 1.f : 0.58f + 0.42f * suave(0.30f, 0.60f, ruido.parejo(x, z, 15, 111)));
 			mojado = mezclar(mojado * suave(-0.6f, -1.2f, m), arenosa, suave(-1.0f, -0.4f, m));
@@ -2499,7 +2574,7 @@ void Relieve::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("rampas"), &Relieve::rampas);
 	ClassDB::bind_method(D_METHOD("acantilado", "cuantos", "de_fondo"), &Relieve::acantilado, DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("decorado", "sector", "variantes", "tapado", "cuanto"), &Relieve::decorado, DEFVAL(PackedFloat32Array()), DEFVAL(1.0f));
-	ClassDB::bind_method(D_METHOD("llevar", "caminos", "tiras"), &Relieve::llevar);
+	ClassDB::bind_method(D_METHOD("llevar", "caminos", "tiras", "nevado"), &Relieve::llevar, DEFVAL(false));
 	ClassDB::bind_static_method(get_class_static(), D_METHOD("niebla", "vista"), &Relieve::niebla);
 	ClassDB::bind_method(D_METHOD("tiempos"), &Relieve::tiempos);
 

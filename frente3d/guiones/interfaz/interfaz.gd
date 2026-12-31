@@ -16,6 +16,9 @@ extends CanvasLayer
 const AJUSTES := "user://interfaz.cfg"
 const SOBRESALE := 1.0         # las banderas y las armas de un fuerte, arriba del alto que cuenta para el clic
 const ALTO := 1080.0           # la pantalla para la que están pensadas las medidas
+const MUEVEN := [Simulacion.ORDEN_MANDAR, Simulacion.ORDEN_MOVER, Simulacion.ORDEN_MARCHAR, Simulacion.ORDEN_PUNTO_DE_PASO, Simulacion.ORDEN_PARAR, Simulacion.ORDEN_ATACAR_UNIDAD,
+		Simulacion.ORDEN_ATACAR_EDIFICIO, Simulacion.ORDEN_ATACAR_PUEBLO, Simulacion.ORDEN_ENTRAR_A_EDIFICIO, Simulacion.ORDEN_ENTRAR_A_PUEBLO, Simulacion.ORDEN_SUBIR_A_BARCO, Simulacion.ORDEN_ASENTAR,
+		Simulacion.ORDEN_VOLVER_AL_FUERTE]      # las que hacen caminar a lo elegido: marcas.mandaron()
 
 var p: Partida3D
 var sim: Simulacion
@@ -47,7 +50,7 @@ var rutas := RutasInterfaz.new()
 
 var _raiz := Control.new()
 var _ayuda := PanelContainer.new()
-var lluvia := LluviaInterfaz.new()
+var lluvia := Lluvia3D.new()
 var _copia := BackBufferCopy.new()      # el mundo sin nada escrito, para lo que lo deja ver: VidrioInterfaz
 var _vidrios: Array[VidrioInterfaz] = []
 var _llueve := 0
@@ -85,11 +88,11 @@ func _ready() -> void:
 	add_child(eleccion)
 	add_child(teclado)
 
-	for n: Control in [marcas, enlaces]:      # escriben sobre el mundo, con la letra de Godot
+	for n: Control in [marcas, enlaces]:      # escriben sobre el mundo, sin lo demás del tema
 		n.theme = Theme.new()
-		n.theme.default_font = ThemeDB.fallback_font
+		n.theme.default_font = TemaInterfaz.titulos()
 		n.theme.default_font_size = TemaInterfaz.NORMAL
-	_raiz.add_child(lluvia)
+	add_child(lluvia)               # está en el mundo, y no en la pantalla
 	_copia.copy_mode = BackBufferCopy.COPY_MODE_RECT
 	_raiz.add_child(_copia)
 	_raiz.add_child(marcas)
@@ -144,6 +147,7 @@ func _ready() -> void:
 		add_child(actualizador)
 	elif Instalado.si() and not p.automatica:
 		actualizador = Actualizador.new()
+		actualizador.sale = Entidades3D.salir.bind(get_tree())
 		actualizador.aviso = p.argumentos.get("aviso", Actualizador.AVISO)      # para probar con otra página: igual tiene que venir firmado
 		add_child(actualizador)
 		actualizador.cambio.connect(menu.hay_novedades)
@@ -185,7 +189,7 @@ func _ayuda_anotada() -> bool:
 
 
 func _mostrar(si: bool) -> void:
-	for n: Control in [lluvia, marcas, enlaces, barra, minimapa, avisos, _ayuda]:
+	for n: Control in [marcas, enlaces, barra, minimapa, avisos, _ayuda]:
 		n.visible = si
 	panel.visible = panel.visible and si
 
@@ -266,6 +270,7 @@ func se_juega() -> bool:
 func empezar() -> void:
 	mapa = p.mapa
 	entidades = p.entidades
+	marcas.olvidar_ordenes()
 	suelo.mapa = mapa
 	mapa.suelo_cambio.connect(func(_sectores: PackedInt32Array) -> void:
 		marcas.suelo_cambio()
@@ -291,12 +296,20 @@ func empezar() -> void:
 	_mostrar(true)
 	sim.eventos()
 	foto()
+	lluvia.empezar(_llueve)
 	_con_jugador = indice.jugador > 0
 	barra.velocidad()
 
 
+## Mientras se arma otra. La vuelve a mostrar empezar().
+func ocultar() -> void:
+	lluvia.empezar(0)
+	_mostrar(false)
+
+
 ## Se dejó la partida para ir al menú principal: que no quede nada suyo.
 func dejar() -> void:
+	lluvia.empezar(0)
 	obra.dejar()
 	eleccion.vaciar()
 	reportes.cerrar()
@@ -331,6 +344,7 @@ func _mirar_las_orillas() -> void:
 ## Hubo un paso: qué cambió y qué pasó.
 func foto() -> void:
 	indice.leer(sim)
+	Siluetas3D.poner_al_dia(get_tree())
 	if Engine.get_process_frames() >= _toca_mirar_orillas:
 		_toca_mirar_orillas = Engine.get_process_frames() + 60
 		_mirar_las_orillas()
@@ -395,7 +409,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func dibujar(delta: float) -> void:
-	lluvia.mirar(_llueve, delta, p.velocidad > 0 and se_juega())
+	lluvia.mirar(_llueve, delta, p.velocidad > 0 and se_juega(), camara.centro(), camara.ancho)
 	suelo.empezar()
 	if se_juega():
 		enlaces.mirar()
@@ -469,14 +483,16 @@ func dar(orden: int, datos: PackedInt32Array) -> int:
 	else:
 		if orden == Simulacion.ORDEN_SOBORNAR:
 			panel.soborno_en = datos[0]
-		anotar_orden()
+		anotar_orden(orden in MUEVEN)
 		p.sonido.orden(orden, datos)
 	panel.ensuciar()
 	return motivo
 
 
-func anotar_orden() -> void:
+func anotar_orden(mueve := true) -> void:
 	_ordenes += 1
+	if mueve and eleccion.clase == "u":
+		marcas.mandaron(eleccion.ids)
 	if _ayuda.visible:
 		_ya_vio_la_ayuda()
 	p.orden_dada()
@@ -570,23 +586,24 @@ func inicial(automatico: bool) -> String:
 
 
 ## Un dibujo del 2D: retrato, arma, edificio o bien. El que ya se rehízo, el nuevo. El edificio, con el color del reino y como lo hace su etnia: ver obra.gd.
+## En un retrato, «rango» es el cargo: Gente.cargo().
 func dibujo(clase: String, cual: int, rango := 0) -> Texture2D:
 	if clase == "g":
 		return FigurasInterfaz.textura("bien_%d" % cual)
 	if clase == "o" and FigurasInterfaz.DE_OFICIO.has(cual):
 		return FigurasInterfaz.textura(FigurasInterfaz.DE_OFICIO[cual])
-	if clase == "z":                           # un pueblo: la cara de su guerrero
+	if clase == "z":                           # un pueblo: la cara de su gente
 		return panel.cara_de(cual)
 	if clase == "x" and _unidad_de(cual):      # lo que se investiga es un arma o un barco: su retrato
 		return panel.retrato(_unidad_de(cual))
 	var es_edificio := clase == "f"
 	var clave := [clase, cual, rango] if not es_edificio else [clase, cual, rango, indice.reino(indice.jugador, Simulacion.REINO_RAZA), indice.reino(indice.jugador, Simulacion.REINO_ESQUEMA)]
 	if not _dibujos.has(clave):
-		var nuevo := RetratosInterfaz.de(cual, rango) if clase == "t" else RetratosInterfaz.de_edificio(entidades.ficha(cual, rango, clave[3]).get("clave", ""), clave[4]) if es_edificio else null
+		var nuevo := RetratosInterfaz.de(cual, rango) if clase == "t" else RetratosInterfaz.de_edificio(entidades.clave_de(cual, rango, clave[3]), clave[4]) if es_edificio else null
 		if nuevo:
 			_dibujos[clave] = nuevo
 			return nuevo
-		var img := sim.dibujo(clase, cual, rango)
+		var img := sim.dibujo(clase, cual, rango if clase != "t" or rango < 3 else 0)      # en 1997 los oficios no tenían el suyo
 		if img:
 			img.fix_alpha_edges()
 			img.generate_mipmaps()
