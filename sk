@@ -5568,9 +5568,9 @@ def que_paso(rc, segundos, registro):
 def cmd_instalador(a):
     """El archivo para repartir. Cómo se arma, en herramientas/instalador/."""
     sys.path.insert(0, str(RAIZ / "herramientas" / "instalador"))
-    if a.sistema == "windows":
+    if a.sistema in ("windows", "tienda"):
         import windows
-        windows.windows(sys.modules[__name__], a.con_musica, a.preparar)
+        windows.windows(sys.modules[__name__], a.con_musica, a.preparar and a.sistema == "windows", a.sistema == "tienda")
         return
     import linux
     linux.linux(sys.modules[__name__], a.con_musica)
@@ -5751,7 +5751,7 @@ def main():
     c.add_argument("--idioma", choices=IDIOMAS, help="el de los textos; si no, el que se eligió en su menú")
     c.add_argument("extra", nargs="*", help="después de --, argumentos para la escena")
     c = nuevo("instalador", cmd_instalador, "arma un solo archivo que instala el juego entero en cualquier PC; queda en instaladores/")
-    c.add_argument("sistema", choices=["linux", "windows"])
+    c.add_argument("sistema", choices=["linux", "windows", "tienda"], help="tienda: el paquete para la de Microsoft")
     c.add_argument("--preparar", action="store_true", help="windows: aunque falte el compilador, hace todo lo que no lo necesita, para probarlo")
     c.add_argument("--con-musica", action="store_true", help="suma la música original, entera y con su licencia (COPYING.music)")
     c = nuevo("comparar", cmd_comparar, "mide la diferencia entre dos capturas")

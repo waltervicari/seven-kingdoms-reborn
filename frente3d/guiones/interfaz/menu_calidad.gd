@@ -25,13 +25,14 @@ static func armar(menu: MenuInterfaz) -> void:
 		h.boton("sangre" + ["_si", "_no"][k], Rect2(290 + k * 79, 530, 78, 32), {"texto": menu._t(["si", "no"][k]), "prendido": PreferenciasInterfaz.de("sangre") == (k == 0), "tocar": func() -> void:
 			PreferenciasInterfaz.poner(i, {"sangre": k == 0})
 			menu.armar(), "grupo": "si_no"})
-	h.letra("titulo_actualizaciones", Rect2(460, 487, 112, 34), Actualizador.dice(i.idioma, "buscar"), "rotulo", {"renglones": 2, "lado": HORIZONTAL_ALIGNMENT_LEFT})
-	for k in 2:
-		h.boton("actualizaciones" + ["_si", "_no"][k], Rect2(574 + k * 79, 488, 78, 32), {"texto": menu._t(["si", "no"][k]), "prendido": PreferenciasInterfaz.de("actualizaciones") == (k == 0), "tocar": func() -> void:
-			PreferenciasInterfaz.poner(i, {"actualizaciones": k == 0})
-			menu.armar()
-			if k == 0 and i.actualizador:
-				buscar_actualizaciones(menu), "grupo": "si_no"})
+	if not Instalado.de_la_tienda():
+		h.letra("titulo_actualizaciones", Rect2(460, 487, 112, 34), Actualizador.dice(i.idioma, "buscar"), "rotulo", {"renglones": 2, "lado": HORIZONTAL_ALIGNMENT_LEFT})
+		for k in 2:
+			h.boton("actualizaciones" + ["_si", "_no"][k], Rect2(574 + k * 79, 488, 78, 32), {"texto": menu._t(["si", "no"][k]), "prendido": PreferenciasInterfaz.de("actualizaciones") == (k == 0), "tocar": func() -> void:
+				PreferenciasInterfaz.poner(i, {"actualizaciones": k == 0})
+				menu.armar()
+				if k == 0 and i.actualizador:
+					buscar_actualizaciones(menu), "grupo": "si_no"})
 	h.boton("volver", Rect2(567, 525, 165, 44), {"forma": "placa", "texto": menu._t("cerrar_opciones"), "tocar": menu.atras})
 
 

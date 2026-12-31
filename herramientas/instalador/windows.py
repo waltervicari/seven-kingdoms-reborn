@@ -45,7 +45,7 @@ def lo_que_falta(sk):
     return hace_falta, clasica
 
 
-def windows(sk, con_musica, preparar=False):
+def windows(sk, con_musica, preparar=False, tienda=False):
     falta, sin_clasica = lo_que_falta(sk)
     for titulo, cuales in (("Para armar el de Windows falta:", falta), (f"Para que traiga la vista clásica falta, en {bajado(sk)}:", sin_clasica)):
         if cuales:
@@ -79,6 +79,9 @@ def windows(sk, con_musica, preparar=False):
     leeme = (ACA / "LEEME-windows.txt").read_text(encoding="utf-8").replace("@VERSION@", version)
     (arbol / "LEEME.txt").write_text(leeme, encoding="utf-8-sig", newline="\r\n")
     icono(sk, base / "icono.ico")
+    if tienda:
+        import tienda as msix
+        return msix.cerrar(sk, arbol, version)
     return cerrar(sk, base, arbol, version, bool(falta))
 
 

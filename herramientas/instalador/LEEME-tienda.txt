@@ -1,0 +1,17 @@
+Seven Kingdoms: Ancient Adversaries Reborn - @VERSION@ (Microsoft Store)
+
+EN  F11: full screen. Needs 64-bit Windows 10 or 11 and a graphics card with Vulkan. Updates come from the Microsoft Store.
+    Uninstalling also removes your saved games.
+    Network games, also with Linux PCs: everyone needs this same version. The first time, Windows Firewall asks about the game: allow it on private networks.
+ES  F11: pantalla completa. Hace falta Windows 10 u 11 de 64 bits y una placa de video con Vulkan. Las actualizaciones llegan por la Microsoft Store.
+    Al desinstalarlo se borran también las partidas guardadas.
+    Jugar en red, también con PC con Linux: todos con esta misma versión. La primera vez, Windows pregunta por el cortafuegos: hay que permitirlo en redes privadas.
+DE  F11: Vollbild. Benötigt Windows 10 oder 11 (64 Bit) und eine Grafikkarte mit Vulkan. Updates kommen über den Microsoft Store.
+    Beim Deinstallieren werden auch die Spielstände gelöscht.
+    Netzwerkspiel, auch mit Linux-PCs: alle mit derselben Version. Beim ersten Mal fragt die Windows-Firewall nach: für private Netzwerke zulassen.
+IT  F11: schermo intero. Serve Windows 10 o 11 a 64 bit e una scheda grafica con Vulkan. Gli aggiornamenti arrivano dal Microsoft Store.
+    Disinstallando il gioco si cancellano anche le partite salvate.
+    Partite in rete, anche con PC Linux: tutti con questa stessa versione. La prima volta Windows chiede del firewall: consentirlo sulle reti private.
+
+Licences: licencias\. Source code: licencias\codigo-fuente.tar.xz
+Seven Kingdoms is a trademark of Enlight Software. This program is not made or endorsed by Enlight.

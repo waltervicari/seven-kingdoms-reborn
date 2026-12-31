@@ -14,6 +14,7 @@ import sys
 R = pathlib.Path(__file__).resolve().parents[2]
 B = R / ".sk/red-windows"
 P = R / "frente3d/puente"
+DE = pathlib.Path(os.environ["SK_INSTALADAS"]) if "SK_INSTALADAS" in os.environ else None      # una carpeta con linux/ y windows/ ya instalados: se prueban ésos
 DE_QUIEN_MIRA = {"unidades", "edificios", "reinos", "noticias"}      # guardan cuál es el reino propio y qué se le avisó
 CASOS = {      # quién crea, y quiénes entran; L es Linux y W es Windows
     "crea-linux": ("LW", "10.9.9.1", {}), "crea-windows": ("WL", "10.9.9.1", {}), "tres": ("LLW", "10.9.9.1", {}), "tres-crea-windows": ("WLL", "10.9.9.1", {}),
@@ -46,7 +47,7 @@ def caso(nombre, w, cuadros):
     for k, q in enumerate(quienes):
         (d / str(k)).mkdir(parents=True)
         z = (lambda p: "Z:" + str(p).replace("/", "\\")) if q == "W" else str
-        manda = [str(w), str(P / "obj-windows/probar_sim.exe"), z(R / "frente3d/bin/7ksim.dll")] if q == "W" else [str(P / "obj/probar_sim"), str(R / "frente3d/bin/lib7ksim.so")]
+        manda = [str(w), str(P / "obj-windows/probar_sim.exe"), z(next((DE / "windows").rglob("7ksim.dll")) if DE else R / "frente3d/bin/7ksim.dll")] if q == "W" else [str(P / "obj/probar_sim"), str(next((DE / "linux").rglob("lib7ksim.so")) if DE else R / "frente3d/bin/lib7ksim.so")]
         manda += [f"datos={z(R / 'juego/data')}", f"config={z(d / str(k))}", f"partes={z(d / str(k) / 'partes.tsv')}", f"cuadros={cuadros}", f"jugador={'Ana Beto Caro'.split()[k]}",
                   f"azar={k + 1}", f"jugadores={len(quienes)}", f"red={donde if k else 'crear'}", *mas.get(k, [])]
         guion += f"$en{k} {'' if q == 'W' else 'env -u LD_LIBRARY_PATH '}{shlex.join(manda)} > {shlex.quote(str(d / str(k) / 'sale.txt'))} 2>&1 & p{k}=$!; sleep {2 if q == 'W' else 0.5}; "

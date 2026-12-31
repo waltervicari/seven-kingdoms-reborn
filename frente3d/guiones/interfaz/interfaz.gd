@@ -145,7 +145,7 @@ func _ready() -> void:
 	if p.argumentos.has("actualizacion"):
 		actualizador = Actualizador.de_muestra(int(p.argumentos.actualizacion))
 		add_child(actualizador)
-	elif Instalado.si() and not p.automatica:
+	elif Instalado.si() and not p.automatica and not Instalado.de_la_tienda():
 		actualizador = Actualizador.new()
 		actualizador.sale = Entidades3D.salir.bind(get_tree())
 		actualizador.aviso = p.argumentos.get("aviso", Actualizador.AVISO)      # para probar con otra página: igual tiene que venir firmado

@@ -9,6 +9,11 @@ static func si() -> bool:
 	return OS.has_feature("instalado")
 
 
+## La de la Tienda de Microsoft: la actualiza la Tienda, y en su carpeta no se puede escribir. Lo dice un archivo que pone tienda.py
+static func de_la_tienda() -> bool:
+	return si() and FileAccess.file_exists(en("tienda.txt"))
+
+
 ## La ruta entera de algo que vino con el programa
 static func en(que: String) -> String:
 	return OS.get_executable_path().get_base_dir().path_join(que) if si() else ""

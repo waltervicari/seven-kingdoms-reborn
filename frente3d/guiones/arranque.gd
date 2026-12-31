@@ -11,7 +11,7 @@ var _falta := CADA
 
 func _init() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
-	if Instalado.si():
+	if Instalado.si() and not Instalado.de_la_tienda():
 		_a = Actualizador.new()
 		_a.retomar()
 
