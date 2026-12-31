@@ -13,7 +13,7 @@ El clásico de estrategia en tiempo real de 1997, en 3D. Las reglas, la computad
 
 ## Descargar
 
-Está en **[Releases](https://github.com/waltervicari/seven-kingdoms-reborn/releases/latest)**. Es un solo archivo, de alrededor de 1 GB, y no hace falta ser administrador.
+Está en **[Releases](https://github.com/waltervicari/seven-kingdoms-reborn/releases/latest)**. Es un solo archivo, de alrededor de 1,5 GB, y no hace falta ser administrador.
 
 - **Windows 10 u 11 de 64 bits:** abre el `.exe`. No está firmado, así que Windows puede avisar antes: *Más información → Ejecutar de todas formas*.
 - **Linux de 64 bits:** dale permiso de ejecución y ábrelo, o usa `sh seven-kingdoms-ancient-adversaries-reborn-linux`.
