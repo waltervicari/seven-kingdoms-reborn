@@ -30,7 +30,7 @@ When a new version comes out, the main menu shows a button. If you accept, the g
 - English, Spanish, German, French, Italian, Polish, Brazilian Portuguese, Russian and Esperanto.
 - Opens saved games of the original 2.15.7.
 
-- Internet games, with a list of games to join or watch and optional passwords: already in the source, and in the installers from version 1.2.
+- Internet games, with a list of games to join or watch and optional passwords.
 - Local network games for up to seven people, with Windows and Linux together. Everyone needs the same version, and UDP ports 19255 and 19383 open.
 
 **Known limits of this version:** the original 2D view (from the options menu) is only in the Linux version. The original music has a separate licence and is not included; if you have it, copy its `MUSIC` folder next to your saved games and the game will play it.
