@@ -24,6 +24,7 @@
 #include <OERRCTRL.h>
 #include <multiplayer.h>
 #include <CRC.h>
+#include <OREMOTE.h>
 #include <ALL.h>
 #include <stdint.h>
 
@@ -43,6 +44,8 @@ void ErrorControl::init(MultiPlayer *mp, char ecPlayerId)
 {
 	// ---------- initialize dp_id array ---------- //
 	memset(dp_id, 0, sizeof(dp_id) );
+	memset(is_out, 0, sizeof(is_out) );
+	memset(relay_turn, 0, sizeof(relay_turn) );
 	connecting_player_count = 0;
 	self_ec_player_id = ecPlayerId;
 	mp_ptr = mp;
@@ -93,6 +96,9 @@ char ErrorControl::get_ec_player_id( uint32_t dpPlayerId )
 // return 1 on success, -1 if queue is_full, 0 for other failure
 int ErrorControl::send(char ecPlayerId, void *dataPtr, long unsigned int dataLen)
 {
+	if( mp_ptr->is_relayed() )		// nothing is lost: no need to keep it. Even without other players, somebody may be watching
+		return mp_ptr->send( ecPlayerId ? dp_id[ecPlayerId-1] : BROADCAST_PID, dataPtr, dataLen );
+
 	if( connecting_player_count == 0)
 		return 1;
 
@@ -128,7 +134,7 @@ int ErrorControl::send(char ecPlayerId, void *dataPtr, long unsigned int dataLen
 		clear_ack( frameId );
 		if( ecPlayerId != 0)
 		{
-			toDPid = dp_id[ecPlayerId];
+			toDPid = dp_id[ecPlayerId-1];
 			err_when(toDPid == BROADCAST_PID);
 			for(char p = 1; p <= MAX_PLAYER; ++p)
 				if( p != ecPlayerId )
@@ -205,8 +211,99 @@ void ErrorControl::set_player_lost(char ecPlayerId)
 	clear_acked_frame();		// some send_queue message may be waiting this player's ack
 }
 
+// It has sent what the game never sends: for everybody, it is as if its connection had been cut here
+void ErrorControl::put_out(char ecPlayerId)
+{
+	if( ecPlayerId < 1 || ecPlayerId > MAX_PLAYER || ecPlayerId == self_ec_player_id || is_out[ecPlayerId-1] )
+		return;
+	remote.bad_packet_count++;
+	is_out[ecPlayerId-1] = 1;
+	if( dp_id[ecPlayerId-1] )
+		set_player_lost(ecPlayerId);
+}
+
+// For which frame has to be the next packet of orders of that player. It is what Remote::init_send_queue() writes
+// when Sys::is_mp_sync() calls it, in a game that starts in the frame 1. Everybody gets the same packets in the
+// same order, so everybody knows when one is wrong.
+uint32_t ErrorControl::relay_next_frame(char ecPlayerId)
+{
+	return remote.next_send_frame(ecPlayerId, relay_turn[ecPlayerId-1] + 1 + remote.get_process_frame_delay());
+}
+
+// return 1-the next one of that player, -1-something from the lobby that was on its way when the game started, 0-wrong
+int ErrorControl::relay_judge(char ecPlayerId, const char *data, int size, uint32_t *frame)
+{
+	*frame = 0;
+	switch( remote_packet_kind(data, size, ecPlayerId, frame) )
+	{
+	case REMOTE_PACKET_FREE:
+		*frame = 0;
+		return 1;
+	case REMOTE_PACKET_FRAME:
+		return *frame == relay_next_frame(ecPlayerId);
+	}
+
+	uint32_t id = 0;
+	if( size >= int(sizeof(short) + sizeof(id)) )
+		memcpy(&id, data + sizeof(short), sizeof(id));
+	return relay_turn[ecPlayerId-1] || id == MSG_QUEUE_HEADER ? 0 : -1;
+}
+
+// What is not for a frame, or is wrong, does not have to wait
+bool ErrorControl::relay_fits(uint32_t from, const std::string &message)
+{
+	uint32_t frame;
+	char     senderId = ec_remote.get_ec_player_id(from);
+	return !senderId || ec_remote.relay_judge(senderId, message.data(), message.size(), &frame) != 1 || frame <= remote.last_receive_frame();
+}
+
+// Through a server everything arrives, once and in order. What the queues have no room for yet waits, also who
+// left: they must be seen leaving after the last thing they said.
+void ErrorControl::relay_yield()
+{
+	mp_relay.fits = relay_fits;
+	while( !is_recv_full() )
+	{
+		uint32_t from, recvLen;
+		int sysMsgCount;
+		char *recvPtr = mp_ptr->receive(&from, &recvLen, &sysMsgCount);
+		if( !recvPtr && !sysMsgCount )
+			break;
+		char senderId = get_ec_player_id(from);
+		if( !senderId || !recvPtr )
+		{
+			if( senderId && sysMsgCount < 0 )
+				set_player_lost(senderId);
+			continue;
+		}
+		uint32_t frame;
+		int      good = relay_judge(senderId, recvPtr, recvLen, &frame);
+		if( good != 1 )
+		{
+			if( !good )
+				put_out(senderId);
+			continue;
+		}
+		if( frame )
+			relay_turn[senderId-1] = remote.next_send_frame(senderId, relay_turn[senderId-1]+1);
+
+		std::string whole(sizeof(EcMsgHeader), 0);
+		((EcMsgHeader *)&whole[0])->init(FIRST_SEND, senderId, 0);
+		whole.append(recvPtr, recvLen);
+		whole.append(CRC_LEN, 0);
+		en_recv_queue(&whole[0], whole.size());
+	}
+	mp_relay.fits = nullptr;
+}
+
 void ErrorControl::yield()
 {
+	if( mp_ptr->is_relayed() )
+	{
+		relay_yield();
+		return;
+	}
+
 	// -------- receive any frame from dplay -----------//
 	char *recvPtr;
 	uint32_t recvLen;
@@ -258,7 +355,14 @@ void ErrorControl::yield()
 		if( simError && !crc8((unsigned char *)recvPtr, recvLen))
 		{
 			// crc correct
+			if( recvLen < sizeof(EcMsgHeader) + CRC_LEN )
+				continue;
 			EcMsgHeader ecMsg = *(EcMsgHeader *)recvPtr;
+
+			// nobody can speak for another one
+			if( ecMsg.sender_id < 1 || ecMsg.sender_id > MAX_PLAYER || ecMsg.frame_id < 0 || ecMsg.frame_id >= MAX_QUEUE
+				|| ecMsg.sender_id == self_ec_player_id || is_out[ecMsg.sender_id-1] || dp_id[ecMsg.sender_id-1] != (get_ec_player_id(from) ? from : 0) )
+				continue;
 			switch( ecMsg.func_id )
 			{
 			case FIRST_SEND:
@@ -467,7 +571,7 @@ void ErrorControl::yield()
 				}
 				break;
 			default:
-				err_here();
+				break;			// not from the game
 			}
 		}
 		else

@@ -185,6 +185,9 @@ public:
 
 public:
 	void	process_msg();
+	int	is_allowed();			// see RemoteCheck.cpp
+	int	data_size();			// of data_buf
+	int	load();
 
 	//------ remote message processing functions ------//
 
@@ -318,6 +321,16 @@ public:
 	void	market_switch_restock();
 };
 
+//------ What arrives from the other players: see RemoteCheck.cpp ------//
+
+enum { REMOTE_PACKET_BAD, REMOTE_PACKET_FREE, REMOTE_PACKET_FRAME };
+
+enum { MAX_REMOTE_PACKET = 60000 };			// what a player can send for one frame
+enum { MAX_REMOTE_LOAD   = 20000 };			// the orders of one player that are processed in one frame: see RemoteMsg::load()
+
+int	remote_packet_kind(const char *data, int size, int nationRecno, uint32_t *frame);
+int	remote_msg_shape(uint32_t id, int *countAt);
+
 //----------- Define class Remote -----------//
 
 class MultiPlayer;
@@ -390,6 +403,13 @@ public:
 	//-------------------------------//
 	short				nation_processing;		// used in process_receive_queue
 
+	int				refused_count;				// orders that were ignored, and packets that put somebody out. See RemoteCheck.cpp
+	int				bad_packet_count;
+	uint32_t			refused_id;					// the last one
+
+	short				speed_min, speed_max;	// what the players can choose during this game. Pausing it is always possible
+	short				speed_by, speed_to;		// the last change that came from somebody else: whose kingdom, or 0, and the speed
+
 	char				save_file_name[FilePath::MAX_FILE_PATH];
 
 	char				*common_msg_buf;
@@ -413,6 +433,7 @@ public:
 	void			deinit();
 
 	void			init_start_mp();
+	uint32_t		last_receive_frame() const { return receive_frame_count[RECEIVE_QUEUE_BACKUP-1]; }
 	int				is_enable();
 	int			is_replay();
 	int			is_replay_end();

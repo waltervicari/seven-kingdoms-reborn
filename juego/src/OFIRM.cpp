@@ -67,6 +67,27 @@ char	Firm::assassinate_result=0;
 
 static int remove_firm = 0; // true only when the firm is to be removed from the firm_array
 
+//-------- Begin of function Firm::operator new --------//
+
+#if defined(__GNUC__) && !defined(__clang__)
+__attribute__((noinline, noclone))
+#endif
+void *Firm::operator new(size_t size)
+{
+	return mem_add_clear(size);
+}
+//--------- End of function Firm::operator new ---------//
+
+
+//-------- Begin of function Firm::operator delete --------//
+
+void Firm::operator delete(void *ptr)
+{
+	mem_del(ptr);
+}
+//--------- End of function Firm::operator delete ---------//
+
+
 //--------- Begin of function Firm::Firm --------//
 //
 // After created a Firm, you must either call Firm::set_world_matrix()
@@ -779,6 +800,8 @@ int Firm::mobilize_overseer()
 	else
 	{
 		unit_array.del(overseer_recno);		// delete it when there is no space for the unit
+		overseer_recno      = 0;
+		overseer_town_recno = 0;
 		return 0;
 	}
 

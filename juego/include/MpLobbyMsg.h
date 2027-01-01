@@ -76,6 +76,7 @@ enum
 	MPMSG_PLAYER_ID,
 	MPMSG_PLAYER_DISCONNECT,
 	MPMSG_VERSION_CHECKSUM,
+	MPMSG_SPEED_RANGE,
 };
 
 struct MpStructBase
@@ -96,15 +97,15 @@ struct MpStructSeedStr : public MpStructBase
 	char	seed_str[RANDOM_SEED_MAX_LEN+1];
 	MpStructSeedStr(char *s) : MpStructBase(MPMSG_RANDOM_SEED_STR)
 	{
+		memset(seed_str, 0, sizeof(seed_str));		// all of it is sent
 		if(s)
-			strcpy(seed_str, s);
-		else
-			seed_str[0] = '\0';
+			strncpy(seed_str, s, RANDOM_SEED_MAX_LEN);
 	}
 
 	MpStructSeedStr(int32_t l) : MpStructBase(MPMSG_RANDOM_SEED_STR)
 	{
-		sprintf(seed_str,"%d",l);
+		memset(seed_str, 0, sizeof(seed_str));
+		snprintf(seed_str, sizeof(seed_str), "%d", l);
 	}
 };
 
@@ -177,6 +178,7 @@ struct MpStructAcceptNewPlayer : public MpStructBase
 	MpStructAcceptNewPlayer(PID_TYPE p, char *name, const ENetAddress& address, char contact) : MpStructBase(MPMSG_ACCEPT_NEW_PLAYER), player_id(p), address(address), make_contact(contact)
 	{
 		strncpy(player_name, name, MP_FRIENDLY_NAME_LEN);
+		player_name[MP_FRIENDLY_NAME_LEN] = '\0';
 	}
 };
 
@@ -282,14 +284,12 @@ struct MpStructChatMsg : public MpStructBase
 	char content[MSG_LENGTH+1];
 	MpStructChatMsg(char *fromName, char *message) : MpStructBase(MPMSG_SEND_CHAT_MSG)
 	{
+		memset(sender, 0, sizeof(sender));		// all of it is sent
+		memset(content, 0, sizeof(content));
 		if( fromName )
-			strcpy(sender, fromName);
-		else
-			sender[0] = '\0';
+			strncpy(sender, fromName, MP_FRIENDLY_NAME_LEN);
 		if( message )
-			strcpy(content, message);
-		else
-			content[0] = '\0';
+			strncpy(content, message, MSG_LENGTH);
 	}
 };
 
@@ -329,6 +329,13 @@ struct MpStructVersionChecksum : public MpStructBase
 	uint32_t checksum;
 	MpStructVersionChecksum(uint32_t cksum) : MpStructBase(MPMSG_VERSION_CHECKSUM),
 		checksum(cksum) {}
+};
+
+// What speeds the players can choose during the game: with only one, it cannot be changed
+struct MpStructSpeedRange : public MpStructBase
+{
+	int16_t speed_min, speed_max;
+	MpStructSpeedRange(int a, int b) : MpStructBase(MPMSG_SPEED_RANGE), speed_min(a), speed_max(b) {}
 };
 
 #endif

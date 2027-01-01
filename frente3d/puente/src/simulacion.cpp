@@ -41,6 +41,7 @@ using godot::Variant;
 
 static const SimApi *sim = nullptr;
 static bool ocupada = false;		// de alguna Simulacion
+static const SimApi *por_internet = nullptr;		// la que tiene esa conexión: la usa otro hilo, y renovar() cambia la de arriba
 // Ojo: ningún objeto de Godot puede ser global, porque se construiría antes de que la extensión esté lista
 
 bool Simulacion::fallar(const String &que) {
@@ -196,7 +197,7 @@ int Simulacion::dificultad(const Dictionary &de) const {
 	return sim && leer_ajustes(de, a) ? sim->dificultad(&a) : 0;
 }
 
-bool Simulacion::abrir(const Dictionary &opciones, Abre que, const String &nombre, const String &clave) {
+bool Simulacion::abrir(const Dictionary &opciones, Abre que, const String &nombre, const String &clave, int papel, int cual_soy) {
 	static const char *modos[] = { "demo", "nueva", "cargar", "escenario", "leccion", "red" };
 	SimOpciones o;
 	memset(&o, 0, sizeof(o));
@@ -271,8 +272,11 @@ bool Simulacion::abrir(const Dictionary &opciones, Abre que, const String &nombr
 	godot::DirAccess::make_dir_recursive_absolute(String::utf8(o.config));
 
 	ultima = nullptr;
-	if (que == UNA_BUSQUEDA || que == UNA_SALA) {
-		const int32_t res = que == UNA_BUSQUEDA ? sim->red_buscar(&o) : sim->red_crear(&o, nombre.utf8().get_data(), clave.utf8().get_data());
+	if (que == UNA_BUSQUEDA || que == UNA_SALA || que == POR_INTERNET) {
+		if (que == POR_INTERNET) {
+			por_internet = sim;
+		}
+		const int32_t res = que == POR_INTERNET ? sim->red_internet(&o, papel, cual_soy, nombre.utf8().get_data()) : que == UNA_BUSQUEDA ? sim->red_buscar(&o) : sim->red_crear(&o, nombre.utf8().get_data(), clave.utf8().get_data());
 		en_sala = res == SIM_SIGUE;
 		return en_sala || fallar(String::utf8(sim->error()));
 	}
@@ -387,6 +391,41 @@ String Simulacion::red_aviso() const {
 
 bool Simulacion::red_velocidad(int velocidad) {
 	return mia && sim->red_velocidad(velocidad) == SIM_SIGUE;
+}
+
+bool Simulacion::red_internet(const Dictionary &opciones, int papel, int cual_soy, const String &nombre) {
+	return abrir(opciones, POR_INTERNET, nombre, String(), papel, cual_soy);
+}
+
+PackedByteArray Simulacion::red_sale() const {
+	PackedByteArray res;
+	int32_t largo = 0;
+	const uint8_t *datos = por_internet ? por_internet->red_sale(&largo) : nullptr;
+	if (largo) {
+		res.resize(largo);
+		memcpy(res.ptrw(), datos, largo);
+	}
+	return res;
+}
+
+void Simulacion::red_entra(const PackedByteArray &datos) const {
+	if (por_internet) {
+		por_internet->red_entra(datos.ptr(), datos.size());
+	}
+}
+
+void Simulacion::red_enlace(bool volvio) const {
+	if (por_internet) {
+		por_internet->red_enlace(volvio);
+	}
+}
+
+int Simulacion::red_tanda() const {
+	return por_internet ? por_internet->red_tanda() : -1;
+}
+
+int Simulacion::red_faltan() const {
+	return mia ? sim->red_faltan() : 0;
 }
 
 bool Simulacion::seguir() {
@@ -895,6 +934,15 @@ void Simulacion::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("red_hay"), &Simulacion::red_hay);
 	ClassDB::bind_method(D_METHOD("red_aviso"), &Simulacion::red_aviso);
 	ClassDB::bind_method(D_METHOD("red_velocidad", "velocidad"), &Simulacion::red_velocidad);
+	ClassDB::bind_method(D_METHOD("red_internet", "opciones", "papel", "cual_soy", "nombre"), &Simulacion::red_internet);
+	ClassDB::bind_integer_constant(get_class_static(), "", "RED_INVITADO", SIM_RED_INVITADO);
+	ClassDB::bind_integer_constant(get_class_static(), "", "RED_CREA", SIM_RED_CREA);
+	ClassDB::bind_integer_constant(get_class_static(), "", "RED_MIRA", SIM_RED_MIRA);
+	ClassDB::bind_method(D_METHOD("red_sale"), &Simulacion::red_sale);
+	ClassDB::bind_method(D_METHOD("red_entra", "datos"), &Simulacion::red_entra);
+	ClassDB::bind_method(D_METHOD("red_enlace", "volvio"), &Simulacion::red_enlace);
+	ClassDB::bind_method(D_METHOD("red_tanda"), &Simulacion::red_tanda);
+	ClassDB::bind_method(D_METHOD("red_faltan"), &Simulacion::red_faltan);
 	ClassDB::bind_method(D_METHOD("seguir"), &Simulacion::seguir);
 	ClassDB::bind_method(D_METHOD("guardar", "ruta", "lugar", "pisar"), &Simulacion::guardar);
 	ClassDB::bind_method(D_METHOD("aplicar"), &Simulacion::aplicar);

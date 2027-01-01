@@ -91,6 +91,7 @@ char* VLenQueue::reserve( int s )
 	expand( queued_size + s);
 	char *ret= queue_buf + queued_size;
 	queued_size += s;
+	memset( ret, 0, s );		// it may be sent to the other players: nothing left from before can go with it
 	return ret;
 }
 // -------- end of function VLenQueue::reserve ----------//

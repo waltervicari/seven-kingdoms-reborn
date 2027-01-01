@@ -27,6 +27,7 @@
 #include <GAMEDEF.h>
 #include <MPTYPES.h>
 #include <OVQUEUE.h>
+#include <string>
 
 struct EcMsgHeader
 {
@@ -65,6 +66,8 @@ private:
 	unsigned long	re_send_after[MAX_QUEUE];
 
 	uint32_t	dp_id[MAX_PLAYER];		// directPlay playerid, 0 if not valid
+	char	is_out[MAX_PLAYER];		// sent something that the game never sends: nothing else from them is read
+	uint32_t	relay_turn[MAX_PLAYER];	// the frame in which they sent the last packet of a frame, 0 if none
 	char	wait_to_receive[MAX_PLAYER];
 	char	recv_flag[MAX_PLAYER][MAX_QUEUE];
 	// char	next_send[MAX_PLAYER];
@@ -108,6 +111,11 @@ private:
 	void	set_recv_flag(char ecPlayerId, char frameId);
 	void	clear_recv_flag(char ecPlayerId, char frameId);
 
+	void	relay_yield();
+	uint32_t	relay_next_frame(char ecPlayerId);
+	int	relay_judge(char ecPlayerId, const char *data, int size, uint32_t *frame);
+	static bool	relay_fits(uint32_t from, const std::string &message);
+
 	void	mark_send_time(char frameId, unsigned long duration);
 	int	need_re_send(char frameId, int promptFactor);
 
@@ -123,6 +131,7 @@ public:
 
 	int	is_player_valid(char ecPlayerId);
 	void	set_player_lost(char ecPlayerId);
+	void	put_out(char ecPlayerId);
 	int	is_all_sent() { return is_send_empty(); }		// every message has reached everybody
 	void	yield();
 	void	re_transmit(int promptFactor=1);

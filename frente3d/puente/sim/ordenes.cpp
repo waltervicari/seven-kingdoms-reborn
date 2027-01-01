@@ -1165,9 +1165,12 @@ static void procesar_mensajes()
 	cola.swap(remote.send_queue[0]);
 	RemoteQueueTraverse m(cola);
 	remote.nation_processing = jugador();
+	remote.refused_count = 0;
 	for( m.traverse_set_start(); !m.traverse_finish(); m.traverse_next() )
 		m.get_remote_msg()->process_msg();
 	remote.nation_processing = 0;
+	if( remote.refused_count )		// RemoteMsg::is_allowed() pide algo que revisar() no: es un error de uno de los dos
+		sim_aviso("el juego no aceptó una orden que estaba bien (%d)", int(remote.refused_id-FIRST_REMOTE_MSG_ID));
 }
 
 // La misma cuenta que hace el 2D al cerrar un informe secreto, con su propio azar (misc2), que no es el de la partida. Con la red

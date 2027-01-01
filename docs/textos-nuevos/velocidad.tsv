@@ -1,0 +1,12 @@
+msgctxt	msgid	español	alemán	dónde se ve
+	The speed can be changed during the game	La velocidad se puede cambiar durante la partida	Die Geschwindigkeit kann während der Partie geändert werden	Multijugador, la velocidad
+	Slowest: %d	La más lenta: %d	Langsamste: %d	Multijugador, la velocidad
+	Fastest: %d	La más rápida: %d	Schnellste: %d	Multijugador, la velocidad
+	Speed: %d	Velocidad: %d	Geschwindigkeit: %d	Multijugador, la velocidad
+	Speed: from %d to %d	Velocidad: de %d a %d	Geschwindigkeit: %d bis %d	Multijugador, la velocidad
+	Speed: %d, fixed	Velocidad: %d, fija	Geschwindigkeit: %d, fest	Multijugador, la velocidad
+	%s set the game speed to %d.	%s cambió la velocidad a %d.	%s hat die Geschwindigkeit auf %d gesetzt.	Multijugador, la velocidad
+	%s paused the game.	%s puso la partida en pausa.	%s hat die Partie pausiert.	Multijugador, la velocidad
+	%s resumed the game.	%s reanudó la partida.	%s hat die Partie fortgesetzt.	Multijugador, la velocidad
+	The speed of this game cannot be changed.	En esta partida la velocidad no se puede cambiar.	In dieser Partie kann die Geschwindigkeit nicht geändert werden.	Multijugador, la velocidad
+	In this game, the speed goes from %d to %d.	En esta partida la velocidad va de %d a %d.	In dieser Partie geht die Geschwindigkeit von %d bis %d.	Multijugador, la velocidad

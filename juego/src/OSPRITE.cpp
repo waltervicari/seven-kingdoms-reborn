@@ -34,6 +34,27 @@ short Sprite::abs_x1, Sprite::abs_y1;		// the absolute postion, taking in accoun
 short Sprite::abs_x2, Sprite::abs_y2;
 
 
+//-------- Begin of function Sprite::operator new --------//
+
+#if defined(__GNUC__) && !defined(__clang__)
+__attribute__((noinline, noclone))
+#endif
+void *Sprite::operator new(size_t size)
+{
+	return mem_add_clear(size);
+}
+//--------- End of function Sprite::operator new ---------//
+
+
+//-------- Begin of function Sprite::operator delete --------//
+
+void Sprite::operator delete(void *ptr)
+{
+	mem_del(ptr);
+}
+//--------- End of function Sprite::operator delete ---------//
+
+
 //-------- Begin of function Sprite::Sprite --------//
 
 Sprite::Sprite()

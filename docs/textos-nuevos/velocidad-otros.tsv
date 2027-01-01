@@ -1,0 +1,67 @@
+idioma	msgctxt	msgid	traducción
+fr		The speed can be changed during the game	La vitesse peut être changée pendant la partie
+pl		The speed can be changed during the game	Prędkość można zmieniać podczas gry
+pt_BR		The speed can be changed during the game	A velocidade pode ser alterada durante a partida
+ru		The speed can be changed during the game	Скорость можно менять во время игры
+eo		The speed can be changed during the game	La rapido povas esti ŝanĝita dum la ludo
+it		The speed can be changed during the game	La velocità si può cambiare durante la partita
+fr		Slowest: %d	La plus lente : %d
+pl		Slowest: %d	Najwolniejsza: %d
+pt_BR		Slowest: %d	Mais lenta: %d
+ru		Slowest: %d	Самая низкая: %d
+eo		Slowest: %d	Plej malrapida: %d
+it		Slowest: %d	La più lenta: %d
+fr		Fastest: %d	La plus rapide : %d
+pl		Fastest: %d	Najszybsza: %d
+pt_BR		Fastest: %d	Mais rápida: %d
+ru		Fastest: %d	Самая высокая: %d
+eo		Fastest: %d	Plej rapida: %d
+it		Fastest: %d	La più veloce: %d
+fr		Speed: %d	Vitesse : %d
+pl		Speed: %d	Prędkość: %d
+pt_BR		Speed: %d	Velocidade: %d
+ru		Speed: %d	Скорость: %d
+eo		Speed: %d	Rapido: %d
+it		Speed: %d	Velocità: %d
+fr		Speed: from %d to %d	Vitesse : de %d à %d
+pl		Speed: from %d to %d	Prędkość: od %d do %d
+pt_BR		Speed: from %d to %d	Velocidade: de %d a %d
+ru		Speed: from %d to %d	Скорость: от %d до %d
+eo		Speed: from %d to %d	Rapido: de %d ĝis %d
+it		Speed: from %d to %d	Velocità: da %d a %d
+fr		Speed: %d, fixed	Vitesse : %d, fixe
+pl		Speed: %d, fixed	Prędkość: %d, stała
+pt_BR		Speed: %d, fixed	Velocidade: %d, fixa
+ru		Speed: %d, fixed	Скорость: %d, постоянная
+eo		Speed: %d, fixed	Rapido: %d, fiksa
+it		Speed: %d, fixed	Velocità: %d, fissa
+fr		%s set the game speed to %d.	%s a réglé la vitesse sur %d.
+pl		%s set the game speed to %d.	%s zmienia prędkość gry na %d.
+pt_BR		%s set the game speed to %d.	%s mudou a velocidade para %d.
+ru		%s set the game speed to %d.	%s меняет скорость игры на %d.
+eo		%s set the game speed to %d.	%s ŝanĝis la rapidon al %d.
+it		%s set the game speed to %d.	%s ha portato la velocità a %d.
+fr		%s paused the game.	%s a mis la partie en pause.
+pl		%s paused the game.	%s wstrzymuje grę.
+pt_BR		%s paused the game.	%s pausou a partida.
+ru		%s paused the game.	%s ставит игру на паузу.
+eo		%s paused the game.	%s paŭzigis la ludon.
+it		%s paused the game.	%s ha messo in pausa la partita.
+fr		%s resumed the game.	%s a repris la partie.
+pl		%s resumed the game.	%s wznawia grę.
+pt_BR		%s resumed the game.	%s retomou a partida.
+ru		%s resumed the game.	%s продолжает игру.
+eo		%s resumed the game.	%s daŭrigis la ludon.
+it		%s resumed the game.	%s ha ripreso la partita.
+fr		The speed of this game cannot be changed.	La vitesse de cette partie ne peut pas être changée.
+pl		The speed of this game cannot be changed.	W tej grze nie można zmieniać prędkości.
+pt_BR		The speed of this game cannot be changed.	A velocidade desta partida não pode ser alterada.
+ru		The speed of this game cannot be changed.	В этой игре скорость менять нельзя.
+eo		The speed of this game cannot be changed.	La rapido de ĉi tiu ludo ne povas esti ŝanĝita.
+it		The speed of this game cannot be changed.	In questa partita la velocità non si può cambiare.
+fr		In this game, the speed goes from %d to %d.	Dans cette partie, la vitesse va de %d à %d.
+pl		In this game, the speed goes from %d to %d.	W tej grze prędkość wynosi od %d do %d.
+pt_BR		In this game, the speed goes from %d to %d.	Nesta partida, a velocidade vai de %d a %d.
+ru		In this game, the speed goes from %d to %d.	В этой игре скорость — от %d до %d.
+eo		In this game, the speed goes from %d to %d.	En ĉi tiu ludo la rapido iras de %d ĝis %d.
+it		In this game, the speed goes from %d to %d.	In questa partita la velocità va da %d a %d.

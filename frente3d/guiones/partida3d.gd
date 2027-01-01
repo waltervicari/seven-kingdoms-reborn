@@ -51,7 +51,11 @@ var entidades: Entidades3D
 var velocidad := 12
 var hay_partida := false
 var sigue := false
+var velocidades_red := Vector2i(1, 9)      # entre cuáles se puede cambiar: lo eligió quien creó la partida
 var en_red := false             # con otras personas: cada paso es de todos, y el menú no la para
+var se_mira := false            # la de otros, por Internet
+var internet: Internet          # la conexión, si es por Internet
+var _se_apura := false
 var fijo := 0.0
 var alfa := 1.0                    # entre la foto anterior y la última
 var pasos := 0
@@ -95,6 +99,15 @@ var intro: IntroInterfaz            # mientras se ve
 func _notification(que: int) -> void:
 	if que == NOTIFICATION_WM_CLOSE_REQUEST and not (clasica and clasica.no_cerrar):
 		Entidades3D.salir(get_tree())
+
+
+# Se cierra el juego: que el hilo de Internet se despida y termine antes que lo demás
+func _exit_tree() -> void:
+	if internet:
+		sim.terminar()
+	dejar_internet()
+	if interfaz and interfaz.menu.red.internet:
+		interfaz.menu.red.salir()
 
 
 func _ready() -> void:
@@ -385,6 +398,13 @@ func dejar() -> void:
 	_dejar()
 
 
+## Después de sim.terminar() o de red_salir(): así lo último que dijo el juego, sale
+func dejar_internet() -> void:
+	if internet:
+		internet.terminar()
+	internet = null
+
+
 func _dejar() -> void:
 	_carga += 1
 	_ya_se_armo()
@@ -392,7 +412,9 @@ func _dejar() -> void:
 	hay_partida = false
 	sigue = false
 	en_red = false
+	se_mira = false
 	sim.terminar()
+	dejar_internet()
 	for n: Node3D in [mapa, entidades]:
 		if n:
 			n.visible = false
@@ -663,7 +685,7 @@ func _process(delta: float) -> void:
 		_sacar_foto()
 		entraron = true
 	var hubo_foto := pasos != antes or entraron
-	var apuro := velocidad >= SIN_LIMITE and sigue and not interfaz.menu.visible
+	var apuro := (velocidad >= SIN_LIMITE or _se_apura and se_mira) and sigue and not interfaz.menu.visible
 	mapa.con_apuro = apuro
 	mapa.se_ve_hasta = camara.radio()
 	if hubo_foto or _atrasado and not apuro:      # al dejar de ir a toda velocidad, todo al día en ese mismo cuadro
@@ -690,30 +712,58 @@ func _process(delta: float) -> void:
 	Luz3D.alumbrar()
 
 
+var _la_cambio := ""      # quién cambió la velocidad, hasta que se dice
+
+
 # Lo que llegó de los demás, también en pausa: la velocidad es de todos, y a quien falta se lo nombra
 func _atender_la_red() -> void:
 	if not sim.red_atender():
 		sigue = false
 		return
 	var v: int = sim.estado().velocidad
+	var dicen := ""
+	for r in sim.red_aviso().split("\n", false):
+		var c := r.split("\t")
+		if c[0] != "velocidad":
+			dicen += r + "\n"
+		elif int(c[2]) != velocidad:
+			_la_cambio = sim.texto("red_velocidad_paro") % c[1] if c[2] == "0" else sim.texto("red_velocidad_siguio") % c[1] if velocidad == 0 and int(c[2]) == _antes_de_pausa \
+					else sim.texto("red_velocidad_puso") % [c[1], paso_de(int(c[2]))]
 	if v != velocidad:
 		if velocidad:
 			_antes_de_pausa = velocidad
 		velocidad = v
 		interfaz.barra.velocidad()
-	interfaz.de_la_red(sim.red_aviso())
+	if internet and internet.volviendo():
+		interfaz.de_la_red("internet\t" + sim.texto("red_volviendo"))
+	elif _se_apura:
+		interfaz.de_la_red("internet\t" + sim.texto("red_poniendo_al_dia"))
+	else:
+		interfaz.de_la_red("" if se_mira else dicen)
+		if _la_cambio and (se_mira or not dicen):      # lo de esperar a alguien va antes
+			interfaz.avisos.decir(_la_cambio)
+			_la_cambio = ""
+
+
+const MUY_ATRAS := 400                    # pasos. El servidor da de a diez segundos
+const ALCANZADA := 150
 
 
 ## Hace andar la simulación lo que toca. Devuelve cuántos pasos de reloj pasaron, con decimales.
 func avanzar(d: float) -> float:
 	if velocidad == 0 or not sigue or (interfaz.menu.visible or preparando) and not en_red:
 		return 0.0
-	if velocidad >= SIN_LIMITE and not en_red:
+	if se_mira:                             # quien llega tarde la ve pasar rápido hasta alcanzarla, y después sigue al paso de los que juegan
+		var faltan := sim.red_faltan()
+		_se_apura = faltan > (ALCANZADA if _se_apura else MUY_ATRAS)
+	if velocidad >= SIN_LIMITE and not en_red or se_mira and _se_apura:
 		var fin := Time.get_ticks_usec() + POR_CUADRO_US
 		var tope := pasos + (pasos_por_cuadro if pasos_por_cuadro else 1000000)
 		var sin_foto := 0
 		while sigue and pasos < tope and (pasos_por_cuadro or Time.get_ticks_usec() < fin):
 			_paso(false)
+			if en_red and sim.espera():
+				break
 			sin_foto += 1
 			if sin_foto == FOTO_CADA:
 				_otra_foto()
@@ -925,8 +975,12 @@ func _encerrar_mouse() -> void:
 
 ## De 0 a 9, como las teclas del 2D.
 func paso_de_velocidad() -> int:
+	return paso_de(velocidad)
+
+
+static func paso_de(cual: int) -> int:
 	for k in VELOCIDADES.size():
-		if velocidad <= VELOCIDADES[k]:
+		if cual <= VELOCIDADES[k]:
 			return k
 	return VELOCIDADES.size() - 1
 
@@ -938,10 +992,17 @@ func cambiar_velocidad(cuanto: int) -> void:
 func poner_velocidad(v: int) -> void:
 	if v == 0 and velocidad == 0:
 		v = _antes_de_pausa
-	elif velocidad:
-		_antes_de_pausa = velocidad
 	if en_red and not sim.red_velocidad(v):      # es la de todos
+		if v and not se_mira:
+			var de := velocidades_red
+			var dice: String = sim.texto("red_velocidad_no") if de.x == de.y else sim.texto("red_velocidad_fuera") % [de.x, de.y]
+			if interfaz.menu.visible:
+				interfaz.menu.avisar(dice)
+			else:
+				interfaz.avisos.decir(dice)
 		return
+	if velocidad:
+		_antes_de_pausa = velocidad
 	velocidad = v
 	interfaz.barra.velocidad()
 

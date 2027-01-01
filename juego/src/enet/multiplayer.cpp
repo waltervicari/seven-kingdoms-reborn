@@ -98,6 +98,7 @@ void MultiPlayer::init(ProtocolType protocol_type)
 	host = NULL;
 	session_monitor = ENET_SOCKET_NULL;
 	packet_mode = ENET_PACKET_FLAG_RELIABLE;
+	relayed = 0;
 
 	if (!is_protocol_supported(protocol_type)) {
 		ERR("[MultiPlayer::init] trying to init unsupported protocol\n");
@@ -115,6 +116,8 @@ void MultiPlayer::init(ProtocolType protocol_type)
 		player_pool[i] = NULL;
 		pending_pool[i] = NULL;
 	}
+	for (int i = 0; i < RELAY_PLAYERS; i++)
+		relay_pool[i] = NULL;
 
 	recv_buf = new char[MP_RECV_BUFFER_SIZE];
 	recv_buffer_size = MP_RECV_BUFFER_SIZE;
@@ -156,6 +159,11 @@ void MultiPlayer::deinit()
 	}
 
 	close_port();
+	if (relayed) {
+		relay_forget(0);
+		mp_relay.close();
+		relayed = 0;
+	}
 	enet_deinitialize();
 
 	if (recv_buf) {
@@ -539,9 +547,11 @@ int MultiPlayer::close_session()
 	ENetPeer *peer;
 	int count;
 
-	err_when(!host);
-
 	joined_session.flags = 0;
+	if (relayed)
+		return 0;
+
+	err_when(!host);
 
 	count = 0;
 	for (peer = host->peers; peer < &host->peers[host->peerCount]; ++peer) {
@@ -569,6 +579,8 @@ void MultiPlayer::disable_new_connections()
 	ENetPeer *peer;
 
 	joined_session.flags &= ~SessionFlags::Pregame;
+	if (relayed)
+		return;
 
 	for (peer = host->peers; peer < &host->peers[host->peerCount]; ++peer) {
 		if (peer->data) {
@@ -675,6 +687,16 @@ int MultiPlayer::add_player(uint32_t playerId, char *name, ENetAddress *address,
 	if (playerId == my_player_id) {
 		err_now("add player");
 	}
+	if (relayed) {
+		player = relay_player(playerId, 1);
+		if (!player)
+			return 0;
+		strncpy(player->name, name, MP_FRIENDLY_NAME_LEN);
+		player->name[MP_FRIENDLY_NAME_LEN] = 0;
+		player->authorized = 1;
+		update_player_pool();
+		return 1;
+	}
 	peer = get_peer(playerId);
 	if (!peer && address->host != ENET_HOST_ANY) {
 		peer = get_peer(address);
@@ -737,14 +759,20 @@ int MultiPlayer::auth_player(uint32_t playerId, char *name, char *password)
 	ENetPeer *peer;
 	PlayerDesc *player;
 
-	err_when(!host);
 	err_when(!(joined_session.flags & SessionFlags::Hosting));
 
-	peer = get_peer(playerId);
-	if (!peer || !peer->data) {
-		return 0;
+	if (relayed) {
+		player = relay_player(playerId, 0);
+		if (!player)
+			return 0;
+	} else {
+		err_when(!host);
+		peer = get_peer(playerId);
+		if (!peer || !peer->data) {
+			return 0;
+		}
+		player = (PlayerDesc *)peer->data;
 	}
-	player = (PlayerDesc *)peer->data;
 
 	if ((joined_session.flags & SessionFlags::Password) && memcmp(password, joined_session.password, MP_FRIENDLY_NAME_LEN)) {
 		MSG("Player (%d) password is incorrect.\n", playerId);
@@ -791,6 +819,11 @@ void MultiPlayer::delete_player(uint32_t playerId)
 	ENetPeer *peer;
 	PlayerDesc *player;
 
+	if (relayed) {
+		relay_forget(playerId);
+		update_player_pool();
+		return;
+	}
 	err_when(!host);
 
 	player = NULL;
@@ -828,6 +861,9 @@ int MultiPlayer::poll_players()
 	static int poll_time;
 	unsigned long current_time;
 	int ret;
+
+	if (relayed)
+		return MP_POLL_NO_UPDATE;
 
 	// periodically broadcast status
 	current_time = misc.get_time();
@@ -950,7 +986,10 @@ void MultiPlayer::update_player_pool()
 
 	player_pool[0] = &my_player;
 	i = 1;
-	for (peer = host->peers; peer < &host->peers[host->peerCount]; ++peer) {
+	for (int n = 0; relayed && n < RELAY_PLAYERS && i < joined_session.max_players; n++)
+		if (relay_pool[n] && relay_pool[n]->authorized)
+			player_pool[i++] = relay_pool[n];
+	for (peer = relayed ? NULL : host->peers; !relayed && peer < &host->peers[host->peerCount]; ++peer) {
 		if (i >= joined_session.max_players)
 			break;
 		if (peer->data) {
@@ -1061,6 +1100,8 @@ int MultiPlayer::is_player_connecting(uint32_t playerId)
 
 	if (playerId == my_player_id)
 		return 1;
+	if (relayed)
+		return relay_player(playerId, 0) != NULL;
 
 	peer = get_peer(playerId);
 	if (!peer)
@@ -1087,6 +1128,12 @@ int MultiPlayer::send(uint32_t to, void *data, uint32_t msg_size)
 #ifdef USE_ENET
 	ENetPacket *packet;
 
+	if (relayed) {
+		if (to == my_player_id)
+			return 0;
+		mp_relay.send(to, data, msg_size);
+		return 1;
+	}
 	err_when(!host || msg_size > MP_RECV_MAX_BUFFER_SIZE);
 
 	if (to == my_player_id) {
@@ -1321,6 +1368,8 @@ char *MultiPlayer::receive(uint32_t *from, uint32_t *size, int *sysMsgCount)
 	ENetEvent event;
 	PlayerDesc *player;
 	char *got_recv;
+	if (relayed)
+		return relay_receive(from, size, sysMsgCount);
 	err_when(!host);
 
 	if (sysMsgCount)
@@ -1464,4 +1513,309 @@ int MultiPlayer::retrieve_packet(ENetEvent *event, uint32_t *size)
 	enet_packet_destroy(event->packet);
 #endif
 	return status;
+}
+
+
+//---------------------- Through a server: see Relay.h ----------------------//
+
+Relay mp_relay;
+
+static void add_frame(std::string &s, const std::string &frame)
+{
+	uint32_t size = frame.size();
+	s.append((const char *)&size, sizeof(size));
+	s.append(frame);
+}
+
+void Relay::open(Role newRole, uint32_t myId)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	role = newRole;
+	my_id = myId;
+	last_sent = 0;
+	memset(last_got, 0, sizeof(last_got));
+	memset(present, 0, sizeof(present));
+	in.clear();
+	held.clear();
+	waits = 0;
+	out.clear();
+	ring.clear();
+	batch = role == WATCHER ? 0 : -1;
+	last_batch = false;
+	if (role != HOST)
+		arrived(1);
+}
+
+void Relay::close()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	role = CLOSED;
+	batch = -1;
+	in.clear();
+	held.clear();
+	waits = 0;
+}
+
+Relay::Role Relay::get_role()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	return role;
+}
+
+void Relay::start_game()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	std::string frame(1, char(STARTS));
+	std::string whole;
+	add_frame(whole, frame);
+	out += whole;
+	ring.push_back(whole);
+}
+
+void Relay::send(uint32_t to, const void *data, uint32_t size)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	if (role != HOST && role != GUEST)
+		return;
+	std::string frame(1, char(DATA)), whole;
+	last_sent++;
+	frame.append((const char *)&last_sent, sizeof(last_sent));
+	frame += char(to);
+	frame.append((const char *)data, size);
+	add_frame(whole, frame);
+	out += whole;
+	ring.push_back(whole);
+	if (ring.size() > RING)
+		ring.pop_front();
+}
+
+void Relay::add(uint32_t from, int event, const std::string &data)
+{
+	// Somebody can send forever things for later, that cannot be read yet. Nobody who plays is ever so far ahead: at most
+	// the others are slow for a while. A watcher gets minutes at a time, but asks for them
+	if (!event && role != WATCHER) {
+		held[from] += data.size() + sizeof(Event);
+		if (held[from] > HELD_MAX) {
+			in[from].clear();
+			waits = 0;
+			for (const auto &i : in)
+				waits += i.second.size();
+			held[from] = 0;
+			left(from);
+			return;
+		}
+	}
+	in[from].push_back({ event, order++, data });
+	waits++;
+}
+
+int Relay::receive(uint32_t *from, std::string *data, int *event)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	auto next = in.end();
+	for (auto i = in.begin(); i != in.end(); ++i) {
+		if (i->second.empty() || (next != in.end() && i->second.front().order > next->second.front().order))
+			continue;
+		if (i->second.front().event || !fits || fits(i->first, i->second.front().data))
+			next = i;
+	}
+	if (next == in.end())
+		return 0;
+	*from = next->first;
+	*event = next->second.front().event;
+	data->swap(next->second.front().data);
+	next->second.pop_front();
+	waits--;
+	if (!*event && role != WATCHER)
+		held[*from] -= data->size() + sizeof(Event);
+	return 1;
+}
+
+int Relay::is_over()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	return role == WATCHER && last_batch && !waits;
+}
+
+std::string Relay::take()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	size_t size = 0;
+	while (size + 4 <= out.size()) {
+		uint32_t len;
+		memcpy(&len, &out[size], 4);
+		if (size && size + 4 + len > TAKE_MAX)
+			break;
+		size += 4 + len;
+	}
+	std::string s;
+	if (size == out.size())
+		s.swap(out);
+	else {
+		s = out.substr(0, size);
+		out.erase(0, size);
+	}
+	return s;
+}
+
+void Relay::arrived(uint32_t id)
+{
+	if (id && id < MAX_ID && id != my_id && !present[id]) {
+		present[id] = true;
+		add(id, 1, "");
+	}
+}
+
+void Relay::left(uint32_t id)
+{
+	if (id && id < MAX_ID && id != my_id && last_got[id] != UINT32_MAX) {
+		last_got[id] = UINT32_MAX;		// only once
+		add(id, -1, "");
+	}
+}
+
+void Relay::put(const char *data, size_t size)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	if (role == CLOSED)
+		return;
+	for (size_t at = 0; at + 4 < size; ) {
+		uint32_t len, seq;
+		memcpy(&len, data + at, 4);
+		if (!len || len > size - at - 4)
+			return;
+		const char *f = data + at + 4;
+		at += 4 + len;
+		uint32_t id = len > 1 ? (unsigned char)f[1] : 0;
+		switch (f[0]) {
+		case DATA:
+			if (len < 6 || !id)
+				break;
+			memcpy(&seq, f + 2, 4);
+			if (seq <= last_got[id])
+				break;
+			last_got[id] = seq;
+			add(id, 0, std::string(f + 6, len - 6));
+			break;
+		case LEFT:
+			left(id);
+			break;
+		case ARRIVED:
+			arrived(id);
+			break;
+		case BATCH:
+			if (len < 6)
+				break;
+			memcpy(&seq, f + 1, 4);
+			if (role != WATCHER || int(seq) != batch)
+				return;
+			batch++;
+			last_batch = f[5] != 0;
+			break;
+		}
+	}
+}
+
+void Relay::reconnected()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	out.clear();
+	for (const std::string &s : ring)
+		out += s;
+}
+
+void Relay::give_up()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	if (role == CLOSED)
+		return;
+	if (role == WATCHER)
+		last_batch = true;
+	else
+		for (uint32_t id = 1; id < MAX_ID; id++)
+			if (present[id] || last_got[id])
+				left(id);
+}
+
+int Relay::waiting()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	return waits;
+}
+
+int Relay::next_batch()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	return last_batch ? -1 : batch;
+}
+
+//--------- MultiPlayer, when it goes through the server ---------//
+
+// Call after init(), instead of looking for sessions. The server has checked the password already.
+void MultiPlayer::start_relay(int isHost, int isWatcher, uint32_t myId, const char *sessionName)
+{
+	relayed = 1;
+#ifdef USE_ENET
+	// The sessions of the local network are not for this game: nobody there has to find a port to talk to
+	destroy_socket(session_monitor);
+	session_monitor = ENET_SOCKET_NULL;
+#endif
+	mp_relay.open(isWatcher ? Relay::WATCHER : isHost ? Relay::HOST : Relay::GUEST, myId);
+	memset((void *)&joined_session, 0, sizeof(joined_session));
+	strncpy(joined_session.session_name, sessionName, MP_FRIENDLY_NAME_LEN);
+	joined_session.max_players = MAX_NATION;
+	joined_session.player_count = 1;
+	joined_session.flags = SessionFlags::Pregame | (isHost ? SessionFlags::Hosting : 0);
+	set_my_player_id(myId);
+	player_pool[0] = &my_player;
+}
+
+PlayerDesc *MultiPlayer::relay_player(uint32_t playerId, int create)
+{
+	for (int i = 0; i < RELAY_PLAYERS; i++)
+		if (relay_pool[i] && relay_pool[i]->id == playerId)
+			return relay_pool[i];
+	for (int i = 0; create && i < RELAY_PLAYERS; i++)
+		if (!relay_pool[i]) {
+			relay_pool[i] = new PlayerDesc("?Anonymous?", empty_address());
+			relay_pool[i]->id = playerId;
+			relay_pool[i]->authorized = 0;
+			return relay_pool[i];
+		}
+	return NULL;
+}
+
+void MultiPlayer::relay_forget(uint32_t playerId)
+{
+	for (int i = 0; i < RELAY_PLAYERS; i++)
+		if (relay_pool[i] && (relay_pool[i]->id == playerId || !playerId)) {
+			delete relay_pool[i];
+			relay_pool[i] = NULL;
+		}
+}
+
+char *MultiPlayer::relay_receive(uint32_t *from, uint32_t *size, int *sysMsgCount)
+{
+	int event;
+	if (sysMsgCount)
+		*sysMsgCount = 0;
+	*from = 0;
+	if (!mp_relay.receive(from, &relay_message, &event))
+		return NULL;
+	if (event) {
+		if (sysMsgCount)
+			*sysMsgCount = event;
+		if (event < 0)
+			relay_forget(*from);
+		else {
+			PlayerDesc *player = relay_player(*from, 1);
+			if (player && *from == 1)
+				player->authorized = 1;
+		}
+		update_player_pool();
+		return NULL;
+	}
+	*size = relay_message.size();
+	relay_message.append(4, 0);		// the readers can look a little further than what they were sent
+	return &relay_message[0];
 }

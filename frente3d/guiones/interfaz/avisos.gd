@@ -211,8 +211,13 @@ func _ubicar_cartel() -> void:
 	var hasta := pantalla.x - TemaInterfaz.COLUMNA - 2 * TemaInterfaz.MARGEN
 	var letra := _dice.get_theme_font_size("font_size")
 	_dice.custom_minimum_size.x = minf(_dice.get_theme_font("font").get_multiline_string_size(_dice.text, 0, -1, letra).x + 4.0, hasta - desde - 40.0)
+	_dice.size.x = _dice.custom_minimum_size.x      # ya, y que cuente sus renglones: si no, en el primer cuadro es una franja de arriba a abajo
+	_dice.get_line_count()
 	_cartel.reset_size()
-	_cartel.position = Vector2(clampf((pantalla.x - _cartel.size.x) / 2.0, desde, maxf(hasta - _cartel.size.x, desde)), pantalla.y - _cartel.size.y - 90.0)
+	var pie := pantalla.y - 90.0
+	if i._ayuda.visible:      # la del mouse, al empezar: va arriba de ella
+		pie = minf(pie, i._ayuda.position.y - TemaInterfaz.MARGEN)
+	_cartel.position = Vector2(clampf((pantalla.x - _cartel.size.x) / 2.0, desde, maxf(hasta - _cartel.size.x, desde)), pie - _cartel.size.y)
 
 
 ## Acepta o rechaza una propuesta. La partida la cumple en el próximo paso; acá se ve ya, que si no parece que el clic no hizo nada.

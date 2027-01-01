@@ -111,6 +111,9 @@ public:
 
 public:
 			  Sprite();
+	// always born with zeros: whatever a constructor leaves out is the same for every player (UnitCaravan::last_set_stop_date was not)
+	static void *operator new(size_t size);
+	static void operator delete(void *ptr);
 	virtual ~Sprite();
 
 			  void 	init(short spriteId, short startX, short startY);

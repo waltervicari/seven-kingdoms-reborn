@@ -53,25 +53,7 @@ RemoteQueue::~RemoteQueue()
 }
 // ------- end of function RemoteQueue::~RemoteQueue -------//
 
-// ------- begin of function RemoteQueue::validate_queue -------//
-int RemoteQueue::validate_queue(int start)
-{
-	int loopCount = 0;
-	RemoteQueueTraverse rqt(*this, start);
-	for( rqt.traverse_set_start(start); !rqt.traverse_finish(); rqt.traverse_next() )
-	{
-		RemoteMsg *remoteMsgPtr = rqt.get_remote_msg();
-		if( remoteMsgPtr->id )
-		{
-			if( remoteMsgPtr->id<FIRST_REMOTE_MSG_ID || remoteMsgPtr->id>LAST_REMOTE_MSG_ID )
-				return 0;
-		}
-		err_when( ++loopCount > 200 );
-	}
-
-	return 1;
-}
-// ------- end of function RemoteQueue::validate_queue -------//
+// RemoteQueue::validate_queue() is in RemoteCheck.cpp
 
 
 

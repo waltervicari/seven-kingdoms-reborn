@@ -26,6 +26,7 @@
 #include <OPLASMA.h>
 #include <OREGION.h>
 #include <OREMOTE.h>
+#include <Relay.h>
 #include <OSITE.h>
 #include <OSNOWG.h>
 #include <OSPATH.h>
@@ -671,7 +672,12 @@ static int32_t paso_en_red()
 	a_medias = false;
 	misc.unlock_seed();
 	if( !red_todos() )
-		return SIM_ESPERA;
+	{
+		if( !red_se_acabo() )
+			return SIM_ESPERA;
+		red_cerrar();
+		return SIM_TERMINADA;
+	}
 	sys.process();
 	contar_eventos();
 	sonidos_del_clima();
@@ -1280,19 +1286,41 @@ static void red_salir()
 
 static int32_t red_velocidad(int32_t velocidad)
 {
-	if( situacion != JUGANDO || velocidad < 0 || velocidad > 99 )
+	if( situacion != JUGANDO || velocidad < 0 || velocidad > 99 || red_mirando() )		// la de quienes juegan
 		return SIM_ERROR;
 	if( !red_viva() )		// sin mensajes, y sin la vuelta que da set_speed(0)
 	{
 		config.frame_speed = velocidad;
 		return SIM_SIGUE;
 	}
+	if( !red_se_puede_ir_a(velocidad) )
+		return SIM_ERROR;
 	return proteger([=] {
 		if( velocidad != config.frame_speed )
 			sys.set_speed(velocidad, COMMAND_PLAYER);
 		return int32_t(SIM_SIGUE);
 	});
 }
+
+// Por Internet. Las de otro hilo van sin proteger(): no tocan nada del juego
+static int32_t red_internet(const SimOpciones *o, int32_t papel, int32_t cual_soy, const char *nombre)
+{
+	int32_t res = red_empezar_con(o);
+	return res != SIM_SIGUE ? res : proteger([=] { return red_por_internet(papel, cual_soy, nombre); });
+}
+
+static const uint8_t *red_sale(int32_t *largo)
+{
+	static std::string sale;
+	sale = mp_relay.take();
+	*largo = sale.size();
+	return (const uint8_t *) sale.data();
+}
+
+static void red_entra(const uint8_t *datos, int32_t largo) { mp_relay.put((const char *) datos, largo); }
+static void red_enlace(int32_t volvio) { volvio ? mp_relay.reconnected() : mp_relay.give_up(); }
+static int32_t red_tanda() { return mp_relay.next_batch(); }
+static int32_t red_faltan() { return situacion == JUGANDO ? red_faltan_pasos() : 0; }
 
 #ifdef _WIN32
 extern "C" __declspec(dllexport) const SimApi *sim_api(void)
@@ -1306,6 +1334,7 @@ extern "C" __attribute__((visibility("default"))) const SimApi *sim_api(void)
 		aplicar, guardar, traspasar, guardar_sola, nombre_para_guardar, que_partida, reporte, mirar_secretos, mirando, de_paso, vista, agrupar, buscar, minimapa, salon,
 		ajustes_con_nivel, ajustes_dificultad, enciclopedia, escenarios, lecciones, paginas, leccion, pasar_pagina, dejar_leccion, la_tropa, guaridas, muerta,
 		red_buscar, red_texto<red_lista>, red_crear, red_unirse, red_clave, red_atender, red_texto<red_en_la_sala>, red_elegir, red_ajustes, red_poner_ajustes, red_texto<red_dichos>,
-		red_decir, red_salir, red_texto<red_que_avisa>, [] { return int32_t(red_hay()); }, red_velocidad };
+		red_decir, red_salir, red_texto<red_que_avisa>, [] { return int32_t(red_hay()); }, red_velocidad,
+		red_internet, red_sale, red_entra, red_enlace, red_tanda, red_faltan };
 	return &api;
 }

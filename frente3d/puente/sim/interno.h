@@ -207,8 +207,13 @@ int32_t red_cambiar_ajustes(const SimAjustes &ajustes);
 int32_t red_hablar(const char *texto);
 const char *red_arrancar(NewNationPara *reinos, int *cuantos);		// por qué no se pudo, o NULL
 void red_empezo(const NewNationPara *reinos, int cuantos);
+bool red_se_puede_ir_a(int velocidad);		// si entra en lo que eligió quien creó la partida
 bool red_toca(bool *mandar);		// si no está en pausa; y si lo que se ordene ahora sale en este cuadro
 bool red_todos();		// llegó lo de todos, y ya entró: se puede dar el paso
 void red_comparar();		// después del paso
 void red_cerrar();
+int32_t red_por_internet(int32_t papel, int32_t cual_soy, const char *nombre);		// después de red_abrir()
+bool red_mirando();
+int32_t red_faltan_pasos();
+bool red_se_acabo();
 void red_soltar();		// sin hacer andar nada del juego: para cuando falló

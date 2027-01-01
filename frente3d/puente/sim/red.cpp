@@ -24,6 +24,7 @@
 #include <OREMOTE.h>
 #include <OSYS.h>
 #include <OVQUEUE.h>
+#include <OWORLD.h>
 #include <multiplayer.h>
 #include "gettext.h"
 
@@ -58,6 +59,7 @@ static bool                 jugando;
 static bool                 pide_clave;
 static std::string          motivo;
 static std::string          mapa;
+static ConfigAdv            la_mia;		// la de antes de entrar
 static Config               ajustes;		// los de la sala, con mi raza y mi color
 static std::vector<Jugador> jugadores;
 static std::deque<std::pair<std::string, std::string>> dichos;
@@ -68,6 +70,7 @@ static uint32_t             falta_desde;	// cuándo se empezó a esperar a algui
 static int                  faltan;			// a quiénes: un bit por reino
 static int32_t              semilla;		// el generador tal como quedó después del último paso
 static bool                 distinta;
+static bool                 mirando;		// una partida de otros, por Internet: sin reino, y sin mandar nada
 
 bool red_viva() { return jugando; }
 bool red_abierta() { return etapa != NADA; }
@@ -81,15 +84,24 @@ static void cortar(const char *por_que)
 	etapa = CORTADA;
 }
 
-template <class Mensaje> static void mandar(uint32_t a, const Mensaje &m)
+// Lo que el compilador deja sin usar entre campo y campo también viaja: que no lleve nada de la memoria de esta PC
+template <class Mensaje> static void mandar(uint32_t a, Mensaje m)
 {
+	__builtin_clear_padding(&m);
 	mp_obj.send(a, (void *) &m, sizeof(m));
+}
+
+// Las de casa, las de una VPN y la de la misma PC
+static bool de_la_red_local(const ENetAddress &a)
+{
+	uint32_t n = ENET_NET_TO_HOST_32(a.host);
+	return n == 0 || n >> 24 == 10 || n >> 24 == 127 || n >> 20 == 0xac1 || n >> 16 == 0xc0a8 || n >> 16 == 0xa9fe || n >> 22 == 0x191;		// 100.64.0.0/10
 }
 
 // Lo que viaja termina en 0 aunque del otro lado no lo hayan puesto, y no lleva lo que acá separa columnas
 template <size_t N> static std::string limpio(const char (&de)[N])
 {
-	std::string s(de, strnlen(de, N));
+	std::string s(de, strnlen(de, N-1));
 	for( char &c : s )
 		if( (unsigned char) c < ' ' )
 			c = ' ';
@@ -156,9 +168,11 @@ void red_cerrar()
 	}
 	remote.deinit();
 	mp_obj.deinit();
+	if( etapa != NADA )
+		config_adv = la_mia;		// las reglas de quien creó la partida son para esa partida
 	sys.is_mp_game = 0;
 	misc.unlock_seed();
-	conexion = jugando = pide_clave = false;
+	conexion = jugando = pide_clave = mirando = false;
 	etapa = NADA;
 	motivo.clear();
 	comienzo.clear();
@@ -177,24 +191,52 @@ void red_soltar()
 	mp_obj.deinit();
 }
 
+static void las_fijas(Config &c);
+
+enum { VELOCIDAD_MAXIMA = 99 };
+
+// Entre qué velocidades se puede cambiar durante la partida: lo elige quien la crea. Si son la misma, no se cambia. La pausa no entra en esto
+static bool tomar_velocidades(int desde_cual, int hasta_cual)
+{
+	if( desde_cual < 1 || hasta_cual > VELOCIDAD_MAXIMA || desde_cual > hasta_cual )
+		return false;
+	remote.speed_min = desde_cual, remote.speed_max = hasta_cual;
+	return true;
+}
+
 int32_t red_abrir(const char *jugador)
 {
 	remote.is_host = 0;		// el de la sala anterior
+	remote.speed_min = 1, remote.speed_max = VELOCIDAD_MAXIMA;
+	remote.speed_by = 0;
 	mp_obj.init(TCPIP);
 	if( !mp_obj.is_initialized() )
 	{
 		sim_aviso("no se pudo abrir la red");
 		return SIM_ERROR;
 	}
+	la_mia = config_adv;
 	memset((void *) &ajustes, 0, sizeof(ajustes));
 	ajustes = config;
+	las_fijas(ajustes);
 	if( jugador && *jugador )
 		Config::store_player_name(ajustes.player_name, jugador);
 	mp_obj.create_my_player(ajustes.player_name);
 	etapa = BUSCANDO;
-	distinta = false;
+	distinta = mirando = false;
 	avisaron.clear();
 	return SIM_SIGUE;
+}
+
+static void empezar_sala()
+{
+	remote.init(&mp_obj);
+	remote.create_game();
+	mapa = std::to_string(misc.get_time() % 9999 + 1);
+	ajustes.race_id = yo() % MAX_RACE + 1;
+	ajustes.player_nation_color = 1;
+	jugadores.push_back({ yo(), false, ajustes.race_id, ajustes.player_nation_color });
+	etapa = SALA;
 }
 
 int32_t red_crear_sala(const char *nombre, const char *clave)
@@ -211,15 +253,33 @@ int32_t red_crear_sala(const char *nombre, const char *clave)
 		return SIM_ERROR;
 	}
 	conexion = true;
-	remote.init(&mp_obj);
-	remote.create_game();
-	mapa = std::to_string(misc.get_time() % 9999 + 1);
-	ajustes.race_id = yo() % MAX_RACE + 1;
-	ajustes.player_nation_color = 1;
-	jugadores.push_back({ yo(), false, ajustes.race_id, ajustes.player_nation_color });
-	etapa = SALA;
+	empezar_sala();
 	return SIM_SIGUE;
 }
+
+// Por Internet: el servidor ya dijo quién soy (servidor/sala), y de llevar y traer se ocupa quien llama. Lo demás es como en la red local
+int32_t red_por_internet(int32_t papel, int32_t cual_soy, const char *nombre)
+{
+	if( etapa != BUSCANDO || papel < SIM_RED_INVITADO || papel > SIM_RED_MIRA || cual_soy < 1 || cual_soy > 255 || (papel == SIM_RED_CREA) != (cual_soy == 1) )
+	{
+		sim_aviso("así no se entra a una partida por Internet");
+		red_cerrar();
+		return SIM_ERROR;
+	}
+	mirando = papel == SIM_RED_MIRA;
+	mp_obj.start_relay(papel == SIM_RED_CREA, mirando, cual_soy, nombre ? nombre : "");
+	conexion = true;
+	if( papel == SIM_RED_CREA )
+	{
+		empezar_sala();
+		return SIM_SIGUE;
+	}
+	etapa = CONECTANDO;
+	desde = misc.get_time();
+	return SIM_SIGUE;
+}
+
+bool red_mirando() { return mirando; }
 
 static void presentarse()
 {
@@ -322,6 +382,7 @@ static void llega_uno(uint32_t de, MpStructNewPlayer *m)
 	mandar(de, MpStructAcceptColor(de, j.color));
 	mandar(de, MpStructSeedStr(&mapa[0]));
 	mandar(de, MpStructConfig(ajustes, config_adv));
+	mandar(de, MpStructSpeedRange(remote.speed_min, remote.speed_max));
 	for( const Jugador &otro : jugadores )
 		if( otro.listo )
 			mandar(de, MpStructPlayerReady(otro.id));
@@ -375,8 +436,23 @@ static size_t medida(uint32_t cual)
 	case MPMSG_PLAYER_ID: return sizeof(MpStructPlayerId);
 	case MPMSG_PLAYER_DISCONNECT: return sizeof(MpStructPlayerDisconnect);
 	case MPMSG_VERSION_CHECKSUM: return sizeof(MpStructVersionChecksum);
+	case MPMSG_SPEED_RANGE: return sizeof(MpStructSpeedRange);
 	}
 	return sizeof(MpStructBase);
+}
+
+// Las reglas que van en la configuración y no se pueden elegir en ningún lado: en todas las PC son las del juego
+static void las_fijas(Config &c)
+{
+	static Config comun;		// en cero
+	comun.default_game_setting();
+	c.weather_effect = comun.weather_effect;
+	c.fire_spread_rate = comun.fire_spread_rate;
+	c.wind_spread_fire_rate = comun.wind_spread_fire_rate;
+	c.fire_fade_rate = comun.fire_fade_rate;
+	c.fire_restore_prob = comun.fire_restore_prob;
+	c.rain_reduce_fire_rate = comun.rain_reduce_fire_rate;
+	c.fire_damage = comun.fire_damage;
 }
 
 // Los de quien creó la partida, si son de los que se pueden elegir
@@ -386,6 +462,9 @@ static bool tomar_ajustes(MpStructConfig *m)
 	ConfigAdv  antes = config_adv;
 	SimAjustes a;
 	suyos.change_game_setting(m->game_config);
+	las_fijas(suyos);
+	if( suyos.latitude < 0 || suyos.latitude > 90 )
+		return false;
 	ajustes_sacar(suyos, a);
 	if( a.reinos == 1 )		// en el 2D se puede sin ninguno de la computadora
 		a.reinos = 2;
@@ -431,6 +510,10 @@ static void leer(uint32_t de, char *dato, uint32_t largo)
 			if( !tomar_ajustes((MpStructConfig *) dato) )
 				cortar(_("Connection string from host is corrupted"));
 			return;
+		case MPMSG_SPEED_RANGE:
+			if( !tomar_velocidades(((MpStructSpeedRange *) dato)->speed_min, ((MpStructSpeedRange *) dato)->speed_max) )
+				cortar(_("Connection string from host is corrupted"));
+			return;
 		case MPMSG_RANDOM_SEED_STR:
 			mapa = limpio(((MpStructSeedStr *) dato)->seed_str);
 			return;
@@ -440,6 +523,12 @@ static void leer(uint32_t de, char *dato, uint32_t largo)
 			m->player_name[MP_FRIENDLY_NAME_LEN] = 0;
 			if( m->player_id == yo() || (quien(m->player_id) == jugadores.end() && jugadores.size() >= MAX_NATION) )
 				return;
+			if( !mp_obj.is_relayed() && !de_la_red_local(m->address) )
+			{
+				PlayerDesc *anfitrion = mp_obj.search_player(de);
+				if( !anfitrion || de_la_red_local(anfitrion->address) )
+					return;		// en una red local no hay por qué mandarle nada a una PC de afuera, aunque lo pida quien creó la partida
+			}
 			mp_obj.add_player(m->player_id, m->player_name, &m->address, m->make_contact);
 			if( quien(m->player_id) == jugadores.end() )
 				jugadores.push_back({ m->player_id, false, 0, 0 });
@@ -448,17 +537,20 @@ static void leer(uint32_t de, char *dato, uint32_t largo)
 			return;
 		}
 		case MPMSG_ACCEPT_RACE:
-			if( ((MpStructAcceptRace *) dato)->request_player_id == yo() )
+			if( ((MpStructAcceptRace *) dato)->request_player_id == yo() && ((MpStructAcceptRace *) dato)->race_id >= 1 && ((MpStructAcceptRace *) dato)->race_id <= MAX_RACE )
 				ajustes.race_id = char(((MpStructAcceptRace *) dato)->race_id);
 			return;
 		case MPMSG_ACCEPT_COLOR:
-			if( ((MpStructAcceptColor *) dato)->request_player_id == yo() )
+			if( ((MpStructAcceptColor *) dato)->request_player_id == yo() && ((MpStructAcceptColor *) dato)->color_scheme_id >= 1 && ((MpStructAcceptColor *) dato)->color_scheme_id <= MAX_COLOR_SCHEME )
 				ajustes.player_nation_color = char(((MpStructAcceptColor *) dato)->color_scheme_id);
 			return;
 		case MPMSG_SEND_SYNC_TEST_LEVEL:
-			remote.sync_test_level = ((MpStructSyncLevel *) dato)->sync_test_level;
+			remote.sync_test_level = ((MpStructSyncLevel *) dato)->sync_test_level & 3;		// lo demás es para anotar que algo salió mal
 			return;
 		case MPMSG_PLAYER_ID:
+			// una sola vez, y por Internet el número ya lo dio el servidor
+			if( etapa != CONECTANDO || (mp_obj.is_relayed() && ((MpStructPlayerId *) dato)->your_id != yo()) )
+				return;
 			mp_obj.set_my_player_id(((MpStructPlayerId *) dato)->your_id);
 			if( quien(yo()) == jugadores.end() )
 				jugadores.push_back({ yo(), false, 0, 0 });
@@ -515,7 +607,8 @@ static void leer(uint32_t de, char *dato, uint32_t largo)
 			anotar_dicho(nombre_de(de), limpio(((MpStructChatMsg *) dato)->content));
 		break;
 	case MPMSG_END_SETTING:
-		avisaron.push_back(de);		// el de otro invitado puede llegar antes que el comienzo
+		if( std::find(avisaron.begin(), avisaron.end(), de) == avisaron.end() )
+			avisaron.push_back(de);		// el de otro invitado puede llegar antes que el comienzo
 	}
 }
 
@@ -550,14 +643,15 @@ static void atender_la_sala()
 		{
 			remote.init(&mp_obj);
 			remote.connect_game();
-			presentarse();
+			if( !mirando )
+				presentarse();
 		}
 		else if( dato )
 			leer(de, dato, largo);
 		else if( !sistema )
 			break;
 	}
-	if( etapa == CONECTANDO && !pide_clave && misc.get_time() - desde > ESPERA_CONEXION )
+	if( etapa == CONECTANDO && !pide_clave && !mirando && misc.get_time() - desde > ESPERA_CONEXION )
 		cortar(_("Unable to connect"));
 }
 
@@ -624,6 +718,11 @@ int32_t red_pedir(const char *que, int32_t valor)
 		mandar(BROADCAST_PID, MpStructSeedStr(&mapa[0]));
 		return SIM_SIGUE;
 	}
+	if( cual == "velocidades" && remote.is_host && tomar_velocidades(valor / 100, valor % 100) )
+	{
+		mandar(BROADCAST_PID, MpStructSpeedRange(remote.speed_min, remote.speed_max));
+		return SIM_SIGUE;
+	}
 	return SIM_ERROR;
 }
 
@@ -669,7 +768,8 @@ std::string red_lista()
 std::string red_en_la_sala()
 {
 	std::string s = std::string("#\t") + ETAPAS[etapa] + "\t" + (conexion && remote.is_host ? "1" : "0") + "\t" + (todos_listos() ? "1" : "0") + "\t"
-		+ std::to_string(ajustes.race_id) + "\t" + std::to_string(ajustes.player_nation_color) + "\t" + (pide_clave ? "clave" : motivo) + "\t" + mapa + "\n";
+		+ std::to_string(ajustes.race_id) + "\t" + std::to_string(ajustes.player_nation_color) + "\t" + (pide_clave ? "clave" : motivo) + "\t" + mapa + "\t"
+		+ std::to_string(remote.speed_min) + "\t" + std::to_string(remote.speed_max) + "\n";
 	for( const Jugador &j : jugadores )
 		s += std::to_string(j.id) + "\t" + nombre_de(j.id) + "\t" + (j.listo ? "1" : "0") + "\t" + (j.id == yo() ? "1" : "0") + "\n";
 	return s;
@@ -698,6 +798,9 @@ std::string red_que_avisa()
 			}
 	if( distinta )
 		s += "distinta\t\n";
+	if( remote.speed_by && !nation_array.is_deleted(remote.speed_by) )		// una sola vez
+		s += "velocidad\t" + texto_limpio(nation_array[remote.speed_by]->king_name(1)) + "\t" + std::to_string(remote.speed_to) + "\n";
+	remote.speed_by = 0;
 	return s;
 }
 
@@ -734,6 +837,9 @@ static const char *leer_comienzo(NewNationPara *reinos, int *cuantos)
 			MpStructNation *m = (MpStructNation *) copia.data();
 			if( *cuantos == MAX_NATION || m->nation_recno != *cuantos+1 || m->race_id < 1 || m->race_id > MAX_RACE || m->color_scheme < 1 || m->color_scheme > MAX_COLOR_SCHEME )
 				return _("Connection string from host is corrupted");
+			for( int i = 0; i < *cuantos; i++ )
+				if( reinos[i].dp_player_id == m->dp_player_id )
+					return _("Connection string from host is corrupted");
 			if( !*cuantos )
 				info.init();
 			m->player_name[HUMAN_NAME_LEN] = 0;
@@ -742,12 +848,18 @@ static const char *leer_comienzo(NewNationPara *reinos, int *cuantos)
 			config.difficulty_rating = config.multi_player_difficulty(*cuantos-1);
 			break;
 		}
+		case MPMSG_SPEED_RANGE:
+			if( !tomar_velocidades(((MpStructSpeedRange *) copia.data())->speed_min, ((MpStructSpeedRange *) copia.data())->speed_max) )
+				return _("Connection string from host is corrupted");
+			break;
 		case MPMSG_SET_PROCESS_FRAME_DELAY:
+			if( ((MpStructProcessFrameDelay *) copia.data())->common_process_frame_delay < 1 || ((MpStructProcessFrameDelay *) copia.data())->common_process_frame_delay > Remote::MAX_PROCESS_FRAME_DELAY )
+				return _("Connection string from host is corrupted");
 			remote.set_process_frame_delay(((MpStructProcessFrameDelay *) copia.data())->common_process_frame_delay);
 			demora++;
 			break;
 		case MPMSG_SEND_SYNC_TEST_LEVEL:
-			remote.sync_test_level = ((MpStructSyncLevel *) copia.data())->sync_test_level;
+			remote.sync_test_level = ((MpStructSyncLevel *) copia.data())->sync_test_level & 3;
 			nivel++;
 			break;
 		default:
@@ -761,15 +873,16 @@ static const char *leer_comienzo(NewNationPara *reinos, int *cuantos)
 		return _("Cannot get game configuration information from the host");
 	if( !*cuantos )
 		return _("Cannot get kingdom information from the host");
-	if( soy != 1 )
+	if( soy != !mirando )
 		return _("The host cannot recognize your machine.");
 	if( !demora || !nivel )
 		return _("Cannot receive important information from the host");
 	return NULL;
 }
 
-template <class Mensaje> static void sumar(std::string &s, const Mensaje &m)
+template <class Mensaje> static void sumar(std::string &s, Mensaje m)
 {
+	__builtin_clear_padding(&m);
 	s.append((const char *) &m, sizeof(m));
 }
 
@@ -804,6 +917,9 @@ static const char *escribir_comienzo(NewNationPara *reinos, int *cuantos)
 	remote.set_process_frame_delay(FORCE_MAX_FRAME_DELAY);
 	sumar(comienzo, MpStructProcessFrameDelay(remote.get_process_frame_delay()));
 	sumar(comienzo, MpStructSyncLevel(remote.sync_test_level));
+	sumar(comienzo, MpStructSpeedRange(remote.speed_min, remote.speed_max));
+	if( mp_obj.is_relayed() )
+		mp_relay.start_game();
 	mp_obj.send(BROADCAST_PID, &comienzo[0], comienzo.size());
 	return NULL;
 }
@@ -825,7 +941,7 @@ const char *red_arrancar(NewNationPara *reinos, int *cuantos)
 	}
 	if( remote.sync_test_level == 0 )
 		remote.set_alternating_send(*cuantos > 4 ? 4 : *cuantos);
-	else
+	else if( config_adv.remote_compare_random_seed || config_adv.remote_compare_object_crc )		// grabar se decide en cada PC: no porque lo pida quien creó la partida
 	{
 		FilePath ruta(sys.dir_config);
 		ruta += "NONAME.RPL";
@@ -836,7 +952,7 @@ const char *red_arrancar(NewNationPara *reinos, int *cuantos)
 	// El aviso va recién cuando hay enlace: los invitados se conectan entre sí por su cuenta, y si se empieza sin eso, uno da al otro por ido y juegan partidas distintas
 	std::vector<uint32_t> avisados, idos;
 	auto esta = [](const std::vector<uint32_t> &v, uint32_t id) { return std::find(v.begin(), v.end(), id) != v.end(); };
-	for( uint32_t empieza = misc.get_time(); misc.get_time() - empieza < ESPERA_A_TODOS; )
+	for( uint32_t empieza = misc.get_time(); !mp_obj.is_relayed() && misc.get_time() - empieza < ESPERA_A_TODOS; )		// por el servidor nada se pierde: el que llegue antes, espera
 	{
 		bool faltan_avisos = false;
 		for( int i = 0; i < *cuantos; i++ )
@@ -872,7 +988,8 @@ const char *red_arrancar(NewNationPara *reinos, int *cuantos)
 		if( i+1 != mio )
 			ec_remote.set_dp_id(char(i+1), reinos[i].dp_player_id);
 	remote.init_start_mp();
-	remote.init_send_queue(1, reinos[mio-1].nation_recno);
+	if( mio )
+		remote.init_send_queue(1, reinos[mio-1].nation_recno);
 	remote.init_receive_queue(1);
 	return NULL;
 }
@@ -882,10 +999,31 @@ void red_empezo(const NewNationPara *, int)
 	jugando = true;
 	distinta = false;
 	falta_desde = 0;
+	config.frame_speed = std::min(std::max(config.frame_speed, remote.speed_min), remote.speed_max);
 	semilla = misc.get_random_seed();
+	if( mirando )		// quien mira ve todo el mapa. A la partida no le cambia nada: lo que se ve no es de las reglas
+	{
+		world.unveil(0, 0, MAX_WORLD_X_LOC-1, MAX_WORLD_Y_LOC-1);
+		world.visit(0, 0, MAX_WORLD_X_LOC-1, MAX_WORLD_Y_LOC-1, 0, 0);
+		config.fog_of_war = 0;
+	}
 }
 
+// Cuántos pasos hay ya recibidos y sin dar, más o menos: con eso, quien muestra sabe si tiene que apurarse
+int32_t red_faltan_pasos()
+{
+	int quienes = 0;
+	for( int i = 1; jugando && i <= nation_array.size(); i++ )
+		quienes += !nation_array.is_deleted(i) && nation_array[i]->is_remote();
+	return mp_relay.waiting() / std::max(quienes, 1);
+}
+
+// Quien mira ya vio todo lo que había, y nadie va a mandar más
+bool red_se_acabo() { return mirando && mp_relay.is_over(); }
+
 // ------------------------------------------------------------------ cada paso
+
+bool red_se_puede_ir_a(int velocidad) { return !velocidad || (velocidad >= remote.speed_min && velocidad <= remote.speed_max); }
 
 bool red_toca(bool *mandar)
 {
@@ -918,6 +1056,10 @@ bool red_todos()
 void red_comparar()
 {
 	semilla = misc.get_random_seed();
+	static int malos;		// queda en el registro. Las órdenes que llegan tarde y no se aceptan son cosa de todos los días
+	if( remote.bad_packet_count > malos )
+		sim_aviso("alguien mandó algo que el juego no manda, y quedó afuera (cuadro %d)", int(sys.frame_count));
+	malos = remote.bad_packet_count;
 	if( (remote.sync_test_level & 2) && sys.frame_count % (remote.get_process_frame_delay()+3) == 0 )
 	{
 		crc_store.record_all();
@@ -948,8 +1090,13 @@ int32_t red_pedir(const char *, int32_t) { return SIM_ERROR; }
 void red_ver_ajustes(SimAjustes *) {}
 int32_t red_cambiar_ajustes(const SimAjustes &) { return SIM_ERROR; }
 int32_t red_hablar(const char *) { return SIM_ERROR; }
+int32_t red_por_internet(int32_t, int32_t, const char *) { return SIM_ERROR; }
+bool red_mirando() { return false; }
+int32_t red_faltan_pasos() { return 0; }
+bool red_se_acabo() { return false; }
 const char *red_arrancar(NewNationPara *, int *) { return "esta versión no tiene partidas en red"; }
 void red_empezo(const NewNationPara *, int) {}
+bool red_se_puede_ir_a(int) { return true; }
 bool red_toca(bool *) { return false; }
 bool red_todos() { return false; }
 void red_comparar() {}

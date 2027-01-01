@@ -1,0 +1,12 @@
+{
+  // El servidor de las partidas por Internet: un Worker de Cloudflare con un solo objeto. Ver LEEME.md
+  "name": "seven-kingdoms-reborn-sala",
+  "main": "sala.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
+  "vars": { "ATRASO": "120", "TANDA": "10", "POR_SEGUNDO": "100", "POR_IP": "12" },
+  "observability": { "enabled": false }
+}

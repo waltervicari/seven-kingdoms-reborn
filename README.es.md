@@ -30,6 +30,7 @@ Cuando sale una versión nueva, aparece un botón en el menú principal. Si acep
 - Español, inglés, alemán, francés, polaco, italiano, portugués de Brasil, ruso y esperanto.
 - Abre las partidas guardadas del original 2.15.7.
 
+- Partidas por Internet, con una lista para unirse o mirar y contraseña si se quiere: ya están en el código, y en los instaladores desde la versión 1.2.
 - Partidas en red local para hasta siete personas, con Windows y Linux juntos. Todos necesitan la misma versión, y los puertos UDP 19255 y 19383 abiertos.
 
 **Lo que falta en esta versión:** la vista original en 2D (desde las opciones) está sólo en la versión de Linux. La música original tiene otra licencia y no viene; si la tienes, copia su carpeta `MUSIC` junto a tus partidas guardadas y el juego la usa.

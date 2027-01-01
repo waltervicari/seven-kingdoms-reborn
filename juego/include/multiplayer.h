@@ -39,6 +39,7 @@ typedef void * ENetSocket;
 typedef void ENetPeer;
 #endif
 #include <OMISC.h>
+#include <Relay.h>
 
 
 #define MP_SERVICE_PROVIDER_NAME_LEN 64
@@ -177,6 +178,11 @@ private:
 
 	int update_available;
 
+	enum { RELAY_PLAYERS = 16 };		// somebody the host has not accepted also takes one
+	int               relayed;		// through a server: there is no host nor peers
+	PlayerDesc        *relay_pool[RELAY_PLAYERS];
+	std::string       relay_message;
+
 public:
 
 	MultiPlayer();
@@ -205,6 +211,8 @@ public:
 	int    create_session(char *sessionName, char *password, int maxPlayers);
 	int    join_session(SessionDesc *session);
 	int    close_session();
+	void   start_relay(int isHost, int isWatcher, uint32_t myId, const char *sessionName);
+	int    is_relayed() const { return init_flag && relayed; }
 	SessionDesc* get_session(int i);
 	SessionDesc* get_session(ENetAddress *address);
 	SessionDesc* get_session(guuid_t id);
@@ -252,6 +260,10 @@ private:
 	PlayerDesc* yank_pending_player(ENetAddress *address);
 	ENetPeer *get_peer(uint32_t playerId);
 	ENetPeer *get_peer(ENetAddress *address);
+
+	PlayerDesc *relay_player(uint32_t playerId, int create);
+	void relay_forget(uint32_t playerId);		// 0-everybody
+	char *relay_receive(uint32_t *from, uint32_t *size, int *sysMsgCount);
 
 	int retrieve_packet(ENetEvent *event, uint32_t *size);
 };

@@ -1,0 +1,133 @@
+idioma	msgctxt	msgid	traducción
+fr		On your local network	Sur votre réseau local
+pl		On your local network	W sieci lokalnej
+pt_BR		On your local network	Na sua rede local
+ru		On your local network	В локальной сети
+eo		On your local network	En via loka reto
+it		On your local network	Nella rete locale
+fr		Over the Internet	Par Internet
+pl		Over the Internet	Przez Internet
+pt_BR		Over the Internet	Pela Internet
+ru		Over the Internet	Через Интернет
+eo		Over the Internet	Per Interreto
+it		Over the Internet	Via Internet
+fr		See the games	Voir les parties
+pl		See the games	Zobacz gry
+pt_BR		See the games	Ver partidas
+ru		See the games	Список игр
+eo		See the games	Vidi la ludojn
+it		See the games	Vedi le partite
+fr		Watch	Regarder
+pl		Watch	Oglądaj
+pt_BR		Watch	Assistir
+ru		Watch	Смотреть
+eo		Watch	Spekti
+it		Watch	Guarda
+fr		Others can watch it, two minutes behind	Les autres peuvent la regarder, avec deux minutes de retard
+pl		Others can watch it, two minutes behind	Inni mogą oglądać, z dwuminutowym opóźnieniem
+pt_BR		Others can watch it, two minutes behind	Outros podem assistir, com dois minutos de atraso
+ru		Others can watch it, two minutes behind	Другие могут смотреть с задержкой в две минуты
+eo		Others can watch it, two minutes behind	Aliaj povas spekti ĝin, kun prokrasto de du minutoj
+it		Others can watch it, two minutes behind	Gli altri possono guardarla, con due minuti di ritardo
+fr		Games are watched two minutes behind. This one will start shortly...	Les parties se regardent avec deux minutes de retard. Celle-ci va bientôt commencer...
+pl		Games are watched two minutes behind. This one will start shortly...	Gry ogląda się z dwuminutowym opóźnieniem. Ta zaraz się zacznie...
+pt_BR		Games are watched two minutes behind. This one will start shortly...	As partidas são vistas com dois minutos de atraso. Esta já vai começar...
+ru		Games are watched two minutes behind. This one will start shortly...	Игры показываются с задержкой в две минуты. Эта скоро начнётся...
+eo		Games are watched two minutes behind. This one will start shortly...	Oni spektas la ludojn kun prokrasto de du minutoj. Ĉi tiu baldaŭ komenciĝos...
+it		Games are watched two minutes behind. This one will start shortly...	Le partite si guardano con due minuti di ritardo. Questa comincerà a breve...
+fr		There are no games right now. Create the first one.	Aucune partie pour le moment. Créez la première.
+pl		There are no games right now. Create the first one.	Nie ma teraz żadnych gier. Utwórz pierwszą.
+pt_BR		There are no games right now. Create the first one.	Não há partidas agora. Crie a primeira.
+ru		There are no games right now. Create the first one.	Сейчас игр нет. Создайте первую.
+eo		There are no games right now. Create the first one.	Nun ne estas ludoj. Kreu la unuan.
+it		There are no games right now. Create the first one.	Al momento non ci sono partite. Crea la prima.
+fr		Waiting for players	Attend des joueurs
+pl		Waiting for players	Czeka na graczy
+pt_BR		Waiting for players	Aguarda jogadores
+ru		Waiting for players	Ждёт игроков
+eo		Waiting for players	Atendas ludantojn
+it		Waiting for players	Attende giocatori
+fr		Being played: %d min	En cours : %d min
+pl		Being played: %d min	W toku: %d min
+pt_BR		Being played: %d min	Em jogo: %d min
+ru		Being played: %d min	Идёт: %d мин
+eo		Being played: %d min	Ludata: %d min
+it		Being played: %d min	In corso: %d min
+fr		Another version	Autre version
+pl		Another version	Inna wersja
+pt_BR		Another version	Outra versão
+ru		Another version	Другая версия
+eo		Another version	Alia versio
+it		Another version	Altra versione
+fr		Cannot be watched	Sans spectateurs
+pl		Cannot be watched	Bez widzów
+pt_BR		Cannot be watched	Sem espectadores
+ru		Cannot be watched	Без зрителей
+eo		Cannot be watched	Sen spektantoj
+it		Cannot be watched	Senza spettatori
+fr		The game server cannot be reached. Check your Internet connection and try again.	Le serveur de jeu est injoignable. Vérifiez votre connexion Internet et réessayez.
+pl		The game server cannot be reached. Check your Internet connection and try again.	Nie można połączyć się z serwerem gry. Sprawdź połączenie z Internetem i spróbuj ponownie.
+pt_BR		The game server cannot be reached. Check your Internet connection and try again.	Não é possível alcançar o servidor do jogo. Verifique sua conexão com a Internet e tente de novo.
+ru		The game server cannot be reached. Check your Internet connection and try again.	Игровой сервер недоступен. Проверьте подключение к Интернету и попробуйте снова.
+eo		The game server cannot be reached. Check your Internet connection and try again.	La ludservilo ne estas atingebla. Kontrolu vian interretan konekton kaj provu denove.
+it		The game server cannot be reached. Check your Internet connection and try again.	Il server di gioco non è raggiungibile. Controlla la connessione a Internet e riprova.
+fr		The connection was lost. Reconnecting...	La connexion a été perdue. Reconnexion...
+pl		The connection was lost. Reconnecting...	Utracono połączenie. Ponowne łączenie...
+pt_BR		The connection was lost. Reconnecting...	A conexão caiu. Reconectando...
+ru		The connection was lost. Reconnecting...	Соединение потеряно. Переподключение...
+eo		The connection was lost. Reconnecting...	La konekto perdiĝis. Rekonektado...
+it		The connection was lost. Reconnecting...	Connessione persa. Riconnessione...
+fr		Catching up with the game...	Rattrapage de la partie...
+pl		Catching up with the game...	Nadrabianie gry...
+pt_BR		Catching up with the game...	Alcançando a partida...
+ru		Catching up with the game...	Догоняем игру...
+eo		Catching up with the game...	Atingado de la ludo...
+it		Catching up with the game...	Recupero della partita...
+fr		The server did not accept it. Try again.	Le serveur a refusé. Réessayez.
+pl		The server did not accept it. Try again.	Serwer tego nie przyjął. Spróbuj ponownie.
+pt_BR		The server did not accept it. Try again.	O servidor não aceitou. Tente de novo.
+ru		The server did not accept it. Try again.	Сервер отклонил запрос. Попробуйте снова.
+eo		The server did not accept it. Try again.	La servilo ne akceptis tion. Provu denove.
+it		The server did not accept it. Try again.	Il server non ha accettato. Riprova.
+fr		The game server has reached its limit for today. Try again tomorrow, or play on your local network.	Le serveur a atteint sa limite du jour. Réessayez demain ou jouez sur votre réseau local.
+pl		The game server has reached its limit for today. Try again tomorrow, or play on your local network.	Serwer gry osiągnął dzisiejszy limit. Spróbuj jutro albo zagraj w sieci lokalnej.
+pt_BR		The game server has reached its limit for today. Try again tomorrow, or play on your local network.	O servidor atingiu o limite de hoje. Tente amanhã ou jogue na sua rede local.
+ru		The game server has reached its limit for today. Try again tomorrow, or play on your local network.	Сервер исчерпал дневной лимит. Попробуйте завтра или играйте в локальной сети.
+eo		The game server has reached its limit for today. Try again tomorrow, or play on your local network.	La ludservilo atingis sian hodiaŭan limon. Provu morgaŭ, aŭ ludu en via loka reto.
+it		The game server has reached its limit for today. Try again tomorrow, or play on your local network.	Il server ha raggiunto il limite di oggi. Riprova domani o gioca nella rete locale.
+fr		There are too many games right now. Try again later.	Il y a trop de parties en ce moment. Réessayez plus tard.
+pl		There are too many games right now. Try again later.	Jest teraz za dużo gier. Spróbuj później.
+pt_BR		There are too many games right now. Try again later.	Há partidas demais neste momento. Tente mais tarde.
+ru		There are too many games right now. Try again later.	Сейчас слишком много игр. Попробуйте позже.
+eo		There are too many games right now. Try again later.	Nun estas tro da ludoj. Provu poste.
+it		There are too many games right now. Try again later.	Al momento ci sono troppe partite. Riprova più tardi.
+fr		That game is no longer there.	Cette partie n'existe plus.
+pl		That game is no longer there.	Tej gry już nie ma.
+pt_BR		That game is no longer there.	Essa partida não está mais lá.
+ru		That game is no longer there.	Этой игры больше нет.
+eo		That game is no longer there.	Tiu ludo ne plu ekzistas.
+it		That game is no longer there.	Quella partita non c'è più.
+fr		That game uses another version of Seven Kingdoms Reborn.	Cette partie utilise une autre version de Seven Kingdoms Reborn.
+pl		That game uses another version of Seven Kingdoms Reborn.	Ta gra używa innej wersji Seven Kingdoms Reborn.
+pt_BR		That game uses another version of Seven Kingdoms Reborn.	Essa partida usa outra versão de Seven Kingdoms Reborn.
+ru		That game uses another version of Seven Kingdoms Reborn.	В этой игре другая версия Seven Kingdoms Reborn.
+eo		That game uses another version of Seven Kingdoms Reborn.	Tiu ludo uzas alian version de Seven Kingdoms Reborn.
+it		That game uses another version of Seven Kingdoms Reborn.	Quella partita usa un'altra versione di Seven Kingdoms Reborn.
+fr		That is not the password.	Ce n'est pas le mot de passe.
+pl		That is not the password.	To nie jest właściwe hasło.
+pt_BR		That is not the password.	Essa não é a senha.
+ru		That is not the password.	Неверный пароль.
+eo		That is not the password.	Tio ne estas la pasvorto.
+it		That is not the password.	Non è la password.
+fr		Too many wrong passwords. Wait a minute and try again.	Trop de mots de passe erronés. Attendez une minute et réessayez.
+pl		Too many wrong passwords. Wait a minute and try again.	Zbyt wiele błędnych haseł. Odczekaj minutę i spróbuj ponownie.
+pt_BR		Too many wrong passwords. Wait a minute and try again.	Senhas erradas demais. Espere um minuto e tente de novo.
+ru		Too many wrong passwords. Wait a minute and try again.	Слишком много неверных паролей. Подождите минуту и попробуйте снова.
+eo		Too many wrong passwords. Wait a minute and try again.	Tro da malĝustaj pasvortoj. Atendu minuton kaj provu denove.
+it		Too many wrong passwords. Wait a minute and try again.	Troppe password sbagliate. Aspetta un minuto e riprova.
+fr		That game has already started.	Cette partie a déjà commencé.
+pl		That game has already started.	Ta gra już się rozpoczęła.
+pt_BR		That game has already started.	Essa partida já começou.
+ru		That game has already started.	Эта игра уже началась.
+eo		That game has already started.	Tiu ludo jam komenciĝis.
+it		That game has already started.	Quella partita è già iniziata.

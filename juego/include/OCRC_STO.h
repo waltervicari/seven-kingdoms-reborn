@@ -56,7 +56,7 @@ public:
 	void	record_all();
 	void	send_all();
 	void	send_frame();
-	int	compare_remote(uint32_t remoteMsgId, char *);
+	int	compare_remote(uint32_t remoteMsgId, char *, int dataSize);
 	int	compare_frame(char *dataPtr);
 
 private:

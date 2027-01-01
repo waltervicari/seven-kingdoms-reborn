@@ -30,6 +30,7 @@
 
 #include <algorithm>
 #include <dlfcn.h>
+#include <signal.h>
 #include <map>
 #include <math.h>
 #include <set>
@@ -922,6 +923,11 @@ static std::string lo_de_aprender(const SimApi *sim, bool fotos)
 
 // ------------------------------------------------------------------ en red: red=crear, red=lan o red=DIRECCIÓN, con jugadores=2
 
+#ifndef _WIN32
+#include "por_internet.h"
+static PorInternet internet;
+#endif
+
 static std::string etapa_de(const SimApi *sim)
 {
 	return partir(partir(sim->red_sala(), '\n')[0], '\t')[1];
@@ -932,10 +938,26 @@ static bool hasta_empezar(const SimApi *sim, const SimOpciones &o)
 {
 	std::string como = texto("red");
 	bool creo = como == "crear";
+#ifndef _WIN32
+	if( texto("internet") )		// el puerto del servidor de la sala, en esta PC. red=crear, unirse o mirar
+	{
+		internet.sim = sim, internet.puerto = texto("internet");
+		internet.demora = numero("demora");
+		if( texto("grabar") )
+			internet.graba = fopen(texto("grabar"), "wb");
+		if( texto("sala") )
+			internet.nombre = texto("sala");
+		int yo = internet.entrar(como, texto("clave") ? texto("clave") : "");
+		if( !yo || sim->red_internet(&o, creo ? SIM_RED_CREA : como == "mirar" ? SIM_RED_MIRA : SIM_RED_INVITADO, yo, "La de Ana") != SIM_SIGUE )
+			return false;
+		internet.andar();
+	}
+	else
+#endif
 	if( (creo ? sim->red_crear(&o, "La de Ana", texto("clave")) : sim->red_buscar(&o)) != SIM_SIGUE )
 		return false;
 	double limite = reloj() + 40e6;
-	bool entro = creo, puse = false, hable = false, mala = texto("clave") != NULL;
+	bool entro = creo || texto("internet"), puse = false, hable = false, mala = texto("clave") != NULL && !texto("internet");
 	while( reloj() < limite )
 	{
 		if( sim->red_atender() != SIM_SIGUE )
@@ -979,6 +1001,8 @@ static bool hasta_empezar(const SimApi *sim, const SimOpciones &o)
 					a.reinos = numero("reinos", 4);
 					a.explorado = 1, a.niebla = 0, a.surgen_reinos = 0;
 					REVISAR(sim->red_poner_ajustes(&a) == SIM_SIGUE && sim->red_elegir("mapa", numero("semilla", 1234)) == SIM_SIGUE, "no se pudieron cambiar los ajustes");
+					if( texto("rango") )		// 100*la más lenta + la más rápida
+						REVISAR(sim->red_elegir("velocidades", 2412) == SIM_ERROR && sim->red_elegir("velocidades", numero("rango")) == SIM_SIGUE, "no se pudo elegir entre qué velocidades");
 				}
 			}
 			else if( !puse && partir(sim->red_charla(), '\n').size() > size_t(std::min(numero("jugadores", 2), 4)) && yo[7] == std::to_string(numero("semilla", 1234)) )
@@ -1067,6 +1091,142 @@ static int ordenar_al_azar(const SimApi *sim, const SimFoto *f, unsigned &azar)
 	return dadas;
 }
 
+// La biblioteca de ataque.mk: manda lo que no mandaría el juego. Con la de siempre no están, y las opciones no hacen nada
+static void (*atacar)(unsigned semilla, int cuantas, int en_la_cola) = NULL;
+static void (*atacar_red)(unsigned semilla, int cual) = NULL;
+static void (*contar_ataque)() = NULL;
+
+#ifndef _WIN32
+#include <sys/wait.h>
+
+// Lo que recibió alguien al entrar a una partida (grabar=), otra vez y sin servidor, con algunos números cambiados. Es lo que puede hacer un
+// desconocido que crea una partida o que entra a la de uno. Cada vez en un proceso aparte: ninguno se puede romper ni colgar
+static int entrada_rota(const SimApi *sim, const SimOpciones &o)
+{
+	std::vector<std::string> tramas;		// [clase] [de quién] [número, 4] datos
+	FILE *a = fopen(texto("entrada"), "rb");
+	for( uint32_t mide; a && fread(&mide, 4, 1, a) == 1; )
+	{
+		std::string t(mide, 0);
+		if( fread(&t[0], 1, mide, a) != mide )
+			break;
+		for( size_t van = 0; van+4 <= t.size(); )
+		{
+			uint32_t n;
+			memcpy(&n, &t[van], 4);
+			tramas.push_back(t.substr(van+4, n));
+			van += 4 + n;
+		}
+	}
+	std::string papel = texto("papel");
+	int veces = numero("veces", 100), mal = 0, empezadas = 0, cortadas = 0;
+	std::vector<size_t> de_sala;		// hasta que empieza la partida
+	size_t comienzo = tramas.size();
+	for( size_t i = 0; i < tramas.size(); i++ )
+	{
+		uint32_t cual = 0;
+		if( tramas[i][0] == 1 && tramas[i].size() >= 10 )
+			memcpy(&cual, &tramas[i][6], 4);
+		if( (cual >> 8) == 0x1f5a00 )
+			de_sala.push_back(i);
+		if( cual == 0x1f5a0001 )
+			comienzo = i;
+	}
+	REVISAR(!de_sala.empty() && (papel == "crear" || comienzo < tramas.size()), "la grabación no sirve: %d tramas, %d de la sala", int(tramas.size()), int(de_sala.size()));
+	for( int vez = 0; vez < veces && !de_sala.empty(); vez++ )
+	{
+		fflush(stdout), fflush(stderr);
+		pid_t hijo = fork();
+		if( !hijo )
+		{
+			alarm(40);
+			uint64_t azar = (numero("azar", 1)*100003ull + vez) * 2654435761ull + 77;
+			auto dado = [&](int n) { azar = azar*6364136223846793005ull + 1442695040888963407ull; return int((azar >> 33) % n); };
+			static const int32_t bordes[] = { -2147483647-1, -32768, -129, -128, -100, -2, -1, 0, 1, 2, 3, 7, 8, 9, 10, 11, 20, 45, 100, 127, 128, 255, 256, 1000, 9999, 32767, 65535, 65536, 0x7fffffff };
+			std::vector<std::string> son = tramas;
+			for( int n = vez ? 1 + dado(3) : 0; n > 0; n-- )		// la primera, tal cual: tiene que empezar
+			{
+				std::string &t = son[papel != "crear" && dado(2) ? comienzo : de_sala[dado(de_sala.size())]];
+				if( t.size() <= 10 || !dado(25) )
+				{
+					t.resize(6 + dado(t.size()-5));
+					continue;
+				}
+				int ancho = 1 << dado(3), donde = 6 + (dado(8) ? 4 : 0) + dado(dado(2) ? std::min<int>(t.size()-10, 90) : t.size()-10);
+				int32_t v = dado(6) ? bordes[dado(sizeof(bordes)/4)] : int32_t(azar >> 20);
+				if( donde + ancho <= int(t.size()) )
+					memcpy(&t[donde], &v, ancho);
+			}
+			fprintf(stderr, "vez %d\n", vez);
+			if( sim->red_internet(&o, papel == "crear" ? SIM_RED_CREA : papel == "mirar" ? SIM_RED_MIRA : SIM_RED_INVITADO, papel == "crear" ? 1 : papel == "mirar" ? 255 : 2, "La de Ana") != SIM_SIGUE )
+				_exit(3);
+			auto entran = [&](size_t desde, size_t hasta) {
+				for( size_t i = desde; i < hasta; i++ )
+				{
+					uint32_t n = son[i].size();
+					std::string t((const char *) &n, 4);
+					t += son[i];
+					uint8_t *justo = (uint8_t *) malloc(t.size());		// justo: si se lee de más, el detector lo ve
+					memcpy(justo, t.data(), t.size());
+					sim->red_entra(justo, t.size());
+					free(justo);
+				}
+			};
+			size_t corte = papel == "crear" ? de_sala.back()+1 : son.size();		// lo de la partida, recién cuando quien la creó la empezó
+			entran(0, corte);
+			std::string etapa;
+			for( int i = 0; i < 300 && etapa != "empieza" && etapa != "cortada"; i++ )
+			{
+				sim->red_atender();
+				sim->red_charla();
+				etapa = etapa_de(sim);
+				if( papel == "crear" && i == 5 )
+					sim->red_elegir("listo", 1);
+				if( papel == "crear" && i > 5 )
+					sim->red_elegir("empezar", 1);
+				SimAjustes aj;
+				sim->red_ajustes(&aj);
+				usleep(500);
+			}
+			if( etapa != "empieza" )
+				_exit(4);
+			SimOpciones con = o;
+			con.modo = SIM_RED;
+			con.raza = con.reinos = con.terreno = con.tierra = con.dificultad = con.semilla = 0;
+			if( sim->iniciar(&con) != SIM_SIGUE )
+				_exit(4);
+			entran(corte, son.size());
+			int dados = 0;
+			for( double desde = reloj(); dados < 150 && reloj() - desde < 300e3; )
+			{
+				int que = sim->paso();
+				if( que == SIM_SIGUE )
+				{
+					desde = reloj();
+					if( dados++ % 50 == 0 )
+						sim->foto();
+				}
+				else if( que != SIM_ESPERA )
+					break;
+				else
+					usleep(200);
+			}
+			_exit(dados >= 20 ? 0 : 4);
+		}
+		int fin = 0;
+		waitpid(hijo, &fin, 0);
+		int rc = WIFEXITED(fin) ? WEXITSTATUS(fin) : -WTERMSIG(fin);
+		empezadas += rc == 0;
+		cortadas += rc == 4;
+		if( rc != 0 && rc != 4 )
+			mal++, fprintf(stderr, "FALLA la vez %d (%s): %d%s\n", vez, papel.c_str(), rc, rc == -SIGALRM ? ", se colgó" : "");
+		REVISAR(vez || rc == 0, "la entrada sin cambiar no llegó a jugar");
+	}
+	printf("{\"veces\": %d, \"jugadas\": %d, \"rechazadas\": %d, \"rotas\": %d}\n", veces, empezadas, cortadas, mal);
+	return fallas || mal ? 1 : 0;
+}
+#endif
+
 static int en_red(const SimApi *sim, SimOpciones o)
 {
 	if( !hasta_empezar(sim, o) )
@@ -1076,7 +1236,7 @@ static int en_red(const SimApi *sim, SimOpciones o)
 	if( sim->iniciar(&o) != SIM_SIGUE )
 		return falla_de(sim, "no empezó");
 	unsigned azar = numero("azar", 1);
-	int sigue = SIM_SIGUE, dadas = 0, pasos = 0, avisos = 0, espero = 0;
+	int sigue = SIM_SIGUE, dadas = 0, pasos = 0, avisos = 0, espero = 0, avisaron_la_velocidad = 0;
 	double t0 = reloj(), desde = 0, peor = 0;
 	SimEstado e;
 	sim->estado(&e);
@@ -1089,6 +1249,8 @@ static int en_red(const SimApi *sim, SimOpciones o)
 				desde = reloj(), espero++;
 			peor = std::max(peor, reloj() - desde);
 			std::string a = sim->red_aviso();
+			if( texto("avisa") && strstr(a.c_str(), texto("avisa")) )
+				avisaron_la_velocidad++;
 			if( !a.empty() && avisos++ == 0 )
 				fprintf(stderr, "aviso: %s", a.c_str());
 			if( reloj() - desde > 60e6 )
@@ -1101,6 +1263,10 @@ static int en_red(const SimApi *sim, SimOpciones o)
 			if( numero("ordenar", 5) && pasos % numero("ordenar", 5) == 0 )
 				if( const SimFoto *f = sim->foto() )
 					dadas += ordenar_al_azar(sim, f, azar);
+			if( atacar && numero("atacar") )		// bien armadas, pero con cualquier cosa adentro: a todos les tiene que pasar lo mismo
+				atacar(numero("azar", 1)*100000 + pasos, numero("atacar"), 1);
+			if( atacar_red && texto("roto") && pasos == numero("en", 100) )
+				atacar_red(numero("azar", 1), numero("roto"));
 			if( numero("pausa") && pasos == numero("pausa") )		// en pausa no llega ningún cuadro, y vuelve sólo si alguien la saca
 			{
 				REVISAR(sim->red_velocidad(0) == SIM_SIGUE, "no hay pausa");
@@ -1111,11 +1277,27 @@ static int en_red(const SimApi *sim, SimOpciones o)
 				}
 				sim->red_velocidad(18);
 			}
+			if( numero("cambiar") && pasos == numero("cambiar") )		// a una que entra en las que eligió quien creó la partida, y antes a las que no
+			{
+				int lenta = numero("rango") / 100, rapida = numero("rango") % 100;
+				sim->estado(&e);
+				REVISAR(e.velocidad >= lenta && e.velocidad <= rapida, "empezó a %d", e.velocidad);
+				REVISAR(sim->red_velocidad(rapida+1) == SIM_ERROR && sim->red_velocidad(lenta-1) == SIM_ERROR, "se pudo poner una velocidad de afuera");
+				REVISAR(sim->red_velocidad(rapida) == SIM_SIGUE, "no se pudo cambiar la velocidad");
+			}
+			if( texto("avisa") && strstr(sim->red_aviso(), texto("avisa")) )
+				avisaron_la_velocidad++;
 			if( numero("retirarse") && pasos == numero("retirarse") )
 			{
 				SimOrden r = { SIM_ORDEN_RETIRARSE, {}, NULL, 0 };
 				REVISAR(sim->ordenar(&r) == SIM_MOTIVO_SE_PUEDE, "no se puede retirar");
 			}
+#ifndef _WIN32
+			if( numero("cortar") && pasos % numero("cortar") == numero("cortar")-1 )
+				internet.cortar = true;
+#endif
+			if( numero("ritmo") )		// pasos por segundo, como al jugar
+				usleep(1000000/numero("ritmo"));
 			if( numero("morir") && pasos == numero("morir") )
 				_exit(9);
 		}
@@ -1126,10 +1308,18 @@ static int en_red(const SimApi *sim, SimOpciones o)
 	if( sigue == SIM_ERROR )
 		return falla_de(sim, "se cortó");
 	sim->estado(&e);
-	REVISAR(!strstr(sim->red_aviso(), "distinta") && !*sim->error(), "%s", sim->error());
+	REVISAR(!texto("avisa") || (avisaron_la_velocidad == 1 && e.velocidad == numero("rango") % 100), "del cambio de velocidad avisaron %d veces, y quedó en %d", avisaron_la_velocidad, e.velocidad);
+	REVISAR(!strstr(sim->red_aviso(), "distinta") && (!*sim->error() || (numero("tramposo") && strstr(sim->error(), "quedó afuera"))), "%s", sim->error());
+#ifndef _WIN32
+	if( texto("internet") )
+		fprintf(stderr, "mensajes mandados: %d en %d pasos, %d cortes\n", int(internet.mandados), pasos, int(internet.cortes));
+#endif
 	printf("{\"cuadro\": %d, \"resultado\": %d, \"azar\": %d, \"jugador\": %d, \"dadas\": %d, \"esperas\": %d, \"peor_ms\": %.0f, \"segundos\": %.1f, \"velocidad\": %d, \"fallas\": %d}\n",
 		e.cuadro, e.resultado, e.azar, e.jugador, dadas, espero, peor/1000, (reloj()-t0)/1e6, e.velocidad, fallas);
 	sim->terminar();
+#ifndef _WIN32
+	internet.cerrar();
+#endif
 	return fallas ? 1 : 0;
 }
 
@@ -1148,6 +1338,9 @@ int main(int argc, char **argv)
 		return 2;
 	}
 	const SimApi *sim = ((const SimApi *(*)(void)) dlsym(lib, "sim_api"))();
+	*(void **) &atacar = dlsym(lib, "atacar");
+	*(void **) &atacar_red = dlsym(lib, "atacar_red");
+	*(void **) &contar_ataque = dlsym(lib, "contar_ataque");
 	if( sim->version != SIM_VERSION || chdir("/") )		// la carpeta actual no puede importar
 		return 2;
 
@@ -1178,6 +1371,10 @@ int main(int argc, char **argv)
 	if( texto("toques") && !tocar(sim, o, ajustes, texto("toques")) )
 		return falla_de(sim, "no se entienden los toques");
 
+#ifndef _WIN32
+	if( texto("entrada") )
+		return entrada_rota(sim, o);
+#endif
 	if( texto("red") )
 		return en_red(sim, o);
 
@@ -1271,6 +1468,8 @@ int main(int argc, char **argv)
 				REVISAR(sim->leccion(&pagina) > 0 && pagina == 3, "está en la página %d", pagina);
 				REVISAR(sim->dejar_leccion() == SIM_SIGUE && !sim->leccion(&pagina), "no se salió de la lección");
 			}
+			if( atacar && numero("atacar") )
+				atacar(numero("azar", 1)*100000 + pasos.us.size(), numero("atacar"), 0);
 			double t1 = ahora();
 			sigue = sim->paso();
 			if( sigue == SIM_TERMINADA && numero("seguir") && sim->seguir() == SIM_SIGUE )
@@ -1320,6 +1519,8 @@ int main(int argc, char **argv)
 				revisar_cambios(f, copia, vista);
 			}
 		}
+		if( contar_ataque && numero("atacar") )
+			contar_ataque();
 		REVISAR(aprender.empty() || lo_de_aprender(sim, false) == aprender, "en medio de una partida, la Enciclopedia es otra");
 		if( texto("escrito") )
 			nombrar_todo(sim);

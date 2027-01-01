@@ -285,9 +285,28 @@ int Remote::poll_msg()
 		}
 		else
 */
-		err_when( msgListSize < sizeof(short) + sizeof(uint32_t) );
+		uint32_t packetFrame;
+		if( remote_packet_kind(recvBuf, recvLen, from, &packetFrame) == REMOTE_PACKET_BAD )
+		{
+			ec_remote.de_recv_queue();
+			ec_remote.put_out(from);
+			continue;
+		}
+
 		RemoteMsg *rMsg = (RemoteMsg *)(recvBuf + sizeof(short) );
 		int	queueToCopy = -1;
+
+		if( rMsg->id == MSG_SET_SPEED )
+		{
+			short newSpeed = *(short *)rMsg->data_buf;
+			if( newSpeed && (newSpeed < speed_min || newSpeed > speed_max) )		// the game of that player should not have sent it
+			{
+				ec_remote.de_recv_queue();
+				continue;
+			}
+			speed_by = from;
+			speed_to = newSpeed;
+		}
 
 		//--- if message id !=MSG_QUEUE_HEADER, this packet is sent by send_free_msg(), not by send_queue_now() ---//
 
@@ -411,6 +430,7 @@ void Remote::process_receive_queue()
 
 			nation_processing = nationRecno;
 			processFlag=0;
+			int load=0;
 
 			//-------- scan through the message queue --------//
 
@@ -460,7 +480,11 @@ void Remote::process_receive_queue()
 						logStr += nation_processing;
 						LOG_MSG(logStr);
 #endif                  
-						remoteMsgPtr->process_msg();
+						load += remoteMsgPtr->load();
+						if( load <= MAX_REMOTE_LOAD )
+							remoteMsgPtr->process_msg();
+						else
+							refused_count++;
 						LOG_MSG("end process remote message");
 						LOG_MSG(misc.get_random_seed());
 					}

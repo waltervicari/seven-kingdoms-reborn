@@ -240,7 +240,7 @@ void CrcStore::send_frame()
 
 // return 0 if equal
 // otherwise not equal
-int CrcStore::compare_remote(uint32_t remoteMsgId, char *dataPtr)
+int CrcStore::compare_remote(uint32_t remoteMsgId, char *dataPtr, int dataSize)
 {
 	VLenQueue *vq = NULL;
 	const char *arrayName;
@@ -285,6 +285,12 @@ int CrcStore::compare_remote(uint32_t remoteMsgId, char *dataPtr)
 	}
 
 	err_when(vq->length() < sizeof(short));
+	if( vq->length() != dataSize )
+	{
+		crc_error_string = arrayName;
+		crc_error_string += " discrepency, another size";
+		return 1;
+	}
 	int rc = memcmp(vq->queue_buf, dataPtr, vq->length() );
 	if( rc )
 	{

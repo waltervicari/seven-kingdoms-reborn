@@ -680,6 +680,11 @@ int TownArray::settle(int unitRecno, int xLoc, int yLoc)
 	if(!world.can_build_town(xLoc, yLoc, unitRecno))
 		return 0;
 
+	//--- a king does not live in a town: it would be one without people, and the king would be off the map ---//
+
+	if( unit_array[unitRecno]->rank_id == RANK_KING )
+		return 0;
+
 	//--------- get the nearest town town ------------//
 
 	Unit* unitPtr = unit_array[unitRecno];

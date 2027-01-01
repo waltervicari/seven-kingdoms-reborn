@@ -33,7 +33,13 @@ SIM_CPP := $(wildcard sim/*.cpp)
 OPC_REGLAS = -g -O1 -fsigned-char -mfpmath=387 -ffloat-store -fwrapv -ffunction-sections -fdata-sections -MD -MP \
              -include windows/config.h -include windows/forzado.h -Iwindows -Iwindows/compat -Iwindows/enet -I$(JUEGO)/include -DHAVE_CONFIG_H \
              -DPACKAGE_DATA_DIR='"/no-instalado"' -DLOCALE_DIR='"/no-instalado"'
-OPC_WIN    = -mno-ms-bitfields -D__USE_MINGW_ANSI_STDIO=1 -D_WIN32_WINNT=0x0A00
+OPC_WIN    = $(DEFENSA) -mno-ms-bitfields -D__USE_MINGW_ANSI_STDIO=1 -D_WIN32_WINNT=0x0A00
+# Si algo de afuera se pasa de un lugar de la memoria, el programa se cierra en vez de seguir. En Linux, gcc ya viene con esto puesto; mingw, no
+DEFENSA    = -fstack-protector-strong -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
+# y en lo que lee lo que mandan otros jugadores, además, cada índice; y lo que se arma para mandar nace en cero
+INDICES    = -fsanitize=bounds -fsanitize-undefined-trap-on-error -ftrivial-auto-var-init=zero
+DE_LA_RED  = enet/multiplayer OREMOTE OREMOTE2 OREMOTEM OREMOTEQ RemoteCheck OERRCTRL OCRC_STO
+$(patsubst %,$(O)/juego/%.o,$(DE_LA_RED)) $(O)/sim/red.o: OPC_WIN += $(INDICES)
 PRINTF     = -Wl,--wrap=__mingw_vsnprintf -Wl,--wrap=__mingw_vsprintf
 ESTATICO   = -static -static-libgcc -static-libstdc++
 ENET      := $(wildcard windows/enet/*.c)      # la de jugar en red, 1.3.17, sin tocar: la misma versión que usa Linux, que del Windows no viene
@@ -43,7 +49,7 @@ OBJ_SIM = $(patsubst %.cpp,$(O)/juego/%.o,$(FUENTES)) $(patsubst sim/%.cpp,$(O)/
 
 $(O)/enet/%.o: windows/enet/%.c windows.mk
 	@mkdir -p $(@D)
-	@$(MINGW)gcc-posix -g -O2 -w -D_WIN32_WINNT=0x0A00 -Iwindows/enet -c $< -o $@
+	@$(MINGW)gcc-posix -g -O2 -w $(DEFENSA) -D_WIN32_WINNT=0x0A00 -Iwindows/enet -c $< -o $@
 
 $(O)/ausentes.o: windows/ausentes.py $(OBJ_SIM)
 	@python3 windows/ausentes.py $(MINGW) $(O)/ausentes.s $(OBJ_SIM)
@@ -70,7 +76,7 @@ $(O)/sistema.o: windows/sistema.cpp windows/windows.h windows.mk
 
 $(O)/memoria.o: windows/memoria.cpp windows.mk
 	@mkdir -p $(@D)
-	@$(CXX_WIN) -g -O1 -Wall -c $< -o $@
+	@$(CXX_WIN) -g -O1 -Wall $(DEFENSA) -c $< -o $@
 
 $(O)/printf.o: windows/printf.cpp windows.mk
 	@mkdir -p $(@D)

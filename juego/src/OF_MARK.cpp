@@ -242,6 +242,9 @@ short FirmMarket::hire_caravan(char remoteAction)
 
 	int unitRecno = create_unit( UNIT_CARAVAN );
 
+	if( !unitRecno )		// no space around the market
+		return 0;
+
 	UnitCaravan* unitCaravan = (UnitCaravan*)unit_array[unitRecno];
 
 	unitCaravan->loyalty = 100;

@@ -1153,7 +1153,7 @@ int Spy::mobilize_firm_spy()
 		Unit* unitPtr = unit_array[firmPtr->overseer_recno];
 
 		if( unitPtr->spy_recno == spy_recno )
-			spyUnitRecno = firmPtr->mobilize_overseer();
+			return firmPtr->mobilize_overseer();		// 0: there was no space for it and it is deleted, and so is this spy
 	}
 
 	//---- check if the spy is one of the workers of the firm ----//
@@ -1167,7 +1167,8 @@ int Spy::mobilize_firm_spy()
 				break;
 		}
 
-		err_when( i==firmPtr->worker_count );
+		if( i==firmPtr->worker_count )
+			return 0;
 
 		//---------- create a mobile unit ---------//
 

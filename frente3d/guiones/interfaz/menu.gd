@@ -5,7 +5,7 @@ class_name MenuInterfaz
 extends Control
 
 const IDIOMAS := {"en": "English", "es": "Español", "de": "Deutsch", "fr": "Français", "pl": "Polski", "pt_BR": "Português (Brasil)", "ru": "Русский", "eo": "Esperanto", "it": "Italiano"}
-const ENTERAS := ["pared", "portada", "nueva", "creditos", "escenarios", "lecciones", "opciones", "teclado", "final", "salon", "enciclopedia", "multijugador", "red_crear", "red_unirse", "red_sala", "red_opciones"]      # de _piedras, las que tapan todo; las demás son un tablero, con el mundo atrás o la pared de roca
+const ENTERAS := ["pared", "portada", "nueva", "creditos", "escenarios", "lecciones", "opciones", "teclado", "final", "salon", "enciclopedia", "multijugador", "red_crear", "red_unirse", "red_internet", "red_sala", "red_opciones"]      # de _piedras, las que tapan todo; las demás son un tablero, con el mundo atrás o la pared de roca
 
 const AVISO_DURA := 5000       # milisegundos
 const REPITEN := [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_PAGEUP, KEY_PAGEDOWN, KEY_TAB]
@@ -49,7 +49,7 @@ func _init() -> void:
 	_tapa.mouse_filter = MOUSE_FILTER_IGNORE
 	_tapa.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_tapa)
-	for cual: String in ["pared", "nueva", "creditos", "escenarios", "lecciones", "opciones", "teclado", "final", "salon", "enciclopedia", "partidas", "principal", "calidad", "idioma", "multijugador", "red_crear", "red_unirse", "red_sala", "red_opciones", "portada", "pregunta"]:      # la portada tapa a las otras mientras se preparan, y una pregunta va encima de todas
+	for cual: String in ["pared", "nueva", "creditos", "escenarios", "lecciones", "opciones", "teclado", "final", "salon", "enciclopedia", "partidas", "principal", "calidad", "idioma", "multijugador", "red_crear", "red_unirse", "red_internet", "red_sala", "red_opciones", "portada", "pregunta"]:      # la portada tapa a las otras mientras se preparan, y una pregunta va encima de todas
 		_piedras[cual] = HojaMenu.new()
 		_piedras[cual].visible = false
 		add_child(_piedras[cual])
@@ -371,7 +371,7 @@ func _armar_la_piedra() -> void:
 			"pregunta": _armar_la_pregunta()
 			"principal": MenuPartida.armar(self)
 			"teclado": MenuTeclado.armar(self)
-			"multijugador", "red_crear", "red_unirse", "red_sala", "red_opciones": red.armar(self)
+			"multijugador", "red_crear", "red_unirse", "red_internet", "red_sala", "red_opciones": red.armar(self)
 			"calidad": MenuCalidad.armar(self)
 			"creditos", "escenarios", "lecciones", "opciones", "final", "salon", "enciclopedia": get(hoja).armar(self)
 			"idioma" when _sobre_las_opciones(): MenuPortada.lista_de_idiomas(self, piedra)

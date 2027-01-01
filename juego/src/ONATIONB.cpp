@@ -259,6 +259,8 @@ void NationBase::deinit()
 			}
 			else if( spyPtr->spy_place == SPY_TOWN )
 				spyPtr->mobilize_town_spy();
+			if( spy_array.is_deleted(i) )		// there was no space for it to come out
+				continue;
 			if( spyPtr->spy_place == SPY_MOBILE ) // what about on transport??
 				spyPtr->change_cloaked_nation(spyPtr->true_nation_recno);
 

@@ -3,3 +3,4 @@
 /puente/obj/
 /puente/obj-windows/
 *.translation
+/puente/obj-ataque/

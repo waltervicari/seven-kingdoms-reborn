@@ -42,6 +42,7 @@
 #include <OBOX.h>
 // ##### patch end Gilbert 20/1 #######//
 #include <gettext.h>
+#include <vector>
 
 //---------------- Define variable type ---------------//
 
@@ -186,6 +187,7 @@ static MsgProcessFP msg_process_function_array[] =
 //---------- Declare static functions ----------//
 
 static void validate_selected_unit_array(short* selectedUnitArray, short& selectedCount);
+static int validate_divided(const short* selectedUnitArray, int selectedUnitCount, int divided, int mobileType = 0);
 static short validate_firm(short firmRecno, unsigned flags = 0);
 static short validate_town(short townRecno, unsigned flags = 0);
 
@@ -196,7 +198,12 @@ void RemoteMsg::process_msg()
 	if( id==0 )
 		return;
 
-	err_when( id<FIRST_REMOTE_MSG_ID || id>LAST_REMOTE_MSG_ID );
+	if( !is_allowed() )
+	{
+		remote.refused_count++;
+		remote.refused_id = id;
+		return;
+	}
 
 	MsgProcessFP msgProcessFP = msg_process_function_array[id-FIRST_REMOTE_MSG_ID];
 
@@ -592,7 +599,7 @@ void RemoteMsg::unit_move()
 		}
 		long_log->printf("\n");
 #endif
-		unit_array.move_to( shortPtr[0], shortPtr[1], shortPtr[3], shortPtr+4, shortPtr[2], COMMAND_REMOTE );   // 1-remote action
+		unit_array.move_to( shortPtr[0], shortPtr[1], validate_divided(shortPtr+4, shortPtr[2], shortPtr[3]), shortPtr+4, shortPtr[2], COMMAND_REMOTE );   // 1-remote action
 	}
 }
 //--------- End of function RemoteMsg::unit_move ---------//
@@ -700,7 +707,7 @@ void RemoteMsg::unit_assign()
 		}
 		long_log->printf("\n");
 #endif
-		unit_array.assign( shortPtr[0], shortPtr[1], shortPtr[3], COMMAND_REMOTE, shortPtr+4, shortPtr[2]);
+		unit_array.assign( shortPtr[0], shortPtr[1], validate_divided(shortPtr+4, shortPtr[2], shortPtr[3], UNIT_LAND), COMMAND_REMOTE, shortPtr+4, shortPtr[2]);
 	}
 }
 //--------- End of function RemoteMsg::unit_assign ---------//
@@ -739,20 +746,48 @@ void RemoteMsg::unit_change_nation()
 //
 static void validate_selected_unit_array(short* selectedUnitArray, short& selectedUnitCount)
 {
+	static std::vector<char> isThere;		// nobody can be twice in the list
+	isThere.assign(unit_array.size()+1, 0);
+
+	int count=0;
 	for( int i=0 ; i<selectedUnitCount ; i++ )
 	{
-		Unit* unitPtr;
-		if( unit_array.is_deleted(selectedUnitArray[i]) || 
-			!(unitPtr = unit_array[selectedUnitArray[i]]) ||
-			!unitPtr->is_visible() || !unitPtr->is_nation(remote.nation_processing) )
-		{
-			memmove( selectedUnitArray+i, selectedUnitArray+i+1, sizeof(short) * (selectedUnitCount-i-1) );
-			selectedUnitCount--;
-			i--;							// stay with the current recno as the records have been moved. The recno in the current position is actually the next record.
-		}
+		int unitRecno = selectedUnitArray[i];
+		if( unitRecno < 1 || unitRecno > unit_array.size() || isThere[unitRecno] || unit_array.is_deleted(unitRecno) )
+			continue;
+
+		Unit* unitPtr = unit_array[unitRecno];
+		if( !unitPtr->is_visible() || !unitPtr->is_nation(remote.nation_processing) )
+			continue;
+
+		isThere[unitRecno] = 1;
+		selectedUnitArray[count++] = unitRecno;
 	}
+	selectedUnitCount = count;
 }
 //------- End of static function validate_selected_unit_array -------//
+
+
+//------ Begin of static function validate_divided ------//
+//
+// An order can say that its units are already divided by where they move: land, sea or air. If it is not true, the
+// search of the path for the group never ends. Return 1 only if they are all alike.
+//
+// [int] mobileType - they have to be of this one. 0-any
+//
+static int validate_divided(const short* selectedUnitArray, int selectedUnitCount, int divided, int mobileType)
+{
+	for( int i=0 ; divided && i<selectedUnitCount ; i++ )
+	{
+		int thisType = unit_array[selectedUnitArray[i]]->mobile_type;
+		if( !mobileType )
+			mobileType = thisType;
+		if( thisType != mobileType )
+			return 0;
+	}
+	return divided != 0;
+}
+//------- End of static function validate_divided -------//
 
 
 //------ Begin of static function validate_firm ------//
@@ -856,7 +891,7 @@ void RemoteMsg::units_settle()
 		}
 		long_log->printf("\n");
 #endif
-		unit_array.settle(shortPtr[0], shortPtr[1], shortPtr[3], COMMAND_REMOTE, shortPtr+4, shortPtr[2]);
+		unit_array.settle(shortPtr[0], shortPtr[1], validate_divided(shortPtr+4, shortPtr[2], shortPtr[3], UNIT_LAND), COMMAND_REMOTE, shortPtr+4, shortPtr[2]);
 	}
 }
 // ------- End of function RemoteMsg::units_settle ---------//
@@ -1023,7 +1058,7 @@ void RemoteMsg::units_assign_to_ship()
 		}
 		long_log->printf("\n");
 #endif
-		unit_array.assign_to_ship(shortPtr[0], shortPtr[1], shortPtr[4],  shortPtr+5, shortPtr[3], COMMAND_REMOTE, shortPtr[2]);
+		unit_array.assign_to_ship(shortPtr[0], shortPtr[1], validate_divided(shortPtr+5, shortPtr[3], shortPtr[4], UNIT_LAND),  shortPtr+5, shortPtr[3], COMMAND_REMOTE, shortPtr[2]);
 	}
 	// ##### patch end Gilbert 5/8 ######//
 }
@@ -1038,7 +1073,7 @@ void RemoteMsg::units_ship_to_beach()
 	short *shortPtr = (short *)data_buf;
 	validate_selected_unit_array(shortPtr+4, shortPtr[2]);
 
-	if( shortPtr[2] > 0)
+	if( shortPtr[2] > 0 && validate_divided(shortPtr+4, shortPtr[2], 1, UNIT_SEA) )
 	{
 #ifdef DEBUG_LONG_LOG
 		long_log->printf("move ships to beach at (%d,%d), units : ", shortPtr[0], shortPtr[1]);
@@ -2672,7 +2707,8 @@ void RemoteMsg::spy_leave_town()
 		if( spy_array[*shortPtr]->spy_place == SPY_TOWN )
 		{
 			spy_array[*shortPtr]->mobilize_town_spy();
-			spy_array[*shortPtr]->notify_cloaked_nation_flag = 0;
+			if( !spy_array.is_deleted(*shortPtr) )
+				spy_array[*shortPtr]->notify_cloaked_nation_flag = 0;
 		}
 
 		//##### trevor 10/10 #####//
@@ -2698,7 +2734,8 @@ void RemoteMsg::spy_leave_firm()
 		if( spy_array[*shortPtr]->spy_place == SPY_FIRM )
 		{
 			spy_array[*shortPtr]->mobilize_firm_spy();
-			spy_array[*shortPtr]->notify_cloaked_nation_flag = 0;
+			if( !spy_array.is_deleted(*shortPtr) )		// without space around the firm, it is gone
+				spy_array[*shortPtr]->notify_cloaked_nation_flag = 0;
 		}
 
 		//##### trevor 10/10 #####//
@@ -2928,7 +2965,7 @@ void	RemoteMsg::compare_remote_object()
 	err_when( id < MSG_COMPARE_NATION || id > MSG_COMPARE_TALK );
 
 	// ###### patch begin Gilbert 20/1 #######//
-	if( crc_store.compare_remote(id, data_buf) )
+	if( crc_store.compare_remote(id, data_buf, data_size()) )
 	{
 		if( sys.debug_session )
 			err.run( _("Multiplayer Object Sync Error") );

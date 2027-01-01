@@ -55,6 +55,10 @@ Remote::Remote()
 	connectivity_mode = MODE_DISABLED;
 	process_queue_flag = 0;
 	nation_processing = 0;
+	refused_count = bad_packet_count = 0;
+	speed_min = 1;
+	speed_max = 99;
+	speed_by = speed_to = 0;
 	// ###### patch begin Gilbert 22/1 #######//
 	sync_test_level = 0;			// 0=disable, bit0= random seed, bit1=crc, bit7=error encountered
 	// ###### patch end Gilbert 22/1 #######//

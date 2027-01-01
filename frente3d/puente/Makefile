@@ -44,11 +44,18 @@ OPC_SIM = $(SIM_CXXFLAGS) $(SIM_GLOBAL_CFLAGS) $(SIM_SDL_CFLAGS) $(SIM_OPENAL_CF
 # Lo que en vez de ir a libc va a sim/aislar.cpp
 ENVUELTAS = fopen access stat mkdir remove rename glob chdir getenv abort _Exit __cxa_atexit
 
+# Lo que lee lo que mandan otros jugadores: si un índice se pasa, el programa se cierra en vez de seguir. Y lo que se arma para mandar nace en cero
+DE_LA_RED = enet/multiplayer OREMOTE OREMOTE2 OREMOTEM OREMOTEQ RemoteCheck OERRCTRL OCRC_STO
+OBJ_RED = $(patsubst %,obj/juego/%.o,$(DE_LA_RED)) obj/sim/red.o
+$(OBJ_RED): INDICES = -fsanitize=bounds -fsanitize-undefined-trap-on-error -ftrivial-auto-var-init=zero
+# y las direcciones de las funciones de afuera quedan de sólo lectura
+DEFENSA = -Wl,-z,relro,-z,now
+
 $(SIM): $(OBJ_SIM) sim/exporta.map $(FRONTERA) Makefile
 	@test -n '$(SIN)' || { echo "frontera.py no dijo qué archivos son de pantalla"; exit 1; }
 	@mkdir -p $(@D)
 	@echo "enlazando $(@F)"
-	@$(CXX) -shared -Wl,-Bsymbolic -Wl,--no-undefined -Wl,--gc-sections -Wl,--version-script=sim/exporta.map \
+	@$(CXX) -shared $(DEFENSA) -Wl,-Bsymbolic -Wl,--no-undefined -Wl,--gc-sections -Wl,--version-script=sim/exporta.map \
 		-Wl,-rpath,'$$ORIGIN' $(addprefix -Wl$(,)--wrap=,$(ENVUELTAS)) -o $@.nuevo $(OBJ_SIM) $(filter-out -lSDL2 -lopenal -lcurl,$(SIM_LIBS))
 	@mv $@.nuevo $@
 
@@ -56,12 +63,15 @@ $(SIM): $(OBJ_SIM) sim/exporta.map $(FRONTERA) Makefile
 
 obj/juego/%.o: $(JUEGO)/src/%.cpp obj/opciones
 	@mkdir -p $(@D)
-	@$(CXX) $(OPC_SIM) -w -c $< -o $@
+	@$(CXX) $(OPC_SIM) $(INDICES) -w -c $< -o $@
 
 obj/sim/%.o: sim/%.cpp obj/opciones
 	@mkdir -p $(@D)
 	@echo "$<"
-	@$(CXX) $(patsubst -I$(JUEGO)/%,-isystem $(JUEGO)/%,$(OPC_SIM)) -Wall -c $< -o $@
+	@$(CXX) $(patsubst -I$(JUEGO)/%,-isystem $(JUEGO)/%,$(OPC_SIM)) $(INDICES) -Wall -c $< -o $@
+
+# obj/opciones no sabe de INDICES: si cambia, una carpeta ya compilada se quedaba sin la protección
+$(OBJ_RED): Makefile
 
 # Cambia sólo si cambian las opciones: ahí se recompila todo
 obj/opciones: FORCE
@@ -81,7 +91,7 @@ $(COMPROBAR): comprobar/comprobar_partida.cpp sim/sim.h Makefile
 
 # ------------------------------------------------------------------ el programa de prueba, sin Godot
 
-obj/probar_sim: prueba/probar_sim.cpp sim/sim.h
+obj/probar_sim: prueba/probar_sim.cpp prueba/por_internet.h sim/sim.h
 	@mkdir -p $(@D)
 	@echo "$<"
 	@$(CXX) -std=c++17 -O2 -g -Wall -Isim $< -o $@ -ldl
@@ -96,7 +106,7 @@ OPC_PUENTE = -std=c++17 -fPIC -O2 -g1 -fvisibility=hidden -fno-exceptions -Wall 
 $(PUENTE): $(OBJ_PUENTE)
 	@mkdir -p $(@D)
 	@echo "enlazando $(@F)"
-	@$(CXX) -shared -Wl,-Bsymbolic -Wl,--no-undefined -o $@.nuevo $^ \
+	@$(CXX) -shared $(DEFENSA) -Wl,-Bsymbolic -Wl,--no-undefined -o $@.nuevo $^ \
 		$(GODOT_CPP)/bin/libgodot-cpp.linux.template_debug.x86_64.a -ldl
 	@mv $@.nuevo $@
 

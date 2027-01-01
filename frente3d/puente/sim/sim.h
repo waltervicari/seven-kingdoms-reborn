@@ -22,7 +22,7 @@
 extern "C" {
 #endif
 
-#define SIM_VERSION 23		/* cambia con cualquier cosa de este archivo */
+#define SIM_VERSION 24		/* cambia con cualquier cosa de este archivo */
 
 enum { SIM_MAPA = 200, SIM_PARCHE = 8, SIM_PARCHES = SIM_MAPA / SIM_PARCHE };	/* el mapa es siempre de 200x200 */
 
@@ -925,21 +925,34 @@ typedef struct {
 	int32_t (*red_clave)(const char *clave);		/* otra contraseña, si la sala pidió */
 	/* Hay que llamarla en cada cuadro de pantalla, también en pausa: recibe lo que llegó. SIM_SIGUE, o SIM_ERROR si el juego falló */
 	int32_t (*red_atender)(void);
-	/* Primer renglón: "#<TAB>etapa<TAB>soy quien la creó<TAB>puedo empezar<TAB>raza<TAB>color<TAB>motivo<TAB>mapa"; etapa: nada, buscando, conectando, sala, empieza o
+	/* Primer renglón: "#<TAB>etapa<TAB>soy quien la creó<TAB>puedo empezar<TAB>raza<TAB>color<TAB>motivo<TAB>mapa<TAB>velocidad más baja<TAB>más alta"; etapa: nada, buscando, conectando, sala, empieza o
 	   cortada; motivo, por qué se cortó, o "clave" si la pide. Después, uno por jugador: "número<TAB>nombre<TAB>listo<TAB>soy yo" */
 	const char *(*red_sala)(void);
-	int32_t (*red_elegir)(const char *que, int32_t valor);		/* raza, color, listo; y quien la creó, además, mapa y empezar */
+	int32_t (*red_elegir)(const char *que, int32_t valor);		/* raza, color, listo; y quien la creó, además, mapa, velocidades (entre cuáles se puede cambiar jugando: 100*la más baja + la más alta) y empezar */
 	void (*red_ajustes)(SimAjustes *ajustes);
 	int32_t (*red_poner_ajustes)(const SimAjustes *ajustes);	/* sólo quien la creó */
 	const char *(*red_charla)(void);		/* las últimas cuatro: "quién<TAB>qué" */
 	int32_t (*red_decir)(const char *texto);
 	void (*red_salir)(void);
-	/* Ya jugando. Un renglón por cosa: "espera<TAB>texto", a quién se espera hace más de dos segundos; "distinta<TAB>", las partidas dejaron de ser iguales. Si
+	/* Ya jugando. Un renglón por cosa: "espera<TAB>texto", a quién se espera hace más de dos segundos; "distinta<TAB>", las partidas dejaron de ser iguales;
+	   "velocidad<TAB>quién<TAB>cuál", otro la cambió (0, la puso en pausa), y se dice una sola vez. Si
 	   alguien se va, sigue la computadora, y lo dice una noticia */
 	const char *(*red_aviso)(void);
 	int32_t (*red_hay)(void);		/* 0 si esta biblioteca se compiló sin la red (SIN_RED): el resto contesta que no se puede */
-	int32_t (*red_velocidad)(int32_t velocidad);		/* para todos: 0, en pausa. Al revés, la que ponga otro sale en estado(). Sin red, es la que lleva la partida que se guarda, y no cambia nada más */
+	int32_t (*red_velocidad)(int32_t velocidad);		/* para todos: 0, en pausa. Da error si no entra en las que eligió quien creó la partida. Al revés, la que ponga otro sale en estado(). Sin red, es la que lleva la partida que se guarda, y no cambia nada más */
+
+	/* ---- lo mismo, por Internet: todo pasa por el servidor de servidor/sala, y la conexión la lleva quien llama. Primero se arregla con el servidor (crear,
+	   entrar, mirar); con el número que le dio, red_internet(); y desde ahí la sala y la partida son como en la red local. Quien mira pasa solo a "empieza".
+	   Las cuatro que siguen a red_internet se pueden llamar desde otro hilo, siempre el mismo, y no hacen andar nada del juego: sólo guardan y entregan */
+	int32_t (*red_internet)(const SimOpciones *opciones, int32_t papel, int32_t cual_soy, const char *nombre);		/* papel: SIM_RED_... */
+	const uint8_t *(*red_sale)(int32_t *largo);		/* lo que hay para mandar, tal cual, en un mensaje binario. Vale hasta la próxima */
+	void (*red_entra)(const uint8_t *datos, int32_t largo);
+	void (*red_enlace)(int32_t volvio);		/* 1: se había cortado y volvió. 0: no vuelve más, y los demás se dan por idos */
+	int32_t (*red_tanda)(void);		/* mirando: cuál hay que pedirle al servidor, o -1 */
+	int32_t (*red_faltan)(void);		/* mirando: cuántos pasos ya llegaron y no se dieron, más o menos. Ésta es del hilo del juego */
 } SimApi;
+
+enum { SIM_RED_INVITADO, SIM_RED_CREA, SIM_RED_MIRA };
 
 const SimApi *sim_api(void);				/* el único símbolo que exporta la biblioteca */
 

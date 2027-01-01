@@ -679,6 +679,9 @@ void Town::process_auto()
 			 average_loyalty() >= auto_collect_tax_loyalty )
 		{
 			collect_tax(COMMAND_AI);
+
+			if( !population )		// the people may rebel because of the tax, and if all of them go there is no town
+				return;
 		}
 	}
 

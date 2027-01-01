@@ -65,6 +65,13 @@ public:
 	bool red_hay() const;		// la biblioteca trae la red
 	godot::String red_aviso() const;
 	bool red_velocidad(int velocidad);
+	// Por Internet: ver SimApi::red_internet. Salvo la primera y la última, son para el hilo de la conexión (guiones/interfaz/internet.gd)
+	bool red_internet(const godot::Dictionary &opciones, int papel, int cual_soy, const godot::String &nombre);
+	godot::PackedByteArray red_sale() const;
+	void red_entra(const godot::PackedByteArray &datos) const;
+	void red_enlace(bool volvio) const;
+	int red_tanda() const;
+	int red_faltan() const;
 	// Seguir después de ganar o perder (estado().resultado): el que perdió queda mirando. Falso si no corresponde
 	bool seguir();
 	void terminar();
@@ -186,8 +193,8 @@ protected:
 
 private:
 	bool fallar(const godot::String &que);
-	enum Abre { SOLO_PREPARAR, UNA_PARTIDA, UNA_BUSQUEDA, UNA_SALA };
-	bool abrir(const godot::Dictionary &opciones, Abre que, const godot::String &nombre = "", const godot::String &clave = "");
+	enum Abre { SOLO_PREPARAR, UNA_PARTIDA, UNA_BUSQUEDA, UNA_SALA, POR_INTERNET };
+	bool abrir(const godot::Dictionary &opciones, Abre que, const godot::String &nombre = "", const godot::String &clave = "", int papel = 0, int cual_soy = 0);
 	bool cargar_biblioteca();
 	bool abrir_biblioteca(const godot::String &ruta);
 	bool renovar(const SimOpciones &o);
