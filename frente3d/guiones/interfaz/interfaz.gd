@@ -303,6 +303,18 @@ func empezar() -> void:
 	barra.velocidad()
 
 
+## Entró con la partida empezada, y acaba de surgir su reino: hasta ahora no tenía ninguno.
+func surgio() -> void:
+	_nombres.clear()
+	_plantas.clear()
+	_dibujos.clear()
+	marcas.olvidar_nombres()
+	minimapa.ensuciar()
+	foto()
+	_con_jugador = indice.jugador > 0
+	_con_ayuda = not _ayuda_vista
+
+
 ## Mientras se arma otra. La vuelve a mostrar empezar().
 func ocultar() -> void:
 	lluvia.empezar(0)

@@ -49,11 +49,13 @@ public:
 	void	run_replay();
 	void	run_test();
 
+	int 	create_base(int nationRecno, int xLoc=-1, int yLoc=-1);
+
 private:
 	void 	create_ai_nation(int aiNationCount);
 	void 	create_pregame_object();
 
-	int 	create_town(int nationRecno, int raceId, int& xLoc, int& yLoc);
+	int 	create_town(int nationRecno, int raceId, int& xLoc, int& yLoc, int isGiven=0);
 	int 	create_unit(int townRecno, int unitId, int rankId);
 	void	create_test_unit(int nationRecno);
 };

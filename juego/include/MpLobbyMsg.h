@@ -77,6 +77,7 @@ enum
 	MPMSG_PLAYER_DISCONNECT,
 	MPMSG_VERSION_CHECKSUM,
 	MPMSG_SPEED_RANGE,
+	MPMSG_OPEN_GAME,
 };
 
 struct MpStructBase
@@ -336,6 +337,13 @@ struct MpStructSpeedRange : public MpStructBase
 {
 	int16_t speed_min, speed_max;
 	MpStructSpeedRange(int a, int b) : MpStructBase(MPMSG_SPEED_RANGE), speed_min(a), speed_max(b) {}
+};
+
+// Whether others can come when the game has started
+struct MpStructOpenGame : public MpStructBase
+{
+	int32_t is_open;
+	MpStructOpenGame(int a) : MpStructBase(MPMSG_OPEN_GAME), is_open(a) {}
 };
 
 #endif

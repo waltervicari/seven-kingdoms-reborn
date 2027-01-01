@@ -139,9 +139,9 @@ void NewsArray::migrate(int srcTownRecno, int desTownRecno, int raceId, int migr
 //
 // king_name1() - name of the king of the new kingdom.
 //
-void NewsArray::new_nation(int nationRecno)
+void NewsArray::new_nation(int nationRecno, int forceAdd)
 {
-	News* newsPtr = add_news( NEWS_NEW_NATION, NEWS_NORMAL, nationRecno );
+	News* newsPtr = add_news( NEWS_NEW_NATION, NEWS_NORMAL, nationRecno, 0, forceAdd );
 
 	if( !newsPtr )
 		return;

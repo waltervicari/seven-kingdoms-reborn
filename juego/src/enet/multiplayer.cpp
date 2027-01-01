@@ -1538,9 +1538,10 @@ void Relay::open(Role newRole, uint32_t myId)
 	in.clear();
 	held.clear();
 	waits = 0;
+	was_newcomer = role == NEWCOMER;
 	out.clear();
 	ring.clear();
-	batch = role == WATCHER ? 0 : -1;
+	batch = is_reading() ? 0 : -1;
 	last_batch = false;
 	if (role != HOST)
 		arrived(1);
@@ -1593,9 +1594,9 @@ void Relay::add(uint32_t from, int event, const std::string &data)
 {
 	// Somebody can send forever things for later, that cannot be read yet. Nobody who plays is ever so far ahead: at most
 	// the others are slow for a while. A watcher gets minutes at a time, but asks for them
-	if (!event && role != WATCHER) {
+	if (!event) {
 		held[from] += data.size() + sizeof(Event);
-		if (held[from] > HELD_MAX) {
+		if (held[from] > HELD_MAX && !is_reading() && !was_newcomer) {
 			in[from].clear();
 			waits = 0;
 			for (const auto &i : in)
@@ -1625,8 +1626,9 @@ int Relay::receive(uint32_t *from, std::string *data, int *event)
 	*event = next->second.front().event;
 	data->swap(next->second.front().data);
 	next->second.pop_front();
-	waits--;
-	if (!*event && role != WATCHER)
+	if (!--waits && role != NEWCOMER)
+		was_newcomer = false;
+	if (!*event)
 		held[*from] -= data->size() + sizeof(Event);
 	return 1;
 }
@@ -1634,7 +1636,13 @@ int Relay::receive(uint32_t *from, std::string *data, int *event)
 int Relay::is_over()
 {
 	std::lock_guard<std::mutex> hold(lock);
-	return role == WATCHER && last_batch && !waits;
+	return last_batch && (role == NEWCOMER || (role == WATCHER && !waits));
+}
+
+uint32_t Relay::player_id()
+{
+	std::lock_guard<std::mutex> hold(lock);
+	return role == NEWCOMER ? 0 : my_id;
 }
 
 std::string Relay::take()
@@ -1707,10 +1715,16 @@ void Relay::put(const char *data, size_t size)
 			if (len < 6)
 				break;
 			memcpy(&seq, f + 1, 4);
-			if (role != WATCHER || int(seq) != batch)
+			if (!is_reading() || int(seq) != batch)
 				return;
 			batch++;
-			last_batch = f[5] != 0;
+			if (role == WATCHER)
+				last_batch = f[5] != 0;
+			else if (f[5] == 2 && len >= 7 && f[6]) {		// with the last one I have my place, and what comes after it is happening now
+				my_id = (unsigned char)f[6];
+				role = GUEST;
+				batch = -1;
+			}
 			break;
 		}
 	}
@@ -1729,7 +1743,7 @@ void Relay::give_up()
 	std::lock_guard<std::mutex> hold(lock);
 	if (role == CLOSED)
 		return;
-	if (role == WATCHER)
+	if (is_reading())
 		last_batch = true;
 	else
 		for (uint32_t id = 1; id < MAX_ID; id++)
@@ -1752,7 +1766,7 @@ int Relay::next_batch()
 //--------- MultiPlayer, when it goes through the server ---------//
 
 // Call after init(), instead of looking for sessions. The server has checked the password already.
-void MultiPlayer::start_relay(int isHost, int isWatcher, uint32_t myId, const char *sessionName)
+void MultiPlayer::start_relay(int newRole, uint32_t myId, const char *sessionName)
 {
 	relayed = 1;
 #ifdef USE_ENET
@@ -1760,7 +1774,8 @@ void MultiPlayer::start_relay(int isHost, int isWatcher, uint32_t myId, const ch
 	destroy_socket(session_monitor);
 	session_monitor = ENET_SOCKET_NULL;
 #endif
-	mp_relay.open(isWatcher ? Relay::WATCHER : isHost ? Relay::HOST : Relay::GUEST, myId);
+	int isHost = newRole == Relay::HOST;
+	mp_relay.open(Relay::Role(newRole), myId);
 	memset((void *)&joined_session, 0, sizeof(joined_session));
 	strncpy(joined_session.session_name, sessionName, MP_FRIENDLY_NAME_LEN);
 	joined_session.max_players = MAX_NATION;

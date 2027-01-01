@@ -428,6 +428,20 @@ int Simulacion::red_faltan() const {
 	return mia ? sim->red_faltan() : 0;
 }
 
+int Simulacion::red_entrada() const {
+	return mia ? sim->red_entrada() : 0;
+}
+
+void Simulacion::red_surgir() {
+	if (mia) {
+		sim->red_surgir();
+	}
+}
+
+int Simulacion::red_lugares() const {
+	return mia ? sim->red_lugares() : -1;
+}
+
 bool Simulacion::seguir() {
 	return mia && (sim->seguir() == SIM_SIGUE || fallar(String::utf8(sim->error())));
 }
@@ -938,11 +952,21 @@ void Simulacion::_bind_methods() {
 	ClassDB::bind_integer_constant(get_class_static(), "", "RED_INVITADO", SIM_RED_INVITADO);
 	ClassDB::bind_integer_constant(get_class_static(), "", "RED_CREA", SIM_RED_CREA);
 	ClassDB::bind_integer_constant(get_class_static(), "", "RED_MIRA", SIM_RED_MIRA);
+	ClassDB::bind_integer_constant(get_class_static(), "", "RED_ENTRA", SIM_RED_ENTRA);
+	ClassDB::bind_integer_constant(get_class_static(), "", "ENTRA_NADA", SIM_ENTRA_NADA);
+	ClassDB::bind_integer_constant(get_class_static(), "", "ENTRA_REPASA", SIM_ENTRA_REPASA);
+	ClassDB::bind_integer_constant(get_class_static(), "", "ENTRA_AL_DIA", SIM_ENTRA_AL_DIA);
+	ClassDB::bind_integer_constant(get_class_static(), "", "ENTRA_PIDIO", SIM_ENTRA_PIDIO);
+	ClassDB::bind_integer_constant(get_class_static(), "", "ENTRA_NO", SIM_ENTRA_NO);
+	ClassDB::bind_integer_constant(get_class_static(), "", "ENTRA_NADIE", SIM_ENTRA_NADIE);
 	ClassDB::bind_method(D_METHOD("red_sale"), &Simulacion::red_sale);
 	ClassDB::bind_method(D_METHOD("red_entra", "datos"), &Simulacion::red_entra);
 	ClassDB::bind_method(D_METHOD("red_enlace", "volvio"), &Simulacion::red_enlace);
 	ClassDB::bind_method(D_METHOD("red_tanda"), &Simulacion::red_tanda);
 	ClassDB::bind_method(D_METHOD("red_faltan"), &Simulacion::red_faltan);
+	ClassDB::bind_method(D_METHOD("red_entrada"), &Simulacion::red_entrada);
+	ClassDB::bind_method(D_METHOD("red_surgir"), &Simulacion::red_surgir);
+	ClassDB::bind_method(D_METHOD("red_lugares"), &Simulacion::red_lugares);
 	ClassDB::bind_method(D_METHOD("seguir"), &Simulacion::seguir);
 	ClassDB::bind_method(D_METHOD("guardar", "ruta", "lugar", "pisar"), &Simulacion::guardar);
 	ClassDB::bind_method(D_METHOD("aplicar"), &Simulacion::aplicar);

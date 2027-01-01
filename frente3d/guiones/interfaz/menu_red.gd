@@ -30,6 +30,9 @@ var sala_elegida := ""
 var pide_clave := false
 var dejar_mirar := true
 var mirando := false
+var dejar_abierta := false      # se puede entrar con la partida empezada
+var entrando := false           # a una así
+var tandas := 0                 # cuánto hay que repasar, en pedazos del servidor
 var cambia_velocidad := true    # jugando. De 1 a 9, como las teclas
 var velocidad_de := 1
 var velocidad_a := 9
@@ -87,6 +90,7 @@ func salir() -> void:
 	sala_elegida = ""
 	pide_clave = false
 	mirando = false
+	entrando = false
 	falta = 0
 	_reponer()
 	etapa = ""
@@ -205,6 +209,8 @@ func _opciones() -> Dictionary:
 
 func _empezar() -> void:
 	_menu.i.p.se_mira = mirando
+	_menu.i.p.entra = entrando
+	_menu.i.p.tandas = tandas
 	_menu.i.p.velocidades_red = velocidades
 	_menu.i.p.internet = internet
 	internet = null
@@ -214,7 +220,7 @@ func _empezar() -> void:
 		_red.red_salir()
 		salir()
 		_menu.abrir("multijugador")
-		_menu.avisar(_menu.i.sim.texto("no_empezo"))
+		_menu.avisar(_menu.i.sim.texto(_menu.i.p.por_que_no if _menu.i.p.por_que_no else "no_empezo"))
 
 
 # La lista, y lo que contestó el servidor a crear, unirse o mirar
@@ -228,14 +234,21 @@ func _atender_internet() -> void:
 		return
 	if a:
 		mirando = a.t == "mirando"
+		entrando = a.t == "entrando"
+		tandas = int(a.get("tandas", 0))
 		falta = Time.get_ticks_msec() + int(a.get("falta", 0)) * 1000 if mirando else 0
 		var yo := int(a.get("yo", 255))
-		_abierta = _red.red_internet(_opciones(), Simulacion.RED_MIRA if mirando else Simulacion.RED_CREA if yo == 1 else Simulacion.RED_INVITADO, yo, nombre_partida.strip_edges())
+		_abierta = _red.red_internet(_opciones(), Simulacion.RED_MIRA if mirando else Simulacion.RED_ENTRA if entrando else Simulacion.RED_CREA if yo == 1 else Simulacion.RED_INVITADO, yo, nombre_partida.strip_edges())
 		if not _abierta:
 			_menu.abrir("multijugador")
 			return _menu.avisar(_t("no_empezo"))
 		internet.pasar()
 		_poner_velocidades()
+		if entrando:
+			_red.red_elegir("raza", _menu.nueva.raza)
+			_red.red_elegir("color", _menu.nueva.color)
+		if yo == 1 and dejar_abierta:
+			_red.red_elegir("abierta", 1)
 		_visto = ""
 		pide_clave = false
 		if _menu.hoja != "red_internet" and mirando:
@@ -257,13 +270,22 @@ func _la_elegida() -> Dictionary:
 	return {}
 
 
+func _se_entra(s: Dictionary) -> bool:
+	return s.get("version", "") == _version() and (int(s.get("lugares", 0)) > 0 if s.get("empezo", false) and s.get("entran", false) \
+			else not s.get("empezo", false) and int(s.get("gente", 0)) < int(s.get("caben", 7)))
+
+
+func _mirar() -> void:
+	internet.pedir({"t": "mirar", "sala": sala_elegida})
+
+
 func _entrar() -> void:
 	var s := _la_elegida()
 	if s.is_empty():
 		return
-	if s.get("empezo", false):
-		return internet.pedir({"t": "mirar", "sala": sala_elegida})
-	if s.get("clave", false) and not pide_clave:
+	if s.get("empezo", false) and not _se_entra(s):
+		return _mirar()
+	if (s.get("clave", false) or s.get("empezo", false)) and not pide_clave:      # a la empezada no hay sala donde elegir el pueblo: se elige ahí
 		pide_clave = true
 		clave = ""
 		return _menu.armar()
@@ -273,7 +295,7 @@ func _entrar() -> void:
 
 func _crear() -> void:
 	if internet:
-		return internet.pedir({"t": "crear", "nombre": nombre_partida.strip_edges() if nombre_partida.strip_edges() else _quien(), "clave": clave, "mirar": dejar_mirar})
+		return internet.pedir({"t": "crear", "nombre": nombre_partida.strip_edges() if nombre_partida.strip_edges() else _quien(), "clave": clave, "mirar": dejar_mirar, "entran": dejar_abierta})
 	_abierta = _red.red_crear(_opciones(), nombre_partida.strip_edges() if nombre_partida.strip_edges() else _quien(), clave)
 	if not _abierta:
 		_menu.avisar(motivo if motivo else _t("sin_multijugador"))
@@ -376,11 +398,16 @@ func _entrada(h: HojaMenu) -> void:
 
 
 func _hoja_crear(h: HojaMenu) -> void:
-	_tablero(h, "tablero", Rect2(90, 120, 620, 300 if internet == null else 350))
+	_tablero(h, "tablero", Rect2(90, 120, 620, 300 if internet == null else 400))
 	_renglon(h, "nombre_partida", 145, _t("red_nombre_partida"), nombre_partida, _quien(), MenuNueva.LETRAS, func(que: String) -> void: nombre_partida = que, _crear)
 	_renglon(h, "clave", 200, _t("red_clave"), clave, "", MenuNueva.LETRAS, func(que: String) -> void: clave = que, _crear)
 	var y := 255.0
 	if internet:
+		h.boton("dejar_abierta", Rect2(170, y + 10, 20, 20), {"forma": "casilla", "texto": "", "prendido": dejar_abierta, "tocar": func() -> void:
+			dejar_abierta = not dejar_abierta
+			_menu.armar()})
+		h.letra("titulo_dejar_abierta", Rect2(200, y, 490, 40), _t("red_dejar_abierta"), "rotulo", {"lado": HORIZONTAL_ALIGNMENT_LEFT, "renglones": 2})
+		y += 50.0
 		h.boton("dejar_mirar", Rect2(170, y + 10, 20, 20), {"forma": "casilla", "texto": "", "prendido": dejar_mirar, "tocar": func() -> void:
 			dejar_mirar = not dejar_mirar
 			_menu.armar()})
@@ -451,10 +478,23 @@ func _hoja_internet(h: HojaMenu) -> void:
 		_tablero(h, "tablero", Rect2(150, 200, 500, 200))
 		h.letra("conectando", Rect2(170, 220, 460, 160), _t("red_sin_servidor"), "encabezado", {"renglones": 5})
 		return _placa(h, "volver", 318, _t("volver"), _menu.abrir.bind("multijugador"))
-	if pide_clave:
+	var empezada: bool = _la_elegida().get("empezo", false)
+	if pide_clave and empezada:
+		var con_clave: bool = _la_elegida().get("clave", false)
+		_tablero(h, "tablero", Rect2(60, 190, 680, 260 if con_clave else 205))
+		h.letra("pide", Rect2(80, 202, 640, 44), _t("red_va_a_surgir"), "encabezado", {"renglones": 2})
+		_elegir_reino(h, 262, func(n: int) -> void:
+			_menu.nueva.raza = n
+			_menu.armar(), func(n: int) -> void:
+			_menu.nueva.color = n
+			_menu.armar())
+		if con_clave:
+			_renglon(h, "clave", 392, _t("red_clave"), clave, "", MenuNueva.LETRAS, func(que: String) -> void: clave = que, _entrar, 100, 600)
+	elif pide_clave:
 		_tablero(h, "tablero", Rect2(150, 200, 500, 200))
 		h.letra("pide", Rect2(170, 225, 460, 50), _t("red_pide_clave"), "encabezado", {"renglones": 2})
 		_renglon(h, "clave", 300, _t("red_clave"), clave, "", MenuNueva.LETRAS, func(que: String) -> void: clave = que, _entrar, 170, 440)
+	if pide_clave:
 		_placa(h, "unirse", 195, _t("red_unirse"), _entrar)
 		return _placa(h, "volver", 441, _t("cancelar"), func() -> void:
 			pide_clave = false
@@ -471,13 +511,15 @@ func _hoja_internet(h: HojaMenu) -> void:
 			var como := _t("red_hace") % int(s.get("minutos", 0)) if empezo else _t("red_espera_gente")
 			if s.get("version", "") != _version():
 				como = _t("red_otra_version")
+			elif empezo and _se_entra(s):
+				como = _t("red_se_entra")
 			elif empezo and not s.get("mirar", false):
 				como = _t("red_no_se_mira")
 			lista.renglon("sala_" + cual, {"prendido": cual == sala_elegida, "tocar": func() -> void:
 				sala_elegida = cual
 				_menu.armar(), "doble": _entrar, "columnas": [[str(s.get("nombre", "")), Rect2(16, 11, 215, 30), "renglon"],
 					["%d/%d" % [int(s.get("gente", 0)), int(s.get("caben", 7))], Rect2(236, 11, 50, 30), "renglon"], [como, Rect2(290, 11, 200, 30), "renglon"],
-					[_t("red_clave").trim_suffix(":").strip_edges() if s.get("clave", false) and not empezo else "", Rect2(494, 11, 106, 30), "renglon"]]})
+					[_t("red_clave").trim_suffix(":").strip_edges() if s.get("clave", false) and (not empezo or _se_entra(s)) else "", Rect2(494, 11, 106, 30), "renglon"]]})
 	lista.completar(7)
 	if salas.is_empty():
 		h.letra("nadie", Rect2(90, 279, 600, 60), _t("red_nadie"), "encabezado", {"renglones": 2})
@@ -485,9 +527,21 @@ func _hoja_internet(h: HojaMenu) -> void:
 	var misma: bool = s.get("version", "") == _version()
 	var jugando: bool = s.get("empezo", false)
 	_placa(h, "crear", 60, _t("red_crear"), _menu.abrir.bind("red_crear"))
-	_placa(h, "unirse", 232, _t("red_unirse"), _entrar, {"apagado": not misma or jugando or int(s.get("gente", 0)) >= int(s.get("caben", 7))})
-	_placa(h, "mirar", 404, _t("red_mirar"), _entrar, {"apagado": not misma or not jugando or not s.get("mirar", false)})
+	_placa(h, "unirse", 232, _t("red_unirse"), _entrar, {"apagado": not _se_entra(s)})
+	_placa(h, "mirar", 404, _t("red_mirar"), _mirar, {"apagado": not misma or not jugando or not s.get("mirar", false)})
 	_placa(h, "volver", 576, _t("volver"), _menu.atras)
+
+
+func _elegir_reino(h: HojaMenu, y: float, de_raza: Callable, de_color: Callable) -> void:
+	h.letra("titulo_raza", Rect2(76, y, 150, 64), _t("tu_pueblo"), "rotulo", {"renglones": 2})
+	for k in MenuNueva.RAZAS:
+		var n: int = MenuNueva.POR_NOMBRE[k]
+		h.boton("raza%d" % n, Rect2(240 + k % 5 * 96, y + k / 5 * 34, 96, 34), {"texto": _t("raza%d" % n), "prendido": n == _menu.nueva.raza, "grupo": "raza",
+				"tocar": de_raza.bind(n), "renglones": 2})
+	h.letra("titulo_color", Rect2(76, y + 78, 150, 34), _t("tu_color"), "rotulo", {"renglones": 2})
+	for n in range(1, MenuNueva.COLORES + 1):
+		h.boton("color%d" % n, Rect2(240 + (n - 1) * 40, y + 78, 38, 34), {"texto": "", "prendido": n == _menu.nueva.color, "color": Reino.COLORES[n],
+				"tocar": de_color.bind(n)})
 
 
 func _sala(h: HojaMenu) -> void:
@@ -510,15 +564,7 @@ func _sala(h: HojaMenu) -> void:
 	if not estaba:
 		c.text_submitted.connect(func(_q: String) -> void: _decir())
 	_tablero(h, "tablero_reino", Rect2(60, 336, 680, 188))
-	h.letra("titulo_raza", Rect2(76, 348, 150, 64), _t("tu_pueblo"), "rotulo", {"renglones": 2})
-	for k in MenuNueva.RAZAS:
-		var n: int = MenuNueva.POR_NOMBRE[k]
-		h.boton("raza%d" % n, Rect2(240 + k % 5 * 96, 348 + k / 5 * 34, 96, 34), {"texto": _t("raza%d" % n), "prendido": n == _menu.nueva.raza, "grupo": "raza",
-				"tocar": func() -> void: _red.red_elegir("raza", n), "renglones": 2})
-	h.letra("titulo_color", Rect2(76, 426, 150, 34), _t("tu_color"), "rotulo", {"renglones": 2})
-	for n in range(1, MenuNueva.COLORES + 1):
-		h.boton("color%d" % n, Rect2(240 + (n - 1) * 40, 426, 38, 34), {"texto": "", "prendido": n == _menu.nueva.color, "color": Reino.COLORES[n],
-				"tocar": func() -> void: _red.red_elegir("color", n)})
+	_elegir_reino(h, 348, func(n: int) -> void: _red.red_elegir("raza", n), func(n: int) -> void: _red.red_elegir("color", n))
 	h.boton("opciones_partida", Rect2(300, 472, 200, 40), {"texto": _t("opciones"), "tocar": _menu.abrir.bind("red_opciones")})
 	h.letra("velocidades", Rect2(508, 472, 222, 40), _t("red_velocidad_fija") % velocidades.x if velocidades.x == velocidades.y else _t("red_velocidad_entre") % [velocidades.x, velocidades.y],
 			"rotulo", {"renglones": 2})

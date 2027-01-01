@@ -182,6 +182,7 @@ static MsgProcessFP msg_process_function_array[] =
 	&RemoteMsg::ship_copy_route,
 	&RemoteMsg::firm_request_builder,
 	&RemoteMsg::market_switch_restock,
+	&RemoteMsg::new_kingdom,
 };
 
 //---------- Declare static functions ----------//

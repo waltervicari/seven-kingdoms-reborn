@@ -183,6 +183,7 @@ bin_PROGRAMS = 7kaa
 	OREMOTEM.cpp \
 	OREMOTEQ.cpp \
 	RemoteCheck.cpp \
+	RemoteJoin.cpp \
 	ORES.cpp \
 	ORESDB.cpp \
 	ORESX.cpp \

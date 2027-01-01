@@ -211,7 +211,7 @@ public:
 	int    create_session(char *sessionName, char *password, int maxPlayers);
 	int    join_session(SessionDesc *session);
 	int    close_session();
-	void   start_relay(int isHost, int isWatcher, uint32_t myId, const char *sessionName);
+	void   start_relay(int newRole, uint32_t myId, const char *sessionName);		// one of Relay::Role
 	int    is_relayed() const { return init_flag && relayed; }
 	SessionDesc* get_session(int i);
 	SessionDesc* get_session(ENetAddress *address);

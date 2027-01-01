@@ -84,6 +84,8 @@ static std::string mensaje(uint32_t id, const std::string &datos)
 }
 static std::string cortos(std::vector<short> v) { return std::string((const char *) v.data(), v.size()*sizeof(short)); }
 
+static bool en_red;		// ataca uno solo, y tiene que seguir hasta el final: ahí no entrega su reino
+
 // Un mensaje con el tamaño que le corresponde. Los datos, lo que salga: la mitad de las veces, algo que podría servir
 static std::string bien_armado(int cual)
 {
@@ -148,6 +150,13 @@ static std::string bien_armado(int cual)
 	std::string datos((const char *) d.data(), d.size()*sizeof(short));
 	if( mide >= 0 && donde < 0 )
 		datos.resize(mide);
+	if( id == MSG_NEW_KINGDOM && sensato )		// un reino para alguien que no está
+	{
+		datos = cortos({ short(2 + dado(300)), short(dado(12)), short(dado(12)) });
+		for( int i = 0; i < HUMAN_NAME_LEN; i++ )
+			datos += char(dado(256));
+		datos += '\0';
+	}
 	if( id == MSG_CHAT )
 	{
 		datos.resize(4);
@@ -160,7 +169,7 @@ static std::string bien_armado(int cual)
 		TalkMsg *m = (TalkMsg *) &datos[0];
 		if( sensato )
 			m->from_nation_recno = yo, m->to_nation_recno = 1 + dado(nation_array.size()), m->talk_id = 1 + dado(MAX_TALK_TYPE);
-		if( m->talk_id == TALK_SURRENDER && dado(50) )		// si no, dura poco
+		if( m->talk_id == TALK_SURRENDER && (en_red || dado(50)) )		// si no, dura poco
 			m->talk_id = 0;
 	}
 	else if( id == MSG_REPLY_TALK_MSG )
@@ -168,6 +177,8 @@ static std::string bien_armado(int cual)
 		int32_t n = dado(3) ? 1 + dado(talk_res.talk_msg_count()+1) : dado(3) ? -1 : 1 << 30;
 		memcpy(&datos[0], &n, 4);
 		datos[4] = char(dado(3) ? 1 + dado(5) : dado(256));
+		if( en_red && datos[4] == REPLY_ACCEPT )		// otro reino le ofrece comprarle el suyo. Aceptar lo prueban las partidas sin red. Mirar qué se contesta no alcanza: mientras viaja, en ese número puede haber otra oferta
+			datos[4] = REPLY_REJECT;
 	}
 	uint16_t largo = sizeof(id) + datos.size();
 	return std::string((const char *) &largo, 2) + std::string((const char *) &id, 4) + datos;
@@ -214,6 +225,7 @@ AFUERA void atacar(unsigned semilla, int cuantas, int en_la_cola)
 	azar = semilla*2654435761ull + 77;
 	dado(1);
 	yo = nation_array.player_recno;
+	en_red = en_la_cola;
 	if( !yo || nation_array.is_deleted(yo) )
 		return;
 	mirar_lo_mio();
@@ -230,6 +242,8 @@ AFUERA void atacar(unsigned semilla, int cuantas, int en_la_cola)
 			continue;
 		if( en_la_cola && (id == MSG_SET_SPEED || id == MSG_TELL_RANDOM_SEED || (id >= MSG_COMPARE_NATION && id <= MSG_COMPARE_TALK) || id == MSG_COMPARE_CRC || remote_msg_shape(id, &donde) == -1) )
 			continue;		// lo primero deja afuera a cualquiera; lo otro es mentir sobre la propia partida
+		if( en_la_cola && id == MSG_NEW_KINGDOM && dado(60) )		// si no, llena la partida el primer día y nadie llega a entrar
+			continue;
 		std::string m = bien_armado(cual);
 		if( en_la_cola )
 		{
@@ -306,6 +320,23 @@ AFUERA void atacar_red(unsigned semilla, int cual)
 {
 	azar = semilla*99991ull + cual;
 	dado(1);
+	if( cual >= 16 )		// quien entra con la partida empezada, antes de pedir su reino como se debe. Con 17, además, lo que no es un pedido: eso ya lo deja sin reino. Sigue conectado y ve la partida, como cualquiera que entra a una abierta
+	{
+		for( int i = 0; i < 300; i++ )
+		{
+			std::string b;
+			for( int n = dado(80); n-- > 0; )
+				b += char(dado(256));
+			if( cual == 17 )
+			{
+				mp_relay.send(0, b.data(), b.size());
+				mp_relay.send(0, (b = bien_armado(dado(REMOTE_MSG_TYPE_COUNT))).data(), b.size());
+			}
+			remote.send_request(dado(2) ? -dado(200) : 11 + dado(30000), dado(300), b.c_str());
+		}
+		fprintf(stderr, "ataque: basura al entrar\n");
+		return;
+	}
 	short    yo = nation_array.player_recno, otro = yo == 1 ? 2 : 1;
 	uint32_t cuadro = remote.send_frame_count[0];
 	auto encabezado = [&](uint32_t c, short r) { return mensaje(MSG_QUEUE_HEADER, std::string((const char *) &c, 4) + cortos({ r })); };

@@ -72,6 +72,9 @@ public:
 	void red_enlace(bool volvio) const;
 	int red_tanda() const;
 	int red_faltan() const;
+	int red_entrada() const;
+	void red_surgir();
+	int red_lugares() const;
 	// Seguir después de ganar o perder (estado().resultado): el que perdió queda mirando. Falso si no corresponde
 	bool seguir();
 	void terminar();

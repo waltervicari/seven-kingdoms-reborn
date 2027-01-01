@@ -59,6 +59,7 @@ Remote::Remote()
 	speed_min = 1;
 	speed_max = 99;
 	speed_by = speed_to = 0;
+	init_newcomers(0);
 	// ###### patch begin Gilbert 22/1 #######//
 	sync_test_level = 0;			// 0=disable, bit0= random seed, bit1=crc, bit7=error encountered
 	// ###### patch end Gilbert 22/1 #######//

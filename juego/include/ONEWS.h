@@ -237,7 +237,7 @@ public:
 	void	diplomacy(int talkMsgRecno);
 	void 	town_rebel(int townRecno, int rebelCount);
 	void	migrate(int srcTownRecno, int desTownRecno, int raceId, int migratedCount, int firmRecno=0);
-	void 	new_nation(int kingUnitRecno);
+	void 	new_nation(int nationRecno, int forceAdd=0);
 	void	nation_destroyed(int nationRecno);
 	void	nation_surrender(int nationRecno, int toNationRecno);
 	void  king_die(int nationRecno);

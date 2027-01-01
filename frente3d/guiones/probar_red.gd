@@ -28,6 +28,8 @@ func _ready() -> void:
 
 # Lo que le tiene que avisar a quien no cambió la velocidad
 func _process(_d: float) -> void:
+	if p and p._armando and p.argumentos.has("tarda"):      # como una PC lenta: los demás ya juegan cuando todavía arma el mundo
+		OS.delay_msec(60)
 	if _dichos and p.interfaz.avisos._cartel.visible and p.interfaz.avisos._dice.text in _dichos:
 		_dichos.erase(p.interfaz.avisos._dice.text)
 		_foto("aviso_%d" % _dichos.size())
@@ -206,7 +208,7 @@ func _jugar() -> void:
 			await _foto("jugando")
 	_bien(_dichos.is_empty(), "no avisó que el otro cambió la velocidad: faltó %s" % [_dichos])
 	_bien(sim.error() == "", sim.error())
-	print("RED pasos=%d cuadro=%d" % [p.pasos, sim.estado().cuadro])
+	print("RED pasos=%d cuadro=%d" % [p.pasos, sim.estado().get("cuadro", -1)])
 	p.dejar()
 	_salir()
 
@@ -217,6 +219,8 @@ func _por_internet() -> void:
 	var red := m.red
 	var como: String = p.argumentos.red
 	var nombre: String = p.argumentos.nombre
+	var abierta: bool = p.argumentos.has("abierta")      # quien la creó empieza sin nadie más, y los otros entran después
+	var tarde := como == "entrar"
 	await _escribir("tu_nombre", {"crear": "Ana", "unirse": "Beto"}.get(como, "Caro"))
 	await _foto("entrada")
 	await _clic("red_internet")
@@ -236,47 +240,73 @@ func _por_internet() -> void:
 		await _escribir("nombre_partida", nombre)
 		await _escribir("clave", "pepe")
 		_perilla("velocidad_de", 3)
+		if abierta:
+			await _clic("dejar_abierta")
 		await _foto("crear")
 		await _clic("crear")
 	else:
-		if not await _hasta(func() -> bool: return not esta.call().is_empty() and esta.call().empezo == (como == "mirar"), "no apareció la partida"):
+		if not await _hasta(func() -> bool: return not esta.call().is_empty() and esta.call().empezo == (como == "mirar" or tarde) and (not tarde or esta.call().lugares != null), "no apareció la partida"):
+			print("RED hay: ", red.salas)
 			return _salir()
 		await _clic_en_la_lista("sala_" + str(esta.call().id))
 		await _foto("lista")
-		await _clic(como)
-		if como == "unirse":
+		await _clic("unirse" if tarde else como)
+		if como != "mirar":
 			await _hasta(func() -> bool: return red.pide_clave, "no pidió la contraseña")
 			await _escribir("clave", "otra")
 			await _clic("unirse")
 			await _hasta(func() -> bool: return m._aviso == sim.texto("red_no_clave"), "no dijo que la contraseña está mal")
+			if tarde:
+				await _clic("raza5")
 			await _foto("clave")
 			await _escribir("clave", "pepe")
 			await _clic("unirse")
-	if como != "mirar":
-		if not await _hasta(func() -> bool: return m.hoja == "red_sala" and red.jugadores.size() == 2, "no llegó a la sala con el otro"):
+	if como != "mirar" and not tarde:
+		if not await _hasta(func() -> bool: return m.hoja == "red_sala" and red.jugadores.size() == (1 if abierta else 2), "no llegó a la sala con el otro"):
 			return _salir()
 		await _hasta(func() -> bool: return red.velocidades == Vector2i(3, 9), "no dice entre qué velocidades se puede cambiar")
 		await _escribir("decir", "Hola")
 		red._decir()
-		await _hasta(func() -> bool: return red.charla.size() == 2, "no llegó lo que dijo el otro")
+		await _hasta(func() -> bool: return red.charla.size() == (1 if abierta else 2), "no llegó lo que dijo el otro")
 		await _clic("listo")
 		if creo:
 			await _hasta(func() -> bool: return red.puedo_empezar, "el otro no está listo")
 			await _foto("sala")
 			await _clic("comenzar")
-	if not creo:
+	if not creo and not tarde and not abierta:
 		_dichos = [sim.texto("red_velocidad_puso") % ["Ana", 9]]
+	var pidio := Time.get_ticks_msec()
+	if tarde and p.argumentos.has("se_van"):      # se va el único que jugaba, antes de que surja el reino de éste: tiene que volver al menú, y decir por qué
+		await _hasta(func() -> bool: return m.empieza, "no empezó")
+		FileAccess.open(carpeta.get_base_dir().path_join("ya_entra"), FileAccess.WRITE).close()
+		await _hasta(func() -> bool: return not m.empieza and m.visible and m.hoja == "multijugador" and m._aviso == sim.texto("red_no_esta"), "no volvió al menú, o no dijo que ya no está", 8000)
+		print("RED dice: ", m._aviso, " en ", m.hoja)
+		print("RED bien fallas=0" if fallas == 0 else "RED mal")
+		return Entidades3D.salir(get_tree(), 1 if fallas else 5)
+	if tarde:
+		await _hasta(func() -> bool: return m.empieza, "no empezó")
+		await _foto("repasa")
+		await _hasta(func() -> bool: return sim.red_entrada() > Simulacion.ENTRA_REPASA, "no la alcanzó")
+		print("RED la alcanzó a los %d ms, en el cuadro %d" % [Time.get_ticks_msec() - pidio, sim.estado().get("cuadro", -1)])
+		await _hasta(func() -> bool: return p.hay_partida and not p.preparando, "no armó el mundo")
+		print("RED armó el mundo a los %d ms, en el cuadro %d, y le faltan %d" % [Time.get_ticks_msec() - pidio, sim.estado().get("cuadro", -1), sim.red_faltan()])
 	if not await _hasta(func() -> bool: return p.hay_partida and not m.empieza, "no empezó, " + sim.error(), LIMITE * (4 if como == "mirar" else 1)):          # quien mira espera el atraso del servidor
 		return _salir()
 	await _cuadros(2)
 	_bien(p.en_red and p.sigue and not m.visible and p.internet != null and p.se_mira == (como == "mirar"), "tenía que estar en la partida")
 	_bien((p.interfaz.indice.jugador == 0) == p.se_mira, "el reino propio")
+	if tarde:
+		_bien(p.camara.ancho > 0 and sim.red_entrada() == 0 and not p.entra, "no surgió")
+		_bien(p.interfaz.indice.reino(p.interfaz.indice.jugador, Simulacion.REINO_RAZA) == 5, "no es del pueblo que eligió")
+		print("RED surgió en el paso %d, a los %d ms de pedirlo, a %d pasos de los demás" % [sim.estado().get("cuadro", -1), Time.get_ticks_msec() - pidio, sim.red_faltan()])
+		await _cuadros(60)
+		await _foto("surgio")
 	if creo:
 		p.poner_velocidad(int(p.argumentos.get("velocidad_red", "60")))
 	var se_apuro := false
 	var antes := p.pasos
 	var quieto := Time.get_ticks_msec()
-	while p.sigue:
+	while p.sigue and not (creo and p.argumentos.has("se_van") and FileAccess.file_exists(carpeta.get_base_dir().path_join("ya_entra"))):
 		await get_tree().process_frame
 		se_apuro = se_apuro or p._se_apura
 		if Time.get_ticks_msec() - quieto > LIMITE:

@@ -25,6 +25,7 @@
 #define __OREMOTE_H
 
 #include <MPTYPES.h>
+#include <storage_constants.h>
 #include <OREMOTEQ.h>
 #include <ReplayFile.h>
 
@@ -167,6 +168,7 @@ enum { MSG_QUEUE_HEADER=FIRST_REMOTE_MSG_ID,
 		 MSG_U_SHIP_COPY_ROUTE,
 		 MSG_FIRM_REQ_BUILDER,
 		 MSG_F_MARKET_RESTOCK,
+		 MSG_NEW_KINGDOM,
 
 		 LAST_REMOTE_MSG_ID			// keep this item last
 	  };
@@ -319,6 +321,7 @@ public:
 	void	caravan_copy_route();
 	void	firm_request_builder();
 	void	market_switch_restock();
+	void	new_kingdom();
 };
 
 //------ What arrives from the other players: see RemoteCheck.cpp ------//
@@ -334,6 +337,16 @@ int	remote_msg_shape(uint32_t id, int *countAt);
 //----------- Define class Remote -----------//
 
 class MultiPlayer;
+
+//--------- define struct Newcomer -----------//
+
+struct Newcomer
+{
+	uint32_t	player_id;				// 0 if it is not used
+	short		race_id, color_scheme;
+	char		name[HUMAN_NAME_LEN+1];
+	uint32_t	order_again;			// not before this frame: the order takes a while to come back
+};
 
 class Remote
 {
@@ -407,6 +420,14 @@ public:
 	int				bad_packet_count;
 	uint32_t			refused_id;					// the last one
 
+	//------- somebody who comes when the game has started: see RemoteJoin.cpp -------//
+
+	int				is_open;						// whether they can. The same for everybody
+	char				had_kingdom[256];			// by player id. Nobody has a second one
+	Newcomer			newcomer_array[MAX_NATION];		// who has asked for a kingdom. Only for who orders it
+	uint32_t			turned_away;				// player id of the last one for whom there was no place
+	char		is_arriving;		// 1-this player has no kingdom yet, and will have one: what the independent towns see (nation 0) is not for him
+
 	short				speed_min, speed_max;	// what the players can choose during this game. Pausing it is always possible
 	short				speed_by, speed_to;		// the last change that came from somebody else: whose kingdom, or 0, and the speed
 
@@ -463,11 +484,22 @@ public:
 	void			disable_poll_msg();
 
 
+	void			init_newcomers(int isOpen);
+	static int	can_order_kingdoms(int nationRecno);
+	int				is_newcomer(uint32_t playerId);
+	int				is_request(const char *data, int size);
+	void			send_request(int raceId, int colorScheme, const char *name);
+	void			hear_request(uint32_t playerId, const char *data, int size);
+	void			order_kingdoms();
+	void			start_sending(int nationRecno, int isSelf);
+	uint32_t		current_frame() const { return receive_frame_count[0]; }
+
 	void 			process_receive_queue();
 	void 			process_specific_msg(uint32_t msgId);
 
 	void			init_send_queue(uint32_t,short);
 	void			init_receive_queue(uint32_t);
+	void			put_empty_frame(int n, short nationRecno);
 
 	void			enable_process_queue();
 	void			disable_process_queue();

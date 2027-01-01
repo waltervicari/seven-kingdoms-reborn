@@ -465,7 +465,7 @@ void World::unveil(int xLoc1, int yLoc1, int xLoc2, int yLoc2)
 //
 void World::explore(int xLoc1, int yLoc1, int xLoc2, int yLoc2)
 {
-	if( config.explore_whole_map )
+	if( config.explore_whole_map || remote.is_arriving )
 		return;
 
 	int 		 xLoc, yLoc, newXLoc;
@@ -1887,7 +1887,7 @@ void World::lightning_strike(short cx, short cy, short radius)
 // set the visit_level surrounding unit, town and firm
 void World::visit(int xLoc1, int yLoc1, int xLoc2, int yLoc2, int range, int extend)
 {
-	if(config.fog_of_war)
+	if(config.fog_of_war && !remote.is_arriving)
 	{
 		int left   = MAX( 0, xLoc1 - range);
 		int top    = MAX( 0, yLoc1 - range);

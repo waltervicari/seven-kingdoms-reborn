@@ -28,6 +28,8 @@ var _ws: WebSocketPeer
 var _direccion := ""
 var _version := ""
 var _lugar := {}                         # con qué se vuelve después de un corte
+var _unirse := {}                        # con la partida empezada: lo que se pidió, para pedirlo de nuevo si se corta antes de tener todo lo que pasó
+var _entrando := false
 var _guardado: Array[PackedByteArray] = []
 var _vivo := 0
 var _pedida := -1
@@ -166,6 +168,8 @@ func _mandar() -> void:
 	var pasa := _pasa
 	_traba.unlock()
 	for p in pedidos:
+		if p.t == "unirse":
+			_unirse = p
 		_decir(p)
 	if pasa:
 		for g in _guardado:
@@ -202,12 +206,19 @@ func _oir() -> Dictionary:
 		var t: String = str(dijo.get("t", ""))
 		if t == "dentro" and dijo.has_all(["sala", "yo", "ficha"]):
 			_lugar = {"t": "vuelvo", "sala": dijo.sala, "yo": int(dijo.yo), "ficha": dijo.ficha}
+			if _entrando:            # es su lugar en la que ya está viendo: a la pantalla no le cambia nada
+				continue
 		elif t == "mirando" and dijo.has("sala"):
 			_lugar = {"t": "mirar", "sala": dijo.sala}
+		elif t == "no" and _entrando and _lugar == _unirse and _pasa:      # se acabó, o la dejaron sin entrada, antes de que tuviera lugar
+			_red.red_enlace(false)
+		elif t == "entrando":
+			_lugar = _unirse
+			_entrando = true
 		_traba.lock()
 		if t == "lista" and dijo.get("salas") is Array:
 			_salas = dijo.salas
-		elif t in ["dentro", "mirando", "no"] and not _volviendo:
+		elif t in ["dentro", "mirando", "entrando", "no"] and not _volviendo:
 			_avisos.append(dijo)
 			if t != "no":
 				_estado = ADENTRO
@@ -229,12 +240,14 @@ func _volver() -> bool:
 		if _lugar.is_empty():
 			volvio = true
 			break
+		if _entrando and _red.red_tanda() >= 0:      # no llegó a tener lugar, o le falta lo último
+			_lugar = _unirse
 		_decir(_lugar)
 		var contesta := Time.get_ticks_msec() + int(TARDA * 1000)
 		while Time.get_ticks_msec() < contesta and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
 			_ws.poll()
 			var t: String = str(_oir().get("t", ""))
-			if t in ["volviste", "mirando"]:
+			if t in ["volviste", "mirando", "entrando"]:
 				volvio = true
 				break
 			if t == "no":

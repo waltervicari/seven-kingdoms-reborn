@@ -54,6 +54,9 @@ var sigue := false
 var velocidades_red := Vector2i(1, 9)      # entre cuáles se puede cambiar: lo eligió quien creó la partida
 var en_red := false             # con otras personas: cada paso es de todos, y el menú no la para
 var se_mira := false            # la de otros, por Internet
+var entra := false              # a una de Internet ya empezada: repasa lo que pasó, atrás del menú, hasta que surge su reino
+var tandas := 0                 # en cuántas partes viene lo que pasó
+var _lugares := -1              # los que se le dijeron al servidor
 var internet: Internet          # la conexión, si es por Internet
 var _se_apura := false
 var fijo := 0.0
@@ -238,6 +241,10 @@ func elegir(opciones: Dictionary) -> void:
 		await _conocer_la_placa()
 		if esta != _elige:
 			return
+		if entra:
+			bien = await _surgir()
+			if esta != _elige:
+				return
 	interfaz.menu.empieza = false
 	if bien:
 		interfaz.menu.cerrar()
@@ -248,6 +255,60 @@ func elegir(opciones: Dictionary) -> void:
 		interfaz.menu.abrir("cargar")
 		interfaz.menu.partidas.elegida = opciones.partida      # si está: para borrarla, o ver cuál era
 	interfaz.menu.avisar(sim.texto(por_que_no))        # más, en la consola: es para quien programa
+
+
+# Entra con la partida empezada. Con el mundo ya armado, así nadie lo espera: alcanza a los demás, pide su reino y, cuando surge, se abre el telón ahí
+func _surgir() -> bool:
+	var esta := _elige
+	sim.red_surgir()
+	while sigue and sim.red_entrada() not in [Simulacion.ENTRA_NADA, Simulacion.ENTRA_NO, Simulacion.ENTRA_NADIE]:
+		var quieta: bool = velocidad == 0 and sim.red_entrada() != Simulacion.ENTRA_REPASA
+		interfaz.menu.avisar(sim.texto("red_volviendo" if internet and internet.volviendo() else "red_surge_despues" if quieta else "red_poniendo_al_dia"))
+		await get_tree().process_frame
+		if esta != _elige:
+			return false
+	if not sigue or sim.red_entrada():
+		por_que_no = "red_llena" if sim.red_entrada() == Simulacion.ENTRA_NO else "red_no_esta"
+		_dejar()
+		return false
+	entra = false
+	_se_apura = false
+	_la_cambio = ""
+	_sacar_foto()
+	_mostrar_foto(1e9)
+	interfaz.surgio()
+	var t := sim.pueblos()
+	for k in range(0, t.size(), Simulacion.PUEBLO_CAMPOS):
+		if t[k + Simulacion.PUEBLO_PROPIO]:
+			camara.mirar((t[k + Simulacion.PUEBLO_X1] + t[k + Simulacion.PUEBLO_X2] + 1) / 2.0 - Mapa3D.MITAD, (t[k + Simulacion.PUEBLO_Y1] + t[k + Simulacion.PUEBLO_Y2] + 1) / 2.0 - Mapa3D.MITAD)
+	sonido.empezar()
+	while not _dibuja_todo():
+		await get_tree().process_frame
+		if esta != _elige:
+			return false
+	return sigue
+
+
+# Antes de armar el mundo, todo lo que pasó, sin dibujar nada
+func _repasar() -> bool:
+	while sigue and sim.red_entrada() == Simulacion.ENTRA_REPASA:
+		var fin := Time.get_ticks_msec() + REPASA_MS
+		while sigue and Time.get_ticks_msec() < fin and sim.red_entrada() == Simulacion.ENTRA_REPASA:
+			sigue = sim.paso()
+			if sim.espera():
+				break
+		var va := sim.red_tanda()
+		interfaz.menu.avisar(sim.texto("red_volviendo") if internet and internet.volviendo() else "%s %d %%" % [sim.texto("red_poniendo_al_dia"), clampi(va * 100 / maxi(tandas, 1), 0, 99) if va >= 0 else 99])
+		sim.red_atender()
+		var esta := _carga
+		await get_tree().process_frame
+		if esta != _carga:
+			return false
+	_respiro = Time.get_ticks_msec()
+	return sigue and not sim.error()
+
+
+const REPASA_MS := 30                # de cada cuadro: con el cartel solo, la pantalla no necesita más
 
 
 ## Desde que se elige una hasta que está toda puesta: el menú tapa el mundo entero, y no avanza nada.
@@ -414,6 +475,8 @@ func _dejar() -> void:
 	sigue = false
 	en_red = false
 	se_mira = false
+	entra = false
+	_lugares = -1
 	sim.terminar()
 	dejar_internet()
 	for n: Node3D in [mapa, entidades]:
@@ -478,6 +541,10 @@ func empezar_de_a_poco(opciones: Dictionary) -> bool:
 		return false
 	var esta := _carga
 	await _mostrar_la_nueva(opciones, 0, true)
+	if esta == _carga and entra and not sigue and not sim.error():      # mientras la repasaba se fueron todos
+		por_que_no = "red_no_esta"
+		_dejar()
+		return false
 	if esta == _carga and not sim.error():
 		await _de_a_poco()
 	if esta == _carga and sim.error():      # se cortó en el medio: el mundo quedó a medio armar, o quieto para siempre
@@ -547,6 +614,7 @@ func _ya_se_armo() -> void:
 func _mostrar_la_nueva(opciones: Dictionary, hasta: int, de_a_cuadros: bool) -> void:
 	_viejos.append_array([mapa, entidades].filter(func(n: Node3D) -> bool: return n != null))      # si se dejó una por la mitad, puede faltar alguno
 	en_red = opciones.get("modo", "") == "red"
+	var al_empezar: int = sim.estado().velocidad
 	Luz3D.despejar()
 	var leidos: Array[Resource] = []
 	if de_a_cuadros:
@@ -562,6 +630,9 @@ func _mostrar_la_nueva(opciones: Dictionary, hasta: int, de_a_cuadros: bool) -> 
 			leidos.append(load(faltan[k]))
 			if not await _respirar(30.0 * k / faltan.size()):
 				return
+	sigue = true
+	if entra and not await _repasar():
+		return
 	Mundos3D.poner(int(argumentos.get("como", sim.estado().terreno)))
 	mapa = Mapa3D.new()
 	add_child(mapa)
@@ -592,6 +663,8 @@ func _mostrar_la_nueva(opciones: Dictionary, hasta: int, de_a_cuadros: bool) -> 
 		sigue = sim.paso()
 		pasos += 1
 	velocidad = int(argumentos.get("velocidad", str(sim.estado().velocidad)))
+	if en_red and not entra:      # si la cambiaron mientras se armaba, _atender_la_red() lo tiene que notar, y decir quién fue
+		velocidad = al_empezar
 	_antes_de_pausa = velocidad if velocidad else AL_CARGAR if archivo else 12
 	_acumulado = 0.0
 	_pasos_vistos = pasos
@@ -686,7 +759,7 @@ func _process(delta: float) -> void:
 		_sacar_foto()
 		entraron = true
 	var hubo_foto := pasos != antes or entraron
-	var apuro := (velocidad >= SIN_LIMITE or _se_apura and se_mira) and sigue and not interfaz.menu.visible
+	var apuro := (velocidad >= SIN_LIMITE or _se_apura and (se_mira or entra)) and sigue and not interfaz.menu.visible
 	mapa.con_apuro = apuro
 	mapa.se_ve_hasta = camara.radio()
 	if hubo_foto or _atrasado and not apuro:      # al dejar de ir a toda velocidad, todo al día en ese mismo cuadro
@@ -721,13 +794,17 @@ func _atender_la_red() -> void:
 	if not sim.red_atender():
 		sigue = false
 		return
+	var quedan := sim.red_lugares()
+	if internet and quedan >= 0 and quedan != _lugares:      # le toca a uno solo decirle al servidor cuántos reinos más entran
+		_lugares = quedan
+		internet.pedir({"t": "lugares", "n": quedan})
 	var v: int = sim.estado().velocidad
 	var dicen := ""
 	for r in sim.red_aviso().split("\n", false):
 		var c := r.split("\t")
 		if c[0] != "velocidad":
 			dicen += r + "\n"
-		elif int(c[2]) != velocidad:
+		elif v != velocidad and int(c[2]) != velocidad:      # pueden venir varias juntas, y haber quedado como estaba
 			_la_cambio = sim.texto("red_velocidad_paro") % c[1] if c[2] == "0" else sim.texto("red_velocidad_siguio") % c[1] if velocidad == 0 and int(c[2]) == _antes_de_pausa \
 					else sim.texto("red_velocidad_puso") % [c[1], paso_de(int(c[2]))]
 	if v != velocidad:
@@ -752,12 +829,12 @@ const ALCANZADA := 150
 
 ## Hace andar la simulación lo que toca. Devuelve cuántos pasos de reloj pasaron, con decimales.
 func avanzar(d: float) -> float:
-	if velocidad == 0 or not sigue or (interfaz.menu.visible or preparando) and not en_red:
+	if velocidad == 0 and not (entra and sim.red_faltan() > 0) or not sigue or (interfaz.menu.visible or preparando) and not en_red:
 		return 0.0
-	if se_mira:                             # quien llega tarde la ve pasar rápido hasta alcanzarla, y después sigue al paso de los que juegan
+	if se_mira or entra:                             # quien llega tarde la ve pasar rápido hasta alcanzarla, y después sigue al paso de los que juegan
 		var faltan := sim.red_faltan()
-		_se_apura = faltan > (ALCANZADA if _se_apura else MUY_ATRAS)
-	if velocidad >= SIN_LIMITE and not en_red or se_mira and _se_apura:
+		_se_apura = entra or faltan > (ALCANZADA if _se_apura else MUY_ATRAS)
+	if velocidad >= SIN_LIMITE and not en_red or (se_mira or entra) and (_se_apura or velocidad == 0):
 		var fin := Time.get_ticks_usec() + POR_CUADRO_US
 		var tope := pasos + (pasos_por_cuadro if pasos_por_cuadro else 1000000)
 		var sin_foto := 0

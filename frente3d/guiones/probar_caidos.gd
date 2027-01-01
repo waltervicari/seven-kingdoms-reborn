@@ -126,8 +126,12 @@ func _el_clima(ruta: String) -> void:
 	_comprobar(p.sim.estado().lluvia == 0, "en la partida de esta prueba tiene que estar seco")
 	l._mojar(0.75)
 	p.entidades.cielo.trueno._nublado = 0.6
-	p.guardar(ruta, true)
-	p.empezar({"partida": ruta}, 0)
+	var antes := [l.mojado, p.entidades.paso_visto(), p.sim.estado().cuadro, l._a_mano]
+	var guardo := p.guardar(ruta, true)
+	var hay := Caidos3D._leer(Caidos3D.archivo_de(ruta), ruta)
+	var cargo := p.empezar({"partida": ruta}, 0)
+	if not is_equal_approx(l.mojado, 0.75):
+		falla.call("DETALLE antes %s guardo %s clima %s cuadro %s cargo %s paso %d cuadro %d lluvia %s error «%s» archivo %s" % [antes, guardo, hay.get("clima"), hay.get("cuadro"), cargo, p.entidades.paso_visto(), p.sim.estado().cuadro, p.sim.estado().lluvia, p.sim.error(), p.archivo])
 	_comprobar(is_equal_approx(l.mojado, 0.75) and l.fuerza == 0.0 and is_equal_approx(p.entidades.cielo.trueno._nublado, 0.6), "recién parada la lluvia, carga con %f de mojado y %f de tormenta" % [l.mojado, p.entidades.cielo.trueno._nublado])
 	var que := Caidos3D._leer(Caidos3D.archivo_de(ruta), ruta)
 	que.cuadro -= int(Partida3D.NORMAL * 5.0)

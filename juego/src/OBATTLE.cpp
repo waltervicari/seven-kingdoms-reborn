@@ -448,8 +448,7 @@ void Battle::create_pregame_object()
 
 	//------- create nation and units --------//
 
-	int 		nationRecno, unitId, rankId, xLoc, yLoc, townRecno;
-	int		kingUnitRecno;
+	int 		nationRecno, xLoc, yLoc;
 	int		noSpaceFlag=0;
 	Nation*  nationPtr;
 
@@ -460,75 +459,11 @@ void Battle::create_pregame_object()
 
 		nationPtr = nation_array[nationRecno];
 
-		//--------- create town -----------//
-
-		townRecno = create_town( nationRecno, nationPtr->race_id, xLoc, yLoc );
-
-		if( !townRecno )
+		if( !create_base(nationRecno) )
 		{
 			noSpaceFlag = 1;
 			break;
 		}
-
-		//------- create military camp -------//
-
-		Town* townPtr = town_array[townRecno];
-
-		int firmRecno = firm_array.build_firm(townPtr->loc_x1+6, townPtr->loc_y1,
-							 nationRecno, FIRM_CAMP, race_res[nationPtr->race_id]->code);
-
-		if( !firmRecno )
-		{
-			noSpaceFlag = 1;
-			break;
-		}
-
-		firm_array[firmRecno]->complete_construction();
-
-		//--------- create units ----------//
-
-		unitId = race_res[nationPtr->race_id]->basic_unit_id;
-
-		kingUnitRecno = create_unit(townRecno, unitId, RANK_KING);
-
-		if( kingUnitRecno )
-		{
-			nation_array[nationRecno]->set_king(kingUnitRecno, 1);		// 1-this is the first king of the nation
-			firm_array[firmRecno]->assign_overseer(kingUnitRecno);	// assign the king as the overseer of the command base
-		}
-		else
-		{
-			noSpaceFlag = 1;
-			break;
-		}
-
-		//----- create skilled units if config.random_start_up is 1 -----//
-
-		if( config.random_start_up )
-		{
-			int createCount = (50-townPtr->population)/3;		// the less population the villager has the more mobile units will be created
-
-			for( int i=0 ; i<createCount ; i++ )
-			{
-				if( misc.random(2)==0 )
-					unitId = race_res[nationPtr->race_id]->basic_unit_id;
-				else
-					unitId = race_res[ random_race() ]->basic_unit_id;
-
-				if( misc.random(3)==0 )
-					rankId = RANK_GENERAL;
-				else
-					rankId = RANK_SOLDIER;
-
-				if( !create_unit(townRecno, unitId, rankId) )
-					break;
-			}
-		}
-
-		//------ create mines near towns in the beginning -----//
-
-		if( config.start_up_has_mine_nearby && !nationPtr->is_ai() )
-			site_array.create_raw_site(0, townRecno);
 
 		//------ set ai base town -----//
 
@@ -783,6 +718,86 @@ void Battle::create_test_unit(int nationRecno)
 //--------- End of function Battle::create_test_unit ---------//
 
 
+//-------- Begin of function Battle::create_base --------//
+//
+// What a kingdom starts with: a town, a fort, and the king in it.
+//
+// [int] xLoc, yLoc - where the town has to be. (default: anywhere)
+//
+// return: <int> 1 - done
+//               0 - there is no space
+//
+int Battle::create_base(int nationRecno, int xLoc, int yLoc)
+{
+	int 		unitId, rankId, townRecno, kingUnitRecno;
+	Nation*  nationPtr = nation_array[nationRecno];
+
+	//--------- create town -----------//
+
+	townRecno = create_town( nationRecno, nationPtr->race_id, xLoc, yLoc, xLoc>=0 );
+
+	if( !townRecno )
+		return 0;
+
+	//------- create military camp -------//
+
+	Town* townPtr = town_array[townRecno];
+
+	int firmRecno = firm_array.build_firm(townPtr->loc_x1+6, townPtr->loc_y1,
+						 nationRecno, FIRM_CAMP, race_res[nationPtr->race_id]->code);
+
+	if( !firmRecno )
+		return 0;
+
+	firm_array[firmRecno]->complete_construction();
+
+	//--------- create units ----------//
+
+	unitId = race_res[nationPtr->race_id]->basic_unit_id;
+
+	kingUnitRecno = create_unit(townRecno, unitId, RANK_KING);
+
+	if( kingUnitRecno )
+	{
+		nation_array[nationRecno]->set_king(kingUnitRecno, 1);		// 1-this is the first king of the nation
+		firm_array[firmRecno]->assign_overseer(kingUnitRecno);	// assign the king as the overseer of the command base
+	}
+	else
+		return 0;
+
+	//----- create skilled units if config.random_start_up is 1 -----//
+
+	if( config.random_start_up )
+	{
+		int createCount = (50-townPtr->population)/3;		// the less population the villager has the more mobile units will be created
+
+		for( int i=0 ; i<createCount ; i++ )
+		{
+			if( misc.random(2)==0 )
+				unitId = race_res[nationPtr->race_id]->basic_unit_id;
+			else
+				unitId = race_res[ random_race() ]->basic_unit_id;
+
+			if( misc.random(3)==0 )
+				rankId = RANK_GENERAL;
+			else
+				rankId = RANK_SOLDIER;
+
+			if( !create_unit(townRecno, unitId, rankId) )
+				break;
+		}
+	}
+
+	//------ create mines near towns in the beginning -----//
+
+	if( config.start_up_has_mine_nearby && !nationPtr->is_ai() )
+		site_array.create_raw_site(0, townRecno);
+
+	return 1;
+}
+//--------- End of function Battle::create_base ---------//
+
+
 //-------- Begin of function Battle::create_town --------//
 //
 // <int> nationRecno = the nation recno of the town
@@ -790,15 +805,16 @@ void Battle::create_test_unit(int nationRecno)
 //
 // <int&> xLoc = for the starting location of the town
 // <int&> yLoc = for the starting location of the town
+// [int]  isGiven = xLoc and yLoc are where it has to be (default: 0)
 //
 // return: <int> townRecno - >0  the recno of the town created
 //                           ==0 no town created
 //
-int Battle::create_town(int nationRecno, int raceId, int& xLoc, int& yLoc)
+int Battle::create_town(int nationRecno, int raceId, int& xLoc, int& yLoc, int isGiven)
 {
 	//------- locate for a space to build the town ------//
 
-	if( !town_array.think_town_loc(MAX_WORLD_X_LOC*MAX_WORLD_Y_LOC, xLoc, yLoc) )
+	if( !isGiven && !town_array.think_town_loc(MAX_WORLD_X_LOC*MAX_WORLD_Y_LOC, xLoc, yLoc) )
 		return 0;
 
 	//--------------- create town ---------------//

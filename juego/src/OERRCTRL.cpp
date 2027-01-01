@@ -45,6 +45,7 @@ void ErrorControl::init(MultiPlayer *mp, char ecPlayerId)
 	// ---------- initialize dp_id array ---------- //
 	memset(dp_id, 0, sizeof(dp_id) );
 	memset(is_out, 0, sizeof(is_out) );
+	memset(is_here, 0, sizeof(is_here) );
 	memset(relay_turn, 0, sizeof(relay_turn) );
 	connecting_player_count = 0;
 	self_ec_player_id = ecPlayerId;
@@ -222,6 +223,27 @@ void ErrorControl::put_out(char ecPlayerId)
 		set_player_lost(ecPlayerId);
 }
 
+// Somebody has a kingdom from that frame on, in a game that had already started. dpPlayerId is 0 if it is this player.
+// Whoever is not there any more, or never was, is as if the connection had been lost: see Sys::is_mp_sync()
+void ErrorControl::add_player(char ecPlayerId, uint32_t dpPlayerId, uint32_t frame)
+{
+	err_when( ecPlayerId < 1 || ecPlayerId > MAX_PLAYER );
+	if( !dpPlayerId )
+		self_ec_player_id = ecPlayerId;
+	else if( self_ec_player_id == ecPlayerId )		// it was the kingdom of this player, who has lost it
+		self_ec_player_id = 0;
+	dp_id[ecPlayerId-1] = dpPlayerId < sizeof(is_here) && is_here[dpPlayerId] ? dpPlayerId : 0;
+	is_out[ecPlayerId-1] = 0;
+	relay_turn[ecPlayerId-1] = frame;
+	wait_to_receive[ecPlayerId-1] = 0;
+	memset(recv_flag[ecPlayerId-1], 0, MAX_QUEUE);
+
+	connecting_player_count = 0;
+	for( int p = 0; p < MAX_PLAYER; ++p )
+		if( dp_id[p] )
+			connecting_player_count++;
+}
+
 // For which frame has to be the next packet of orders of that player. It is what Remote::init_send_queue() writes
 // when Sys::is_mp_sync() calls it, in a game that starts in the frame 1. Everybody gets the same packets in the
 // same order, so everybody knows when one is wrong.
@@ -254,6 +276,8 @@ bool ErrorControl::relay_fits(uint32_t from, const std::string &message)
 {
 	uint32_t frame;
 	char     senderId = ec_remote.get_ec_player_id(from);
+	if( !senderId && remote.is_newcomer(from) )		// what they order waits for their kingdom
+		return remote.is_request(message.data(), message.size());
 	return !senderId || ec_remote.relay_judge(senderId, message.data(), message.size(), &frame) != 1 || frame <= remote.last_receive_frame();
 }
 
@@ -270,6 +294,10 @@ void ErrorControl::relay_yield()
 		if( !recvPtr && !sysMsgCount )
 			break;
 		char senderId = get_ec_player_id(from);
+		if( sysMsgCount && from < sizeof(is_here) )
+			is_here[from] = sysMsgCount > 0;
+		if( !senderId && recvPtr )
+			remote.hear_request(from, recvPtr, recvLen);
 		if( !senderId || !recvPtr )
 		{
 			if( senderId && sysMsgCount < 0 )

@@ -22,7 +22,7 @@
 extern "C" {
 #endif
 
-#define SIM_VERSION 25		/* cambia con cualquier cosa de este archivo */
+#define SIM_VERSION 26		/* cambia con cualquier cosa de este archivo */
 
 enum { SIM_MAPA = 200, SIM_PARCHE = 8, SIM_PARCHES = SIM_MAPA / SIM_PARCHE };	/* el mapa es siempre de 200x200 */
 
@@ -930,7 +930,7 @@ typedef struct {
 	/* Primer renglón: "#<TAB>etapa<TAB>soy quien la creó<TAB>puedo empezar<TAB>raza<TAB>color<TAB>motivo<TAB>mapa<TAB>velocidad más baja<TAB>más alta"; etapa: nada, buscando, conectando, sala, empieza o
 	   cortada; motivo, por qué se cortó, o "clave" si la pide. Después, uno por jugador: "número<TAB>nombre<TAB>listo<TAB>soy yo" */
 	const char *(*red_sala)(void);
-	int32_t (*red_elegir)(const char *que, int32_t valor);		/* raza, color, listo; y quien la creó, además, mapa, velocidades (entre cuáles se puede cambiar jugando: 100*la más baja + la más alta) y empezar */
+	int32_t (*red_elegir)(const char *que, int32_t valor);		/* raza, color, listo; y quien la creó, además, mapa, abierta (se puede entrar con la partida empezada; sólo por Internet), velocidades (entre cuáles se puede cambiar jugando: 100*la más baja + la más alta) y empezar */
 	void (*red_ajustes)(SimAjustes *ajustes);
 	int32_t (*red_poner_ajustes)(const SimAjustes *ajustes);	/* sólo quien la creó */
 	const char *(*red_charla)(void);		/* las últimas cuatro: "quién<TAB>qué" */
@@ -951,10 +951,16 @@ typedef struct {
 	void (*red_entra)(const uint8_t *datos, int32_t largo);
 	void (*red_enlace)(int32_t volvio);		/* 1: se había cortado y volvió. 0: no vuelve más, y los demás se dan por idos */
 	int32_t (*red_tanda)(void);		/* mirando: cuál hay que pedirle al servidor, o -1 */
-	int32_t (*red_faltan)(void);		/* mirando: cuántos pasos ya llegaron y no se dieron, más o menos. Ésta es del hilo del juego */
+	int32_t (*red_faltan)(void);		/* mirando o entrando: cuántos pasos ya llegaron y no se dieron, más o menos. Ésta es del hilo del juego */
+	/* De quien entra con la partida empezada: SIM_ENTRA_REPASA mientras ve todo lo que pasó, sin reino; SIM_ENTRA_AL_DIA cuando la alcanzó, y sigue así hasta red_surgir();
+	   SIM_ENTRA_PIDIO mientras espera que surja el suyo; SIM_ENTRA_NO si no quedaba lugar, y SIM_ENTRA_NADIE si ya no juega nadie. SIM_ENTRA_NADA cuando ya tiene su reino (estado().jugador), y para todos los demás */
+	int32_t (*red_entrada)(void);
+	void (*red_surgir)(void);		/* ya tiene todo listo para jugar: en cuanto esté al día, pide su reino. Se puede llamar desde que empieza a repasar */
+	int32_t (*red_lugares)(void);		/* cuántos más pueden entrar, para decírselo al servidor. -1 si no le toca a éste */
 } SimApi;
 
-enum { SIM_RED_INVITADO, SIM_RED_CREA, SIM_RED_MIRA };
+enum { SIM_RED_INVITADO, SIM_RED_CREA, SIM_RED_MIRA, SIM_RED_ENTRA /* con la partida empezada */ };
+enum { SIM_ENTRA_NADA, SIM_ENTRA_REPASA, SIM_ENTRA_AL_DIA, SIM_ENTRA_PIDIO, SIM_ENTRA_NO, SIM_ENTRA_NADIE };
 
 const SimApi *sim_api(void);				/* el único símbolo que exporta la biblioteca */
 

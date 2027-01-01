@@ -947,9 +947,12 @@ static bool hasta_empezar(const SimApi *sim, const SimOpciones &o)
 			internet.graba = fopen(texto("grabar"), "wb");
 		if( texto("sala") )
 			internet.nombre = texto("sala");
+		internet.abierta = numero("abierta");
 		int yo = internet.entrar(como, texto("clave") ? texto("clave") : "");
-		if( !yo || sim->red_internet(&o, creo ? SIM_RED_CREA : como == "mirar" ? SIM_RED_MIRA : SIM_RED_INVITADO, yo, "La de Ana") != SIM_SIGUE )
+		if( !yo || sim->red_internet(&o, creo ? SIM_RED_CREA : como == "mirar" ? SIM_RED_MIRA : como == "entrar" ? SIM_RED_ENTRA : SIM_RED_INVITADO, yo, "La de Ana") != SIM_SIGUE )
 			return false;
+		if( como == "entrar" && numero("pueblo") )
+			REVISAR(sim->red_elegir("raza", numero("pueblo")) == SIM_SIGUE && sim->red_elegir("color", 1) == SIM_SIGUE, "no se pudo elegir el pueblo");
 		internet.andar();
 	}
 	else
@@ -999,9 +1002,11 @@ static bool hasta_empezar(const SimApi *sim, const SimOpciones &o)
 					SimAjustes a;
 					sim->red_ajustes(&a);
 					a.reinos = numero("reinos", 4);
-					a.explorado = 1, a.niebla = 0, a.surgen_reinos = 0;
+					a.explorado = numero("explorado", 1), a.niebla = !a.explorado, a.surgen_reinos = 0;
 					a.meta_aliados = texto("aliados") != NULL;
 					REVISAR(sim->red_poner_ajustes(&a) == SIM_SIGUE && sim->red_elegir("mapa", numero("semilla", 1234)) == SIM_SIGUE, "no se pudieron cambiar los ajustes");
+					if( numero("abierta") )
+						REVISAR(sim->red_elegir("abierta", 1) == SIM_SIGUE, "no se pudo dejar abierta");
 					if( texto("rango") )		// 100*la más lenta + la más rápida
 						REVISAR(sim->red_elegir("velocidades", 2412) == SIM_ERROR && sim->red_elegir("velocidades", numero("rango")) == SIM_SIGUE, "no se pudo elegir entre qué velocidades");
 				}
@@ -1021,6 +1026,8 @@ static bool hasta_empezar(const SimApi *sim, const SimOpciones &o)
 	fprintf(stderr, "no se llegó a empezar: %s", sim->red_sala());
 	return false;
 }
+
+static void (*atacar_red)(unsigned semilla, int cual) = NULL;
 
 // Órdenes de todas las clases, al azar, sobre lo que haya. Las que se pueden, se dan
 static int ordenar_al_azar(const SimApi *sim, const SimFoto *f, unsigned &azar)
@@ -1052,6 +1059,8 @@ static int ordenar_al_azar(const SimApi *sim, const SimFoto *f, unsigned &azar)
 		SimOrden o = {};
 		o.tipo = 1 + dado(SIM_CANTIDAD_ORDENES-1);
 		if( o.tipo == SIM_ORDEN_RETIRARSE || o.tipo == SIM_ORDEN_RENDIRSE || o.tipo == SIM_ORDEN_DESBANDAR || (o.tipo == SIM_ORDEN_VENDER && dado(20)) )
+			continue;
+		if( o.tipo == SIM_ORDEN_CONTESTAR && atacar_red && texto("internet") )		// nadie vende su reino: contra un tramposo hay que llegar hasta el final. Contestar lo prueban las partidas sin red
 			continue;
 		std::vector<int32_t> grupo;
 		for( int n = 1 + dado(5); TABLA[o.tipo].lista && n--; )
@@ -1094,7 +1103,6 @@ static int ordenar_al_azar(const SimApi *sim, const SimFoto *f, unsigned &azar)
 
 // La biblioteca de ataque.mk: manda lo que no mandaría el juego. Con la de siempre no están, y las opciones no hacen nada
 static void (*atacar)(unsigned semilla, int cuantas, int en_la_cola) = NULL;
-static void (*atacar_red)(unsigned semilla, int cual) = NULL;
 static void (*contar_ataque)() = NULL;
 static void (*sin_los_demas)(int desde) = NULL;
 
@@ -1262,8 +1270,10 @@ static int en_red(const SimApi *sim, SimOpciones o)
 	if( sim->iniciar(&o) != SIM_SIGUE )
 		return falla_de(sim, "no empezó");
 	unsigned azar = numero("azar", 1);
-	int sigue = SIM_SIGUE, dadas = 0, pasos = 0, amigos = 0, avisos = 0, espero = 0, avisaron_la_velocidad = 0;
-	double t0 = reloj(), desde = 0, peor = 0;
+	int entrada = sim->red_entrada(), lugares = -1, sigue = SIM_SIGUE, dadas = 0, pasos = 0, amigos = 0, avisos = 0, espero = 0, avisaron_la_velocidad = 0;
+	bool surgio = false;
+	int morir_en = -1;
+	double t0 = reloj(), desde = 0, peor = 0, al_dia = 0;
 	SimEstado e;
 	sim->estado(&e);
 	fprintf(stderr, "soy el reino %d, velocidad %d\n", e.jugador, e.velocidad);
@@ -1286,7 +1296,7 @@ static int en_red(const SimApi *sim, SimOpciones o)
 		else
 		{
 			desde = 0;
-			if( numero("ordenar", 5) && pasos % numero("ordenar", 5) == 0 )
+			if( !entrada && numero("ordenar", 5) && pasos % numero("ordenar", 5) == 0 )
 				if( const SimFoto *f = sim->foto() )
 					dadas += ordenar_al_azar(sim, f, azar);
 			if( numero("aliarse") && pasos >= numero("aliarse") && pasos % 20 == 0 )
@@ -1308,7 +1318,7 @@ static int en_red(const SimApi *sim, SimOpciones o)
 			if( numero("pausa") && pasos == numero("pausa") )		// en pausa no llega ningún cuadro, y vuelve sólo si alguien la saca
 			{
 				REVISAR(sim->red_velocidad(0) == SIM_SIGUE, "no hay pausa");
-				for( int i = 0; i < 300; i++ )
+				for( int i = 0; i < numero("pausa_ms", 300); i++ )
 				{
 					REVISAR(sim->paso() == SIM_ESPERA, "anduvo en pausa");
 					usleep(1000);
@@ -1334,7 +1344,7 @@ static int en_red(const SimApi *sim, SimOpciones o)
 			if( numero("cortar") && pasos % numero("cortar") == numero("cortar")-1 )
 				internet.cortar = true;
 #endif
-			if( numero("ritmo") )		// pasos por segundo, como al jugar
+			if( numero("ritmo") && !entrada && pasos >= numero("frenar") )		// pasos por segundo, como al jugar
 				usleep(1000000/numero("ritmo"));
 			if( numero("morir") && pasos == numero("morir") )
 				_exit(9);
@@ -1342,12 +1352,79 @@ static int en_red(const SimApi *sim, SimOpciones o)
 		sigue = sim->paso();
 		pasos += sigue == SIM_SIGUE;
 		mirar_eventos(sim, 0);
+		if( sigue == SIM_ERROR )
+			break;
+		if( sim->red_entrada() == SIM_ENTRA_AL_DIA )		// como el 3D, que entre que la alcanza y que pide su reino arma el mundo
+		{
+			if( entrada != SIM_ENTRA_AL_DIA )
+				al_dia = reloj();
+			if( atacar_red && numero("basura") && entrada != SIM_ENTRA_AL_DIA )
+				atacar_red(numero("azar", 1), 15 + numero("basura"));
+			if( reloj() - al_dia >= numero("arma_ms")*1000.0 )
+				sim->red_surgir();
+		}
+		if( entrada == SIM_ENTRA_PIDIO && numero("pide_y_se_va") )
+		{
+			usleep(400000);		// que salga
+			_exit(9);
+		}
+		if( entrada && !sim->red_entrada() && numero("surge_y_se_va") )
+			morir_en = pasos + numero("surge_y_se_va") - 1;
+		if( pasos == morir_en )
+			_exit(9);
+		if( entrada && !sim->red_entrada() && sigue == SIM_TERMINADA )
+			;
+		else if( entrada && !sim->red_entrada() )
+		{
+			sim->estado(&e);
+			surgio = true;
+			fprintf(stderr, "surgió mi reino, el %d, en el cuadro %d, a los %.1f segundos\n", e.jugador, e.cuadro, (reloj()-t0)/1e6);
+			int explorados = 0;
+			if( const SimFoto *f = sim->foto() )
+				for( int i = 0; i < SIM_MAPA*SIM_MAPA; i++ )
+					explorados += f->capas[SIM_CAPA_VISTA].datos[i] != 0;
+			if( texto("explorado") )		// ve lo que rodea a su pueblo, y nada de lo que pasó mientras repasaba
+				REVISAR(numero("explorado") ? explorados == SIM_MAPA*SIM_MAPA : explorados > 50 && explorados < 4000, "ve %d casilleros", explorados);
+			int mios = 0, rey = 0, fuertes = 0, raza = 0;
+			if( const SimFoto *f = sim->foto() )
+			{
+				for( int i = 0; i < f->cantidad_pueblos; i++ )
+					mios += f->pueblos[i].propio;
+				for( int i = 0; i < f->cantidad_edificios; i++ )
+					fuertes += f->edificios[i].propio;
+				for( int i = 0; i < f->cantidad_reinos; i++ )
+					if( f->reinos[i].propio && f->reinos[i].recno == e.jugador )
+						rey++, raza = f->reinos[i].raza;
+			}
+			REVISAR(e.jugador && mios == 1 && fuertes == 1 && rey == 1, "surgió el reino %d con %d pueblos y %d edificios", e.jugador, mios, fuertes);
+			REVISAR(numero("pueblo") == 0 || raza == numero("pueblo"), "surgió de la raza %d", raza);
+			REVISAR(strstr(sim->nombre('r', e.jugador), texto("jugador")) != NULL, "mi rey se llama %s", sim->nombre('r', e.jugador));
+		}
+		entrada = sim->red_entrada();
+		if( entrada == SIM_ENTRA_NO || entrada == SIM_ENTRA_NADIE )
+		{
+			fprintf(stderr, entrada == SIM_ENTRA_NO ? "no quedaba lugar\n" : "ya no juega nadie\n");
+			sim->terminar();
+#ifndef _WIN32
+			internet.cerrar();
+#endif
+			return entrada == SIM_ENTRA_NO ? 7 : 8;
+		}
+		if( lugares != sim->red_lugares() && (lugares = sim->red_lugares()) >= 0 )
+		{
+			fprintf(stderr, "quedan %d lugares\n", lugares);
+#ifndef _WIN32
+			if( numero("abierta") || texto("red") == std::string("entrar") )
+				internet.avisar_lugares = lugares;
+#endif
+		}
 	}
 	if( sigue == SIM_ERROR )
 		return falla_de(sim, "se cortó");
 	sim->estado(&e);
 	REVISAR(!texto("avisa") || (avisaron_la_velocidad == 1 && e.velocidad == numero("rango") % 100), "del cambio de velocidad avisaron %d veces, y quedó en %d", avisaron_la_velocidad, e.velocidad);
 	REVISAR(!texto("amigos") || amigos == numero("amigos"), "terminó con %d aliados", amigos);
+	REVISAR(texto("red") != std::string("entrar") || surgio == (numero("basura") != 2), surgio ? "surgió un reino para quien mandó basura" : "no surgió mi reino");
 	REVISAR(!texto("gana") || e.resultado == numero("gana"), "terminó en %d, y no en %d: %s", e.resultado, numero("gana"), sim->nombre('y', 0));
 	REVISAR(!strstr(sim->red_aviso(), "distinta") && (!*sim->error() || (numero("tramposo") && strstr(sim->error(), "quedó afuera"))), "%s", sim->error());
 #ifndef _WIN32

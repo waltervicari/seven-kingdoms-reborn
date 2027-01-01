@@ -45,7 +45,7 @@ OPC_SIM = $(SIM_CXXFLAGS) $(SIM_GLOBAL_CFLAGS) $(SIM_SDL_CFLAGS) $(SIM_OPENAL_CF
 ENVUELTAS = fopen access stat mkdir remove rename glob chdir getenv abort _Exit __cxa_atexit
 
 # Lo que lee lo que mandan otros jugadores: si un índice se pasa, el programa se cierra en vez de seguir. Y lo que se arma para mandar nace en cero
-DE_LA_RED = enet/multiplayer OREMOTE OREMOTE2 OREMOTEM OREMOTEQ RemoteCheck OERRCTRL OCRC_STO
+DE_LA_RED = enet/multiplayer OREMOTE OREMOTE2 OREMOTEM OREMOTEQ RemoteCheck RemoteJoin OERRCTRL OCRC_STO
 OBJ_RED = $(patsubst %,obj/juego/%.o,$(DE_LA_RED)) obj/sim/red.o
 $(OBJ_RED): INDICES = -fsanitize=bounds -fsanitize-undefined-trap-on-error -ftrivial-auto-var-init=zero
 # y las direcciones de las funciones de afuera quedan de sólo lectura

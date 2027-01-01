@@ -204,6 +204,7 @@ static const MsgShape shape_array[] =
 	{ 2*S, -1 },						// MSG_U_SHIP_COPY_ROUTE
 	{ 1*S, -1 },						// MSG_FIRM_REQ_BUILDER
 	{ 1*S, -1 },						// MSG_F_MARKET_RESTOCK
+	{ 3*S+HUMAN_NAME_LEN+1, -1 },	// MSG_NEW_KINGDOM
 };
 
 static_assert( sizeof(shape_array)/sizeof(shape_array[0]) == REMOTE_MSG_TYPE_COUNT, "a message without its size" );
@@ -548,6 +549,9 @@ int RemoteMsg::is_allowed()
 		return is_nation_there(p[0]) && (!nationRecno || p[0] == nationRecno);
 	case MSG_REQUEST_SAVE:
 		return 1;
+	case MSG_NEW_KINGDOM:
+		return remote.is_open && is_nation_there(nationRecno) && Remote::can_order_kingdoms(nationRecno) && is_in(p[0], 2, int(sizeof(remote.had_kingdom))-1) && !remote.had_kingdom[p[0]]
+			&& is_in(p[1], 1, MAX_RACE) && is_in(p[2], 1, MAX_COLOR_SCHEME) && !data_buf[3*S+HUMAN_NAME_LEN];
 	}
 
 	if( !is_nation_there(nationRecno) )

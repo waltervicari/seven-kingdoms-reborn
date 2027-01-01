@@ -16,13 +16,15 @@ struct PorInternet
 	const SimApi *sim;
 	std::string puerto, sala, ficha, nombre = "La de Ana";
 	int yo = 0;
+	bool entra = false, abierta = false;		// con la partida empezada, y dejarla para que entren así
+	std::string la_clave;
 	int cae = -1, demora = 0;		// demora: milisegundos de ida más vuelta, como si el servidor estuviera lejos
 	std::deque<std::pair<double, std::string>> en_camino;
 	std::string junto;
 	FILE *graba = NULL;		// lo que llega, para repetirlo cambiado: ver entrada_rota() en probar_sim.cpp
 	std::atomic<bool> termina { false }, cortar { false }, morir { false };
 	int mandados_del_juego = 0;
-	std::atomic<int> mandados { 0 }, cortes { 0 };
+	std::atomic<int> mandados { 0 }, cortes { 0 }, avisar_lugares { -1 };
 	std::thread hilo;
 
 	~PorInternet() { cerrar(); }
@@ -165,14 +167,16 @@ struct PorInternet
 		return false;
 	}
 
-	// como: crear, unirse o mirar. Devuelve qué número soy, o 0
+	// como: crear, unirse, mirar o entrar (con la partida empezada). Devuelve qué número soy, o 0
 	int entrar(const std::string &como, const std::string &clave)
 	{
 		std::string s;
+		la_clave = clave;
+		entra = como == "entrar";
 		if( !enchufar() )
 			return 0;
 		if( como == "crear" )
-			decir("{\"t\":\"crear\",\"nombre\":\"" + nombre + "\",\"clave\":\"" + clave + "\"}");
+			decir("{\"t\":\"crear\",\"nombre\":\"" + nombre + "\",\"clave\":\"" + clave + "\"" + (abierta ? ",\"entran\":true}" : "}"));
 		else
 		{
 			size_t donde = 0;		// la de ese nombre: en la lista puede haber otras
@@ -181,16 +185,16 @@ struct PorInternet
 				if( campo(l, "t") != "lista" || n == std::string::npos )
 					return false;
 				donde = l.rfind("{", n);
-				return como != "mirar" || campo(l, "empezo", donde) == "true";
+				return (como != "mirar" && !entra) || campo(l, "empezo", donde) == "true";
 			}, s) )
 				return 0;
 			sala = campo(s, "id", donde);
-			decir("{\"t\":\"" + como + "\",\"sala\":\"" + sala + "\",\"clave\":\"" + clave + "\"}");
+			decir("{\"t\":\"" + (entra ? "unirse" : como) + "\",\"sala\":\"" + sala + "\",\"clave\":\"" + clave + "\"}");
 		}
-		if( !espera([&](const std::string &l) { return campo(l, "t") == (como == "mirar" ? "mirando" : "dentro"); }, s) )
+		if( !espera([&](const std::string &l) { return campo(l, "t") == (como == "mirar" ? "mirando" : entra ? "entrando" : "dentro"); }, s) )
 			return 0;
 		sala = campo(s, "sala"), ficha = campo(s, "ficha");
-		yo = como == "mirar" ? 255 : atoi(campo(s, "yo").c_str());
+		yo = como == "mirar" || entra ? 255 : atoi(campo(s, "yo").c_str());
 		return yo;
 	}
 
@@ -222,9 +226,15 @@ struct PorInternet
 				int n = sim->red_tanda();
 				if( n >= 0 && n != pedida )
 					decir("{\"t\":\"tanda\",\"n\":" + std::to_string(pedida = n) + "}");
+				if( int quedan = avisar_lugares.exchange(-1); quedan >= 0 )
+					decir("{\"t\":\"lugares\",\"n\":" + std::to_string(quedan) + "}");
 				if( reloj() - vivo > 10e6 )
 					vivo = reloj(), decir("{\"t\":\"vivo\"}");
 				int que = oir(s);
+				if( que == 1 && entra && yo == 255 && campo(s, "t") == "no" )
+					sim->red_enlace(0);
+				if( que == 1 && entra && campo(s, "t") == "dentro" )
+					yo = atoi(campo(s, "yo").c_str()), ficha = campo(s, "ficha");
 				if( que == 2 && graba )
 				{
 					uint32_t mide = s.size();
@@ -249,11 +259,14 @@ struct PorInternet
 					if( !hay )
 						return sim->red_enlace(0);
 					pedida = -1;
-					if( yo == 255 )
+					bool repasa = entra && sim->red_tanda() >= 0;		// todavía no tiene su lugar, o no le llegó lo último: otra vez desde donde iba
+					if( repasa )
+						yo = 255, decir("{\"t\":\"unirse\",\"sala\":\"" + sala + "\",\"clave\":\"" + la_clave + "\"}");
+					else if( yo == 255 )
 						decir("{\"t\":\"mirar\",\"sala\":\"" + sala + "\"}");
 					else
 						decir("{\"t\":\"vuelvo\",\"sala\":\"" + sala + "\",\"yo\":" + std::to_string(yo) + ",\"ficha\":\"" + ficha + "\"}");
-					if( !espera([](const std::string &l) { return campo(l, "t") == "volviste" || campo(l, "t") == "mirando"; }, s, 10) )
+					if( !espera([](const std::string &l) { return campo(l, "t") == "volviste" || campo(l, "t") == "entrando" || campo(l, "t") == "mirando"; }, s, 10) )
 						return sim->red_enlace(0);
 					sim->red_enlace(1);
 				}

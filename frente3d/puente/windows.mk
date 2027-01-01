@@ -38,7 +38,7 @@ OPC_WIN    = $(DEFENSA) -mno-ms-bitfields -D__USE_MINGW_ANSI_STDIO=1 -D_WIN32_WI
 DEFENSA    = -fstack-protector-strong -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
 # y en lo que lee lo que mandan otros jugadores, además, cada índice; y lo que se arma para mandar nace en cero
 INDICES    = -fsanitize=bounds -fsanitize-undefined-trap-on-error -ftrivial-auto-var-init=zero
-DE_LA_RED  = enet/multiplayer OREMOTE OREMOTE2 OREMOTEM OREMOTEQ RemoteCheck OERRCTRL OCRC_STO
+DE_LA_RED  = enet/multiplayer OREMOTE OREMOTE2 OREMOTEM OREMOTEQ RemoteCheck RemoteJoin OERRCTRL OCRC_STO
 $(patsubst %,$(O)/juego/%.o,$(DE_LA_RED)) $(O)/sim/red.o: OPC_WIN += $(INDICES)
 PRINTF     = -Wl,--wrap=__mingw_vsnprintf -Wl,--wrap=__mingw_vsprintf
 ESTATICO   = -static -static-libgcc -static-libstdc++

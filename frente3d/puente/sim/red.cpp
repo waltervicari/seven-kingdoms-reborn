@@ -71,6 +71,9 @@ static int                  faltan;			// a quiénes: un bit por reino
 static int32_t              semilla;		// el generador tal como quedó después del último paso
 static bool                 distinta;
 static bool                 mirando;		// una partida de otros, por Internet: sin reino, y sin mandar nada
+static bool                 abierta;		// se puede entrar con la partida empezada
+static int                  entrada;		// la mía a una ya empezada: SIM_ENTRA_...
+static bool                 puede_surgir;
 
 bool red_viva() { return jugando; }
 bool red_abierta() { return etapa != NADA; }
@@ -172,7 +175,9 @@ void red_cerrar()
 		config_adv = la_mia;		// las reglas de quien creó la partida son para esa partida
 	sys.is_mp_game = 0;
 	misc.unlock_seed();
-	conexion = jugando = pide_clave = mirando = false;
+	conexion = jugando = pide_clave = mirando = abierta = false;
+	remote.init_newcomers(0);
+	entrada = SIM_ENTRA_NADA;
 	etapa = NADA;
 	motivo.clear();
 	comienzo.clear();
@@ -223,7 +228,8 @@ int32_t red_abrir(const char *jugador)
 		Config::store_player_name(ajustes.player_name, jugador);
 	mp_obj.create_my_player(ajustes.player_name);
 	etapa = BUSCANDO;
-	distinta = mirando = false;
+	distinta = mirando = abierta = puede_surgir = false;
+	entrada = SIM_ENTRA_NADA;
 	avisaron.clear();
 	return SIM_SIGUE;
 }
@@ -260,14 +266,16 @@ int32_t red_crear_sala(const char *nombre, const char *clave)
 // Por Internet: el servidor ya dijo quién soy (servidor/sala), y de llevar y traer se ocupa quien llama. Lo demás es como en la red local
 int32_t red_por_internet(int32_t papel, int32_t cual_soy, const char *nombre)
 {
-	if( etapa != BUSCANDO || papel < SIM_RED_INVITADO || papel > SIM_RED_MIRA || cual_soy < 1 || cual_soy > 255 || (papel == SIM_RED_CREA) != (cual_soy == 1) )
+	if( etapa != BUSCANDO || papel < SIM_RED_INVITADO || papel > SIM_RED_ENTRA || cual_soy < 1 || cual_soy > 255 || (papel == SIM_RED_CREA) != (cual_soy == 1) )
 	{
 		sim_aviso("así no se entra a una partida por Internet");
 		red_cerrar();
 		return SIM_ERROR;
 	}
 	mirando = papel == SIM_RED_MIRA;
-	mp_obj.start_relay(papel == SIM_RED_CREA, mirando, cual_soy, nombre ? nombre : "");
+	entrada = papel == SIM_RED_ENTRA ? SIM_ENTRA_REPASA : SIM_ENTRA_NADA;
+	static const int papeles[] = { Relay::GUEST, Relay::HOST, Relay::WATCHER, Relay::NEWCOMER };
+	mp_obj.start_relay(papeles[papel], cual_soy, nombre ? nombre : "");
 	conexion = true;
 	if( papel == SIM_RED_CREA )
 	{
@@ -437,6 +445,7 @@ static size_t medida(uint32_t cual)
 	case MPMSG_PLAYER_DISCONNECT: return sizeof(MpStructPlayerDisconnect);
 	case MPMSG_VERSION_CHECKSUM: return sizeof(MpStructVersionChecksum);
 	case MPMSG_SPEED_RANGE: return sizeof(MpStructSpeedRange);
+	case MPMSG_OPEN_GAME: return sizeof(MpStructOpenGame);
 	}
 	return sizeof(MpStructBase);
 }
@@ -643,7 +652,7 @@ static void atender_la_sala()
 		{
 			remote.init(&mp_obj);
 			remote.connect_game();
-			if( !mirando )
+			if( !mirando && !entrada )
 				presentarse();
 		}
 		else if( dato )
@@ -651,8 +660,53 @@ static void atender_la_sala()
 		else if( !sistema )
 			break;
 	}
-	if( etapa == CONECTANDO && !pide_clave && !mirando && misc.get_time() - desde > ESPERA_CONEXION )
+	if( etapa == CONECTANDO && !pide_clave && !mirando && !entrada && misc.get_time() - desde > ESPERA_CONEXION )
 		cortar(_("Unable to connect"));
+}
+
+static bool juega_alguien()
+{
+	for( int i = 1; i <= nation_array.size(); i++ )
+		if( !nation_array.is_deleted(i) && nation_array[i]->nation_type != NATION_AI )
+			return true;
+	return false;
+}
+
+enum { AL_DIA = 15 };		// pasos
+
+// Quien llega con la partida empezada: cuando ya la repasó entera, pide su reino, y los demás se lo dan. Ver RemoteJoin.cpp
+static void seguir_entrando()
+{
+	uint32_t soy = mp_relay.player_id();		// 0 mientras no le llegó todo
+	if( nation_array.player_recno )
+		entrada = SIM_ENTRA_NADA;
+	else if( (entrada == SIM_ENTRA_REPASA || entrada == SIM_ENTRA_AL_DIA) && soy && red_faltan_pasos() <= AL_DIA )
+	{
+		entrada = SIM_ENTRA_AL_DIA;
+		if( !puede_surgir )
+			return;
+		mp_obj.set_my_player_id(soy);
+		remote.send_request(ajustes.race_id, ajustes.player_nation_color, ajustes.player_name);
+		entrada = SIM_ENTRA_PIDIO;
+	}
+	else if( entrada == SIM_ENTRA_PIDIO && remote.turned_away == soy )
+		entrada = SIM_ENTRA_NO;
+	else if( entrada == SIM_ENTRA_PIDIO && !juega_alguien() && !mp_relay.waiting() )
+		entrada = SIM_ENTRA_NADIE;
+}
+
+int32_t red_entrada() { return entrada; }
+void red_surgir() { puede_surgir = true; }
+
+// Cuántos reinos más entran, si me toca a mí decirlo: al primero de los que juegan. Si no, -1
+int32_t red_lugares()
+{
+	if( !jugando || !abierta || !nation_array.player_recno )
+		return -1;
+	for( int i = 1; i < nation_array.player_recno; i++ )
+		if( !nation_array.is_deleted(i) && nation_array[i]->nation_type != NATION_AI )
+			return -1;
+	return MAX_NATION - nation_array.nation_count;
 }
 
 void red_escuchar()
@@ -662,6 +716,8 @@ void red_escuchar()
 	remote.poll_msg();		// como Sys::yield()
 	remote.process_specific_msg(MSG_SET_SPEED);
 	remote.process_specific_msg(MSG_PLAYER_QUIT);
+	if( entrada )
+		seguir_entrando();
 	if( config.frame_speed > 0 )
 	{
 		remote.process_specific_msg(MSG_TELL_SEND_TIME);
@@ -671,15 +727,25 @@ void red_escuchar()
 
 static bool todos_listos()
 {
-	return etapa == SALA && remote.is_host && jugadores.size() >= 2 && std::all_of(jugadores.begin(), jugadores.end(), [](const Jugador &j) { return j.listo; });
+	return etapa == SALA && remote.is_host && jugadores.size() >= (abierta ? 1 : 2) && std::all_of(jugadores.begin(), jugadores.end(), [](const Jugador &j) { return j.listo; });
 }
 
 int32_t red_pedir(const char *que, int32_t valor)
 {
 	auto mio = quien(yo());
+	std::string cual = que ? que : "";
+	if( entrada && etapa == CONECTANDO )		// no pasa por la sala: es lo que va a pedir cuando esté al día. Si el color ya es de otro, le dan uno libre
+	{
+		if( cual == "raza" && valor >= 1 && valor <= MAX_RACE )
+			ajustes.race_id = valor;
+		else if( cual == "color" && valor >= 1 && valor <= MAX_COLOR_SCHEME )
+			ajustes.player_nation_color = valor;
+		else
+			return SIM_ERROR;
+		return SIM_SIGUE;
+	}
 	if( etapa != SALA || mio == jugadores.end() )
 		return SIM_ERROR;
-	std::string cual = que ? que : "";
 	if( cual == "listo" )
 	{
 		mio->listo = valor;
@@ -716,6 +782,11 @@ int32_t red_pedir(const char *que, int32_t valor)
 	{
 		mapa = std::to_string(valor);
 		mandar(BROADCAST_PID, MpStructSeedStr(&mapa[0]));
+		return SIM_SIGUE;
+	}
+	if( cual == "abierta" && remote.is_host )
+	{
+		abierta = valor && mp_obj.is_relayed();
 		return SIM_SIGUE;
 	}
 	if( cual == "velocidades" && remote.is_host && tomar_velocidades(valor / 100, valor % 100) )
@@ -852,6 +923,9 @@ static const char *leer_comienzo(NewNationPara *reinos, int *cuantos)
 			if( !tomar_velocidades(((MpStructSpeedRange *) copia.data())->speed_min, ((MpStructSpeedRange *) copia.data())->speed_max) )
 				return _("Connection string from host is corrupted");
 			break;
+		case MPMSG_OPEN_GAME:
+			abierta = ((MpStructOpenGame *) copia.data())->is_open != 0;
+			break;
 		case MPMSG_SET_PROCESS_FRAME_DELAY:
 			if( ((MpStructProcessFrameDelay *) copia.data())->common_process_frame_delay < 1 || ((MpStructProcessFrameDelay *) copia.data())->common_process_frame_delay > Remote::MAX_PROCESS_FRAME_DELAY )
 				return _("Connection string from host is corrupted");
@@ -873,7 +947,7 @@ static const char *leer_comienzo(NewNationPara *reinos, int *cuantos)
 		return _("Cannot get game configuration information from the host");
 	if( !*cuantos )
 		return _("Cannot get kingdom information from the host");
-	if( soy != !mirando )
+	if( soy != !(mirando || entrada) )
 		return _("The host cannot recognize your machine.");
 	if( !demora || !nivel )
 		return _("Cannot receive important information from the host");
@@ -911,13 +985,14 @@ static const char *escribir_comienzo(NewNationPara *reinos, int *cuantos)
 		m.init(n, j.id, j.color, j.raza, nombre);
 		sumar(comienzo, m);
 	}
-	if( *cuantos < 2 )
+	if( *cuantos < (abierta ? 1 : 2) )
 		return _("Unable to connect");
 	config.difficulty_rating = config.multi_player_difficulty(*cuantos-1);
 	remote.set_process_frame_delay(FORCE_MAX_FRAME_DELAY);
 	sumar(comienzo, MpStructProcessFrameDelay(remote.get_process_frame_delay()));
 	sumar(comienzo, MpStructSyncLevel(remote.sync_test_level));
 	sumar(comienzo, MpStructSpeedRange(remote.speed_min, remote.speed_max));
+	sumar(comienzo, MpStructOpenGame(abierta));
 	if( mp_obj.is_relayed() )
 		mp_relay.start_game();
 	mp_obj.send(BROADCAST_PID, &comienzo[0], comienzo.size());
@@ -940,7 +1015,7 @@ const char *red_arrancar(NewNationPara *reinos, int *cuantos)
 		return mal.c_str();
 	}
 	if( remote.sync_test_level == 0 )
-		remote.set_alternating_send(*cuantos > 4 ? 4 : *cuantos);
+		remote.set_alternating_send(*cuantos > 4 ? 4 : *cuantos < 2 ? 2 : *cuantos);		// uno solo también, que después pueden ser siete
 	else if( config_adv.remote_compare_random_seed || config_adv.remote_compare_object_crc )		// grabar se decide en cada PC: no porque lo pida quien creó la partida
 	{
 		FilePath ruta(sys.dir_config);
@@ -988,6 +1063,11 @@ const char *red_arrancar(NewNationPara *reinos, int *cuantos)
 		if( i+1 != mio )
 			ec_remote.set_dp_id(char(i+1), reinos[i].dp_player_id);
 	remote.init_start_mp();
+	remote.init_newcomers(abierta);
+	remote.is_arriving = entrada != SIM_ENTRA_NADA;
+	for( int i = 0; i < *cuantos; i++ )
+		if( reinos[i].dp_player_id < sizeof(remote.had_kingdom) )
+			remote.had_kingdom[reinos[i].dp_player_id] = 1;
 	if( mio )
 		remote.init_send_queue(1, reinos[mio-1].nation_recno);
 	remote.init_receive_queue(1);
@@ -1019,15 +1099,18 @@ int32_t red_faltan_pasos()
 }
 
 // Quien mira ya vio todo lo que había, y nadie va a mandar más
-bool red_se_acabo() { return mirando && mp_relay.is_over(); }
+bool red_se_acabo() { return (mirando || entrada) && mp_relay.is_over(); }
 
 // ------------------------------------------------------------------ cada paso
 
 bool red_se_puede_ir_a(int velocidad) { return !velocidad || (velocidad >= remote.speed_min && velocidad <= remote.speed_max); }
 
+// Aunque los demás estén en pausa, quien entra puede ir repasando lo que ya pasó
+static bool repasa_en_pausa() { return entrada && config.frame_speed == 0 && mp_relay.waiting(); }
+
 bool red_toca(bool *mandar)
 {
-	if( config.frame_speed == 0 )
+	if( config.frame_speed == 0 && !repasa_en_pausa() )
 		return false;
 	misc.unlock_seed();
 	misc.set_random_seed(semilla);		// que mirar un panel no pueda cambiar la partida de un solo lado
@@ -1040,8 +1123,12 @@ bool red_todos()
 	misc.unlock_seed();
 	misc.set_random_seed(semilla);
 	sys.next_frame_time = 0;		// el ritmo lo lleva quien pide los pasos
-	int quienes = 0;
-	if( sys.is_mp_sync(&quienes) )
+	int quienes = 0, era = config.frame_speed;
+	if( repasa_en_pausa() )
+		config.frame_speed = VELOCIDAD_MAXIMA;
+	int estan = sys.is_mp_sync(&quienes);
+	config.frame_speed = era;
+	if( estan )
 	{
 		falta_desde = 0;
 		return true;
@@ -1094,6 +1181,9 @@ int32_t red_por_internet(int32_t, int32_t, const char *) { return SIM_ERROR; }
 bool red_mirando() { return false; }
 int32_t red_faltan_pasos() { return 0; }
 bool red_se_acabo() { return false; }
+int32_t red_entrada() { return 0; }
+void red_surgir() {}
+int32_t red_lugares() { return -1; }
 const char *red_arrancar(NewNationPara *, int *) { return "esta versión no tiene partidas en red"; }
 void red_empezo(const NewNationPara *, int) {}
 bool red_se_puede_ir_a(int) { return true; }

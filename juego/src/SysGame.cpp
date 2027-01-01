@@ -780,6 +780,8 @@ int Sys::is_mp_sync(int *unreadyPlayerFlag)
       if( !should_next_frame() )    // not ready to proceed yet
          return 0;
 
+      remote.order_kingdoms();
+
       //------------ queue MSG_NEXT_FRAME ----------//
 
       short* shortPtr = (short*) remote.new_send_queue_msg(MSG_NEXT_FRAME, sizeof(short));

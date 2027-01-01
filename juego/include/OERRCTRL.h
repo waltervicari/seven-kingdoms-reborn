@@ -67,6 +67,7 @@ private:
 
 	uint32_t	dp_id[MAX_PLAYER];		// directPlay playerid, 0 if not valid
 	char	is_out[MAX_PLAYER];		// sent something that the game never sends: nothing else from them is read
+	char	is_here[256];			// through a server, by player id: who came when the game had started, and has not left
 	uint32_t	relay_turn[MAX_PLAYER];	// the frame in which they sent the last packet of a frame, 0 if none
 	char	wait_to_receive[MAX_PLAYER];
 	char	recv_flag[MAX_PLAYER][MAX_QUEUE];
@@ -132,6 +133,7 @@ public:
 	int	is_player_valid(char ecPlayerId);
 	void	set_player_lost(char ecPlayerId);
 	void	put_out(char ecPlayerId);
+	void	add_player(char ecPlayerId, uint32_t dpPlayerId, uint32_t frame);
 	int	is_all_sent() { return is_send_empty(); }		// every message has reached everybody
 	void	yield();
 	void	re_transmit(int promptFactor=1);

@@ -8,7 +8,8 @@
 // Los mensajes de texto son JSON, con "t" que dice qué es. Los binarios son uno o más [largo u32][trama], y la trama empieza con su clase:
 //   del juego:  1 [seq u32][para u8] datos      (para 0 = todos)      4 empieza la partida (sólo quien la creó)
 //   al juego:   1 [de u8][seq u32] datos        2 [quién u8] se fue   3 [quién u8] llegó
-//               6 [tanda u32][última u8]        lo que sigue es para quien mira
+//               6 [tanda u32][última u8]        lo que sigue es para quien mira, o para quien entra con la partida empezada. A éste, la
+//                 [quién soy u8]                  última (2) le llega junto con su lugar: lo que viene atrás ya es en vivo
 // Todo en little-endian.
 import { DurableObject } from "cloudflare:workers";
 
@@ -82,7 +83,7 @@ export class Sala extends DurableObject {
     this.por_segundo = Number(env.POR_SEGUNDO);
     this.por_ip = Number(env.POR_IP);
     this.partida_pesa = Number(env.PARTIDA_PESA ?? LIMITES.partida_pesa);
-    this.gente = new Map();       // conexión -> { ip, sala, yo, mira, espera, ... }
+    this.gente = new Map();       // conexión -> { ip, sala, yo, mira o entra, espera, ... }
     this.salas = new Map();
     this.intentos = new Map();    // ip -> [desde, cuántos]: contraseñas erradas
     this.gastan = new Map();      // ip -> pedidos de hoy. No se guarda en ningún lado
@@ -149,7 +150,7 @@ export class Sala extends DurableObject {
     const [de_ellos, s] = Object.values(new WebSocketPair());
     s.accept();
     s.binaryType = "arraybuffer";
-    const g = { ip, sala: null, yo: 0, mira: null, espera: null, version: "", oido: ahora(), seg: 0, van: 0, pesan: 0, fila: Promise.resolve() };
+    const g = { ip, sala: null, yo: 0, mira: null, entra: null, espera: null, version: "", oido: ahora(), seg: 0, van: 0, pesan: 0, fila: Promise.resolve() };
     this.gente.set(s, g);
     s.addEventListener("message", (e) => {
       // de a uno y en orden: revisar una contraseña tarda, y lo que viene atrás espera
@@ -186,6 +187,7 @@ export class Sala extends DurableObject {
       return;
     this.gente.delete(s);
     this.dejar_de_mirar(g);
+    this.dejar_de_entrar(g);
     const j = this.jugador(g);
     if (j && j.s === s) {
       j.s = null;
@@ -220,8 +222,10 @@ export class Sala extends DurableObject {
       case "vuelvo": return this.volver(s, g, m);
       case "mirar": return this.mirar(s, g, m);
       case "tanda": return this.pedir_tanda(s, g, m);
+      case "lugares": return this.quedan_lugares(g, m);
       case "salir": {
         this.dejar_de_mirar(g);
+        this.dejar_de_entrar(g);
         const j = this.jugador(g);
         if (j)
           this.irse(g.sala, j);
@@ -234,15 +238,34 @@ export class Sala extends DurableObject {
   lista() {
     return { t: "lista", salas: [...this.salas.values()].filter((x) => !x.fin).map((x) => ({
       id: x.id, nombre: x.nombre, clave: !!x.sal, gente: x.jugadores.filter((j) => !j.fue).length, caben: LIMITES.jugadores, empezo: !!x.empezo,
-      minutos: x.empezo ? Math.floor((ahora() - x.empezo) / 60) : 0, mirar: x.mirar, mirando: this.mirones(x).length, version: x.version })) };
+      minutos: x.empezo ? Math.floor((ahora() - x.empezo) / 60) : 0, mirar: x.mirar, mirando: this.mirones(x).length, version: x.version,
+      entran: x.entran, lugares: this.libres(x) })) };
   }
 
   mirones(x) {
     return [...this.gente].filter(([, g]) => g.mira === x);
   }
 
+  entrando(x) {
+    return [...this.gente].filter(([, g]) => g.entra === x);
+  }
+
+  // Cuántos más pueden jugar. Los reinos de la computadora también ocupan lugar, y de eso sólo sabe el juego: lo dice uno solo de los que juegan, y acá no se sabe cuál
+  libres(x) {
+    const caben = LIMITES.jugadores - x.jugadores.filter((j) => !j.fue).length;
+    return Math.max(0, (x.empezo ? Math.min(caben, x.lugares ?? caben) : caben) - this.entrando(x).length);
+  }
+
+  quedan_lugares(g, m) {
+    const x = g.sala;
+    if (!x?.empezo || !Number.isInteger(m.n) || m.n < 0 || !this.jugador(g) || x.lugares === m.n)
+      return;
+    x.lugares = m.n;
+    this.guardar(x);
+  }
+
   libre(s, g) {
-    if (!g.sala && !g.mira)
+    if (!g.sala && !g.mira && !g.entra)
       return true;
     texto(s, { t: "no", por: "ocupado" });
     return false;
@@ -257,7 +280,7 @@ export class Sala extends DurableObject {
     if (vivas.length >= LIMITES.salas || vivas.filter((x) => x.ip && x.ip === g.ip).length >= this.por_ip / 3)
       return texto(s, { t: "no", por: "muchas" });
     const clave = String(m.clave ?? "").slice(0, 64), sal = clave ? hexa(16) : "";
-    const x = { id: hexa(6), nombre: limpio(m.nombre, 30) || "7K", sal, clave: clave ? [...await huella(sal, clave)] : null, mirar: m.mirar !== false, version: g.version,
+    const x = { id: hexa(6), nombre: limpio(m.nombre, 30) || "7K", sal, clave: clave ? [...await huella(sal, clave)] : null, mirar: m.mirar !== false, entran: m.entran === true, lugares: null, version: g.version,
       nacio: ahora(), empezo: 0, fin: 0, tandas: 0, jugadores: [], proximo: 1, ip: g.ip, abierta: [], pesa_abierta: 0, pesa: 0, desde_tanda: ahora() };
     if (!this.gente.has(s))
       return;
@@ -270,8 +293,12 @@ export class Sala extends DurableObject {
     x.jugadores.push(j);
     Object.assign(g, { sala: x, yo: j.id });
     texto(s, { t: "dentro", sala: x.id, yo: j.id, ficha: j.ficha });
-    if (j.id !== 1)
-      this.dar(x, trama(LLEGO, [j.id]), (o) => o.id === 1);
+    const t = trama(LLEGO, [j.id]);
+    if (x.empezo) {       // con la partida empezada, todos tienen que saberlo en el mismo lugar
+      this.dar(x, t, (o) => o !== j);
+      this.para_mirar(x, t);
+    } else if (j.id !== 1)
+      this.dar(x, t, (o) => o.id === 1);
     this.guardar(x);
   }
 
@@ -288,11 +315,15 @@ export class Sala extends DurableObject {
       return no(this.frenado(g) ? "espera" : "clave");
     if (!this.gente.has(s) || !this.salas.has(x.id))
       return;
-    if (x.empezo)
+    if (x.fin || x.empezo && !x.entran)
       return no("empezo");
-    if (x.jugadores.filter((j) => !j.fue).length >= LIMITES.jugadores || x.proximo > 200)
+    if (!this.libres(x) || x.proximo > 200)
       return no("llena");
-    this.sentar(s, g, x);
+    if (!x.empezo)
+      return this.sentar(s, g, x);
+    g.entra = x;       // primero, todo lo que ya pasó: lo pide de a una tanda
+    this.cambio = true;
+    texto(s, { t: "entrando", sala: x.id, tandas: x.tandas });
   }
 
   frenado(g) {
@@ -330,11 +361,10 @@ export class Sala extends DurableObject {
     }
     texto(s, { t: "volviste" });
     const partes = [];
-    if (j.id === 1 && !x.empezo)
-      partes.push(...x.jugadores.filter((o) => o.id !== 1 && !o.fue).map((o) => trama(LLEGO, [o.id])));
-    for (const o of x.jugadores)
-      if (o !== j)
-        partes.push(...o.anillo.filter((p) => !p.para || p.para === j.id).map((p) => p.t));
+    if (x.empezo ? x.entran : j.id === 1)
+      partes.push(...x.jugadores.filter((o) => o !== j && (x.empezo || !o.fue)).map((o) => trama(LLEGO, [o.id])));
+    partes.push(...x.jugadores.filter((o) => o !== j).flatMap((o) => o.anillo.filter((p) => !p.para || p.para === j.id))
+      .sort((a, b) => a.orden - b.orden).map((p) => p.t));
     partes.push(...x.jugadores.filter((o) => o.fue).map((o) => trama(SE_FUE, [o.id])));
     if (partes.length)
       bytes(s, juntar(partes));
@@ -370,7 +400,7 @@ export class Sala extends DurableObject {
         t.set(todo.subarray(van - largo - 4, van));
         t[5] = j.id;
         new DataView(t.buffer).setUint32(6, seq, true);
-        j.anillo.push({ para, t });
+        j.anillo.push({ para, t, orden: x.orden = (x.orden ?? 0) + 1 });
         j.pesa += t.length;
         if (j.anillo.length > LIMITES.anillo || j.pesa > LIMITES.anillo_pesa)
           for (const p of j.anillo.splice(0, Math.ceil(j.anillo.length / 4)))
@@ -424,6 +454,7 @@ export class Sala extends DurableObject {
 
   terminar(x) {
     x.fin = ahora();
+    this.ya_no_entran(x);
     if (!x.empezo || !this.mirones(x).length)
       return this.borrar(x);
     this.cerrar_tanda(x);
@@ -431,6 +462,7 @@ export class Sala extends DurableObject {
   }
 
   borrar(x) {
+    this.ya_no_entran(x);
     this.salas.delete(x.id);
     this.escribir("DELETE FROM salas WHERE id = ?", x.id);
     this.escribir("DELETE FROM tandas WHERE sala = ?", x.id);
@@ -469,7 +501,56 @@ export class Sala extends DurableObject {
     }
   }
 
+  dejar_de_entrar(g) {
+    if (!g.entra)
+      return;
+    g.entra = g.espera = null;
+    this.cambio = true;
+  }
+
+  // La partida se terminó, o su historia se perdió, mientras la estaba repasando
+  ya_no_entran(x) {
+    for (const [s, g] of this.entrando(x)) {
+      this.dejar_de_entrar(g);
+      texto(s, { t: "no", por: "no_esta" });
+    }
+  }
+
+  // A quien entra, sin atraso. La última es lo que todavía no se guardó, y en ese mismo momento se sienta: no se pierde ni se repite nada
+  dar_historia(s, g, n) {
+    const x = g.entra, cabeza = new Uint8Array(6);
+    new DataView(cabeza.buffer).setUint32(0, n, true);
+    if (n > x.tandas)
+      return;
+    if (n < x.tandas) {
+      const van = [];       // varias juntas: una partida larga son cientos, y de a una sería esperar cientos de idas y vueltas
+      let pesan = 0;
+      try {
+        for (const f of this.sql.exec("SELECT n, datos FROM tandas WHERE sala = ? AND n >= ? ORDER BY n LIMIT 60", x.id, n)) {
+          if (f.n !== n + van.length / 2 || van.length && pesan + f.datos.byteLength > LIMITES.tanda_pesa)
+            break;
+          const c = new Uint8Array(5);
+          new DataView(c.buffer).setUint32(0, f.n, true);
+          van.push(trama(TANDA, c), new Uint8Array(f.datos));
+          pesan += f.datos.byteLength;
+        }
+      } catch { /* se acabó lo que se puede leer por día */ }
+      if (van.length)
+        return bytes(s, juntar(van));
+      this.dejar_de_entrar(g);
+      return texto(s, { t: "no", por: "no_esta" });
+    }
+    cabeza[4] = 2;
+    cabeza[5] = x.proximo;
+    const ultima = juntar([trama(TANDA, cabeza), ...x.abierta]);
+    g.entra = null;
+    this.sentar(s, g, x);       // primero el lugar: si se corta justo acá, sabe que tiene que empezar de nuevo
+    bytes(s, ultima);
+  }
+
   pedir_tanda(s, g, m) {
+    if (g.entra && Number.isInteger(m.n) && m.n >= 0)
+      return this.dar_historia(s, g, m.n);
     if (!g.mira || !Number.isInteger(m.n) || m.n < 0)
       return;
     g.espera = m.n;
@@ -496,7 +577,7 @@ export class Sala extends DurableObject {
   }
 
   para_mirar(x, t) {
-    if (!x.mirar)
+    if (!x.mirar && !x.entran)
       return;
     if (x.pesa_abierta + t.length > LIMITES.tanda_pesa)
       this.cerrar_tanda(x);
@@ -504,9 +585,10 @@ export class Sala extends DurableObject {
     x.pesa_abierta += t.length;
   }
 
-  // No se puede guardar más: la partida sigue, pero ya no se mira
+  // No se puede guardar más: la partida sigue, pero ya no se mira ni se entra
   no_se_mira_mas(x) {
-    Object.assign(x, { mirar: false, abierta: [], pesa_abierta: 0 });
+    Object.assign(x, { mirar: false, entran: false, abierta: [], pesa_abierta: 0 });
+    this.ya_no_entran(x);
     for (const [s] of this.mirones(x)) {
       try { s.close(1000, "basta"); } catch { /* ya estaba */ }
       this.se_corto(s);
@@ -561,7 +643,7 @@ export class Sala extends DurableObject {
         continue;
       if (x.empezo ? t - x.empezo > LIMITES.larga : t - x.nacio > LIMITES.vacia)
         this.cerrar(x);
-      else if (x.empezo && x.mirar && t - x.desde_tanda >= this.tanda && x.abierta.length)
+      else if (x.empezo && (x.mirar || x.entran) && t - x.desde_tanda >= this.tanda && x.abierta.length)
         this.cerrar_tanda(x);
     }
     for (const [ip, i] of this.intentos)
@@ -571,7 +653,7 @@ export class Sala extends DurableObject {
       this.cambio = false;
       const l = this.lista();
       for (const [s, g] of this.gente)
-        if (g.version && !g.sala && !g.mira)
+        if (g.version && !g.sala && !g.mira && !g.entra)
           texto(s, l);
     }
     if (!this.gente.size && !this.salas.size) {

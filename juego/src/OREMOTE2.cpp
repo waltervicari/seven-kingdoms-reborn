@@ -675,6 +675,55 @@ void Remote::init_send_queue(uint32_t frameCount, short nationRecno)
 //--------- End of function Remote::init_send_queue ----------//
 
 
+//-------- Begin of function Remote::put_empty_frame ---------//
+//
+// No orders from that kingdom for the n-th frame of the receiving queue.
+//
+void Remote::put_empty_frame(int n, short nationRecno)
+{
+	char *receivePtr;
+	int msgSize;
+
+	// put into the queue : <message length>, MSG_QUEUE_HEADER, <frameCount>, <nationRecno>
+
+	msgSize = sizeof(uint32_t) + sizeof(uint32_t) + sizeof(short);
+	receivePtr = receive_queue[n].reserve(sizeof(short) + msgSize);
+	*(short *)receivePtr = msgSize;
+	 receivePtr += sizeof(short);
+	*(uint32_t *)receivePtr = MSG_QUEUE_HEADER;
+	 receivePtr += sizeof(uint32_t);
+	*(uint32_t *)receivePtr = receive_frame_count[n];
+	 receivePtr += sizeof(uint32_t);
+	*(short *)receivePtr = nationRecno;
+	 receivePtr += sizeof(short);
+
+	// put into the queue : <message length>, MSG_NEXT_FRAME, <nationRecno>
+
+	msgSize = sizeof(uint32_t) + sizeof(short);
+	receivePtr = receive_queue[n].reserve(sizeof(short) + msgSize);
+
+	*(short *)receivePtr = msgSize;
+	 receivePtr += sizeof(short);
+	*(uint32_t *)receivePtr = MSG_NEXT_FRAME;
+	 receivePtr += sizeof(uint32_t);
+	*(short *)receivePtr = nationRecno;
+	 receivePtr += sizeof(short);
+
+	// put into the queue : <message length>, MSG_QUEUE_TRAILER, <nationRecno>
+
+	msgSize = sizeof(uint32_t) + sizeof(short);
+	receivePtr = receive_queue[n].reserve(sizeof(short) + msgSize);
+
+	*(short *)receivePtr = msgSize;
+	 receivePtr += sizeof(short);
+	*(uint32_t *)receivePtr = MSG_QUEUE_TRAILER;
+	 receivePtr += sizeof(uint32_t);
+	*(short *)receivePtr = nationRecno;
+	 receivePtr += sizeof(short);
+}
+//--------- End of function Remote::put_empty_frame ----------//
+
+
 //-------- Begin of function Remote::init_receive_queue ---------//
 //
 // Initialize the header of the receiving queue,
@@ -703,46 +752,7 @@ void Remote::init_receive_queue(uint32_t frameCount)
 			//	nation_array[nationRecno]->nation_type==NATION_AI )
 			//	continue;
 
-			char *receivePtr;
-			int msgSize;
-
-			// put into the queue : <message length>, MSG_QUEUE_HEADER, <frameCount>, <nationRecno>
-
-			msgSize = sizeof(uint32_t) + sizeof(uint32_t) + sizeof(short);
-			receivePtr = receive_queue[n].reserve(sizeof(short) + msgSize);
-			*(short *)receivePtr = msgSize;
-			 receivePtr += sizeof(short);
-			*(uint32_t *)receivePtr = MSG_QUEUE_HEADER;
-			 receivePtr += sizeof(uint32_t);
-			*(uint32_t *)receivePtr = frameCount + n;
-			 receivePtr += sizeof(uint32_t);
-			*(short *)receivePtr = nationRecno;
-			 receivePtr += sizeof(short);
-
-			// put into the queue : <message length>, MSG_NEXT_FRAME, <nationRecno>
-
-			msgSize = sizeof(uint32_t) + sizeof(short);
-			receivePtr = receive_queue[n].reserve(sizeof(short) + msgSize);
-
-			*(short *)receivePtr = msgSize;
-			 receivePtr += sizeof(short);
-			*(uint32_t *)receivePtr = MSG_NEXT_FRAME;
-			 receivePtr += sizeof(uint32_t);
-			*(short *)receivePtr = nationRecno;
-			 receivePtr += sizeof(short);
-
-			// put into the queue : <message length>, MSG_QUEUE_TRAILER, <nationRecno>
-
-			msgSize = sizeof(uint32_t) + sizeof(short);
-			receivePtr = receive_queue[n].reserve(sizeof(short) + msgSize);
-
-			*(short *)receivePtr = msgSize;
-			 receivePtr += sizeof(short);
-			*(uint32_t *)receivePtr = MSG_QUEUE_TRAILER;
-			 receivePtr += sizeof(uint32_t);
-			*(short *)receivePtr = nationRecno;
-			 receivePtr += sizeof(short);
-
+			put_empty_frame(n, nationRecno);
 		}
 	}
 }

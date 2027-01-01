@@ -216,4 +216,7 @@ int32_t red_por_internet(int32_t papel, int32_t cual_soy, const char *nombre);		
 bool red_mirando();
 int32_t red_faltan_pasos();
 bool red_se_acabo();
+int32_t red_entrada();
+void red_surgir();
+int32_t red_lugares();
 void red_soltar();		// sin hacer andar nada del juego: para cuando falló

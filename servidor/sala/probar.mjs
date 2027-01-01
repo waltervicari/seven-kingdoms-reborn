@@ -122,6 +122,41 @@ for (let i = 0; i < 12; i++) d.di({ t: "nada" });
   bien(m.dichos().length === 60 && m.dichos().every((t, i) => t.startsWith("1:" + i + "x")), `y quien mira lo recibe entero, en tandas más chicas (${m.dichos().length})`);
   for (const q of [g, h, m]) q.s.close();
 }
+{ // una partida abierta: entrar con ella empezada
+  const e = (k, n = 0) => { k.di({ t: "tanda", n }); }, tandas = (k) => k.tramas.filter((t) => t[0] === 6);
+  const p = await nuevo(), q = await nuevo(), z = await nuevo(), w = await nuevo();
+  p.di({ t: "crear", nombre: "abierta", clave: "k", mirar: false, entran: true }); const s = (await p.oye("dentro")).sala;
+  p.empieza(); p.datos("uno"); await esperar(1300); p.datos("dos"); await esperar(1300); p.datos("tres"); await esperar(100);
+  const la = (k) => k.textos.findLast((m) => m.t === "lista")?.salas.find((x) => x.id === s);
+  const l2 = la(q);
+  bien(l2?.empezo && l2.entran && l2.lugares === 6, "la lista dice que se puede entrar, y cuántos más");
+  q.di({ t: "mirar", sala: s }); bien((await q.oye("no")).por === "no_se_mira", "que se pueda entrar no es que se pueda mirar");
+  q.di({ t: "unirse", sala: s, clave: "otra" }); bien((await q.oye("no", "entrando")).por === "clave", "también empezada pide la contraseña");
+  q.di({ t: "unirse", sala: s, clave: "k" }); await q.oye("entrando");
+  bien(!p.tramas.some((t) => t[0] === 3), "mientras repasa lo que pasó, nadie se entera");
+  const mia = async (k) => { for (let i = 0; i < 20 && !tandas(k).some((t) => t[5] === 2); i++) { e(k, tandas(k).length); await esperar(60); } };
+  await mia(q);
+  const dq = await q.oye("dentro");
+  bien(dq.yo === 2 && tandas(q).at(-1)[6] === 2 && q.dichos().join() === "1:uno,1:dos,1:tres", "le llega todo lo que pasó, sin atraso y una sola vez, y su lugar");
+  bien(p.tramas.some((t) => t.join() === "3,2"), "y recién ahí los demás se enteran de que llegó");
+  p.datos("cuatro"); q.datos("hola"); await esperar(200);
+  bien(q.dichos().at(-1) === "1:cuatro" && p.dichos().join() === "2:hola", "desde ahí es uno más");
+  p.s.close(); await p.cerrado; await esperar(50);
+  z.di({ t: "unirse", sala: s, clave: "k" }); await z.oye("entrando"); await mia(z); await z.oye("dentro");
+  z.datos("pido"); await esperar(50); q.datos("lo anoto"); await esperar(100);
+  const p2 = await nuevo(); p2.di({ t: "vuelvo", sala: s, yo: 1, ficha: "0".repeat(32) }); await p2.oye("no");
+  bien(z.dichos().join() === "1:uno,1:dos,1:tres,1:cuatro,2:hola,2:lo anoto", "el que entra después recibe también lo del que entró antes");
+  q.s.close(); await q.cerrado; z.datos("sigue"); await esperar(50);
+  const q2 = await nuevo(); q2.di({ t: "vuelvo", sala: s, yo: 2, ficha: dq.ficha }); await q2.oye("volviste"); await esperar(100);
+  bien(q2.tramas.findIndex((t) => t.join() === "3,3") < q2.tramas.findIndex((t) => t[0] === 1) && q2.dichos().join().endsWith("1:cuatro,3:pido,3:sigue"), "a quien se le cortó le llega todo en el orden en que pasó");
+  z.di({ t: "lugares", n: 5 }); await esperar(1300);
+  const l3 = la(w);
+  bien(l3.lugares === 4, "cuántos lugares quedan lo dice uno de los que juegan");
+  for (const k of [p2, q2, z, w]) k.s.close();
+  const c1 = await nuevo(); c1.di({ t: "crear", nombre: "cerrada" }); const s1 = (await c1.oye("dentro")).sala; c1.empieza(); await esperar(100);
+  const c2 = await nuevo(); c2.di({ t: "unirse", sala: s1 }); bien((await c2.oye("no", "entrando")).por === "empezo", "a una que no se dejó abierta no se entra");
+  for (const k of [c1, c2]) k.s.close();
+}
 a.textos.length = 0; a.di({ t: "crear", nombre: "otra", clave: "x", mirar: false }); const o = await a.oye("dentro");
 c.textos.length = 0; const dicen = [];
 for (let i = 0; i < 10; i++) { c.di({ t: "unirse", sala: o.sala, clave: "no" + i }); dicen.push((await c.oye("no")).por); }

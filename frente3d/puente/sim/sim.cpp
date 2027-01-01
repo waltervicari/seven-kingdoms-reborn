@@ -1335,6 +1335,6 @@ extern "C" __attribute__((visibility("default"))) const SimApi *sim_api(void)
 		ajustes_con_nivel, ajustes_dificultad, enciclopedia, escenarios, lecciones, paginas, leccion, pasar_pagina, dejar_leccion, la_tropa, guaridas, muerta,
 		red_buscar, red_texto<red_lista>, red_crear, red_unirse, red_clave, red_atender, red_texto<red_en_la_sala>, red_elegir, red_ajustes, red_poner_ajustes, red_texto<red_dichos>,
 		red_decir, red_salir, red_texto<red_que_avisa>, [] { return int32_t(red_hay()); }, red_velocidad,
-		red_internet, red_sale, red_entra, red_enlace, red_tanda, red_faltan };
+		red_internet, red_sale, red_entra, red_enlace, red_tanda, red_faltan, red_entrada, red_surgir, red_lugares };
 	return &api;
 }

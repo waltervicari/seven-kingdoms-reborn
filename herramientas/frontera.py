@@ -102,8 +102,10 @@ def compilar():
     def uno(f):
         o, d = OBJ/(f.stem + ".o"), OBJ/(f.stem + ".d")
         if o.exists() and d.exists():
-            usa = d.read_text().replace("\\\n", " ").split(":", 1)[1].split()
-            if o.stat().st_mtime > max(fecha(u) for u in usa if not u.startswith("/usr/")):
+            de, usa = d.read_text().replace("\\\n", " ").split(":", 1)
+            usa = usa.split()
+            # una copia de trabajo hecha de otra trae los .o de allá, que miran las fuentes de allá
+            if de.strip() == str(o) and o.stat().st_mtime > max(fecha(u) for u in usa if not u.startswith("/usr/")):
                 return None
         r = subprocess.run([*orden, f, "-o", o], capture_output=True, text=True)
         if r.returncode:

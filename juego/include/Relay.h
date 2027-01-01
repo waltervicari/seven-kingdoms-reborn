@@ -38,7 +38,7 @@
 class Relay
 {
 public:
-	enum Role { CLOSED, GUEST, HOST, WATCHER };
+	enum Role { CLOSED, GUEST, HOST, WATCHER, NEWCOMER };		// NEWCOMER: who enters a game that has started. Like WATCHER, until it is up to date
 
 	//--------- for the game ---------//
 
@@ -53,7 +53,8 @@ public:
 	// from one of them can come before what the others said meanwhile
 	int	receive(uint32_t *from, std::string *data, int *event);
 	bool	(*fits)(uint32_t from, const std::string &message) = nullptr;		// only for who calls receive()
-	int	is_over();							// a watcher has seen everything there was
+	int	is_over();							// a watcher has seen everything there was, or a newcomer has lost the connection
+	uint32_t	player_id();						// who I am: a newcomer does not know until it stops being one
 
 	//--------- for the connection ---------//
 
@@ -62,7 +63,7 @@ public:
 	void	reconnected();						// send the latest again
 	void	give_up();							// it does not come back: everybody left
 	int	waiting();							// messages that arrived and the game has not read
-	int	next_batch();						// which one a watcher needs, or -1
+	int	next_batch();						// which one a watcher or a newcomer needs, or -1
 
 private:
 	enum { DATA = 1, LEFT, ARRIVED, STARTS, BATCH = 6, MAX_ID = 256, RING = 600, TAKE_MAX = 60000, HELD_MAX = 32 << 20 };
@@ -83,6 +84,9 @@ private:
 	std::deque<std::string>	ring;
 	int					batch = -1;
 	bool					last_batch = false;
+	bool					was_newcomer = false;	// it gets late everything that the others have said meanwhile
+
+	bool	is_reading() { return role == WATCHER || role == NEWCOMER; }
 
 	void	add(uint32_t from, int event, const std::string &data);
 	void	arrived(uint32_t id);
