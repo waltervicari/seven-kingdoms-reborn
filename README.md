@@ -17,6 +17,7 @@ Get it from **[Releases](https://github.com/waltervicari/seven-kingdoms-reborn/r
 
 - **Windows 10 or 11, 64-bit:** open the `.exe`. It is not signed, so Windows may show a warning first: *More info → Run anyway*.
 - **Linux, 64-bit:** make the file executable and open it, or run `sh seven-kingdoms-ancient-adversaries-reborn-linux`.
+- **Linux Mint 22, Ubuntu 24.04 or Debian 13, and newer:** you can use the `.deb` instead. Double-click it, or run `sudo apt install ./seven-kingdoms-reborn_*_amd64.deb`. It asks for your password and adds this page to your software sources, so new versions arrive with your system updates. Each one downloads the whole game again, about 1.4 GB.
 
 You need a graphics card with Vulkan. There are four quality levels, and the game picks one by measuring your PC.
 
