@@ -32,6 +32,7 @@ enum GameGoal
 	GOAL_ECONOMIC_SCORE,
 	GOAL_TOTAL_SCORE,
 	GOAL_DESTROY_NATION,
+	GOAL_ALLIED_VICTORY,
 };
 
 // Everything that the ending screens show. Game::game_end() takes it in the middle of

@@ -60,6 +60,9 @@ static func armar(n: PanelInterfaz, p: PiezasInterfaz) -> void:
 	if n.acciones.has(Simulacion.ORDEN_PRODUCIR):
 		var dicho := i.sim.nombre("b", Simulacion.ORDEN_PRODUCIR)
 		n.suelto(g, "producir", dicho.get_slice("\n", 0), func() -> void: n.abrir("producir"), {"ayuda": dicho, "figura": "cambia"})
+	if n.acciones.has(Simulacion.ORDEN_PRODUCIR_SOLA):
+		var a: PackedInt32Array = n.acciones[Simulacion.ORDEN_PRODUCIR_SOLA][0]
+		n.de_accion(g, a, {"variante": 1000 if a[Simulacion.ACCION_VALOR] else 0, "prendido": a[Simulacion.ACCION_VALOR] == 1})
 	n.si_hay(g, Simulacion.ORDEN_PATRULLAR)
 	if n.acciones.has(Simulacion.ORDEN_DEFENDER):
 		var a: PackedInt32Array = n.acciones[Simulacion.ORDEN_DEFENDER][0]

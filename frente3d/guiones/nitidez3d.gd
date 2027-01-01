@@ -39,6 +39,7 @@ var _calma := 0.0                   # segundos desde la última pelea grande
 var _mira_la_pelea := false
 var _texturas_cada := 0.0
 var _sombras_puestas := []
+var _siempre := false               # está abierto el panel de rendimiento
 
 @onready var _sol: DirectionalLight3D = $"../Sol"
 
@@ -62,6 +63,12 @@ func _process(delta: float) -> void:
 		_pelea_cada = 0.0
 
 
+## Que se pueda leer cuánto tarda cada cuadro, aunque no haya ninguna batalla.
+func medir_siempre(si: bool) -> void:
+	_siempre = si
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), si or _mira_la_pelea)
+
+
 # ---------- en una batalla grande
 
 # Lo que cuesta es por píxel: de los 21 ms de una de 48 contra 48, los soldados son menos de tres. En Automática, y sólo mientras muchos pelean a la vista, si la
@@ -82,7 +89,7 @@ func _pelea_grande() -> bool:
 func _mirar_la_pelea(paso: float, hay: bool) -> void:
 	if hay != _mira_la_pelea:
 		_mira_la_pelea = hay
-		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), hay)
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), hay or _siempre)
 		_pelea_ms.clear()
 		_lentas = 0
 	if not hay:
@@ -211,7 +218,7 @@ func medir(listo: Callable) -> void:
 		if esta.suma(RenderingServer.viewport_get_measured_render_time_gpu(vp), (ya - reloj) / 1e6) or Nivel3D.actual != Nivel3D.MEDIA:
 			break
 		reloj = ya
-	RenderingServer.viewport_set_measure_render_time(vp, false)
+	RenderingServer.viewport_set_measure_render_time(vp, _siempre)
 	DisplayServer.window_set_vsync_mode(habia)
 	if Nivel3D.actual != Nivel3D.MEDIA or is_inf(esta.mejor):      # mientras tanto eligieron otro en el menú, o la placa no informa: esto no midió la media
 		return

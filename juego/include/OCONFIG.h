@@ -136,6 +136,7 @@ public:
 	//--------- goal ----------//
 
 	char			goal_destroy_monster;
+	char			goal_allied_victory;			// the kingdoms left win together if all of them are allied
 	char			goal_population_flag;
 	char			goal_economic_score_flag;
 	char			goal_total_score_flag;

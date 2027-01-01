@@ -922,6 +922,11 @@ static int revisar(const Orden &o, Lista &v)
 			return m;
 		return d[1] < 1 || d[1] > MAX_PRODUCT ? MAL_PEDIDA : ((FirmFactory *) firm_array[d[0]])->product_raw_id == d[1] ? NO_CORRESPONDE : SE_PUEDE;
 
+	case SIM_ORDEN_PRODUCIR_SOLA:
+		if( (m = mio(edificio(d[0]), FIRM_FACTORY)) )
+			return m;
+		return d[1] < 0 || d[1] > 1 ? MAL_PEDIDA : ((FirmFactory *) firm_array[d[0]])->auto_product == d[1] ? NO_CORRESPONDE : SE_PUEDE;
+
 	case SIM_ORDEN_INVOCAR_DIOS:
 		if( (m = mio(edificio(d[0]), FIRM_BASE)) )
 			return m;
@@ -1449,6 +1454,9 @@ static void pedir(const Orden &o, Lista &v)
 		break;
 	case SIM_ORDEN_PRODUCIR:
 		mensaje(MSG_F_FACTORY_CHG_PROD, { d[0], d[1] });
+		break;
+	case SIM_ORDEN_PRODUCIR_SOLA:
+		mensaje(MSG_F_FACTORY_CHG_PROD, { d[0], MAX_PRODUCT + (d[1] ? 1 : 2) });
 		break;
 	case SIM_ORDEN_INVOCAR_DIOS:
 		mensaje(MSG_F_BASE_INVOKE_GOD, { d[0] });

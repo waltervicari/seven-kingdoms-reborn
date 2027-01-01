@@ -10,7 +10,7 @@ const DE := {
 	Simulacion.ORDEN_ASCENDER: "estrella", Simulacion.ORDEN_DEGRADAR: "espada", Simulacion.ORDEN_PREMIAR: "medalla", Simulacion.ORDEN_PREMIAR_EN_EDIFICIO: "medalla", Simulacion.ORDEN_ZARPAR: "zarpa", Simulacion.ORDEN_VOLVER_AL_FUERTE: "al_fuerte",
 	Simulacion.ORDEN_DEJAR_DE_ESPIAR: "tachado", Simulacion.ORDEN_AVISAR_DESERCION: "corre", Simulacion.ORDEN_DESEMBARCAR: "desembarca",
 	Simulacion.ORDEN_VENDER: "monedas", Simulacion.ORDEN_DEMOLER: "bomba", Simulacion.ORDEN_CANCELAR_OBRA: "cancela", Simulacion.ORDEN_FABRICAR: "yunque",
-	Simulacion.ORDEN_INVESTIGAR: "telescopio", Simulacion.ORDEN_PRODUCIR: "cambia", Simulacion.ORDEN_PATRULLAR: "patrulla", Simulacion.ORDEN_DEFENDER: "soldado",
+	Simulacion.ORDEN_INVESTIGAR: "telescopio", Simulacion.ORDEN_PRODUCIR: "cambia", Simulacion.ORDEN_PRODUCIR_SOLA: "engranaje", Simulacion.ORDEN_PATRULLAR: "patrulla", Simulacion.ORDEN_DEFENDER: "soldado",
 	Simulacion.ORDEN_INVOCAR_DIOS: "invoca", Simulacion.ORDEN_CONTRATAR_CARAVANA: "camello", Simulacion.ORDEN_SACAR_TRABAJADORES: "salen",
 	Simulacion.ORDEN_PEDIR_REPARACION: "llave", Simulacion.ORDEN_TOMAR_EDIFICIO: "toma",
 	Simulacion.ORDEN_RECLUTAR: "recluta", Simulacion.ORDEN_CONTRATAR: "recluta", Simulacion.ORDEN_CANCELAR_ENTRENAMIENTO: "cancela", Simulacion.ORDEN_ENTRENAR: "entrena", Simulacion.ORDEN_COBRAR_IMPUESTO: "cobra", Simulacion.ORDEN_SUBVENCIONAR: "regala",
@@ -25,7 +25,7 @@ const EN_EL_MAPA := {
 	"rey": ["corona", ORO], "general": ["estrella", Color.WHITE], "soldado": ["espada", Color.WHITE], "constructor": ["martillo", Color.WHITE], "minero": ["pico", Color.WHITE],
 	"obrero": ["engranaje", Color.WHITE], "investigador": ["telescopio", Color.WHITE], "espia": ["vigila", Color.WHITE],
 	"atacar": ["ataca", ROJO], "entrar": ["entra", ORO], "mover": ["mueve", VERDE], "prohibido": ["prohibido", ROJO], "bandera": ["bandera", VERDE],
-	"enlace": ["enlace", ORO], "cortado": ["cortado", ROJO], "mudar": ["salen", Color.WHITE],
+	"enlace": ["enlace", ORO], "cortado": ["cortado", ROJO], "mudar": ["salen", Color.WHITE], "comerciar": ["monedas", ORO],
 }
 const ANCHO := 44.0            # de la figura con su aire, en los puntos en que está dibujada: el alto es 38
 const DE_BOTON := {"SPYMENU": "ojo"}      # los botones del 2D que no dan ninguna orden

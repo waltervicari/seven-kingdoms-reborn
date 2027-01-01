@@ -1,0 +1,25 @@
+msgctxt	msgid	español	alemán	dónde se ve
+	Performance	Rendimiento	Leistung	Panel de rendimiento, Ctrl+F
+	Frames per second	Cuadros por segundo	Bilder pro Sekunde	Panel de rendimiento, Ctrl+F
+	At the slowest moment	En el momento más lento	Im langsamsten Moment	Panel de rendimiento, Ctrl+F
+	Graphics card, per frame	Placa de video, por cuadro	Grafikkarte, pro Bild	Panel de rendimiento, Ctrl+F
+	Processor, per frame	Procesador, por cuadro	Prozessor, pro Bild	Panel de rendimiento, Ctrl+F
+	Processor, per game step	Procesador, por paso de la partida	Prozessor, pro Spielschritt	Panel de rendimiento, Ctrl+F
+	Resolution	Resolución	Auflösung	Panel de rendimiento, Ctrl+F
+	Graphics card	Placa de video	Grafikkarte	Panel de rendimiento, Ctrl+F
+	Graphics memory of the game	Memoria de video del juego	Grafikspeicher des Spiels	Panel de rendimiento, Ctrl+F
+	Memory in use on the PC	Memoria en uso de la PC	Belegter Speicher des PCs	Panel de rendimiento, Ctrl+F
+	Triangles drawn	Triángulos dibujados	Gezeichnete Dreiecke	Panel de rendimiento, Ctrl+F
+	It runs smoothly, with room to spare: you can raise the graphics quality.	Va fluido y sobra lugar: puedes subir la calidad gráfica.	Es läuft flüssig, mit Reserven: Du kannst die Grafikqualität erhöhen.	Panel de rendimiento, Ctrl+F
+	It runs smoothly, but with little room to spare.	Va fluido, pero con poco margen.	Es läuft flüssig, aber mit wenig Reserven.	Panel de rendimiento, Ctrl+F
+	The graphics card is holding it back: lower the graphics quality.	Lo frena la placa de video: baja la calidad gráfica.	Die Grafikkarte bremst: Verringere die Grafikqualität.	Panel de rendimiento, Ctrl+F
+	The processor is holding it back: lowering the graphics quality will hardly help.	Lo frena el procesador: bajar la calidad gráfica casi no ayuda.	Der Prozessor bremst: Eine geringere Grafikqualität hilft kaum.	Panel de rendimiento, Ctrl+F
+	This route already has its three stops. To change one, click "%s" in the panel and then the building.	Esta ruta ya tiene sus tres paradas. Para cambiar una, haz clic en "%s" en el panel y después en el edificio.	Diese Route hat schon ihre drei Stationen. Um eine zu ändern, klicke im rechten Fenster auf "%s" und dann auf das Gebäude.	Caravana, fábrica y victoria aliada
+	Automatic Production	Producción automática	Automatische Produktion	Caravana, fábrica y victoria aliada
+	Once it has used up and sold what it had, the factory switches by itself to the raw material that reaches it.	Cuando usó y vendió todo lo que tenía, la fábrica pasa sola a la materia prima que le llega.	Sobald die Fabrik alles verbraucht und verkauft hat, stellt sie sich von selbst auf den Rohstoff um, der bei ihr ankommt.	Caravana, fábrica y victoria aliada
+	It has no raw material. A linked mine or market, or a caravan, has to bring it.	No tiene materia prima. Se la tiene que traer una mina o un mercado enlazados, o una caravana.	Sie hat keinen Rohstoff. Eine verbundene Mine, ein verbundener Markt oder eine Karawane muss ihn bringen.	Caravana, fábrica y victoria aliada
+	Only Kingdoms allied with each other remain: they win together	Sólo quedan reinos aliados entre sí: ganan juntos	nur noch untereinander verbündete Königreiche übrig sind: sie siegen gemeinsam	Caravana, fábrica y victoria aliada
+	Only Kingdoms Allied with Each Other Remain.	Que sólo queden reinos aliados entre sí.	Nur noch untereinander verbündete Königreiche bleiben übrig.	Caravana, fábrica y victoria aliada
+	You and Your Allies have Defeated All Other Kingdoms !	¡Tú y tus aliados han vencido a todos los demás reinos!	Du und deine Verbündeten habt alle anderen Königreiche besiegt!	Caravana, fábrica y victoria aliada
+	%s's Kingdom and its Allies have Defeated All Other Kingdoms !	¡El reino de %s y sus aliados han vencido a todos los demás reinos!	Das Königreich %s und seine Verbündeten haben alle anderen Königreiche besiegt!	Caravana, fábrica y victoria aliada
+	It runs smoothly, with room to spare.	Va fluido y sobra lugar.	Es läuft flüssig, mit Reserven.	Panel de rendimiento, Ctrl+F

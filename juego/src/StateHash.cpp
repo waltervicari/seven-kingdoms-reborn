@@ -96,7 +96,7 @@ static int write_game(File *filePtr)
 	filePtr->file_put_long(info.year_day);
 	filePtr->file_put_long(info.goal_deadline);
 	filePtr->file_put_short(game.game_has_ended);
-	filePtr->file_put_short(config.goal_destroy_monster);
+	filePtr->file_put_short(config.goal_destroy_monster | (config.goal_allied_victory ? 2 : 0));
 	filePtr->file_put_short(config.goal_population_flag);
 	filePtr->file_put_short(config.goal_economic_score_flag);
 	filePtr->file_put_short(config.goal_total_score_flag);

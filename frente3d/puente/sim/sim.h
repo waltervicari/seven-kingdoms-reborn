@@ -22,7 +22,7 @@
 extern "C" {
 #endif
 
-#define SIM_VERSION 24		/* cambia con cualquier cosa de este archivo */
+#define SIM_VERSION 25		/* cambia con cualquier cosa de este archivo */
 
 enum { SIM_MAPA = 200, SIM_PARCHE = 8, SIM_PARCHES = SIM_MAPA / SIM_PARCHE };	/* el mapa es siempre de 200x200 */
 
@@ -55,6 +55,7 @@ enum {
 	A(resistencia, 1, 3) A(surgen_pueblos, 0, 1) A(surgen_reinos, 0, 1) \
 	A(sucesos, 0, 3)			/* nunca ... a menudo */ \
 	/* con qué se gana, además de vencer a todos: 1 si cuenta, y cuánto hay que juntar */ \
+	A(meta_aliados, 0, 1)		/* ganan juntos los que queden, si son todos aliados entre sí */ \
 	A(meta_fryhtans, 0, 1) \
 	A(meta_poblacion, 0, 1) A(cuanta_poblacion, 100, 5000) \
 	A(meta_economia, 0, 1) A(cuanta_economia, 100, 5000) \
@@ -430,6 +431,7 @@ typedef struct {
 	O(CANCELAR_FABRICACION, cancelar_fabricacion, 0, 1, "edificio")	/* lo que está en marcha */ \
 	O(ZARPAR, zarpar, 0, 2, "puerto", "barco") \
 	O(PRODUCIR, producir, 0, 2, "fabrica", "producto")	/* 1 a 3 */ \
+	O(PRODUCIR_SOLA, producir_sola, 0, 2, "fabrica", "valor")	/* si pasa sola a la materia prima que le llega. Elegir un producto lo apaga */ \
 	O(INVOCAR_DIOS, invocar_dios, 0, 1, "sede") \
 	/* pueblos */ \
 	O(RECLUTAR, reclutar, 0, 2, "pueblo", "raza") \

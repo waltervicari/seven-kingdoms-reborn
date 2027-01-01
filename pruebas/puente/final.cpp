@@ -3,6 +3,7 @@
 //
 //   PREPARAR="poblacion yo" 7kaa-final -testload X.SAV      arma LISTA.SAV, una partida que está por terminar así:
 //        poblacion, economia, puntaje, fryhtans o reinos: esa meta la cumple quien se diga, "yo" u "otro"
+//        aliados: los que quedan son aliados, y ganan juntos
 //        plazo: se acaba el tiempo      igual: sin cambiar nada
 //      además, PREMIO=50 le pone los puntos de un escenario, TRAMPA=1, que la persona hizo trampa, RAZA=5, de qué pueblo es, y
 //      TERMINADA=1, que ya había terminado y se quedó
@@ -92,6 +93,20 @@ static void preparar(const std::string &que)
 		for( int i = 1; i <= nation_array.size(); i++ )
 			if( !nation_array.is_deleted(i) && i != nation_array.player_recno )
 				nation_array[i]->defeated();
+	}
+	else if( meta == "aliados" )		// queda uno solo de los otros, y es aliado
+	{
+		int aliado = 0;
+		config.goal_allied_victory = 1;
+		for( int i = 1; i <= nation_array.size(); i++ )
+			if( !nation_array.is_deleted(i) && i != nation_array.player_recno )
+			{
+				if( aliado )
+					nation_array[i]->defeated();
+				else
+					aliado = i;
+			}
+		(~nation_array)->form_alliance_treaty(aliado);
 	}
 	else if( meta == "plazo" )
 	{

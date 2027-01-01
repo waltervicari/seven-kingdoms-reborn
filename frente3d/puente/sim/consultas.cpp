@@ -295,6 +295,7 @@ static void de_edificio(Firm *f)
 		case FIRM_FACTORY:
 			for( int i = 1; i <= MAX_PRODUCT; i++ )
 				poner(SIM_ORDEN_PRODUCIR, { r, i }, 0, ((FirmFactory *) f)->product_raw_id, SIEMPRE);
+			poner(SIM_ORDEN_PRODUCIR_SOLA, { r, !((FirmFactory *) f)->auto_product }, 0, ((FirmFactory *) f)->auto_product);
 			break;
 		case FIRM_WAR_FACTORY:
 			de_fabrica(f, UNIT_CLASS_WEAPON, ((FirmWar *) f)->build_queue_array, ((FirmWar *) f)->build_queue_count, ((FirmWar *) f)->build_unit_id);

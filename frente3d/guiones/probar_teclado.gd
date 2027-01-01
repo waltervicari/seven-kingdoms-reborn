@@ -53,8 +53,32 @@ func correr() -> void:
 		m.comprobar(_mal.is_empty(), "en el modo %s, cada tecla hace lo suyo%s" % [modo, "" if _mal.is_empty() else ", salvo: " + "; ".join(_mal)])
 		_mal.clear()
 		await _grupos(modo)
+	await _rendimiento()
 	await _otros_teclados()
 	i.teclado.poner("moderno")             # queda grabado, y con esta misma carpeta se juega después en ./sk ver3d --virtual
+
+
+# Ctrl+F: el panel con cómo anda el juego en esta PC. No tapa los clics, y al cerrarlo deja de medir
+func _rendimiento() -> void:
+	await tecla("ctrl+f")
+	var r := i.rendimiento
+	m.comprobar(r.visible, "Ctrl+F abre el panel de rendimiento")
+	await p.get_tree().create_timer(2.0).timeout
+	m.comprobar(r.procesador > 0.0 and r.veredicto != "" and r.find_children("*", "Control", true, false).all(func(c: Control) -> bool: return c.mouse_filter == Control.MOUSE_FILTER_IGNORE),
+			"mide la placa (%.1f ms) y el procesador (%.1f ms): %s" % [r.placa, r.procesador, sim.texto(r.veredicto)])
+	m.comprobar(not r.get_global_rect().intersects(i.panel.get_global_rect()) and not r.get_global_rect().intersects(i.minimapa.get_global_rect()), "y no tapa el minimapa ni el panel")
+	if m.carpeta:
+		await m._guardar("rendimiento")
+	await tecla("ctrl+f")
+	m.comprobar(not r.visible, "y otra vez lo cierra")
+	var casos := [[60.0, 5.0, 4.0, "rinde_de_sobra"], [60.0, 14.0, 4.0, "rinde_justo"], [30.0, 30.0, 8.0, "frena_la_placa"], [30.0, 6.0, 30.0, "frena_el_procesador"],
+			[25.0, 9.0, 8.0, "frena_la_placa"]]      # con pocos cuadros nunca dice que va fluido
+	m.comprobar(casos.all(func(c: Array) -> bool: return RendimientoInterfaz.que_frena(c[0], c[1], c[2], 16.7) == c[3]) and RendimientoInterfaz.que_frena(60.0, 5.0, 4.0, 16.7, true) == "rinde_de_sobra_ya", "dice bien qué lo frena")
+	var libre := RendimientoInterfaz._memoria_libre(OS.get_memory_info())
+	var sale := []
+	OS.execute("free", ["-b"], sale)
+	var dice := int((sale[0] as String).split("\n")[1].split(" ", false)[6])
+	m.comprobar(absf(libre - dice) < 1e9, "y la memoria libre es la que dice el sistema: %.1f GB" % (libre / RendimientoInterfaz.GB))
 
 
 # ---------- las teclas

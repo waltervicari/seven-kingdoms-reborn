@@ -1545,6 +1545,7 @@ static const Intento intentos[] = {
 	ORDEN("proponer", 1, return proponer(TALK_GIVE_TRIBUTE, 500);),
 	ORDEN("proponer", 1, return proponer(TALK_PROPOSE_TRADE_TREATY) || proponer(TALK_PROPOSE_FRIENDLY_TREATY);),
 	ORDEN("proponer", 1, return proponer(TALK_REQUEST_CEASE_WAR) || proponer(TALK_DECLARE_WAR);),
+	ORDEN("producir_sola", 2, Firm *f = uno_mio(FIRM_FACTORY, cualquiera); if( f ) ((FirmFactory *) f)->set_auto_product(!((FirmFactory *) f)->auto_product); return f;),      // el 2D no tiene ese botón. Al final: en otro lugar cambiaría toda la partida
 };
 
 // Una orden cada tres vueltas: la que sigue en la lista, si hay con qué. Las que piden algo que todavía no pasó, en otra pasada

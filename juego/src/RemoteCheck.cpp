@@ -770,7 +770,7 @@ int RemoteMsg::is_allowed()
 		return my_firm(p[0], FIRM_HARBOR) != NULL;
 
 	case MSG_F_FACTORY_CHG_PROD:
-		return my_firm(p[0], FIRM_FACTORY) && is_in(p[1], 1, MAX_PRODUCT);
+		return my_firm(p[0], FIRM_FACTORY) && is_in(p[1], 1, MAX_PRODUCT+2);		// see RemoteMsg::factory_change_product()
 
 	case MSG_F_BASE_INVOKE_GOD:
 		return my_firm(p[0], FIRM_BASE) != NULL;

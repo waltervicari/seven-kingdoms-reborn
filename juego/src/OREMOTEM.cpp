@@ -2274,7 +2274,7 @@ void RemoteMsg::factory_change_product()
 #define DEFAULT_FACTORY_MAX_RAW_STOCK_QTY 500
 
 	err_when( id != MSG_F_FACTORY_CHG_PROD );
-	// packet structure : <firm recno> <product id>
+	// packet structure : <firm recno> <product id>. After the last product: it chooses by itself, or it stops doing so
 	short *shortPtr = (short *)data_buf;
 	if( validate_firm(*shortPtr) )
 	{
@@ -2288,6 +2288,12 @@ void RemoteMsg::factory_change_product()
 #ifdef DEBUG_LONG_LOG
 			long_log->printf("factory %d change product to %d\n", shortPtr[0], shortPtr[1]);
 #endif
+			if( shortPtr[1] > MAX_PRODUCT )
+			{
+				factory->set_auto_product(shortPtr[1] == MAX_PRODUCT+1);
+				return;
+			}
+			factory->auto_product = 0;
 			factory->product_raw_id = shortPtr[1];
 			factory->stock_qty = (float) 0;
 			factory->max_stock_qty = (float) DEFAULT_FACTORY_MAX_STOCK_QTY;

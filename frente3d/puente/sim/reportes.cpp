@@ -819,7 +819,7 @@ static void clasificacion(int elegido)
 
 	if( !game.game_has_ended )
 	{
-		bool una = config.goal_destroy_monster || config.goal_population_flag || config.goal_economic_score_flag || config.goal_total_score_flag;
+		bool una = config.goal_allied_victory || config.goal_destroy_monster || config.goal_population_flag || config.goal_economic_score_flag || config.goal_total_score_flag;
 		tabla({ "<" });
 		fila();
 		if( config.goal_year_limit_flag )
@@ -830,6 +830,11 @@ static void clasificacion(int elegido)
 		{
 			fila();
 			celda(_("Defeat All Other Kingdoms."));
+		}
+		if( config.goal_allied_victory )
+		{
+			fila();
+			celda(_("Only Kingdoms Allied with Each Other Remain."));
 		}
 		if( config.goal_destroy_monster )
 		{

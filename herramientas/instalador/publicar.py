@@ -271,11 +271,22 @@ def preparar(a):
     print(f"OK: {salida}")
 
 
+def falta_el_de_apt(salida):
+    """Quien instaló el .deb busca InRelease en la última versión: si una lo llevó, todas las que siguen también, o le falla «apt update»"""
+    r = subprocess.run(["gh", "release", "view", "--repo", REPO, "--json", "assets", "--jq", ".assets[].name"], capture_output=True, text=True)
+    if r.returncode:
+        morir(f"no pude ver qué lleva la versión publicada: {r.stderr.strip()}")
+    van = {f.name for f in salida.iterdir()}
+    return "InRelease" in r.stdout.split() and not ({"InRelease", "Packages", "Packages.gz"} <= van and any(n.endswith(".deb") for n in van))
+
+
 def subir(a):
     version = version_de_ahora()
     salida = CASA / "para-subir" / version
     if not (salida / "actualizacion.json").exists():
         morir("primero, preparar")
+    if falta_el_de_apt(salida):
+        morir("la versión publicada es también un repositorio de apt, y ésta no: falta deb.py --llave ... --salida " + str(salida))
     dicen = json.loads((RAIZ / "docs/novedades" / f"{version}.json").read_text(encoding="utf-8"))
     notas = "\n\n".join(dicen[i] for i in ("en", "es", "de") if i in dicen)
     # en borrador hasta que esté todo arriba: el juego mira la última publicada, y no tiene que ver una a medias. El aviso, último

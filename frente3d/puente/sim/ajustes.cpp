@@ -18,7 +18,7 @@
 	X(recursos, start_up_raw_site) X(recursos_cerca, start_up_has_mine_nearby) \
 	X(pueblos, start_up_independent_town) X(resistencia, independent_town_resistance) \
 	X(surgen_pueblos, new_independent_town_emerge) X(surgen_reinos, new_nation_emerge) X(sucesos, random_event_frequency) \
-	X(meta_fryhtans, goal_destroy_monster) \
+	X(meta_aliados, goal_allied_victory) X(meta_fryhtans, goal_destroy_monster) \
 	X(meta_poblacion, goal_population_flag) X(cuanta_poblacion, goal_population) \
 	X(meta_economia, goal_economic_score_flag) X(cuanta_economia, goal_economic_score) \
 	X(meta_puntaje, goal_total_score_flag) X(cuanto_puntaje, goal_total_score) \

@@ -1,8 +1,9 @@
 # Elegir con el mouse y mandar con el clic derecho. Qué orden sale de cada clic lo decide la simulación (mandar y que_haria).
 #
-# Clic: elegir lo que hay ahí. Arrastrar: las unidades propias del recuadro. Con Mayúsculas, sumar o sacar. Doble clic en una propia: toda su
-# tropa, que en el 2D es con el clic derecho, y acá ése siempre manda. Clic en el suelo: queda lo que estaba, como en el 2D.
-# Clic derecho: mandar; dos seguidos, marchar sin contestar ataques; con Alt, un punto de paso; con Mayúsculas, detonar un puercoespín propio.
+# Clic: elegir lo que hay ahí. Arrastrar: las unidades propias del recuadro; entre la tropa, las caravanas no. Con Mayúsculas, sumar o sacar.
+# Doble clic en una propia: toda su tropa, que en el 2D es con el clic derecho, y acá ése siempre manda. Clic en el suelo: queda lo que estaba, como en el 2D.
+# Clic derecho: mandar; dos seguidos, marchar sin contestar ataques; con Mayúsculas, un punto de paso, y detonar un puercoespín propio (con Alt, siempre
+# un punto de paso, como en el 2D). Con una caravana, sobre un mercado, una mina o una fábrica: sumarlo a su ruta.
 #
 # GPL-3.0-or-later. Parte de 7k-moderno.
 class_name EleccionInterfaz
@@ -251,13 +252,15 @@ func mirar() -> void:
 	if clase == "u" and ids and suelo != null and not i.obra.activa:
 		var c := casillero_de(sobre, suelo)
 		orden = i.sim.que_haria(recnos(), c.x, c.y, _clase_para_mandar(sobre), i.indice.recno(sobre) if sobre else 0)
-		# una caravana sobre un mercado: el clic no le agrega la parada, sólo la acerca. Que la flecha no prometa otra cosa
+		if sobre and paradas_para(sobre):
+			orden = Simulacion.ORDEN_PARADA
+		# ahí ya para, o no le queda lugar en la ruta: el clic sólo la acerca. Que la flecha no prometa otra cosa
 		if orden == Simulacion.ORDEN_MOVER and sobre and i.indice.clase(sobre) == "e" and i.indice.unidades[i.indice.fila(ids[0]) + Simulacion.UNIDAD_CLASE] == CARAVANA:
 			orden = 0
 		if ids.size() == 1 and sobre == ids[0]:      # sobre sí misma no hay nada que mandar: un barco no se embarca en él
 			orden = 0
-		if Input.is_key_pressed(KEY_SHIFT) and _se_detona(sobre):
-			orden = Simulacion.ORDEN_ATACAR_UNIDAD
+		if Input.is_key_pressed(KEY_SHIFT) and i.indice.esta(ids[0]) and i.indice.es_propio(ids[0]):
+			orden = Simulacion.ORDEN_ATACAR_UNIDAD if _se_detona(sobre) else Simulacion.ORDEN_PUNTO_DE_PASO
 
 
 # Con Mayúsculas, el clic derecho también ataca a uno propio, si es de los que se detonan: cuáles son, lo sabe la simulación
@@ -367,6 +370,7 @@ func _elegir_recuadro(sumar: bool) -> void:
 		var id := i.indice.id_de("u", r)
 		if id in i.entidades.lugares and recuadro.has_point(i.camara.unproject_position(i.entidades.cuerpo_de(id) + Vector3.UP * 0.35)):
 			suyas.append(id)
+	suyas = _sin_caravanas(suyas)
 	if suyas.is_empty():
 		return
 	if sumar and clase == "u" and i.indice.es_propio(ids[0]):
@@ -375,6 +379,34 @@ func _elegir_recuadro(sumar: bool) -> void:
 				suyas.append(id)
 	_poner("u", suyas)
 	i.p.sonido.elegida()
+
+
+# A quien junta la tropa los camellos que pasan por el medio le estorban: sólo se eligen si en el recuadro no hay otra cosa
+func _sin_caravanas(cuales: Array[int]) -> Array[int]:
+	var tropa := cuales.filter(func(id: int) -> bool: return not _es_caravana(id))
+	return tropa if tropa else cuales
+
+
+func _es_caravana(id: int) -> bool:
+	return i.indice.esta(id) and i.indice.unidades[i.indice.fila(id) + Simulacion.UNIDAD_CLASE] == CARAVANA      # adentro de un mercado sigue elegida, y no está
+
+
+## Si lo elegido son caravanas y ese edificio sirve para su ruta: [[recno, en cuál de sus paradas queda], ...], de las que todavía no paran ahí y tienen lugar.
+func paradas_para(id: int) -> Array:
+	var van := []
+	if clase != "u" or i.indice.clase(id) != "e" or not ids.all(_es_caravana) or not i.indice.es_propio(ids[0]):
+		return van
+	var edificio := i.indice.recno(id)
+	for recno in recnos():
+		var hay := i.rutas.edificios(recno)
+		if edificio in hay:
+			continue
+		for cual in range(1, RutasInterfaz.PARADAS + 1):
+			if cual > hay.size() or hay[cual - 1] == 0:
+				if i.sim.puedo(Simulacion.ORDEN_PARADA, PackedInt32Array(), PackedInt32Array([recno, cual, edificio])) == 0:
+					van.append([recno, cual])
+				break
+	return van
 
 
 func _mandar(donde: Vector2, doble: bool, alt: bool, mayus: bool) -> void:
@@ -393,10 +425,17 @@ func mandar_a(c: Vector2i, id := 0, doble := false, alt := false, mayus := false
 	var u := recnos()
 	var sera := i.sim.que_haria(u, c.x, c.y, _clase_para_mandar(id), i.indice.recno(id) if id else 0)
 	var motivo := 0
-	if alt:
+	var de_paso := alt or mayus and not _se_detona(id)
+	var ruta := paradas_para(id) if id and not de_paso else []
+	if ruta:
+		_comerciar(ruta, c, id)
+		return
+	if de_paso:
+		if doble:                  # el segundo clic en el mismo lugar lo borraría
+			return
 		motivo = i.sim.punto_de_paso(u, c.x, c.y)
 		sera = Simulacion.ORDEN_MOVER
-	elif mayus and _se_detona(id):
+	elif mayus:
 		sera = Simulacion.ORDEN_ATACAR_UNIDAD
 		motivo = i.sim.atacar_unidad(u, i.indice.recno(id))
 	elif doble and sera == Simulacion.ORDEN_MOVER:
@@ -409,10 +448,23 @@ func mandar_a(c: Vector2i, id := 0, doble := false, alt := false, mayus := false
 	i.anotar_orden()
 	i.p.sonido.orden(Simulacion.ORDEN_MANDAR)
 	i.marcas.golpe(Vector2(c) + Vector2(0.5, 0.5), TemaInterfaz.ROJO if es_ataque(sera) else TemaInterfaz.ORO if sera != Simulacion.ORDEN_MOVER else TemaInterfaz.VERDE, id)
-	if sera == Simulacion.ORDEN_MOVER and id and not alt:
+	if sera == Simulacion.ORDEN_MOVER and id and not de_paso:
 		_por_que_no_entra(u, id)
 		if i.indice.clase(id) == "e":
 			i.rutas.como_se_agrega(u, i.indice.recno(id))
+
+
+func _comerciar(ruta: Array, c: Vector2i, id: int) -> void:
+	for va: Array in ruta:
+		var motivo := i.sim.parada(va[0], va[1], i.indice.recno(id))
+		if motivo:
+			i.avisar_motivo(motivo)
+			return
+	i.anotar_orden()
+	i.p.sonido.orden(Simulacion.ORDEN_MANDAR)
+	i.marcas.golpe(Vector2(c) + Vector2(0.5, 0.5), TemaInterfaz.ORO, id)
+	i.avisar("%s: %s" % [i.sim.texto("parada%d" % ruta[0][1]), i.nombre_de(id)])
+	i.panel.ensuciar()
 
 
 # Un espía que no entra sólo se arrima, como en el 2D: que se sepa por qué

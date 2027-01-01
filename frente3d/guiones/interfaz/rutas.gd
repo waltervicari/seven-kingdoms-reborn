@@ -26,7 +26,7 @@ func revisar() -> void:
 		var id := u[f + Simulacion.UNIDAD_ID]
 		var recno := u[f + Simulacion.UNIDAD_RECNO]
 		var antes: Array = _rutas.get(id, [])
-		_rutas[id] = Array(_edificios(recno)).filter(func(e: int) -> bool: return e > 0)
+		_rutas[id] = Array(edificios(recno)).filter(func(e: int) -> bool: return e > 0)
 		if antes.size() > 1 and _rutas[id].size() < 2 and antes.any(func(e: int) -> bool: return not e in _rutas[id] and not _puede_parar(recno, 1, e)):
 			var e := i.sim.estado()
 			avisos.append({"id": id, "tipo": u[f + Simulacion.UNIDAD_TIPO], "numero": u[f + Simulacion.UNIDAD_NOMBRE], "cuadro": e.cuadro, "empezo": e.cuadro - e.cuadro_dia, "dia": e.anio * 372 + e.mes * 31 + e.dia})
@@ -39,16 +39,18 @@ func dice(aviso: Dictionary) -> String:
 	return i.sim.texto("sin_ruta").replace("%s", "%s %d" % [i.sim.nombre("t", aviso.tipo), aviso.numero])
 
 
-## El clic derecho de una caravana sobre un mercado sólo la acerca, como en el 2D: si ahí puede parar, cómo se le agrega.
+## La ruta ya tiene sus tres paradas y el clic derecho sobre un mercado sólo la acercó: si ahí puede parar, cómo se cambia una. Un barco todavía las agrega sólo con el panel.
 func como_se_agrega(unidades: PackedInt32Array, edificio: int) -> void:
-	if unidades.size() != 1 or edificio in _edificios(unidades[0]):
+	if unidades.size() != 1 or edificio in edificios(unidades[0]):
 		return
+	var hay := edificios(unidades[0])
+	var llena := hay.size() == PARADAS and not 0 in hay
 	if range(1, PARADAS + 1).any(func(cual: int) -> bool: return _puede_parar(unidades[0], cual, edificio)):
-		i.avisar(i.sim.texto("como_parada").replace("%s", i.sim.texto("fijar_parada")))
+		i.avisar(i.sim.texto("ruta_llena" if llena else "como_parada").replace("%s", i.sim.texto("fijar_parada")))
 
 
-# 0, donde el edificio que era ya no está
-func _edificios(recno: int) -> PackedInt32Array:
+## Dónde para. 0, donde el edificio que era ya no está.
+func edificios(recno: int) -> PackedInt32Array:
 	var l := i.sim.paradas(recno)
 	var r := PackedInt32Array()
 	for k in range(0, l.size(), Simulacion.PARADA_CAMPOS):

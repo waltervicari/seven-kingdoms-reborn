@@ -42,6 +42,8 @@ func _initialize() -> void:
 				_se_entregan()
 				sim.terminar()
 				continue
+			if partida == "TODAS":
+				_fabrica_sola(a, config)
 			_mirar(partida)
 			_elegir_que_investigar(partida)
 			_sacar_a_todos()
@@ -61,6 +63,124 @@ func _initialize() -> void:
 		print("  NO: ", m)
 	print("PORQUE ", "bien" if mal.is_empty() else "mal")
 	quit(0 if mal.is_empty() else 1)
+
+
+# Con la producción automática, una fábrica que hace lo que nadie le trae pasa sola a lo que sí le llega. Sin ella se queda como está. La partida, después, desde el principio
+func _fabrica_sola(partida: String, config: String) -> void:
+	var produce := func(recno: int) -> int:
+		for d: PackedInt32Array in _filas(sim.datos("e", recno), Simulacion.DATO_CAMPOS):
+			if d[Simulacion.DATO_CUAL] == Simulacion.ROTULO_PRODUCE:
+				return d[Simulacion.DATO_DE]
+		return 0
+	var sola := func(recno: int) -> int:
+		for a: PackedInt32Array in _filas(sim.acciones("e", PackedInt32Array([recno])), Simulacion.ACCION_CAMPOS):
+			if a[Simulacion.ACCION_ORDEN] == Simulacion.ORDEN_PRODUCIR_SOLA:
+				return a[Simulacion.ACCION_VALOR]
+		return -1
+	var cambiaron := {false: 0, true: 0}
+	var fabricas := []
+	for con: bool in [false, true]:
+		sim.terminar()
+		sim.iniciar({"partida": partida, "config": config, "idioma": "en"})
+		sim.foto()
+		fabricas = _filas(sim.edificios(), Simulacion.EDIFICIO_CAMPOS).filter(func(e: PackedInt32Array) -> bool: return e[Simulacion.EDIFICIO_PROPIO] and e[Simulacion.EDIFICIO_TIPO] == FABRICA).map(
+				func(e: PackedInt32Array) -> int: return e[Simulacion.EDIFICIO_RECNO])
+		var antes := {}
+		for f: int in fabricas:
+			antes[f] = produce.call(f)
+			sim.producir(f, antes[f] % 3 + 1)      # elegir un producto tira lo que había y apaga la automática
+		sim.paso(DIA)
+		if con:
+			for f: int in fabricas:
+				if sim.producir_sola(f, 1) != 0:
+					mal["no se pudo prender la producción automática"] = true
+		sim.paso(DIA)
+		for f: int in fabricas:
+			if sola.call(f) != int(con):
+				mal["la producción automática de %d quedó en %d" % [f, sola.call(f)]] = true
+		sim.paso(DIA * 40)
+		for f: int in fabricas:
+			cambiaron[con] += int(produce.call(f) != antes[f] % 3 + 1)
+		if con and fabricas:
+			sim.producir(fabricas[0], produce.call(fabricas[0]) % 3 + 1)
+			sim.paso(DIA)
+			if sola.call(fabricas[0]) != 0:
+				mal["elegir un producto no apagó la producción automática"] = true
+	print("  automática: de %d fábricas, cambiaron solas %d, y sin ella %d" % [fabricas.size(), cambiaron[true], cambiaron[false]])
+	if cambiaron[false] or not cambiaron[true]:
+		mal["la producción automática no cambió ninguna, o cambió sin estar prendida"] = true
+	_con_una_caravana(partida, config, produce, sola)
+	sim.terminar()
+	sim.iniciar({"partida": partida, "config": config, "idioma": "en"})
+
+
+# Lo mismo cuando la materia prima la trae una caravana, a una fábrica sin ninguna mina ni mercado enlazados; y lo elegido queda en la partida guardada
+func _con_una_caravana(partida: String, config: String, produce: Callable, sola: Callable) -> void:
+	var quedo := {}
+	var hizo := func(f: int) -> int:       # en el último mes. Parada un mes entero, el juego original ya la cambia a lo que le traen
+		for d: PackedInt32Array in _filas(sim.datos("e", f), Simulacion.DATO_CAMPOS):
+			if d[Simulacion.DATO_CUAL] == Simulacion.ROTULO_PRODUCCION:
+				return d[Simulacion.DATO_VALOR]
+		return 0
+	for con: bool in [false, true]:
+		sim.terminar()
+		sim.iniciar({"partida": partida, "config": config, "idioma": "en"})
+		sim.foto()
+		var mios := _filas(sim.edificios(), Simulacion.EDIFICIO_CAMPOS).filter(func(e: PackedInt32Array) -> bool: return e[Simulacion.EDIFICIO_PROPIO])
+		var de := func(tipo: int) -> Array: return mios.filter(func(e: PackedInt32Array) -> bool: return e[Simulacion.EDIFICIO_TIPO] == tipo).map(func(e: PackedInt32Array) -> int: return e[Simulacion.EDIFICIO_RECNO])
+		for u: PackedInt32Array in _filas(sim.unidades(), Simulacion.UNIDAD_CAMPOS):
+			if quedo.has(con) or not u[Simulacion.UNIDAD_PROPIA] or u[Simulacion.UNIDAD_CLASE] != 67:
+				continue
+			var recno := u[Simulacion.UNIDAD_RECNO]
+			for origen: int in de.call(MERCADO) + de.call(6):
+				for f: int in de.call(FABRICA).filter(func(f: int) -> bool: return hizo.call(f) > 20):
+					if quedo.has(con) or sim.puedo(Simulacion.ORDEN_PARADA, PackedInt32Array(), PackedInt32Array([recno, 1, origen])) or sim.puedo(Simulacion.ORDEN_PARADA, PackedInt32Array(), PackedInt32Array([recno, 2, f])):
+						continue
+					for k in [3, 2, 1]:
+						sim.quitar_parada(recno, k)
+					sim.paso(2)
+					sim.parada(recno, 1, origen)
+					sim.paso(2)
+					var trae := 0          # la materia prima que hay para cargar
+					var paradas := sim.paradas(recno)
+					for k in [1, 2, 3]:
+						if paradas.size() and paradas[Simulacion.PARADA_HAY] & 1 << k:
+							trae = k
+					if trae == 0:
+						continue
+					sim.parada(recno, 2, f)
+					sim.paso(2)
+					sim.cargar_en_parada(recno, 1, trae)
+					var lleva := func() -> bool: return _filas(sim.datos("u", recno), Simulacion.DATO_CAMPOS).any(func(d: PackedInt32Array) -> bool: return d[Simulacion.DATO_CUAL] == Simulacion.ROTULO_CARGA and d[Simulacion.DATO_DE] == trae and d[Simulacion.DATO_VALOR] > 0)
+					for k in 200:          # hasta que sale cargada: mientras tanto la fábrica sigue con lo suyo
+						if lleva.call():
+							break
+						sim.paso(DIA)
+					for l: PackedInt32Array in _filas(sim.enlaces("e", f), Simulacion.ENLACE_CAMPOS):
+						if l[Simulacion.ENLACE_CLASE] == "e".unicode_at(0):
+							sim.enlazar_edificios(f, l[Simulacion.ENLACE_RECNO], 0)
+					sim.producir(f, trae % 3 + 1)
+					sim.paso(2)
+					if con:
+						sim.producir_sola(f, 1)
+					sim.paso(2)
+					var dias := 0
+					while dias < 200 and produce.call(f) != trae:
+						sim.paso(DIA)
+						dias += 1
+					quedo[con] = dias
+					if con:
+						var guardada := config + "/SOLA.SAV"
+						if not sim.guardar(guardada, Vector2i(50, 50), true):
+							mal["no se guardó la partida con la fábrica automática"] = true
+						sim.terminar()
+						sim.iniciar({"partida": guardada, "config": config, "idioma": "en"})
+						sim.foto()
+						if sola.call(f) != 1 or produce.call(f) != trae:
+							mal["al cargar, la fábrica automática quedó en %d, y produce %d" % [sola.call(f), produce.call(f)]] = true
+	print("  automática, con una caravana: toma lo que le trae a los %s días, y sin ella a los %s" % [quedo.get(true), quedo.get(false)])
+	if not quedo.has(true) or not quedo.has(false) or quedo[true] >= 200 or quedo[true] >= quedo[false]:
+		mal["la fábrica automática no tomó en el acto lo que le trajo la caravana"] = true
 
 
 func _filas(datos: PackedInt32Array, largo: int) -> Array:

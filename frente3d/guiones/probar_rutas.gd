@@ -21,6 +21,11 @@ func _init(probador: Node) -> void:
 func correr(mitad := "") -> void:
 	await m.con_tamano()
 	await m._pausa(true)
+	if mitad == "3":                # en una partida para ellas solas: pasa un buen rato
+		await _sin_los_camellos()
+		await _sale_la_guarnicion()
+		await _postas()
+		return
 	var clases := {}               # una de cada clase que se pueda mandar
 	for u: PackedInt32Array in m.filas(p.sim.unidades(), Simulacion.UNIDAD_CAMPOS):
 		if u[Simulacion.UNIDAD_PROPIA] and i.entidades.lugares.has(u[0]):
@@ -137,23 +142,95 @@ func _de_paso(id: int) -> void:
 	i.camara.mirar(_donde(id).x, _donde(id).y, 30.0)
 	await m._cuadros(40)
 	var c := _donde(id) + Vector2.ONE * Mapa3D.MITAD
-	for va: Vector2 in [Vector2(5, 3), Vector2(8, -2), Vector2(2, -4)]:
+	for va: Array in [[Vector2(5, 3), 1], [Vector2(8, -2), 2], [Vector2(2, -4), 0]]:      # los dos primeros con Mayúsculas; con Alt, como en el 2D, también
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_RIGHT
-		e.alt_pressed = true
+		e.shift_pressed = va[1] > 0
+		e.alt_pressed = va[1] == 0
 		for apretado: bool in [true, false]:
 			e = e.duplicate()
 			e.pressed = apretado
-			m._evento(e, m.en_pantalla(c + va))
+			m._evento(e, m.en_pantalla(c + va[0]))
 			await m._cuadros(3)
 	await m._cuadros(6)
-	m.comprobar(i.marcas._rutas.has(id) and i.marcas._rutas[id].pasos.size() >= 2 and not _dibujado(true).is_empty(), "con Alt, los puntos de paso se ven unidos: %d" % (i.marcas._rutas[id].pasos.size() if i.marcas._rutas.has(id) else 0))
+	m.comprobar(i.marcas._rutas.has(id) and i.marcas._rutas[id].pasos.size() >= 2 and not _dibujado(true).is_empty(), "con Mayúsculas, los puntos de paso se ven unidos: %d" % (i.marcas._rutas[id].pasos.size() if i.marcas._rutas.has(id) else 0))
 	if m.carpeta:
 		await m._guardar("rutas-de-paso")
 
 
-# Con más de GRUPO elegidas, los caminos repetidos los dibuja una sola; pero nadie puede quedar sin camino, ni se puede perder un destino
-func _de_a_muchos() -> void:
+# Ya va a un lado, y con Mayúsculas se le agregan dos postas: pasa por las tres, en orden, y se queda en la última. Después, lo mismo de a varios
+func _postas() -> void:
+	var gente: Array[int] = []
+	for u: PackedInt32Array in m.filas(p.sim.unidades(), Simulacion.UNIDAD_CAMPOS):
+		if u[Simulacion.UNIDAD_PROPIA] and u[Simulacion.UNIDAD_CLASE] == 72 and i.entidades.lugares.has(u[0]):
+			gente.append(u[0])
+	var medio := _donde(gente[0])
+	gente.sort_custom(func(a: int, b: int) -> bool: return _donde(a).distance_squared_to(medio) < _donde(b).distance_squared_to(medio))
+	if not m.comprobar(gente.size() >= 9, "hay gente para las postas: %d" % gente.size()):
+		return
+	var postas := {}                   # de cada uno. Salen todos a la vez: en esta partida después llega una batalla
+	var grupos := [gente.slice(8, 9), gente.slice(0, 8)]
+	for van: Array[int] in grupos:
+		await m._pausa(true)
+		i.eleccion.elegir("u", van)
+		var c := Vector2i(_donde(van[0]) + Vector2.ONE * Mapa3D.MITAD)
+		var hacia := Vector2i(1 if c.x < 100 else -1, 1 if c.y < 100 else -1)
+		var suyas: Array[Vector2i] = []
+		for va: Vector2i in [Vector2i(8, 0), Vector2i(8, 7), Vector2i(1, 7)]:
+			suyas.append(c + va * hacia)
+		for id in van:
+			postas[id] = suyas
+		i.eleccion.mandar_a(suyas[0])
+		await m._pausa(false)
+		await m.esperar(func() -> bool: return i.entidades.lugares.has(van[0]) and _donde(van[0]).distance_to(Vector2(c) - Vector2.ONE * Mapa3D.MITAD) > 2.0, 300, "salen")
+		await m._pausa(true)
+		i.eleccion.mandar_a(suyas[1], 0, false, false, true)
+		i.eleccion.mandar_a(suyas[2], 0, false, false, true)
+		await m._cuadros(6)
+		m.comprobar(i.marcas._rutas.has(van[0]) and i.marcas._rutas[van[0]].pasos.size() == 3, "a %d en camino: el destino que tenían y las dos postas: %s" % [van.size(), str(i.marcas._rutas.get(van[0], {}).get("pasos"))])
+		if m.carpeta:
+			i.camara.mirar(suyas[1].x - Mapa3D.MITAD - 5.0 * hacia.x, suyas[1].y - Mapa3D.MITAD - 5.0 * hacia.y, 40.0)
+			await m._cuadros(40)
+			await m._guardar("postas-de-%d" % van.size())
+	await m._pausa(false)
+	var toca := {}                     # por cuál va cada uno
+	var llegan := func() -> bool:
+		for id: int in postas:
+			if i.entidades.lugares.has(id) and toca.get(id, 0) < 3 and _donde(id).distance_to(Vector2(postas[id][toca.get(id, 0)]) - Vector2.ONE * Mapa3D.MITAD) < 3.5:
+				toca[id] = toca.get(id, 0) + 1
+		return postas.keys().all(func(id: int) -> bool: return toca.get(id, 0) == 3 or not i.entidades.lugares.has(id))
+	var bien: bool = await m.esperar(llegan, 2500, "los que siguen vivos pasan por sus postas en orden, y llegan a la última")      # los atacan: con --fijo mueren cuatro
+	m.comprobar(bien and toca.values().count(3) >= 4, "por cuál iba cada uno: %s" % str(toca))
+
+
+# El recuadro no se lleva las caravanas que están entre la tropa; si no hay otra cosa, sí
+func _sin_los_camellos() -> void:
+	await m._pausa(true)
+	var suyas := {true: [], false: []}
+	for u: PackedInt32Array in m.filas(p.sim.unidades(), Simulacion.UNIDAD_CAMPOS):
+		if u[Simulacion.UNIDAD_PROPIA] and i.entidades.lugares.has(u[0]):
+			suyas[u[Simulacion.UNIDAD_CLASE] == 67].append(u[0])
+	var par := [0, 0, INF]
+	for a: int in suyas[true]:
+		for b: int in suyas[false]:
+			if _donde(a).distance_to(_donde(b)) < par[2]:
+				par = [a, b, _donde(a).distance_to(_donde(b))]
+	if not m.comprobar(par[0] and par[2] < 40.0, "hay una caravana cerca de alguien"):
+		return
+	var medio := (_donde(par[0]) + _donde(par[1])) / 2.0
+	i.camara.mirar(medio.x, medio.y, maxf(par[2] * 2.5, 24.0))
+	await m._cuadros(40)
+	var caja := Rect2(m.de_unidad(par[0]), Vector2.ZERO).expand(m.de_unidad(par[1])).grow(25)
+	await m.arrastrar(caja.position, caja.end)
+	m.comprobar(par[1] in i.eleccion.ids and not i.eleccion.ids.any(func(id: int) -> bool: return id in suyas[true]), "el recuadro elige a la tropa y deja la caravana: %d" % i.eleccion.ids.size())
+	caja = Rect2(m.de_unidad(par[0]), Vector2.ZERO).grow(12)
+	if not suyas[false].any(func(id: int) -> bool: return caja.grow(20).has_point(m.de_unidad(id))):
+		await m.arrastrar(caja.position, caja.end)
+		m.comprobar(par[0] in i.eleccion.ids, "y si sólo encierra a la caravana, la elige")
+	i.eleccion.elegir("", [])
+
+
+func _sale_la_guarnicion() -> void:
 	for e: PackedInt32Array in m.filas(p.sim.edificios(), Simulacion.EDIFICIO_CAMPOS):      # la guarnición, afuera
 		if e[Simulacion.EDIFICIO_PROPIO] == 1 and e[Simulacion.EDIFICIO_TIPO] == m.FUERTE:
 			i.eleccion.elegir("e", [e[Simulacion.EDIFICIO_ID]])
@@ -162,6 +239,11 @@ func _de_a_muchos() -> void:
 	await m._pausa(false)
 	await m.esperar(func() -> bool: return i.entidades.lugares.keys().filter(func(id: int) -> bool: return i.indice.clase(id) == "u" and i.indice.es_propio(id)).size() >= 16, 200, "sale la guarnición")
 	await m._pausa(true)
+
+
+# Con más de GRUPO elegidas, los caminos repetidos los dibuja una sola; pero nadie puede quedar sin camino, ni se puede perder un destino
+func _de_a_muchos() -> void:
+	await _sale_la_guarnicion()
 	var gente := []
 	var otra := 0                   # la más cercana que no es gente ni caravana, que no se manda con un clic
 	for u: PackedInt32Array in m.filas(p.sim.unidades(), Simulacion.UNIDAD_CAMPOS):
@@ -377,7 +459,7 @@ func _el_menu() -> void:
 # Con el mapa sin explorar: a un lugar que no se conoce el camino no se muestra, que delataría orillas y cerros; va una recta desde lo último conocido
 func _sin_explorar() -> void:
 	var ajustes := {"dificultad": 3, "reinos": 3, "terreno": 1, "tierra": 2, "explorado": 0, "niebla": 1, "tesoro": 3, "tesoro_rivales": 3, "agresividad": 2, "fryhtans": 1, "reinos_al_azar": 0,
-			"recursos": 5, "recursos_cerca": 1, "pueblos": 30, "resistencia": 2, "surgen_pueblos": 1, "surgen_reinos": 1, "sucesos": 1, "meta_fryhtans": 0, "meta_poblacion": 0, "cuanta_poblacion": 100,
+			"recursos": 5, "recursos_cerca": 1, "pueblos": 30, "resistencia": 2, "surgen_pueblos": 1, "surgen_reinos": 1, "sucesos": 1, "meta_aliados": 0, "meta_fryhtans": 0, "meta_poblacion": 0, "cuanta_poblacion": 100,
 			"meta_economia": 0, "cuanta_economia": 300, "meta_puntaje": 0, "cuanto_puntaje": 600, "meta_plazo": 0, "cuantos_anios": 20}
 	m.comprobar(p.empezar({"modo": "nueva", "semilla": 42, "ajustes": ajustes}, 0), "empieza otra partida, con el mapa sin explorar")
 	await m._cuadros(20)

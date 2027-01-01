@@ -367,7 +367,7 @@ void Config::write_record(ConfigGF *r)
 	WriteInt8(monster_type);
 	WriteInt8(start_up_has_mine_nearby);
 	WriteInt8(random_start_up);
-	WriteInt8(goal_destroy_monster);
+	r->goal_destroy_monster = (goal_destroy_monster ? 1 : 0) | (goal_allied_victory ? 2 : 0);		// both in the same place, so the record doesn't change
 	WriteInt8(goal_population_flag);
 	WriteInt8(goal_economic_score_flag);
 	WriteInt8(goal_total_score_flag);
@@ -451,6 +451,8 @@ void Config::read_record(ConfigGF *r)
 	ReadInt8(start_up_has_mine_nearby);
 	ReadInt8(random_start_up);
 	ReadInt8(goal_destroy_monster);
+	goal_allied_victory = (goal_destroy_monster & 2) != 0;
+	goal_destroy_monster &= 1;
 	ReadInt8(goal_population_flag);
 	ReadInt8(goal_economic_score_flag);
 	ReadInt8(goal_total_score_flag);
@@ -2576,7 +2578,7 @@ void FirmCamp::read_derived_record(FirmCampGF *r)
 
 void FirmFactory::write_derived_record(FirmFactoryGF *r)
 {
-	WriteInt32(product_raw_id);
+	r->product_raw_id = product_raw_id | (auto_product ? 0x100 : 0);		// both in the same place, so the record doesn't change
 	WriteFloat(stock_qty);
 	WriteFloat(max_stock_qty);
 	WriteFloat(raw_stock_qty);
@@ -2590,6 +2592,8 @@ void FirmFactory::write_derived_record(FirmFactoryGF *r)
 void FirmFactory::read_derived_record(FirmFactoryGF *r)
 {
 	ReadInt32(product_raw_id);
+	auto_product = (product_raw_id & 0x100) != 0;
+	product_raw_id &= 0xFF;
 	ReadFloat(stock_qty);
 	ReadFloat(max_stock_qty);
 	ReadFloat(raw_stock_qty);

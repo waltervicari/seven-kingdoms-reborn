@@ -374,6 +374,7 @@ public:
 	//---------- functions -------------//
 
 	int			goal_destroy_nation_achieved();
+	int			goal_allied_victory_achieved();
 	int			goal_destroy_monster_achieved();
 	int			goal_population_achieved();
 	int			goal_economic_score_achieved();

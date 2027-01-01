@@ -52,6 +52,8 @@ public:
 	short		next_output_link_id;
 	short		next_output_firm_recno;
 
+	char		auto_product;			// switch by itself to the raw materials that arrive
+
 	int		is_operating()		{ return productivity > 0 && production_30days() > 0; }
 
 	int	   ai_has_excess_worker();
@@ -70,6 +72,7 @@ public:
 	void		next_month();
 
 	void		set_product(int rawId)	{ product_raw_id = rawId; };
+	void		set_auto_product(int isOn);
 
 	virtual	FirmFactory* cast_to_FirmFactory() { return this; };
 
@@ -89,6 +92,7 @@ private:
 	void		change_production();
 	void 		set_production(int newProductId);
 	void 		set_next_output_firm();
+	void		think_auto_product();
 	void 		production();
 	void		input_raw();
 	void 		manufacture(float maxMftQty);

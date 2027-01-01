@@ -58,6 +58,7 @@ var internet: Internet          # la conexión, si es por Internet
 var _se_apura := false
 var fijo := 0.0
 var alfa := 1.0                    # entre la foto anterior y la última
+var tardo_us := 0                   # lo que llevan todos los pasos de la simulación, en microsegundos: para el panel de rendimiento
 var pasos := 0
 var con_final := false             # en una prueba, mostrar también las preguntas del final
 var pasos_por_cuadro := 0          # a toda velocidad, siempre los mismos, y no los que entren: para una prueba que se repita igual
@@ -792,7 +793,9 @@ func avanzar(d: float) -> float:
 func _paso(con_foto := true) -> void:
 	if not sigue:
 		return
+	var empieza := Time.get_ticks_usec()
 	sigue = sim.paso()
+	tardo_us += Time.get_ticks_usec() - empieza
 	if sim.espera():
 		return
 	pasos += 1

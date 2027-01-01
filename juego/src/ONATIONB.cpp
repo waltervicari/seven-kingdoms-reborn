@@ -1950,6 +1950,7 @@ float NationBase::total_year_trade(int nationRecno)
 void NationBase::check_win()
 {
 	int hasWon = goal_destroy_nation_achieved() ||
+					 goal_allied_victory_achieved() ||
 					 goal_destroy_monster_achieved() ||
 					 goal_population_achieved() ||
                 goal_economic_score_achieved() || 
@@ -2261,6 +2262,32 @@ int NationBase::goal_destroy_nation_achieved()
 	return nation_array.nation_count==1;
 }
 //------- End of function NationBase::goal_destroy_nation_achieved --------//
+
+
+//------- Begin of function NationBase::goal_allied_victory_achieved --------//
+//
+// Whether there are only kingdoms allied with each other left: all of them win.
+//
+int NationBase::goal_allied_victory_achieved()
+{
+	if( !config.goal_allied_victory || nation_array.nation_count < 2 )
+		return 0;
+
+	for( int i=nation_array.size() ; i>0 ; i-- )
+	{
+		if( nation_array.is_deleted(i) )
+			continue;
+
+		for( int j=i-1 ; j>0 ; j-- )
+		{
+			if( !nation_array.is_deleted(j) && nation_array[i]->get_relation_status(j) != NATION_ALLIANCE )
+				return 0;
+		}
+	}
+
+	return 1;
+}
+//------- End of function NationBase::goal_allied_victory_achieved --------//
 
 
 //------- Begin of function NationBase::goal_destroy_monster_achieved --------//

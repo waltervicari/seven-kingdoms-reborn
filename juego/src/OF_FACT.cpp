@@ -59,6 +59,8 @@ FirmFactory::FirmFactory()
 
    next_output_link_id	  = 0;
 	next_output_firm_recno = 0;
+
+	auto_product = 0;
 }
 //----------- End of function FirmFactory::FirmFactory -----------//
 
@@ -208,6 +210,7 @@ void FirmFactory::next_day()
 
 	if( info.game_date%PROCESS_GOODS_INTERVAL == firm_recno%PROCESS_GOODS_INTERVAL )
 	{
+		think_auto_product();
 		input_raw();
 		production();
 		set_next_output_firm();						// set next output firm
@@ -254,6 +257,7 @@ void FirmFactory::change_production()
 void FirmFactory::set_production(int newProductId)
 {
 	product_raw_id = newProductId;
+	auto_product   = 0;
 
 	stock_qty 	   = (float) 0;
 	max_stock_qty  = (float) DEFAULT_FACTORY_MAX_STOCK_QTY;
@@ -261,6 +265,100 @@ void FirmFactory::set_production(int newProductId)
 	max_raw_stock_qty = (float) DEFAULT_FACTORY_MAX_RAW_STOCK_QTY;
 }
 //--------- End of function FirmFactory::set_production --------//
+
+
+//------ Begin of function FirmFactory::set_auto_product -------//
+//
+// Whether the factory chooses by itself what to manufacture.
+//
+void FirmFactory::set_auto_product(int isOn)
+{
+	auto_product = isOn != 0;
+}
+//--------- End of function FirmFactory::set_auto_product --------//
+
+
+//------ Begin of function FirmFactory::think_auto_product -------//
+//
+// If the player has set it to choose by itself, switch to the raw materials that
+// the linked mines and markets have most of. It waits until there is nothing left
+// to manufacture nor to sell, so no goods are lost.
+//
+void FirmFactory::think_auto_product()
+{
+	#define MIN_AUTO_PRODUCT_STOCK_QTY	20
+
+	if( !auto_product || raw_stock_qty > 0 || stock_qty >= 1 || nation_array[nation_recno]->is_ai() )
+		return;
+
+	int	i, j, k, rawId, rating;
+	int	bestRawId=0, bestRating=0;
+
+	for( i=0 ; i<linked_firm_count ; i++ )
+	{
+		if( linked_firm_enable_array[i] != LINK_EE )
+			continue;
+
+		Firm* firmPtr = firm_array[linked_firm_array[i]];
+
+		if( firmPtr->firm_id != FIRM_MINE && firmPtr->firm_id != FIRM_MARKET )
+			continue;
+
+		if( firmPtr->nation_recno != nation_recno && nation_array[nation_recno]->cash <= 0 )		// it has to be paid
+			continue;
+
+		for( j=0 ; j<(firmPtr->firm_id==FIRM_MINE ? 1 : MAX_MARKET_GOODS) ; j++ )
+		{
+			float stockQty;
+
+			if( firmPtr->firm_id == FIRM_MINE )
+			{
+				rawId 	= ((FirmMine*)firmPtr)->raw_id;
+				stockQty = ((FirmMine*)firmPtr)->stock_qty;
+			}
+			else
+			{
+				rawId 	= ((FirmMarket*)firmPtr)->market_goods_array[j].raw_id;
+				stockQty = ((FirmMarket*)firmPtr)->market_goods_array[j].stock_qty;
+			}
+
+			if( !rawId || stockQty < MIN_AUTO_PRODUCT_STOCK_QTY )
+				continue;
+
+			rating = 2 * (int) stockQty + (rawId==product_raw_id);		// if there is as much of both, don't change
+
+			//--- the raw materials that no other factory linked to it is using come first ---//
+
+			for( k=firmPtr->linked_firm_count-1 ; k>=0 ; k-- )
+			{
+				Firm* otherFirm = firm_array[firmPtr->linked_firm_array[k]];
+
+				if( otherFirm->firm_id == FIRM_FACTORY && otherFirm->firm_recno != firm_recno &&
+					 firmPtr->linked_firm_enable_array[k] == LINK_EE &&
+					 ((FirmFactory*)otherFirm)->product_raw_id == rawId )
+				{
+					break;
+				}
+			}
+
+			if( k<0 )
+				rating += 10000;
+
+			if( rating > bestRating )
+			{
+				bestRating = rating;
+				bestRawId  = rawId;
+			}
+		}
+	}
+
+	if( bestRawId && bestRawId != product_raw_id )
+	{
+		product_raw_id = bestRawId;
+		stock_qty      = (float) 0;
+	}
+}
+//--------- End of function FirmFactory::think_auto_product --------//
 
 
 //--------- Begin of function FirmFactory::production ---------//

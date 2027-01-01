@@ -1000,6 +1000,7 @@ static bool hasta_empezar(const SimApi *sim, const SimOpciones &o)
 					sim->red_ajustes(&a);
 					a.reinos = numero("reinos", 4);
 					a.explorado = 1, a.niebla = 0, a.surgen_reinos = 0;
+					a.meta_aliados = texto("aliados") != NULL;
 					REVISAR(sim->red_poner_ajustes(&a) == SIM_SIGUE && sim->red_elegir("mapa", numero("semilla", 1234)) == SIM_SIGUE, "no se pudieron cambiar los ajustes");
 					if( texto("rango") )		// 100*la más lenta + la más rápida
 						REVISAR(sim->red_elegir("velocidades", 2412) == SIM_ERROR && sim->red_elegir("velocidades", numero("rango")) == SIM_SIGUE, "no se pudo elegir entre qué velocidades");
@@ -1095,6 +1096,7 @@ static int ordenar_al_azar(const SimApi *sim, const SimFoto *f, unsigned &azar)
 static void (*atacar)(unsigned semilla, int cuantas, int en_la_cola) = NULL;
 static void (*atacar_red)(unsigned semilla, int cual) = NULL;
 static void (*contar_ataque)() = NULL;
+static void (*sin_los_demas)(int desde) = NULL;
 
 #ifndef _WIN32
 #include <sys/wait.h>
@@ -1227,6 +1229,30 @@ static int entrada_rota(const SimApi *sim, const SimOpciones &o)
 }
 #endif
 
+// Le propone la alianza a los demás y acepta las que llegan
+static void aliarse(const SimApi *sim)
+{
+	int32_t cuantas;
+	SimEstado e;
+	sim->estado(&e);
+	const SimMensaje *m = (const SimMensaje *) sim->detalle(SIM_DETALLE_MENSAJE, 0, 0, &cuantas);
+	std::vector<int> contesta;
+	for( int i = 0; i < cuantas; i++ )
+		if( m[i].tema == 3 )		// TALK_PROPOSE_ALLIANCE_TREATY
+			contesta.push_back(m[i].recno);
+	for( int recno : contesta )
+	{
+		SimOrden si = { SIM_ORDEN_CONTESTAR, { recno, 1 }, NULL, 0 };
+		sim->ordenar(&si);
+	}
+	for( int r = 1; r <= 7 && contesta.empty() && e.jugador == 1; r++ )
+	{
+		SimOrden pide = { SIM_ORDEN_PROPONER, { r, 3 }, NULL, 0 };
+		if( r != e.jugador && sim->puedo(&pide) == SIM_MOTIVO_SE_PUEDE )
+			sim->ordenar(&pide);
+	}
+}
+
 static int en_red(const SimApi *sim, SimOpciones o)
 {
 	if( !hasta_empezar(sim, o) )
@@ -1236,7 +1262,7 @@ static int en_red(const SimApi *sim, SimOpciones o)
 	if( sim->iniciar(&o) != SIM_SIGUE )
 		return falla_de(sim, "no empezó");
 	unsigned azar = numero("azar", 1);
-	int sigue = SIM_SIGUE, dadas = 0, pasos = 0, avisos = 0, espero = 0, avisaron_la_velocidad = 0;
+	int sigue = SIM_SIGUE, dadas = 0, pasos = 0, amigos = 0, avisos = 0, espero = 0, avisaron_la_velocidad = 0;
 	double t0 = reloj(), desde = 0, peor = 0;
 	SimEstado e;
 	sim->estado(&e);
@@ -1263,6 +1289,18 @@ static int en_red(const SimApi *sim, SimOpciones o)
 			if( numero("ordenar", 5) && pasos % numero("ordenar", 5) == 0 )
 				if( const SimFoto *f = sim->foto() )
 					dadas += ordenar_al_azar(sim, f, azar);
+			if( numero("aliarse") && pasos >= numero("aliarse") && pasos % 20 == 0 )
+			{
+				aliarse(sim);
+				if( const SimFoto *f = sim->foto() )
+				{
+					amigos = 0;
+					for( int i = 0; i < f->cantidad_reinos; i++ )
+						amigos += !f->reinos[i].propio && f->reinos[i].relacion == 4;
+				}
+			}
+			if( sin_los_demas && numero("solos") && pasos == numero("solos") )
+				sin_los_demas(3);
 			if( atacar && numero("atacar") )		// bien armadas, pero con cualquier cosa adentro: a todos les tiene que pasar lo mismo
 				atacar(numero("azar", 1)*100000 + pasos, numero("atacar"), 1);
 			if( atacar_red && texto("roto") && pasos == numero("en", 100) )
@@ -1309,6 +1347,8 @@ static int en_red(const SimApi *sim, SimOpciones o)
 		return falla_de(sim, "se cortó");
 	sim->estado(&e);
 	REVISAR(!texto("avisa") || (avisaron_la_velocidad == 1 && e.velocidad == numero("rango") % 100), "del cambio de velocidad avisaron %d veces, y quedó en %d", avisaron_la_velocidad, e.velocidad);
+	REVISAR(!texto("amigos") || amigos == numero("amigos"), "terminó con %d aliados", amigos);
+	REVISAR(!texto("gana") || e.resultado == numero("gana"), "terminó en %d, y no en %d: %s", e.resultado, numero("gana"), sim->nombre('y', 0));
 	REVISAR(!strstr(sim->red_aviso(), "distinta") && (!*sim->error() || (numero("tramposo") && strstr(sim->error(), "quedó afuera"))), "%s", sim->error());
 #ifndef _WIN32
 	if( texto("internet") )
@@ -1341,6 +1381,7 @@ int main(int argc, char **argv)
 	*(void **) &atacar = dlsym(lib, "atacar");
 	*(void **) &atacar_red = dlsym(lib, "atacar_red");
 	*(void **) &contar_ataque = dlsym(lib, "contar_ataque");
+	*(void **) &sin_los_demas = dlsym(lib, "sin_los_demas");
 	if( sim->version != SIM_VERSION || chdir("/") )		// la carpeta actual no puede importar
 		return 2;
 

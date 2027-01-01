@@ -142,7 +142,7 @@ static int read_key(char *in, char **out, KeyEventMap *event);
 ConfigAdv::ConfigAdv()
 {
 	checksum = 0;
-	flags = 0;
+	flags = FLAG_RULES;
 	#ifdef DEBUG
 		flags |= FLAG_DEBUG_VER;
 	#endif

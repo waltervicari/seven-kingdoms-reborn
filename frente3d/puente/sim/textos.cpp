@@ -193,6 +193,22 @@ static const struct { const char *nombre, *contexto, *ingles; } textos[] =
 	{ "grupos", NC_("Keyboard", "Groups") },
 	{ "ir_a", NC_("Keyboard", "Go to (again: the next one)") },
 	{ "ordenes", NC_("Keyboard", "Orders") },
+	{ "rendimiento", NULL, N_("Performance") },
+	{ "cuadros_por_segundo", NULL, N_("Frames per second") },
+	{ "el_mas_lento", NULL, N_("At the slowest moment") },
+	{ "tarda_la_placa", NULL, N_("Graphics card, per frame") },
+	{ "tarda_el_procesador", NULL, N_("Processor, per frame") },
+	{ "tarda_la_partida", NULL, N_("Processor, per game step") },
+	{ "resolucion", NULL, N_("Resolution") },
+	{ "la_placa", NULL, N_("Graphics card") },
+	{ "memoria_de_la_placa", NULL, N_("Graphics memory of the game") },
+	{ "memoria_de_la_pc", NULL, N_("Memory in use on the PC") },
+	{ "triangulos_dibujados", NULL, N_("Triangles drawn") },
+	{ "rinde_de_sobra", NULL, N_("It runs smoothly, with room to spare: you can raise the graphics quality.") },
+	{ "rinde_de_sobra_ya", NULL, N_("It runs smoothly, with room to spare.") },
+	{ "rinde_justo", NULL, N_("It runs smoothly, but with little room to spare.") },
+	{ "frena_la_placa", NULL, N_("The graphics card is holding it back: lower the graphics quality.") },
+	{ "frena_el_procesador", NULL, N_("The processor is holding it back: lowering the graphics quality will hardly help.") },
 	{ "juego", NC_("Keyboard", "Game") },
 	{ "minimapa", NC_("Options|Paths", "World Map") },
 	{ "mover", NC_("Keyboard", "Move") },
@@ -327,6 +343,7 @@ static const struct { const char *nombre, *contexto, *ingles; } textos[] =
 	{ "surgen_pueblos", NULL, N_("New Villages Emerge?") },
 	{ "se_gana", NULL, N_("A Kingdom will achieve Victory when:") },
 	{ "meta_vencer", NULL, N_("It Defeats all other Kingdoms") },
+	{ "meta_aliados", NULL, N_("Only Kingdoms allied with each other remain: they win together") },
 	{ "meta_fryhtans", NULL, N_("All Fryhtans have been Destroyed and it achieves the highest Fryhtan Battling Score") },
 	{ "meta_poblacion", NULL, N_("It achieves a Population of %s") },
 	{ "meta_economia", NULL, N_("It reaches an Economic Score of %s") },
@@ -471,6 +488,7 @@ static const struct { const char *nombre, *contexto, *ingles; } textos[] =
 	{ "sin_mensajes", NULL, N_("No message is waiting for your reply.") },
 	{ "sin_ruta", NULL, N_("%s has no trade route any more: one of its stops can no longer be used.") },
 	{ "como_parada", NULL, N_("To add a stop, click \"%s\" in the panel and then the building.") },
+	{ "ruta_llena", NULL, N_("This route already has its three stops. To change one, click \"%s\" in the panel and then the building.") },
 	{ "achicar", NULL, N_("Make this notice smaller") },
 	{ "agrandar", NULL, N_("Show who can inherit the crown") },
 	{ "clic_derecho_cancela", NULL, N_("Right-click to cancel.") },
@@ -640,6 +658,9 @@ static std::string texto_de_boton(int cual)
 		return dos_renglones(_("Request Repairs"), _("The nearest idle Construction Worker comes to repair this building."));
 	case SIM_ORDEN_SACAR_CONSTRUCTOR:
 		return dos_renglones(_("Send Builder Out"), _("The Construction Worker who repairs this building leaves it."));
+	case SIM_ORDEN_PRODUCIR_SOLA:
+	case SIM_ORDEN_PRODUCIR_SOLA+1000:
+		return dos_renglones(_("Automatic Production"), _("Once it has used up and sold what it had, the factory switches by itself to the raw material that reaches it."));
 	case SIM_ORDEN_COMERCIO_AUTOMATICO:
 	case SIM_ORDEN_COMERCIO_AUTOMATICO+1000:
 		return dos_renglones(_("Follow the Trade Route"), _("The ship sails between its stops by itself."));
@@ -740,6 +761,12 @@ static std::string final_de_la_partida()
 			snprintf(s, MAX_STR_LEN+1, _("Your Kingdom has Reached its Total Score Goal of %s !"), misc.format(config.goal_total_score));
 		else
 			snprintf(s, MAX_STR_LEN+1, _("%s's Kingdom has Reached its Total Score Goal of %s !"), (char *) r.winner_name, misc.format(config.goal_total_score));
+		break;
+	case GOAL_ALLIED_VICTORY:
+		if( r.player_won )
+			s = _("You and Your Allies have Defeated All Other Kingdoms !");
+		else
+			snprintf(s, MAX_STR_LEN+1, _("%s's Kingdom and its Allies have Defeated All Other Kingdoms !"), (char *) r.winner_name);
 		break;
 	default:
 		if( r.player_won )
@@ -881,7 +908,7 @@ static std::string por_que_parado(int recno)
 		if( sin_gente )
 			falta(sin_nadie(f));
 		if( x->raw_stock_qty == 0 && !(le_pueden_traer(f, x->product_raw_id) && int(x->production_30days())) )
-			falta(_("It has none of the raw material it uses. A linked mine or market, or a caravan, has to bring it."));
+			falta(x->auto_product ? _("It has no raw material. A linked mine or market, or a caravan, has to bring it.") : _("It has none of the raw material it uses. A linked mine or market, or a caravan, has to bring it."));
 		if( x->stock_qty == x->max_stock_qty && !(le_pueden_sacar(f) && int(x->production_30days())) )
 			falta(_("The store is full. A linked building or a caravan has to take something away."));
 		break;

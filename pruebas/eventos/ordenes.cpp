@@ -252,6 +252,7 @@ extern "C" void __wrap__ZN11FirmFactory17change_productionEv(FirmFactory *yo)
 	__real__ZN11FirmFactory17change_productionEv(yo);
 	ANOTAR("producir %d %d", yo->firm_recno, yo->product_raw_id);
 }
+ORDEN(void, _ZN11FirmFactory16set_auto_productEi, (FirmFactory *yo, int si), (yo, si), ANOTAR("producir_sola %d %d", yo->firm_recno, si))
 
 // Sacar al jefe o a un trabajador son virtuales: el panel los llama por la tabla de la clase, y el enlazador no los ve.
 // Se cambian ahí, la primera vez que se ve un edificio de cada clase.

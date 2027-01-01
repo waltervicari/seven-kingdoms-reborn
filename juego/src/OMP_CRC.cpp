@@ -836,7 +836,7 @@ void FirmFactory::init_crc(FirmFactoryCrc *c)
 {
 	Firm::init_crc((FirmCrc*)c);
 
-	c->product_raw_id = product_raw_id;
+	c->product_raw_id = product_raw_id | (auto_product ? 0x100 : 0);
 
 	c->stock_qty = stock_qty;
 	c->max_stock_qty = max_stock_qty;

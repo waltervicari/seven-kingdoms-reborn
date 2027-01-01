@@ -677,6 +677,13 @@ func botones() -> Dictionary:
 	await apretar("producir", "cambiar la producción")
 	await apretar("%d:%d,%d" % [Simulacion.ORDEN_PRODUCIR, fabrica, hace % 3 + 1], "otro producto")
 	await esperar(func() -> bool: return tiene.call(fabrica, Simulacion.ROTULO_PRODUCE)[Simulacion.DATO_DE] == hace % 3 + 1, 20, "produce otra cosa")
+	await _cuadros(8)
+	for prende: int in [1, 0]:
+		await apretar("%d:%d" % [Simulacion.ORDEN_PRODUCIR_SOLA, fabrica], "la producción automática")
+		await esperar(func() -> bool: return valor.call("e", fabrica, Simulacion.ORDEN_PRODUCIR_SOLA) == prende, 20, "automática: %d" % prende)
+		await _cuadros(8)
+		if prende and carpeta:
+			await _guardar("fabrica-automatica")
 
 	# desde un edificio: cortar y unir con un pueblo, y mudar a un trabajador
 	var con_pueblo := func(campo: int) -> int:
@@ -2837,11 +2844,19 @@ func _comercio() -> void:
 	if not comprobar(van[0] and van[1], "hay a dónde mandarla"):
 		return
 	var id := await _elegir_unidad(recno)
+	await _pausa(true)
 	await clic(await _al_edificio(van[1]), MOUSE_BUTTON_RIGHT)
-	comprobar(sim.paradas(recno).is_empty() and sim.texto("como_parada").replace("%s", sim.texto("fijar_parada")) in " ".join(_textos(i.avisos)),
-			"el clic derecho en un mercado no agrega la parada, como en el 2D, y dice cómo se agrega")
+	await esperar(func() -> bool: return sim.paradas(recno).size() == Simulacion.PARADA_CAMPOS and sim.paradas(recno)[Simulacion.PARADA_EDIFICIO] == van[1], 20, "el clic derecho en un mercado lo suma a la ruta")
+	comprobar(sim.texto("parada1") in " ".join(_textos(i.avisos)), "y lo dice")
 	if carpeta:
-		await _guardar("como-se-agrega")
+		await _guardar("comerciar")
+	await _cuadros(8)
+	await clic(await _al_edificio(van[1]), MOUSE_BUTTON_RIGHT)
+	await _cuadros(8)
+	comprobar(sim.paradas(recno).size() == Simulacion.PARADA_CAMPOS, "y otra vez en el mismo no lo repite")
+	await apretar("%d:%d,1," % [Simulacion.ORDEN_QUITAR_PARADA, recno], "quitar la parada 1")
+	await esperar(func() -> bool: return sim.paradas(recno).is_empty(), 20, "se quita")
+	await _pausa(false)
 	for k in 2:
 		await apretar("%d:%d,%d," % [Simulacion.ORDEN_PARADA, recno, k + 1], "fijar la parada %d" % (k + 1))
 		if k == 0:                         # un fuerte no es una parada: lo dice, y sigue esperando
@@ -2885,7 +2900,13 @@ func _comercio() -> void:
 			vacio = e[Simulacion.EDIFICIO_RECNO]
 	if not comprobar(vacio > 0, "hay un mercado vacío"):
 		return
-	await _pausa(true)
+	for k in 20:                           # en pausa y afuera: mientras se aprieta el botón sigue andando, y puede entrar en la que sigue
+		await esperar(func() -> bool: return i.indice.id_de("u", recno) != 0, 1000, "está afuera")
+		await _pausa(true)
+		await _cuadros(4)
+		if i.indice.id_de("u", recno) != 0:
+			break
+		await _pausa(false)
 	await _elegir_unidad(recno)
 	await apretar("%d:%d,3," % [Simulacion.ORDEN_PARADA, recno], "fijar la parada 3")
 	await clic(await _al_edificio(vacio))
@@ -3064,7 +3085,7 @@ func _poder() -> void:
 
 
 ## Un espía suelto se pone el color de otro reino, entra a uno de sus pueblos, cambia de tarea y vuelve a salir.
-func _espia() -> void:
+func _espia(vez_de := 1) -> void:
 	var elegido := {}
 	for vez in 60:                         # en pausa: andando, el clic le erra, y mientras tanto puede llegar un enemigo, y con uno cerca no se disfraza
 		await _pausa(true)
@@ -3109,10 +3130,17 @@ func _espia() -> void:
 	await ir(medio)
 	await clic(en_pantalla(medio, 0.2), MOUSE_BUTTON_RIGHT)
 	p.pasos_por_cuadro = 10
-	await esperar(func() -> bool: return adentro.call().size() > 0, 4000, "entra a %s" % sim.nombre("p", elegido.pueblo))
+	var vive := func() -> bool: return filas(sim.espias("", 0), Simulacion.AGENTE_CAMPOS).any(func(e: PackedInt32Array) -> bool: return e[Simulacion.AGENTE_RECNO] == elegido.espia)
+	await esperar(func() -> bool: return adentro.call().size() > 0 or not vive.call(), 4000, "llega a %s" % sim.nombre("p", elegido.pueblo))
+	if adentro.call().is_empty() and not vive.call() and vez_de < 3:      # lo mataron por el camino, que depende de los días que pasaron: con otro
+		p.pasos_por_cuadro = 1
+		await _espia(vez_de + 1)
+		return
+	comprobar(adentro.call().size() > 0, "y entra")
 	p.poner_velocidad(0)                   # en el acto, sin ir hasta el botón: en unos días el pueblo se lo puede llevar de soldado
 	p.pasos_por_cuadro = 1
 	if adentro.call().is_empty():
+		p.poner_velocidad(Partida3D.SIN_LIMITE)
 		return
 	await _tocar("p", elegido.pueblo)
 	await apretar("espias", "sus espías")
@@ -3126,7 +3154,6 @@ func _espia() -> void:
 	await _pausa(false)
 	p.poner_velocidad(Partida3D.SIN_LIMITE)
 	await esperar(func() -> bool: return sim.mirando() == 0 and not i.reportes.visible, 20, "el informe se cierra")
-	var vive := func() -> bool: return filas(sim.espias("", 0), Simulacion.AGENTE_CAMPOS).any(func(e: PackedInt32Array) -> bool: return e[Simulacion.AGENTE_RECNO] == elegido.espia)
 	await esperar(func() -> bool: return not vive.call(), 30, "y como en el 2D, salir no lo salva: lo habían descubierto")
 
 

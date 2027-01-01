@@ -35,7 +35,7 @@ static func armar(menu: MenuInterfaz) -> void:
 			["toda_la_tropa", menu._t("tecla_doble_clic")],
 			["sumar_uno", "%s+%s" % [mayus, menu._t("tecla_clic")]],
 			["marchar", menu._t("tecla_doble_clic_derecho")],
-			["punto_de_paso", "Alt+" + menu._t("tecla_clic_derecho")],
+			["punto_de_paso", "%s+%s" % [mayus, menu._t("tecla_clic_derecho")]],
 			["detonar", "%s+%s" % [mayus, menu._t("tecla_clic_derecho")]]]],
 		["ir_a", [
 			["rey", de.call("rey")], ["general", de.call("general")], ["espia", de.call("espia")], ["barco", de.call("barco")], ["fuerte", de.call("fuerte")], ["recurso", de.call("yacimiento")],
@@ -52,7 +52,7 @@ static func armar(menu: MenuInterfaz) -> void:
 			["para_la_cola", "+ / =, −, %s" % menu._t("tecla_clic")]]],
 		["juego", [
 			["guardar", de.call("guardar")], ["cargar", de.call("cargar")], ["opciones", de.call("opciones")], ["responder", de.call("mensaje")], ["borrar_noticias", de.call("borrar_noticias")],
-			["noticias", "F9"], ["informes", "F1–F8"], ["menu", "F10, Esc"], ["pantalla_completa", "F11"], ["velocidad", "1–9"], ["pausa", "0, " + menu._t("tecla_espacio")]]],
+			["noticias", "F9"], ["informes", "F1–F8"], ["menu", "F10, Esc"], ["pantalla_completa", "F11"], ["rendimiento", ctrl + "+F"], ["velocidad", "1–9"], ["pausa", "0, " + menu._t("tecla_espacio")]]],
 		["minimapa", [
 			[Minimapa3D.MODOS[0], de.call("mapa0")], [Minimapa3D.MODOS[1], de.call("mapa1")], [Minimapa3D.MODOS[2], de.call("mapa2")]]]])
 	h.boton("volver", Rect2(317, 536, 165, 46), {"forma": "placa", "texto": menu._t("cerrar_opciones"), "tocar": menu.atras})

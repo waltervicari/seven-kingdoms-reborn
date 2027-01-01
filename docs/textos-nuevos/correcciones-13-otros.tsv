@@ -1,0 +1,145 @@
+idioma	msgctxt	msgid	traducción
+fr		Performance	Performances
+pl		Performance	Wydajność
+pt_BR		Performance	Desempenho
+ru		Performance	Производительность
+eo		Performance	Rendimento
+it		Performance	Prestazioni
+fr		Frames per second	Images par seconde
+pl		Frames per second	Klatki na sekundę
+pt_BR		Frames per second	Quadros por segundo
+ru		Frames per second	Кадров в секунду
+eo		Frames per second	Bildoj sekunde
+it		Frames per second	Fotogrammi al secondo
+fr		At the slowest moment	Au moment le plus lent
+pl		At the slowest moment	W najwolniejszym momencie
+pt_BR		At the slowest moment	No momento mais lento
+ru		At the slowest moment	В самый медленный момент
+eo		At the slowest moment	En la plej malrapida momento
+it		At the slowest moment	Nel momento più lento
+fr		Graphics card, per frame	Carte graphique, par image
+pl		Graphics card, per frame	Karta graficzna, na klatkę
+pt_BR		Graphics card, per frame	Placa de vídeo, por quadro
+ru		Graphics card, per frame	Видеокарта, на кадр
+eo		Graphics card, per frame	Grafika karto, por bildo
+it		Graphics card, per frame	Scheda grafica, per fotogramma
+fr		Processor, per frame	Processeur, par image
+pl		Processor, per frame	Procesor, na klatkę
+pt_BR		Processor, per frame	Processador, por quadro
+ru		Processor, per frame	Процессор, на кадр
+eo		Processor, per frame	Procesoro, por bildo
+it		Processor, per frame	Processore, per fotogramma
+fr		Processor, per game step	Processeur, par pas de jeu
+pl		Processor, per game step	Procesor, na krok gry
+pt_BR		Processor, per game step	Processador, por passo do jogo
+ru		Processor, per game step	Процессор, на шаг игры
+eo		Processor, per game step	Procesoro, por ludpaŝo
+it		Processor, per game step	Processore, per passo di gioco
+fr		Resolution	Résolution
+pl		Resolution	Rozdzielczość
+pt_BR		Resolution	Resolução
+ru		Resolution	Разрешение
+eo		Resolution	Distingivo
+it		Resolution	Risoluzione
+fr		Graphics card	Carte graphique
+pl		Graphics card	Karta graficzna
+pt_BR		Graphics card	Placa de vídeo
+ru		Graphics card	Видеокарта
+eo		Graphics card	Grafika karto
+it		Graphics card	Scheda grafica
+fr		Graphics memory of the game	Mémoire vidéo du jeu
+pl		Graphics memory of the game	Pamięć graficzna gry
+pt_BR		Graphics memory of the game	Memória de vídeo do jogo
+ru		Graphics memory of the game	Видеопамять игры
+eo		Graphics memory of the game	Grafika memoro de la ludo
+it		Graphics memory of the game	Memoria video del gioco
+fr		Memory in use on the PC	Mémoire utilisée du PC
+pl		Memory in use on the PC	Zajęta pamięć komputera
+pt_BR		Memory in use on the PC	Memória em uso no PC
+ru		Memory in use on the PC	Занятая память компьютера
+eo		Memory in use on the PC	Uzata memoro de la komputilo
+it		Memory in use on the PC	Memoria in uso sul PC
+fr		Triangles drawn	Triangles dessinés
+pl		Triangles drawn	Narysowane trójkąty
+pt_BR		Triangles drawn	Triângulos desenhados
+ru		Triangles drawn	Нарисовано треугольников
+eo		Triangles drawn	Desegnitaj trianguloj
+it		Triangles drawn	Triangoli disegnati
+fr		It runs smoothly, with room to spare: you can raise the graphics quality.	Le jeu est fluide, avec de la marge : vous pouvez augmenter la qualité graphique.
+pl		It runs smoothly, with room to spare: you can raise the graphics quality.	Gra działa płynnie i z zapasem: możesz podnieść jakość grafiki.
+pt_BR		It runs smoothly, with room to spare: you can raise the graphics quality.	O jogo roda com folga: você pode aumentar a qualidade gráfica.
+ru		It runs smoothly, with room to spare: you can raise the graphics quality.	Игра идёт плавно и с запасом: можно повысить качество графики.
+eo		It runs smoothly, with room to spare: you can raise the graphics quality.	Ĝi funkcias flue, kun rezervo: vi povas plialtigi la grafikan kvaliton.
+it		It runs smoothly, with room to spare: you can raise the graphics quality.	Il gioco è fluido e c'è margine: puoi aumentare la qualità grafica.
+fr		It runs smoothly, but with little room to spare.	Le jeu est fluide, mais avec peu de marge.
+pl		It runs smoothly, but with little room to spare.	Gra działa płynnie, ale z małym zapasem.
+pt_BR		It runs smoothly, but with little room to spare.	O jogo roda bem, mas com pouca folga.
+ru		It runs smoothly, but with little room to spare.	Игра идёт плавно, но запас невелик.
+eo		It runs smoothly, but with little room to spare.	Ĝi funkcias flue, sed kun malmulta rezervo.
+it		It runs smoothly, but with little room to spare.	Il gioco è fluido, ma con poco margine.
+fr		The graphics card is holding it back: lower the graphics quality.	La carte graphique ralentit le jeu : réduisez la qualité graphique.
+pl		The graphics card is holding it back: lower the graphics quality.	Grę spowalnia karta graficzna: obniż jakość grafiki.
+pt_BR		The graphics card is holding it back: lower the graphics quality.	A placa de vídeo está limitando o jogo: reduza a qualidade gráfica.
+ru		The graphics card is holding it back: lower the graphics quality.	Игру тормозит видеокарта: понизьте качество графики.
+eo		The graphics card is holding it back: lower the graphics quality.	La grafika karto malrapidigas ĝin: malaltigu la grafikan kvaliton.
+it		The graphics card is holding it back: lower the graphics quality.	La scheda grafica rallenta il gioco: riduci la qualità grafica.
+fr		The processor is holding it back: lowering the graphics quality will hardly help.	Le processeur ralentit le jeu : réduire la qualité graphique n'aidera guère.
+pl		The processor is holding it back: lowering the graphics quality will hardly help.	Grę spowalnia procesor: obniżenie jakości grafiki niewiele pomoże.
+pt_BR		The processor is holding it back: lowering the graphics quality will hardly help.	O processador está limitando o jogo: reduzir a qualidade gráfica quase não ajuda.
+ru		The processor is holding it back: lowering the graphics quality will hardly help.	Игру тормозит процессор: снижение качества графики почти не поможет.
+eo		The processor is holding it back: lowering the graphics quality will hardly help.	La procesoro malrapidigas ĝin: malaltigi la grafikan kvaliton apenaŭ helpos.
+it		The processor is holding it back: lowering the graphics quality will hardly help.	Il processore rallenta il gioco: ridurre la qualità grafica aiuterà poco.
+fr		This route already has its three stops. To change one, click "%s" in the panel and then the building.	Cet itinéraire a déjà ses trois étapes. Pour en changer une, cliquez sur « %s » dans le panneau, puis sur le bâtiment.
+pl		This route already has its three stops. To change one, click "%s" in the panel and then the building.	Ta trasa ma już trzy przystanki. Aby zmienić jeden z nich, kliknij „%s” w panelu, a potem budynek.
+pt_BR		This route already has its three stops. To change one, click "%s" in the panel and then the building.	Esta rota já tem suas três paradas. Para trocar uma, clique em “%s” no painel e depois no edifício.
+ru		This route already has its three stops. To change one, click "%s" in the panel and then the building.	На этом маршруте уже три остановки. Чтобы изменить одну, нажмите «%s» на панели, а затем на здание.
+eo		This route already has its three stops. To change one, click "%s" in the panel and then the building.	Ĉi tiu itinero jam havas siajn tri haltejojn. Por ŝanĝi unu, alklaku “%s” en la panelo kaj poste la konstruaĵon.
+it		This route already has its three stops. To change one, click "%s" in the panel and then the building.	Questo percorso ha già le sue tre fermate. Per cambiarne una, fai clic su "%s" nel pannello e poi sull'edificio.
+fr		Automatic Production	Production automatique
+pl		Automatic Production	Automatyczna produkcja
+pt_BR		Automatic Production	Produção automática
+ru		Automatic Production	Автоматическое производство
+eo		Automatic Production	Aŭtomata produktado
+it		Automatic Production	Produzione automatica
+fr		Once it has used up and sold what it had, the factory switches by itself to the raw material that reaches it.	Une fois qu'elle a utilisé et vendu ce qu'elle avait, la fabrique passe d'elle-même à la matière première qui lui arrive.
+pl		Once it has used up and sold what it had, the factory switches by itself to the raw material that reaches it.	Gdy fabryka zużyje i sprzeda wszystko, co miała, sama przestawia się na surowiec, który do niej dociera.
+pt_BR		Once it has used up and sold what it had, the factory switches by itself to the raw material that reaches it.	Depois de usar e vender tudo o que tinha, a fábrica passa sozinha para a matéria-prima que chega até ela.
+ru		Once it has used up and sold what it had, the factory switches by itself to the raw material that reaches it.	Израсходовав и продав всё, что было, фабрика сама переходит на то сырьё, которое к ней поступает.
+eo		Once it has used up and sold what it had, the factory switches by itself to the raw material that reaches it.	Kiam ĝi eluzis kaj vendis ĉion, kion ĝi havis, la fabriko mem transiras al la krudmaterialo, kiu atingas ĝin.
+it		Once it has used up and sold what it had, the factory switches by itself to the raw material that reaches it.	Quando ha usato e venduto tutto ciò che aveva, la fabbrica passa da sola alla materia prima che le arriva.
+fr		It has no raw material. A linked mine or market, or a caravan, has to bring it.	Elle n'a pas de matière première. Une mine ou un marché relié, ou une caravane, doit lui en apporter.
+pl		It has no raw material. A linked mine or market, or a caravan, has to bring it.	Brakuje surowca. Musi go dostarczyć połączona kopalnia lub targ albo karawana.
+pt_BR		It has no raw material. A linked mine or market, or a caravan, has to bring it.	Ela não tem matéria-prima. Uma mina ou um mercado ligado, ou uma caravana, precisa trazê-la.
+ru		It has no raw material. A linked mine or market, or a caravan, has to bring it.	Нет сырья. Его должны доставить связанная шахта или рынок либо караван.
+eo		It has no raw material. A linked mine or market, or a caravan, has to bring it.	Ĝi ne havas krudmaterialon. Ligita minejo aŭ merkato, aŭ karavano, devas alporti ĝin.
+it		It has no raw material. A linked mine or market, or a caravan, has to bring it.	Non ha materia prima. Deve portarla una miniera o un mercato collegato, oppure una carovana.
+fr		Only Kingdoms allied with each other remain: they win together	Il ne reste que des royaumes alliés entre eux : ils gagnent ensemble
+pl		Only Kingdoms allied with each other remain: they win together	Pozostaną tylko królestwa sprzymierzone ze sobą: wygrywają razem
+pt_BR		Only Kingdoms allied with each other remain: they win together	Só restam reinos aliados entre si: eles vencem juntos
+ru		Only Kingdoms allied with each other remain: they win together	останутся только союзные друг другу королевства: они побеждают вместе
+eo		Only Kingdoms allied with each other remain: they win together	Restas nur regnoj aliancitaj inter si: ili venkas kune
+it		Only Kingdoms allied with each other remain: they win together	Restano solo regni alleati tra loro: vincono insieme
+fr		Only Kingdoms Allied with Each Other Remain.	Qu'il ne reste que des royaumes alliés entre eux.
+pl		Only Kingdoms Allied with Each Other Remain.	Niech pozostaną tylko królestwa sprzymierzone ze sobą.
+pt_BR		Only Kingdoms Allied with Each Other Remain.	Que só restem reinos aliados entre si.
+ru		Only Kingdoms Allied with Each Other Remain.	Остаются только союзные друг другу королевства.
+eo		Only Kingdoms Allied with Each Other Remain.	Restu nur regnoj aliancitaj inter si.
+it		Only Kingdoms Allied with Each Other Remain.	Che restino solo regni alleati tra loro.
+fr		You and Your Allies have Defeated All Other Kingdoms !	Vous et vos alliés avez vaincu tous les autres Royaumes !
+pl		You and Your Allies have Defeated All Other Kingdoms !	Ty i twoi sojusznicy pokonaliście wszystkie inne królestwa!
+pt_BR		You and Your Allies have Defeated All Other Kingdoms !	Você e seus aliados derrotaram todos os outros reinos!
+ru		You and Your Allies have Defeated All Other Kingdoms !	Вы и ваши союзники победили все остальные королевства!
+eo		You and Your Allies have Defeated All Other Kingdoms !	Vi kaj viaj aliancanoj venkis ĉiujn aliajn regnojn!
+it		You and Your Allies have Defeated All Other Kingdoms !	Tu e i tuoi alleati avete sconfitto tutti gli altri regni!
+fr		%s's Kingdom and its Allies have Defeated All Other Kingdoms !	Le Royaume de %s et ses alliés ont vaincu tous les autres Royaumes !
+pl		%s's Kingdom and its Allies have Defeated All Other Kingdoms !	Królestwo władcy %s i jego sojusznicy pokonali wszystkie inne królestwa!
+pt_BR		%s's Kingdom and its Allies have Defeated All Other Kingdoms !	O reino de %s e seus aliados derrotaram todos os outros reinos!
+ru		%s's Kingdom and its Allies have Defeated All Other Kingdoms !	Королевство %s и его союзники победили все остальные королевства!
+eo		%s's Kingdom and its Allies have Defeated All Other Kingdoms !	La regno de %s kaj ĝiaj aliancanoj venkis ĉiujn aliajn regnojn!
+it		%s's Kingdom and its Allies have Defeated All Other Kingdoms !	Il Regno di %s e i suoi alleati hanno sconfitto tutti gli altri regni!
+fr		It runs smoothly, with room to spare.	Le jeu est fluide, avec de la marge.
+pl		It runs smoothly, with room to spare.	Gra działa płynnie i z zapasem.
+pt_BR		It runs smoothly, with room to spare.	O jogo roda com folga.
+ru		It runs smoothly, with room to spare.	Игра идёт плавно и с запасом.
+eo		It runs smoothly, with room to spare.	Ĝi funkcias flue, kun rezervo.
+it		It runs smoothly, with room to spare.	Il gioco è fluido e c'è margine.

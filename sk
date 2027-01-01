@@ -1623,7 +1623,7 @@ def prueba_red():
     Todo lo que no depende de quién mira tiene que dar igual, cada día."""
     if not MOTOR.exists() or not GODOT_CPP_LIB.exists():
         return True, ["NO SE PROBÓ: falta Godot o godot-cpp (./sk motor)"]
-    error = compilar_puente()
+    error = compilar_puente() or compilar_ataque()      # la del ataque, para que caiga un reino sin tener que vencerlo
     if error:
         return False, [error]
     if correr(["unshare", "-rn", "true"]).returncode:
@@ -1662,10 +1662,11 @@ def prueba_red():
                 return f"el {f[1]} dejan de coincidir: {', '.join(distintas)}"
         return None
 
-    def sin_godot(nombre, cuadros, uno=(), otro=(), salen=("0", "0"), parejo=True):
+    def sin_godot(nombre, cuadros, uno=(), otro=(), salen=("0", "0"), parejo=True, lib=None):
         d = base / nombre
+        prog = [suelta[0], str(FRENTE3D / "puente" / lib / "lib7ksim.so"), *suelta[2:]] if lib else suelta
         de = lambda x: [f"config={d / x}", f"partes={d / x / 'partes.tsv'}", f"cuadros={cuadros}"]
-        res = dos(nombre, [*suelta, *de("a"), "red=crear", "jugador=Ana", "azar=1", *uno], [*suelta, *de("b"), "red=127.0.0.1", "jugador=Beto", "azar=2", "idioma=es", *otro])
+        res = dos(nombre, [*prog, *de("a"), "red=crear", "jugador=Ana", "azar=1", *uno], [*prog, *de("b"), "red=127.0.0.1", "jugador=Beto", "azar=2", "idioma=es", *otro])
         mal = None if tuple(rc for rc, _ in res) == salen else "terminaron con " + " y ".join(rc for rc, _ in res) + "\n" + "\n".join(t[-700:] for _, t in res)
         mal = mal or iguales(nombre, None if parejo else 0)
         return not mal, f"{nombre}: {mal or 'la misma partida, ' + str(len(renglones(base / nombre / 'b' / 'partes.tsv')) - 1) + ' días'}"
@@ -1682,6 +1683,9 @@ def prueba_red():
         lambda: sin_godot("con-clave", 1500, ["clave=pepe", "semilla=77", "pausa=400"], ["clave=pepe", "semilla=77"]),
         lambda: sin_godot("con-velocidades", 900, ["rango=618", "avisa=velocidad\tBeto\t18"], ["rango=618", "cambiar=300"]),
         lambda: sin_godot("una-sola-velocidad", 900, ["rango=1818", "cambiar=300"], ["rango=1818", "cambiar=500"]),
+        # con la victoria aliada ganan los dos a la vez, antes de que se acaben los cuadros; sin ella, aliarse no termina nada
+        *(lambda nombre=nombre, mas=mas: sin_godot(nombre, 900, *[["reinos=2", "ordenar=0", "aliarse=300", "solos=610", "amigos=1", *mas]] * 2, lib="obj-ataque/rapida")
+          for nombre, mas in (("aliados-ganan-juntos", ["aliados=si", "gana=1"]), ("aliados-sin-esa-meta", ["gana=6"]))),
         lambda: sin_godot("uno-se-retira", 2000, [], ["retirarse=900"], parejo=False),
         lambda: sin_godot("uno-se-cae", 1500, [], ["morir=900"], ("0", "9"), parejo=False),
         en_el_3d,
@@ -2291,7 +2295,7 @@ def prueba_partidas_nuevas(base, cuadros=1500):
 FINALES = {"retirarse": ("igual", "retirarse", 4), "retirarse con trampas": ("igual", "retirarse", 4, {"TRAMPA": "1"}), "retirarse después de otro final": ("igual", "retirarse", 4, {"TERMINADA": "1"}),
            "rendirse": ("igual", "rendirse", 2),
            "derrota": (None, "", 2), "plazo": ("plazo", "", 3), "ganar por población": ("poblacion yo", "", 1), "otro gana por economía": ("economia otro", "", 3),
-           "ganar por puntaje, con premio": ("puntaje yo", "", 1, {"PREMIO": "50"}), "ganar a los Fryhtans": ("fryhtans yo", "", 1), "ganar a todos": ("reinos", "", 1),
+           "ganar por puntaje, con premio": ("puntaje yo", "", 1, {"PREMIO": "50"}), "ganar a los Fryhtans": ("fryhtans yo", "", 1), "ganar a todos": ("reinos", "", 1), "ganar con un aliado": ("aliados", "", 1),
            "otro vence a los Fryhtans": ("fryhtans otro", "", 3), **{f"ganar, pueblo {r}": ("poblacion yo", "", 1, {"RAZA": str(r)}) for r in range(1, 11)}}
 
 
@@ -3724,6 +3728,7 @@ def prueba_jugar3d(de_todo=False):
              ("el ángulo de la cámara", 0, 0, "es", "botones", "Dummy", {"partida": str(ejemplo), "cada": 1}, "--solo=angulo"),
              ("el camino de la gente y las caravanas", 1280, 720, "es", "botones", "Dummy", {"partida": str(ejemplo), "cada": 1}, "--solo=rutas:1"),
              ("el de las armas y los barcos, y lo que no se muestra", 1280, 720, "es", "botones", "Dummy", {"partida": str(ejemplo), "cada": 1}, "--solo=rutas:2"),
+             ("las postas y los camellos", 1280, 720, "es", "botones", "Dummy", {"partida": str(ejemplo), "cada": 1}, "--solo=rutas:3"),
              ("los clics apurados", 0, 0, "es", "botones", "Dummy", {"partida": str(ejemplo), "cada": 1}, "--solo=apuro"),
              ("las noticias menores", 0, 0, "es", "noticias", "Dummy", {"partida": str(ejemplo)}),
              ("perder", 1920, 1080, "es", "perder", "Dummy", {}, "--hasta=11000"),
@@ -3734,6 +3739,8 @@ def prueba_jugar3d(de_todo=False):
                  ("lo que se va", 0, 0, "es", "de_todo", "Dummy", {"partida": str(todas), "cada": 1}, "--solo=desaparecen"),
                  ("la tecla Suprimir", 1280, 720, "es", "de_todo", "Dummy", {"partida": str(todas), "cada": 1}, "--solo=suprimir"),
                  ("las teclas en los paneles", 0, 0, "es", "de_todo", "Dummy", {"partida": str(todas), "cada": 1}, "--solo=desaparecen", "--teclas")]
+    if cuales := os.environ.get("SK_CASO"):      # mientras se arregla algo: sólo los que tengan esto en el nombre
+        casos = [c for c in casos if re.search(cuales, c[0])]
     with ThreadPoolExecutor(max_workers=2) as hilos:
         res = list(hilos.map(jugar, casos))
     return all(ok for ok, _ in res), [q for _, q in res]

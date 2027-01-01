@@ -37,7 +37,7 @@ static var CLICS := {
 	Simulacion.ORDEN_COBRAR_IMPUESTO: PRENDE, Simulacion.ORDEN_SUBVENCIONAR: PRENDE, Simulacion.ORDEN_IMPUESTO_AUTOMATICO: APAGA, Simulacion.ORDEN_SUBVENCION_AUTOMATICA: APAGA,
 }
 # Las que prenden o apagan, y cuál de sus datos lo dice
-static var SEGUN_EL_DATO := {Simulacion.ORDEN_AGRESIVAS: 0, Simulacion.ORDEN_AVISAR_DESERCION: 0, Simulacion.ORDEN_DEFENDER: 1, Simulacion.ORDEN_ENLAZAR_EDIFICIOS: 2,
+static var SEGUN_EL_DATO := {Simulacion.ORDEN_AGRESIVAS: 0, Simulacion.ORDEN_AVISAR_DESERCION: 0, Simulacion.ORDEN_DEFENDER: 1, Simulacion.ORDEN_PRODUCIR_SOLA: 1, Simulacion.ORDEN_ENLAZAR_EDIFICIOS: 2,
 	Simulacion.ORDEN_ENLAZAR_EDIFICIO: 2, Simulacion.ORDEN_ENLAZAR_PUEBLO: 2}
 # De qué suena cada material: el golpe chico y el grande, de los que ya trae el juego. Una tela no hace ruido
 const GOLPES := {"piedra": ["ET_A1", "WP_A_DIE"], "madera": ["ARR_HIT", "MA_A1"], "teja": ["RO_A1", "RO_A1"], "metal": ["NO_A1", "NO_A1"],

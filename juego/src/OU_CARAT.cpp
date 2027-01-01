@@ -506,6 +506,26 @@ void UnitCaravan::factory_unload_goods()
 			curFactory->product_raw_id = rawId;
 	}
 
+	//--- a factory that chooses by itself: if it has run out of everything, it takes what the caravan has most of ---//
+
+	else if( curFactory->auto_product && curFactory->raw_stock_qty == 0 && curFactory->stock_qty < 1 &&
+				!raw_qty_array[curFactory->product_raw_id-1] )
+	{
+		int best=0;
+
+		for( int i=1 ; i<MAX_RAW ; i++ )
+		{
+			if( raw_qty_array[i] > raw_qty_array[best] )
+				best = i;
+		}
+
+		if( raw_qty_array[best] > 0 )
+		{
+			curFactory->product_raw_id = best+1;
+			curFactory->stock_qty = (float) 0;
+		}
+	}
+
 	//---------- unload materials automatically --------//
 	int goodsId = curFactory->product_raw_id-1;
 

@@ -241,6 +241,7 @@ static void disp_goal()
 	int x=NATION_GOAL_X1+6, y=NATION_GOAL_Y1+6;
 
 	int goalCount = 1 + config.goal_destroy_monster +
+						 config.goal_allied_victory +
 						 config.goal_population_flag +
 						 config.goal_economic_score_flag +
 						 config.goal_total_score_flag;
@@ -291,6 +292,14 @@ static void disp_goal()
 
 	font_san.put( x, y, str );
 	y+=16;
+
+	//-----------------------------------//
+
+	if( config.goal_allied_victory )
+	{
+		font_san.put( x, y, _("Only Kingdoms Allied with Each Other Remain.") );
+		y+=16;
+	}
 
 	//-----------------------------------//
 

@@ -36,6 +36,7 @@ const BRILLO := Color(1.0, 1.0, 1.0, 0.26)
 const DE_ORDEN := {
 	Simulacion.ORDEN_MOVER: "mover", Simulacion.ORDEN_ATACAR_UNIDAD: "atacar", Simulacion.ORDEN_ATACAR_EDIFICIO: "atacar", Simulacion.ORDEN_ATACAR_PUEBLO: "atacar",
 	Simulacion.ORDEN_ENTRAR_A_EDIFICIO: "entrar", Simulacion.ORDEN_ENTRAR_A_PUEBLO: "entrar", Simulacion.ORDEN_SUBIR_A_BARCO: "entrar",
+	Simulacion.ORDEN_PARADA: "comerciar", Simulacion.ORDEN_PUNTO_DE_PASO: "bandera",
 }
 
 var i: Interfaz3D

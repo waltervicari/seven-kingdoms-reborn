@@ -33,7 +33,8 @@ const FILAS := {
 }
 # Los que se cambian de a uno, con el + y el -: en qué hoja y dónde está su número
 const NUMEROS := {"reinos": ["basicas", Vector2(560, 287)], "recursos": ["avanzadas2", Vector2(332, 224)]}
-const METAS := [["meta_fryhtans", ""], ["meta_poblacion", "cuanta_poblacion"], ["meta_economia", "cuanta_economia"], ["meta_puntaje", "cuanto_puntaje"], ["meta_plazo", "cuantos_anios"]]
+const METAS := [["meta_aliados", ""], ["meta_fryhtans", ""], ["meta_poblacion", "cuanta_poblacion"], ["meta_economia", "cuanta_economia"], ["meta_puntaje", "cuanto_puntaje"], ["meta_plazo", "cuantos_anios"]]
+const METAS_Y := 280.0        # en el 2D, 18 más abajo: con una meta más, la última tocaba el borde
 
 var raza := 1
 var color := 1
@@ -218,7 +219,7 @@ func _basicas(h: HojaMenu) -> void:
 
 
 func _objetivos(h: HojaMenu) -> void:
-	h.letra("se_gana", Rect2(213, 229, 486, 30), _t("se_gana"), "encabezado", {"lado": HORIZONTAL_ALIGNMENT_LEFT})
+	h.letra("se_gana", Rect2(213, METAS_Y - 69.0, 486, 30), _t("se_gana"), "encabezado", {"lado": HORIZONTAL_ALIGNMENT_LEFT})
 	_meta(h, 0, "meta_vencer", [_t("meta_vencer")], func() -> void: pass, true)
 	for k in METAS.size():
 		var que: String = METAS[k][0]
@@ -227,13 +228,13 @@ func _objetivos(h: HojaMenu) -> void:
 		var partes := _alrededor(_t("meta_plazo:%d" % ajustes.cuantos_anios), str(ajustes.cuantos_anios)) if que == "meta_plazo" else Array(_t(que).split("%s"))
 		_meta(h, k + 1, que, partes, func() -> void: elegir(que, 1 - ajustes[que]), ajustes[que] == 1)
 		if cuanto:
-			var y := 298.0 + (k + 1) * 32.0 - 31.0
+			var y := METAS_Y + (k + 1) * 32.0 - 31.0
 			var dice := TemaInterfaz.miles(ajustes[cuanto])
 			_numero(h, cuanto, Rect2(452, y, ANCHO, ALTO), dice + (" " + partes[1] if que == "meta_plazo" else ""))
 
 
 func _meta(h: HojaMenu, k: int, que: String, partes: Array, tocar: Callable, si: bool) -> void:
-	var y := 298.0 + k * 32.0 - 31.0 + (3.0 if k == 0 else 0.0)
+	var y := METAS_Y + k * 32.0 - 31.0 + (3.0 if k == 0 else 0.0)
 	_boton(h, que, Rect2(214, y + 6.0, 20, 20), "", tocar, {"forma": "casilla", "prendido": si})
 	var con_numero := partes.size() > 1
 	h.letra("titulo_" + que, Rect2(245, y - 1.0, 203 if con_numero else 369, 34), partes[0].strip_edges(), "rotulo", A_LA_IZQUIERDA)

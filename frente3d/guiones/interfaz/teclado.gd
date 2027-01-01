@@ -101,6 +101,8 @@ func _jugando(t: Key, con: int) -> void:
 			_llamar_grupo(n)
 	elif t == KEY_G and con == CTRL:
 		i.camara.suelto = not i.camara.suelto
+	elif t == KEY_F and con == CTRL:
+		i.rendimiento.cambiar()
 	elif t in [KEY_EQUAL, KEY_MINUS] and con in [0, MAYUS]:
 		_cola(t == KEY_EQUAL, con == MAYUS)
 	elif t == KEY_TAB and con in [0, MAYUS]:

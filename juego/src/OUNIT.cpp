@@ -2788,6 +2788,23 @@ void Unit::add_way_point(short x, short y)
 	if(way_point_count>=100)
 		return; // too many way point
 
+	//---- the unit is already marching: its destination is the 1st node, so it is not forgotten ----//
+	if(!way_point_count && action_mode==ACTION_MOVE && action_mode2==ACTION_MOVE && cur_action!=SPRITE_IDLE &&
+		action_x_loc2>=0 && action_y_loc2>=0)
+	{
+		if(action_x_loc2==x && action_y_loc2==y)
+			return;
+
+		if(!way_point_array_size)
+		{
+			way_point_array_size = WAY_POINT_ADJUST_SIZE;
+			way_point_array = (ResultNode*) mem_add(sizeof(ResultNode)*WAY_POINT_ADJUST_SIZE);
+		}
+		way_point_array->node_x = action_x_loc2;
+		way_point_array->node_y = action_y_loc2;
+		way_point_count = 1;
+	}
+
 	if(way_point_count>1) // don't allow to remove the 1st node, since the unit is moving there
 	{
 		ResultNode *nodePtr = way_point_array + 1;

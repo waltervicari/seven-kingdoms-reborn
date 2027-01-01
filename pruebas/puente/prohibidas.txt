@@ -317,6 +317,11 @@ ajeno					producir {fuerte_ajeno} 1
 no_corresponde			producir {mercado} 1
 mal_pedida				producir {fabrica} 4
 no_corresponde			producir {fabrica} {su_producto}
+ajeno					producir_sola {fuerte_ajeno} 1
+no_corresponde			producir_sola {mercado} 1
+mal_pedida				producir_sola {fabrica} 2
+no_corresponde			producir_sola {fabrica} 0
+se_puede				producir_sola {fabrica} 1
 ajeno					invocar_dios {fuerte_ajeno}
 no_corresponde			invocar_dios {mercado}
 se_puede				invocar_dios {sede}

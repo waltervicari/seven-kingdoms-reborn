@@ -123,6 +123,7 @@ void Config::default_game_setting()
 	//-------- goal --------//
 
 	goal_destroy_monster = 0;
+	goal_allied_victory = 0;
 	goal_population_flag = 0;
 	goal_economic_score_flag = 0;
 	goal_total_score_flag = 0;
@@ -313,6 +314,7 @@ void Config::change_game_setting( ConfigGF &in )
 	// --------- goal ---------//
 
 	goal_destroy_monster      = c.goal_destroy_monster;
+	goal_allied_victory       = c.goal_allied_victory;
 	goal_population_flag      = c.goal_population_flag;
 	goal_economic_score_flag  = c.goal_economic_score_flag;
 	goal_total_score_flag  	  = c.goal_total_score_flag;

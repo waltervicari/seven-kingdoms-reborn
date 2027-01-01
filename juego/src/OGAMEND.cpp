@@ -216,6 +216,7 @@ void Game::game_end(int winNationRecno, int playerDestroyed, int surrenderToNati
 	//----------- reset all goals -----------//
 
 	config.goal_destroy_monster     = 0;
+	config.goal_allied_victory      = 0;
 	config.goal_population_flag     = 0;
 	config.goal_economic_score_flag = 0;
 	config.goal_total_score_flag 	  = 0;
@@ -432,6 +433,11 @@ static void take_result(GameResult& result, int winNationRecno, int surrenderToN
 			result.goal = GOAL_ECONOMIC_SCORE;
 		else if( winNation->goal_total_score_achieved() )
 			result.goal = GOAL_TOTAL_SCORE;
+		else if( winNation->goal_allied_victory_achieved() )
+		{
+			result.goal = GOAL_ALLIED_VICTORY;
+			result.player_won = nation_array.player_recno != 0;		// everybody who is left has won
+		}
 		else			// ( winNation->goal_destroy_nation_achieved() )
 			result.goal = GOAL_DESTROY_NATION;
 	}
@@ -587,6 +593,16 @@ static void disp_goal_str()
 		}
 		split_line(str2);
 		str += str2;
+	}
+
+	//-----------------------------------//
+
+	else if( result.goal == GOAL_ALLIED_VICTORY )
+	{
+		if( result.player_won )
+			str += _("You and Your Allies have Defeated All Other Kingdoms !");
+		else
+			str.catf(_("%s's Kingdom and its Allies have Defeated All Other Kingdoms !"), (char*) result.winner_name);
 	}
 
 	//-----------------------------------//

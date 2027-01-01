@@ -47,6 +47,7 @@ var actualizador: Actualizador      # sólo en un juego instalado
 var lamina := LaminaInterfaz.new()
 var teclado := TecladoInterfaz.new()
 var rutas := RutasInterfaz.new()
+var rendimiento := RendimientoInterfaz.new()
 
 var _raiz := Control.new()
 var _ayuda := PanelContainer.new()
@@ -81,7 +82,7 @@ func _ready() -> void:
 	_raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.theme = TemaInterfaz.tema()
 	add_child(_raiz)
-	for n: Object in [eleccion, obra, marcas, enlaces, barra, panel, avisos, leccion, reportes, menu, teclado, rutas]:
+	for n: Object in [eleccion, obra, marcas, enlaces, barra, panel, avisos, leccion, reportes, menu, teclado, rutas, rendimiento]:
 		n.set("i", self)
 	p.add_child(suelo)
 	p.add_child(obra)
@@ -113,7 +114,7 @@ func _ready() -> void:
 	minimapa.visibility_changed.connect(func() -> void: _marco.visible = minimapa.visible)
 	minimapa.ir.connect(ir_al_casillero)
 	eleccion.cambio.connect(func(_sigue: bool) -> void: rutas_del_minimapa())
-	minimapa.mandar.connect(func(c: Vector2) -> void: eleccion.mandar_a(Vector2i(c)))
+	minimapa.mandar.connect(func(c: Vector2) -> void: eleccion.mandar_a(Vector2i(c), 0, false, false, Input.is_key_pressed(KEY_SHIFT)))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	panel.custom_minimum_size.x = _marco.size.x      # sigue la columna del minimapa: los dos marcos comparten el granito
 	panel.position = Vector2(-_marco.size.x, _marco.position.y + _marco.size.y - ArteInterfaz.GRANITO)
@@ -129,6 +130,7 @@ func _ready() -> void:
 	_vidrios = [avisos.vidrio, VidrioInterfaz.new(reportes)]
 	_raiz.add_child(_vidrios[1])
 	_raiz.add_child(reportes)
+	_raiz.add_child(rendimiento)
 	_raiz.add_child(menu)
 	_raiz.add_child(lamina)
 	_mostrar(false)
@@ -438,6 +440,7 @@ func dibujar(delta: float) -> void:
 	avisos.mirar(delta)
 	leccion.mirar()
 	reportes.mirar(delta)
+	rendimiento.mirar(delta)
 	var copiar := Rect2()
 	for v in _vidrios:
 		var suyo := v.seguir()

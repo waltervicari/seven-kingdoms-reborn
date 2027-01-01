@@ -333,3 +333,11 @@ AFUERA void atacar_red(unsigned semilla, int cual)
 	fprintf(stderr, "ataque: paquete roto %d\n", cual);
 	mp_relay.send(0, p.data(), p.size());
 }
+
+// Caen los reinos desde ese en adelante. En una partida en red, todos lo hacen en el mismo cuadro: así no hace falta vencerlos
+AFUERA void sin_los_demas(int desde)
+{
+	for( int i = nation_array.size(); i >= desde; i-- )
+		if( !nation_array.is_deleted(i) )
+			nation_array[i]->defeated();
+}
